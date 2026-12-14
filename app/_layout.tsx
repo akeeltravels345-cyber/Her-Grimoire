@@ -5,7 +5,7 @@ import { AppProvider, useApp } from '../contexts/AppContext';
 import { ToastProvider } from '../contexts/ToastContext';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { useEffect } from 'react';
-import { CIRCLE_ONLY, isAllowedInCircleOnly } from '../constants/launch';
+import { CIRCLE_ONLY, GRIMOIRE_STANDALONE, isAllowedInCircleOnly, isCircleRoute } from '../constants/launch';
 import { useCircle } from '../services/communityStore';
 import { Platform } from 'react-native';
 import { routeForNotificationData } from '../services/circlePush';
@@ -50,6 +50,27 @@ function OnboardingGate() {
  * route outside the community redirects to the Circle, including direct URLs.
  * Single point of control — flip CIRCLE_ONLY in constants/launch.ts to reveal.
  */
+/** Standalone Grimoire: circle routes bounce home. */
+function GrimoireOnlyGate() {
+  const pathname = usePathname();
+  const router = useRouter();
+  useEffect(() => {
+    if (!GRIMOIRE_STANDALONE) return;
+    const realPath = typeof window !== 'undefined' && window.location?.pathname ? window.location.pathname : pathname;
+    if (!isCircleRoute(realPath) && !isCircleRoute(pathname)) return;
+    const timer = setInterval(() => {
+      try {
+        router.replace('/(tabs)' as any);
+        clearInterval(timer);
+      } catch {
+        // navigator not mounted yet; retry next tick
+      }
+    }, 50);
+    return () => clearInterval(timer);
+  }, [pathname]);
+  return null;
+}
+
 function CircleOnlyGate() {
   const pathname = usePathname();
   const router = useRouter();
@@ -83,7 +104,8 @@ export default function RootLayout() {
             <ToastProvider>
               <OnboardingGate />
               <CircleOnlyGate />
-              <CircleBoot />
+              <GrimoireOnlyGate />
+              {!GRIMOIRE_STANDALONE ? <CircleBoot /> : null}
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />

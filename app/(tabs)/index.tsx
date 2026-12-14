@@ -11,6 +11,7 @@ import { getCurrentPlanetaryHour, formatHourTime, PlanetaryHourInfo } from '../.
 import { useApp } from '../../contexts/AppContext';
 import { getComputedStatus, getDaysUntil } from '../../services/mockData';
 import { getCyclePosition } from '../../services/lunarCycles';
+import { LUNAR_CYCLES_ENABLED } from '../../constants/featureFlags';
 import { formatMonthLong, formatDateWithLongDay, formatShortDate } from '../../utils/dateHelpers';
 
 function getGreeting(): string {
@@ -437,7 +438,7 @@ locations={[0, 0.35, 0.65, 1]}
           ) : null}
 
           {/* ═══ DARK MOON BANNER — final nights invite the recalibration ═══ */}
-          {currentCycle && !currentCycle.closedAt && getCyclePosition(new Date()).isDarkMoonWindow ? (
+          {LUNAR_CYCLES_ENABLED && currentCycle && !currentCycle.closedAt && getCyclePosition(new Date()).isDarkMoonWindow ? (
             <Pressable style={styles.darkMoonBanner} onPress={() => router.push('/recalibration' as any)}>
               <Text style={styles.harvestBannerGlyph}>🌚</Text>
               <View style={{ flex: 1 }}>
@@ -448,7 +449,7 @@ locations={[0, 0.35, 0.65, 1]}
           ) : null}
 
           {/* ═══ HARVEST BANNER — full moon until harvest gathered ═══ */}
-          {currentCycle && !currentCycle.harvestDoneAt && !getCyclePosition(new Date()).isDarkMoonWindow && getCyclePosition(new Date()).half === 'waning' ? (
+          {LUNAR_CYCLES_ENABLED && currentCycle && !currentCycle.harvestDoneAt && !getCyclePosition(new Date()).isDarkMoonWindow && getCyclePosition(new Date()).half === 'waning' ? (
             <Pressable style={styles.harvestBanner} onPress={() => router.push('/harvest' as any)}>
               <Text style={styles.harvestBannerGlyph}>🌕</Text>
               <View style={{ flex: 1 }}>
@@ -458,8 +459,8 @@ locations={[0, 0.35, 0.65, 1]}
             </Pressable>
           ) : null}
 
-          {/* ═══ THE ESSENCE — empty state invites planting ═══ */}
-          {!activeEssence ? (
+          {/* ═══ THE ESSENCE — empty state invites planting (V2) ═══ */}
+          {!LUNAR_CYCLES_ENABLED ? null : !activeEssence ? (
             <Pressable style={styles.essenceInvite} onPress={() => router.push('/planting' as any)}>
               <Text style={styles.essenceInviteGlyph}>🌑</Text>
               <View style={{ flex: 1 }}>
@@ -521,8 +522,8 @@ locations={[0, 0.35, 0.65, 1]}
             </Pressable>
           )}
 
-          {/* ═══ COSMIC CONTEXT — Square Cards (only while no essence holds the sky in its strip) ═══ */}
-          {!activeEssence ? (
+          {/* ═══ COSMIC CONTEXT — Square Cards (V1 home; in V2 the essence strip replaces them) ═══ */}
+          {!LUNAR_CYCLES_ENABLED || !activeEssence ? (
           <View style={styles.cosmicGrid}>
             <Pressable
               style={[styles.planetCard, { borderColor: todayPlanet.color + '25', borderTopColor: 'rgba(255,255,255,0.15)' }]}

@@ -1,15 +1,25 @@
-// Launch gating.
+// Launch gating — one codebase, two standalone apps, chosen at build time.
 //
-// CIRCLE_ONLY = true  → the deployed app IS the community: the Circle opens
-// directly, the tab bar is hidden, and every practice-app route (Altar,
-// rituals, ceremonies, journal, planetary...) redirects to the Circle, even
-// when hit by direct URL. The practice app is the secret for the later reveal.
+// EXPO_PUBLIC_APP_MODE:
+//   'circle'   → the deployed app IS the community. Tab bar hidden, every
+//                practice route redirects to the Circle. (Current live deploy.)
+//   'grimoire' → the deployed app IS the practice app, standalone. The Circle
+//                tab and every circle route are hidden/redirected.
 //
-// Flip to false to reveal the full app. Nothing is deleted either way.
-export const CIRCLE_ONLY = true;
+// The default (no env var) is 'circle' so the existing Circle deployment can
+// never accidentally reveal the practice app. Local Grimoire dev and the
+// Grimoire deployment set EXPO_PUBLIC_APP_MODE=grimoire (.env locally,
+// project env on Vercel). Nothing is deleted in either mode.
+export type AppMode = 'circle' | 'grimoire';
+
+export const APP_MODE: AppMode =
+  process.env.EXPO_PUBLIC_APP_MODE === 'grimoire' ? 'grimoire' : 'circle';
+
+export const CIRCLE_ONLY = APP_MODE === 'circle';
+export const GRIMOIRE_STANDALONE = APP_MODE === 'grimoire';
 
 // Route prefixes that stay reachable while CIRCLE_ONLY is on.
-const ALLOWED_PREFIXES = [
+const CIRCLE_PREFIXES = [
   '/community',
   '/circle-post',
   '/circle-profile',
@@ -23,6 +33,15 @@ const ALLOWED_PREFIXES = [
   '/circle-challenge',
 ];
 
+function matchesPrefix(pathname: string, prefixes: string[]): boolean {
+  return prefixes.some(p => pathname === p || pathname.startsWith(p + '/') || pathname.startsWith(p + '?'));
+}
+
 export function isAllowedInCircleOnly(pathname: string): boolean {
-  return ALLOWED_PREFIXES.some(p => pathname === p || pathname.startsWith(p + '/') || pathname.startsWith(p + '?'));
+  return matchesPrefix(pathname, CIRCLE_PREFIXES);
+}
+
+/** In standalone Grimoire, circle routes are the ones locked away. */
+export function isCircleRoute(pathname: string): boolean {
+  return matchesPrefix(pathname, CIRCLE_PREFIXES);
 }

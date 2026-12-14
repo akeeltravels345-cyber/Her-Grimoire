@@ -3,7 +3,7 @@ import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Platform } from 'react-native';
 import { theme } from '../../constants/theme';
-import { CIRCLE_ONLY } from '../../constants/launch';
+import { CIRCLE_ONLY, GRIMOIRE_STANDALONE } from '../../constants/launch';
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
@@ -82,6 +82,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="community"
         options={{
+          href: GRIMOIRE_STANDALONE ? null : undefined,
           title: 'Circle',
           tabBarIcon: ({ color, size }) => (
             <MaterialCommunityIcons name="account-group-outline" size={size} color={color} />
