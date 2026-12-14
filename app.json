@@ -1,28 +1,30 @@
 {
   "expo": {
-    "name": "Grimoire",
-    "slug": "grimoire",
+    "name": "The Circle",
+    "slug": "the-circle",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
-    "scheme": "grimoire",
+    "icon": "./assets/images/circle-icon.png",
+    "scheme": "thecircle",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.grimoire.app",
+      "bundleIdentifier": "com.akeel.thecircle",
       "buildNumber": "1",
       "infoPlist": {
-        "NSUserNotificationsUsageDescription": "Grimoire sends reminders for your scheduled rituals and moon phase alerts.",
+        "NSUserNotificationsUsageDescription": "The Circle lets you know when a sister lights a candle, replies, or adds you as a friend.",
         "NSCalendarsUsageDescription": "Grimoire uses the calendar to help schedule your rituals.",
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSPhotoLibraryUsageDescription": "Choose a photo for your profile or a post.",
+        "NSCameraUsageDescription": "Take a photo for your post."
       }
     },
     "android": {
-      "package": "com.grimoire.app",
+      "package": "com.akeel.thecircle",
       "versionCode": 1,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/icon.png",
+        "foregroundImage": "./assets/images/circle-icon-fg.png",
         "backgroundColor": "#1C0E3A"
       },
       "edgeToEdgeEnabled": true,
@@ -42,16 +44,17 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/ethereal-grimoire.png",
-          "resizeMode": "cover",
-          "backgroundColor": "#0A0315"
+          "image": "./assets/images/circle-icon-fg.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#1C0E3A"
         }
       ],
       [
         "expo-notifications",
         {
-          "icon": "./assets/images/icon.png",
-          "color": "#C9A0DC",
+          "icon": "./assets/images/circle-icon-fg.png",
+          "color": "#E8C88A",
           "sounds": []
         }
       ]
@@ -60,7 +63,10 @@
       "typedRoutes": true
     },
     "extra": {
-      "privacyPolicyUrl": "https://grimoire.app/privacy"
+      "privacyPolicyUrl": "https://grimoire-circle.vercel.app",
+      "eas": {
+        "projectId": "SET-BY-EAS-INIT"
+      }
     }
   }
 }

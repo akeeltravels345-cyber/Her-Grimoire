@@ -108,7 +108,7 @@ export default function LogRitualScreen() {
 
       // Navigate based on where user came from
       if (returnTo) {
-        router.replace(returnTo);
+        router.replace(returnTo as any);
       } else {
         router.back();
       }
