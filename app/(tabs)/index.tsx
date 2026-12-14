@@ -10,6 +10,7 @@ import { getTodayPlanet } from '../../constants/planetaryData';
 import { getCurrentPlanetaryHour, formatHourTime, PlanetaryHourInfo } from '../../services/planetaryHours';
 import { useApp } from '../../contexts/AppContext';
 import { getComputedStatus, getDaysUntil } from '../../services/mockData';
+import { getCyclePosition } from '../../services/lunarCycles';
 import { formatMonthLong, formatDateWithLongDay, formatShortDate } from '../../utils/dateHelpers';
 
 function getGreeting(): string {
@@ -40,7 +41,7 @@ function getMoonPhaseIndex(): number {
 export default function DashboardScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { rituals, categories, categoryColors, manifestations, updateRitual, currentMonthIntention, coreCategories, monthlyStreak, standaloneEntries, monthlySnapshots } = useApp();
+  const { rituals, categories, categoryColors, manifestations, updateRitual, currentMonthIntention, coreCategories, monthlyStreak, standaloneEntries, monthlySnapshots, activeEssence, currentCycle } = useApp();
   const moonPhase = getCurrentMoonPhase();
   const moonPhaseIndex = getMoonPhaseIndex();
   const todayPlanet = getTodayPlanet();
@@ -107,6 +108,22 @@ export default function DashboardScreen() {
         return da - db;
       });
   }, [rituals]);
+
+  // ═══ Essence hero stats: rituals cast this cycle · weeks tended · signs ═══
+  const heroStats = useMemo(() => {
+    const cycleStart = currentCycle ? new Date(currentCycle.newMoonAt).getTime() : 0;
+    let rites = 0;
+    rituals.forEach(r => r.journal.forEach(j => {
+      if (new Date(j.date).getTime() >= cycleStart) rites++;
+    }));
+    const askSigns = manifestations.reduce((n, m) =>
+      n + m.results.filter(x => x.type === 'sign' && new Date(x.date).getTime() >= cycleStart).length, 0);
+    const signs = (currentCycle?.signs.length || 0) + askSigns;
+    const weeks = activeEssence
+      ? Math.max(1, Math.ceil((Date.now() - new Date(activeEssence.createdAt).getTime()) / (7 * 24 * 60 * 60 * 1000)))
+      : 0;
+    return { rites, weeks, signs };
+  }, [rituals, manifestations, currentCycle, activeEssence]);
 
   // ═══ Monthly Snapshot Data ═══
   const monthlyData = useMemo(() => {
@@ -419,7 +436,93 @@ locations={[0, 0.35, 0.65, 1]}
             </Pressable>
           ) : null}
 
-          {/* ═══ COSMIC CONTEXT — Square Cards ═══ */}
+          {/* ═══ DARK MOON BANNER — final nights invite the recalibration ═══ */}
+          {currentCycle && !currentCycle.closedAt && getCyclePosition(new Date()).isDarkMoonWindow ? (
+            <Pressable style={styles.darkMoonBanner} onPress={() => router.push('/recalibration' as any)}>
+              <Text style={styles.harvestBannerGlyph}>🌚</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.darkMoonBannerTitle}>The moon goes dark</Text>
+                <Text style={styles.harvestBannerSub}>Time to close the cycle →</Text>
+              </View>
+            </Pressable>
+          ) : null}
+
+          {/* ═══ HARVEST BANNER — full moon until harvest gathered ═══ */}
+          {currentCycle && !currentCycle.harvestDoneAt && !getCyclePosition(new Date()).isDarkMoonWindow && getCyclePosition(new Date()).half === 'waning' ? (
+            <Pressable style={styles.harvestBanner} onPress={() => router.push('/harvest' as any)}>
+              <Text style={styles.harvestBannerGlyph}>🌕</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.harvestBannerTitle}>The moon is full{activeEssence ? ` over ${activeEssence.title}` : ''}</Text>
+                <Text style={styles.harvestBannerSub}>Harvest awaits. Let's see what moved →</Text>
+              </View>
+            </Pressable>
+          ) : null}
+
+          {/* ═══ THE ESSENCE — empty state invites planting ═══ */}
+          {!activeEssence ? (
+            <Pressable style={styles.essenceInvite} onPress={() => router.push('/planting' as any)}>
+              <Text style={styles.essenceInviteGlyph}>🌑</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.essenceInviteTitle}>What are you calling in?</Text>
+                <Text style={styles.essenceInviteSub}>When you're ready, name the essence of this moon.</Text>
+              </View>
+              <View style={styles.essenceInviteBtn}>
+                <Text style={styles.essenceInviteBtnText}>Set the essence</Text>
+              </View>
+            </Pressable>
+          ) : (
+            <Pressable style={styles.essenceHero} onPress={() => router.push('/planting' as any)}>
+              <View style={styles.essenceHeroBody}>
+                <View style={styles.essenceOrb}>
+                  <Text style={styles.essenceOrbGlyph}>
+                    {activeEssence.polarity === 'release' ? '❧' : activeEssence.polarity === 'change' ? '✧' : '✦'}
+                  </Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.essenceHeroLabel}>WHAT YOU'RE CALLING IN</Text>
+                  <Text style={styles.essenceHeroTitle}>{activeEssence.title}</Text>
+                </View>
+              </View>
+
+              <View style={styles.essenceStatStrip}>
+                <View style={styles.essenceStatCell}>
+                  <Text style={[styles.essenceStatValue, { color: '#E8C88A' }]}>{heroStats.rites}</Text>
+                  <Text style={styles.essenceStatLabel}>RITUALS</Text>
+                </View>
+                <View style={styles.essenceStatCell}>
+                  <Text style={[styles.essenceStatValue, { color: '#DFC4EB' }]}>{heroStats.weeks}</Text>
+                  <Text style={styles.essenceStatLabel}>WEEKS</Text>
+                </View>
+                <View style={styles.essenceStatCell}>
+                  <Text style={[styles.essenceStatValue, { color: '#7EC4E8' }]}>{heroStats.signs}</Text>
+                  <Text style={styles.essenceStatLabel}>SIGNS</Text>
+                </View>
+              </View>
+
+              {/* Celestial hairline strip — the sky, demoted to a supporting signal */}
+              <Pressable style={styles.celestialStrip} onPress={() => router.push('/(tabs)/planetary')}>
+                <Text style={styles.celestialCell} numberOfLines={1}>
+                  {todayPlanet.name}'s day
+                </Text>
+                <View style={styles.celestialDivider} />
+                {currentHour ? (
+                  <>
+                    <Text style={styles.celestialCell} numberOfLines={1}>
+                      {currentHour.planet.name} hour · {formatHourTime(currentHour.startTime)}
+                    </Text>
+                    <View style={styles.celestialDivider} />
+                  </>
+                ) : null}
+                <Text style={styles.celestialCell} numberOfLines={1}>
+                  {moonPhase.icon} {moonPhase.name}
+                </Text>
+                <Text style={styles.celestialArrow}>→</Text>
+              </Pressable>
+            </Pressable>
+          )}
+
+          {/* ═══ COSMIC CONTEXT — Square Cards (only while no essence holds the sky in its strip) ═══ */}
+          {!activeEssence ? (
           <View style={styles.cosmicGrid}>
             <Pressable
               style={[styles.planetCard, { borderColor: todayPlanet.color + '25', borderTopColor: 'rgba(255,255,255,0.15)' }]}
@@ -461,6 +564,7 @@ locations={[0, 0.35, 0.65, 1]}
               <Text style={styles.moonEnergy} numberOfLines={2}>{moonPhase.energy}</Text>
             </Pressable>
           </View>
+          ) : null}
 
           {/* ═══ OVERDUE ALERTS ═══ */}
           {overdueRituals.length > 0 ? (
@@ -710,7 +814,7 @@ function MonthlySnapshotCard({ data, monthlyStreak, currentMonthIntention }: Mon
               <Text style={msStyles.coreCatAmberCta}>Schedule soon {"\u2192"}</Text>
             </Pressable>
           );
-          rowBg = 'rgba(232,200,122,0.08)';
+          rowBg = 'rgba(232,200,138,0.08)';
           nameColor = theme.warning;
         }
 
@@ -819,12 +923,12 @@ const msStyles = StyleSheet.create({
     fontSize: 12, color: theme.textMuted, fontWeight: '500', marginTop: 3,
   },
   streakBadge: {
-    backgroundColor: 'rgba(232,200,122,0.12)', borderRadius: 12,
+    backgroundColor: 'rgba(232,200,138,0.12)', borderRadius: 12,
     paddingHorizontal: 10, paddingVertical: 5,
-    borderWidth: 1, borderColor: 'rgba(232,200,122,0.25)',
+    borderWidth: 1, borderColor: 'rgba(232,200,138,0.25)',
   },
   streakText: {
-    fontSize: 11, fontWeight: '700', color: '#E8C87A',
+    fontSize: 11, fontWeight: '700', color: '#E8C88A',
   },
   // Completion
   completionSection: { marginBottom: 16 },
@@ -934,6 +1038,94 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   profileButton: { width: 36, height: 36, borderRadius: 18, backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: theme.border },
+
+  // ═══ Active Manifestations ═══
+  manifestationSection: {
+    marginBottom: 20,
+  },
+
+  // ═══ Harvest banner ═══
+  harvestBanner: {
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    backgroundColor: 'rgba(232,200,138,0.09)', borderRadius: theme.radius.lg,
+    padding: 14, marginBottom: 12,
+    borderWidth: 1, borderColor: 'rgba(232,200,138,0.3)',
+  },
+  harvestBannerGlyph: { fontSize: 24 },
+  harvestBannerTitle: {
+    fontSize: 15, fontWeight: '700', color: '#E8C88A', fontFamily: theme.fonts.serif,
+  },
+  harvestBannerSub: { fontSize: 12, color: theme.textSecondary, marginTop: 2 },
+  darkMoonBanner: {
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    backgroundColor: 'rgba(60,40,100,0.35)', borderRadius: theme.radius.lg,
+    padding: 14, marginBottom: 12,
+    borderWidth: 1, borderColor: 'rgba(201,160,220,0.3)',
+  },
+  darkMoonBannerTitle: {
+    fontSize: 15, fontWeight: '700', color: '#DFC4EB', fontFamily: theme.fonts.serif,
+  },
+
+  // ═══ The Essence ═══
+  essenceInvite: {
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    backgroundColor: 'rgba(201,160,220,0.08)', borderRadius: theme.radius.lg,
+    padding: 16, marginBottom: 16,
+    borderWidth: 1, borderColor: 'rgba(201,160,220,0.25)',
+  },
+  essenceInviteGlyph: { fontSize: 26 },
+  essenceInviteTitle: {
+    fontSize: 16, fontWeight: '700', color: '#F5D5E0', fontFamily: theme.fonts.serif,
+  },
+  essenceInviteSub: { fontSize: 12, color: theme.textMuted, marginTop: 2, lineHeight: 17 },
+  essenceInviteBtn: {
+    backgroundColor: theme.primary + '28', borderRadius: 10,
+    paddingHorizontal: 12, paddingVertical: 8,
+    borderWidth: 1, borderColor: theme.primary + '55',
+  },
+  essenceInviteBtnText: { fontSize: 12, fontWeight: '700', color: theme.primary },
+  essenceHero: {
+    backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 18,
+    marginBottom: 16, overflow: 'hidden',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+  },
+  essenceHeroBody: {
+    flexDirection: 'row', alignItems: 'center', gap: 16,
+    paddingHorizontal: 18, paddingTop: 18, paddingBottom: 14,
+  },
+  essenceOrb: {
+    width: 64, height: 64, borderRadius: 32,
+    backgroundColor: 'rgba(245,230,255,0.92)',
+    alignItems: 'center', justifyContent: 'center',
+    shadowColor: '#C9A0DC', shadowOpacity: 0.6, shadowRadius: 14, shadowOffset: { width: 0, height: 0 },
+  },
+  essenceOrbGlyph: { fontSize: 26, color: '#3A1F65' },
+  essenceHeroLabel: {
+    fontSize: 10, fontWeight: '600', color: '#8878A8', letterSpacing: 1.6, marginBottom: 4,
+  },
+  essenceHeroTitle: {
+    fontSize: 27, color: '#F5D5E0', fontFamily: theme.fonts.serif, lineHeight: 33,
+  },
+  essenceStatStrip: {
+    flexDirection: 'row', paddingHorizontal: 18, paddingBottom: 14,
+    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)', paddingTop: 12,
+  },
+  essenceStatCell: { flex: 1, alignItems: 'center' },
+  essenceStatValue: { fontSize: 22, fontFamily: theme.fonts.serif },
+  essenceStatLabel: {
+    fontSize: 9, fontWeight: '600', color: '#8878A8', letterSpacing: 1.2, marginTop: 2,
+  },
+  celestialStrip: {
+    flexDirection: 'row', alignItems: 'center', gap: 10,
+    backgroundColor: 'rgba(28,14,58,0.5)',
+    paddingHorizontal: 16, paddingVertical: 11,
+    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)',
+  },
+  celestialCell: {
+    fontSize: 12, color: '#C4B0D8', fontFamily: theme.fonts.serif, flexShrink: 1,
+  },
+  celestialDivider: { width: 1, height: 14, backgroundColor: 'rgba(255,255,255,0.12)' },
+  celestialArrow: { marginLeft: 'auto', fontSize: 14, color: '#8878A8' },
 
   // ═══ Cosmic Grid — Square Cards ═══
   cosmicGrid: {

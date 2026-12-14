@@ -1,5 +1,53 @@
 export type SignType = 'dream' | 'omen' | 'encounter' | 'symbol' | 'number' | 'synchronicity';
 
+// ── Lunar cycle model (see docs/LUNAR-CYCLE-spec.md) ──
+
+export type EssencePolarity = 'invite' | 'change' | 'release';
+
+/**
+ * The Essence: the qualitative theme of a cycle ("Abundance", "Peace in my home").
+ * One at a time; carried or replaced at each New Moon planting. Never "comes to
+ * pass" — the tangible asks live on working rituals (ManifestationRecord).
+ */
+export interface Essence {
+  id: string;
+  title: string;
+  polarity: EssencePolarity;
+  createdAt: string;
+  carriedCycles: number;   // how many cycles this essence has been carried through
+  endedAt?: string;        // set when replaced by a new essence
+}
+
+/** A sign that belongs to a cycle rather than a specific ask ("I'm not sure yet"). */
+export interface CycleSign {
+  id: string;
+  noticedAt: string;
+  text: string;
+  signType?: SignType;
+  cosmicStamp?: string;    // same format as JournalEntry.cosmicContext
+  imageUrl?: string;
+}
+
+/**
+ * One lunation, keyed by the ISO date of its new moon. Replaces calendar-month
+ * keying everywhere the engine is concerned; calendar dates stay in the UI.
+ */
+export interface Cycle {
+  id: string;              // YYYY-MM-DD of the new moon (from lunarCycles.toCycleId)
+  newMoonAt: string;
+  fullMoonAt: string;
+  nextNewMoonAt: string;
+  essenceId?: string;
+  plannedRitualIds: string[];  // the Cycle Plan: rituals chosen at planting
+  signs: CycleSign[];          // free-floating signs filed to the cycle
+  harvestDoneAt?: string;      // Full Moon ceremony completed (missing = folds into recalibration)
+  reflection?: string;         // one line captured at recalibration
+  closedAt?: string;           // recalibration completed; streak = consecutive closed cycles
+  seasonGate?: string;         // e.g. "Summer solstice" when the turning attached to this close
+}
+
+export type SeasonDecision = 'carry' | 'release' | 'cameToPass';
+
 export interface Deity {
   id: string;
   name: string;
@@ -16,6 +64,13 @@ export interface ManifestationResult {
   imageUrl?: string; // Image of the manifestation sign
 }
 
+/**
+ * The tangible ask. One per working ritual, spawned from the ritual's
+ * tangibleOutcome ("the promotion lands"). This is what can stir, gather signs
+ * and come to pass. Asks outlive cycles: they stay open until they land or are
+ * released. On screen the user only ever sees the words they wrote — the word
+ * "ask" never appears in UI copy.
+ */
 export interface ManifestationRecord {
   id: string;
   ritualId: string;
@@ -27,6 +82,11 @@ export interface ManifestationRecord {
   status: 'brewing' | 'stirring' | 'spilled';
   results: ManifestationResult[];
   createdAt: string;
+  essenceId?: string;        // the essence this ask was planted under
+  askedInCycleId?: string;   // cycle key at creation — time-to-manifest is measured in moons from here
+  cameToPassAt?: string;     // set when marked "It came to pass" (status → spilled)
+  releasedAt?: string;       // set when released with honour — closed, never a failure state
+  seasonDecision?: SeasonDecision; // last answer given at a season's turning
 }
 
 export interface JournalEntry {
@@ -56,6 +116,7 @@ export interface StandaloneJournalEntry {
 export interface LibraryRitual {
   id: string;
   name: string;
+  type?: RitualType; // default kind when this template is added to practice
   categories: string[];
   category?: string; // Legacy support - will be migrated to categories on load
   deities: string[]; // Array of deity IDs
@@ -64,7 +125,7 @@ export interface LibraryRitual {
   intention: string;
   tangibleOutcome: string;
   ingredients?: string[];
-  schedule: 'daily' | 'weekly' | 'moon_phase' | 'as_needed' | 'monthly';
+  schedule: 'daily' | 'weekly' | 'moon_phase' | 'as_needed' | 'monthly' | 'per_cycle';
   scheduleDetail?: string;
   createdAt: string;
   timesPerformed: number;
@@ -72,9 +133,17 @@ export interface LibraryRitual {
   referenceImages?: string[]; // Multiple reference images (sigils, altar setups, inspiration, etc.)
 }
 
+export type RitualType = 'working' | 'standing';
+
 export interface Ritual {
   id: string;
   name: string;
+  /**
+   * working  — serves the cycle's essence and carries a tangible ask (tangibleOutcome).
+   * standing — protection / ancestors / cleansing; recurring tending, no ask, no essence.
+   * Optional for backward compat; backfilled on load (see AppContext migration).
+   */
+  type?: RitualType;
   categories: string[];
   category?: string; // Legacy support - will be migrated to categories on load
   deities: string[]; // Array of deity IDs
@@ -83,7 +152,7 @@ export interface Ritual {
   intention: string;
   tangibleOutcome: string;
   ingredients?: string[];
-  schedule: 'daily' | 'weekly' | 'moon_phase' | 'as_needed' | 'monthly';
+  schedule: 'daily' | 'weekly' | 'moon_phase' | 'as_needed' | 'monthly' | 'per_cycle';
   scheduleDetail?: string;
   scheduledDate?: string; // ISO date for when it is next scheduled
   status: 'scheduled' | 'approaching' | 'completed' | 'overdue' | 'dismissed';
@@ -100,6 +169,21 @@ export interface Ritual {
 }
 
 // --- Helper Functions ---
+
+/**
+ * Backfill rule for rituals created before the working/standing split:
+ * protection, ancestral, cleansing and devotional work holds the practice
+ * (standing); everything else was outcome-directed (working).
+ */
+const STANDING_CATEGORY_PATTERN = /protect|ancest|cleans|devot/i;
+
+export function inferRitualType(ritual: Pick<Ritual, 'categories' | 'category' | 'tangibleOutcome'>): RitualType {
+  const cats = ritual.categories && ritual.categories.length > 0
+    ? ritual.categories
+    : (ritual.category ? [ritual.category] : []);
+  if (cats.some(c => STANDING_CATEGORY_PATTERN.test(c))) return 'standing';
+  return 'working';
+}
 
 export function getDaysUntil(dateStr: string): number {
   const target = new Date(dateStr);

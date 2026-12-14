@@ -2,7 +2,8 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { Ritual, JournalEntry, ManifestationRecord, ManifestationResult, StandaloneJournalEntry, LibraryRitual, Deity } from '../services/mockData';
+import { Ritual, JournalEntry, ManifestationRecord, ManifestationResult, StandaloneJournalEntry, LibraryRitual, Deity, Essence, Cycle, CycleSign, EssencePolarity, SignType, inferRitualType } from '../services/mockData';
+import { getCycleWindow, getSeasonGateInWindow, toCycleId } from '../services/lunarCycles';
 import { PracticeCategory, DEFAULT_CATEGORIES, DEFAULT_CATEGORY_COLORS, DEFAULT_DEITIES, DEFAULT_DEITY_COLORS } from '../constants/config';
 
 export interface JournalEntryType {
@@ -130,6 +131,22 @@ interface AppContextType {
   isOnboarded: boolean;
   markOnboarded: () => void;
   clearAllData: () => void;
+  // ── Lunar cycle engine (docs/LUNAR-CYCLE-spec.md) ──
+  essences: Essence[];
+  activeEssence: Essence | null;
+  cycles: Cycle[];
+  currentCycle: Cycle | null;
+  cyclesClosedStreak: number;                  // consecutive closed lunations — "moons of practice"
+  setEssence: (title: string, polarity: EssencePolarity) => void;   // ends the previous essence, plants a new one
+  carryEssence: () => void;                    // explicit carry at planting (silence also carries)
+  planCycleRituals: (ritualIds: string[]) => void;                  // writes the Cycle Plan
+  addCycleSign: (text: string, signType?: SignType, cosmicStamp?: string, imageUrl?: string) => void; // "I'm not sure yet" signs
+  deleteCycleSign: (cycleId: string, signId: string) => void;
+  markHarvestDone: () => void;                 // Full Moon ceremony completed
+  closeCycle: (reflection?: string) => void;   // dark-moon recalibration; stamps seasonGate when the wheel turned
+  markAskCameToPass: (manifestationId: string) => void;             // status → spilled + cameToPassAt
+  markAskStirring: (manifestationId: string) => void;               // harvest answer: "It's stirring"
+  releaseAsk: (manifestationId: string, viaSeasonGate?: boolean) => void; // released with honour
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -150,6 +167,8 @@ const MONTHLY_INTENTION_KEY = 'grimoire_monthly_intention';
 const MONTHLY_INTENTIONS_KEY = 'grimoire_monthly_intentions';
 const VIEWING_MONTH_KEY = 'grimoire_viewing_month';
 const ONBOARDED_KEY = 'grimoire_onboarded';
+const ESSENCES_KEY = 'grimoire_essences';
+const CYCLES_KEY = 'grimoire_cycles';
 
 const CURRENT_DATA_VERSION = '4';
 
@@ -431,6 +450,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [deities, setDeities] = useState<Deity[]>(DEFAULT_DEITIES);
   const [deityColors, setDeityColors] = useState<Record<string, string>>(DEFAULT_DEITY_COLORS);
   const [manifestations, setManifestations] = useState<ManifestationRecord[]>([]);
+  const [essences, setEssences] = useState<Essence[]>([]);
+  const [cycles, setCycles] = useState<Cycle[]>([]);
   const [standaloneEntries, setStandaloneEntries] = useState<StandaloneJournalEntry[]>([]);
   const [libraryRituals, setLibraryRituals] = useState<LibraryRitual[]>([]);
   const [journalEntryTypes, setJournalEntryTypes] = useState<JournalEntryType[]>(DEFAULT_JOURNAL_TYPES);
@@ -486,10 +507,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
           try {
             const parsed = JSON.parse(ritualData);
             const migrated = migrateRitualsData(parsed);
-            // Also migrate journal entries within each ritual
+            // Also migrate journal entries within each ritual, and backfill the
+            // working/standing split for rituals created before the cycle engine
             const withMigratedJournals = migrated.map(r => ({
               ...r,
               journal: migrateJournalEntriesData(r.journal || []),
+              type: r.type ?? inferRitualType(r),
             }));
             setRituals(withMigratedJournals);
           } catch {}
@@ -525,6 +548,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
             setLibraryRituals(migrated);
           } catch {}
         }
+        const [essData, cycleData] = await Promise.all([
+          AsyncStorage.getItem(ESSENCES_KEY),
+          AsyncStorage.getItem(CYCLES_KEY),
+        ]);
+        if (essData) { try { setEssences(JSON.parse(essData)); } catch {} }
+        if (cycleData) { try { setCycles(JSON.parse(cycleData)); } catch {} }
         const journalTypesData = await AsyncStorage.getItem(JOURNAL_TYPES_KEY);
         if (journalTypesData) { try { setJournalEntryTypes(JSON.parse(journalTypesData)); } catch {} }
         const moodsData = await AsyncStorage.getItem(MOODS_KEY);
@@ -615,6 +644,155 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => { if (isLoaded) AsyncStorage.setItem(MONTHLY_INTENTION_KEY, JSON.stringify(currentMonthIntention)); }, [currentMonthIntention, isLoaded]);
   useEffect(() => { if (isLoaded) AsyncStorage.setItem(MONTHLY_INTENTIONS_KEY, JSON.stringify(monthlyIntentions)); }, [monthlyIntentions, isLoaded]);
   useEffect(() => { if (isLoaded) AsyncStorage.setItem(VIEWING_MONTH_KEY, viewingMonth); }, [viewingMonth, isLoaded]);
+  useEffect(() => { if (isLoaded) AsyncStorage.setItem(ESSENCES_KEY, JSON.stringify(essences)); }, [essences, isLoaded]);
+  useEffect(() => { if (isLoaded) AsyncStorage.setItem(CYCLES_KEY, JSON.stringify(cycles)); }, [cycles, isLoaded]);
+
+  // ── Lunar cycle engine: ensure a Cycle record exists for the current lunation.
+  // Silence carries by default — the previous cycle's essence flows into the new
+  // one untouched, and its carriedCycles count ticks up. Runs on load and
+  // whenever the lunation rolls over while the app is open.
+  useEffect(() => {
+    if (!isLoaded) return;
+    const ensureCurrentCycle = () => {
+      const w = getCycleWindow(new Date());
+      setCycles(prev => {
+        if (prev.some(c => c.id === w.id)) return prev;
+        const sorted = [...prev].sort((a, b) => b.newMoonAt.localeCompare(a.newMoonAt));
+        const previous = sorted[0];
+        const carriedEssenceId = previous?.essenceId;
+        if (carriedEssenceId) {
+          setEssences(es => es.map(e => e.id === carriedEssenceId ? { ...e, carriedCycles: e.carriedCycles + 1 } : e));
+        }
+        const fresh: Cycle = {
+          id: w.id,
+          newMoonAt: w.newMoonAt.toISOString(),
+          fullMoonAt: w.fullMoonAt.toISOString(),
+          nextNewMoonAt: w.nextNewMoonAt.toISOString(),
+          essenceId: carriedEssenceId,
+          plannedRitualIds: [],
+          signs: [],
+        };
+        return [fresh, ...prev];
+      });
+    };
+    ensureCurrentCycle();
+    const interval = setInterval(ensureCurrentCycle, 60 * 60 * 1000); // hourly is plenty for a 29.5-day clock
+    return () => clearInterval(interval);
+  }, [isLoaded]);
+
+  const currentCycle = React.useMemo(() => {
+    const id = toCycleId(getCycleWindow(new Date()).newMoonAt);
+    return cycles.find(c => c.id === id) || null;
+  }, [cycles]);
+
+  const activeEssence = React.useMemo(() => {
+    if (currentCycle?.essenceId) {
+      return essences.find(e => e.id === currentCycle.essenceId) || null;
+    }
+    return null;
+  }, [currentCycle, essences]);
+
+  // Consecutive closed lunations, walking back from the most recent closed one — "moons of practice"
+  const cyclesClosedStreak = React.useMemo(() => {
+    const closed = cycles.filter(c => c.closedAt).sort((a, b) => b.newMoonAt.localeCompare(a.newMoonAt));
+    let streak = 0;
+    let expectedNext: string | null = null;
+    for (const c of closed) {
+      if (expectedNext !== null && toCycleId(new Date(c.nextNewMoonAt)) !== expectedNext) break;
+      streak++;
+      expectedNext = c.id;
+    }
+    return streak;
+  }, [cycles]);
+
+  const setEssenceFn = useCallback((title: string, polarity: EssencePolarity) => {
+    const now = new Date().toISOString();
+    const newEssence: Essence = {
+      id: 'es_' + Date.now().toString(36),
+      title: title.trim(),
+      polarity,
+      createdAt: now,
+      carriedCycles: 0,
+    };
+    setEssences(prev => [newEssence, ...prev.map(e => e.endedAt ? e : { ...e, endedAt: now })]);
+    const cycleId = toCycleId(getCycleWindow(new Date()).newMoonAt);
+    setCycles(prev => prev.map(c => c.id === cycleId ? { ...c, essenceId: newEssence.id } : c));
+  }, []);
+
+  const carryEssence = useCallback(() => {
+    // Explicit carry at planting. The auto-carry effect has usually already done
+    // the work; this exists so the ceremony's "Carry" answer is honoured even if
+    // the cycle record predates an essence change.
+    const cycleId = toCycleId(getCycleWindow(new Date()).newMoonAt);
+    const active = essences.find(e => !e.endedAt);
+    if (!active) return;
+    setCycles(prev => prev.map(c => c.id === cycleId && c.essenceId !== active.id ? { ...c, essenceId: active.id } : c));
+  }, [essences]);
+
+  const planCycleRituals = useCallback((ritualIds: string[]) => {
+    const cycleId = toCycleId(getCycleWindow(new Date()).newMoonAt);
+    setCycles(prev => prev.map(c => c.id === cycleId ? { ...c, plannedRitualIds: ritualIds } : c));
+  }, []);
+
+  const addCycleSign = useCallback((text: string, signType?: SignType, cosmicStamp?: string, imageUrl?: string) => {
+    const cycleId = toCycleId(getCycleWindow(new Date()).newMoonAt);
+    const sign: CycleSign = {
+      id: 'cs_' + Date.now().toString(36),
+      noticedAt: new Date().toISOString(),
+      text: text.trim(),
+      signType,
+      cosmicStamp,
+      imageUrl,
+    };
+    setCycles(prev => prev.map(c => c.id === cycleId ? { ...c, signs: [sign, ...c.signs] } : c));
+  }, []);
+
+  const deleteCycleSign = useCallback((cycleId: string, signId: string) => {
+    setCycles(prev => prev.map(c => c.id === cycleId ? { ...c, signs: c.signs.filter(s => s.id !== signId) } : c));
+  }, []);
+
+  const markHarvestDone = useCallback(() => {
+    const cycleId = toCycleId(getCycleWindow(new Date()).newMoonAt);
+    setCycles(prev => prev.map(c => c.id === cycleId && !c.harvestDoneAt ? { ...c, harvestDoneAt: new Date().toISOString() } : c));
+  }, []);
+
+  const closeCycle = useCallback((reflection?: string) => {
+    const now = new Date();
+    const cycleId = toCycleId(getCycleWindow(now).newMoonAt);
+    setCycles(prev => prev.map(c => {
+      if (c.id !== cycleId || c.closedAt) return c;
+      // Season's turning attaches to the first recalibration on or after a
+      // solstice/equinox: look back from this close to the previous close.
+      const sorted = [...prev].filter(x => x.id !== c.id).sort((a, b) => b.newMoonAt.localeCompare(a.newMoonAt));
+      const previousClose = sorted.find(x => x.closedAt)?.closedAt;
+      const from = previousClose ? new Date(previousClose) : new Date(c.newMoonAt);
+      const gate = getSeasonGateInWindow(from, now);
+      return {
+        ...c,
+        reflection: reflection?.trim() || c.reflection,
+        closedAt: now.toISOString(),
+        seasonGate: gate?.name,
+      };
+    }));
+  }, []);
+
+  const markAskCameToPass = useCallback((manifestationId: string) => {
+    setManifestations(prev => prev.map(m => m.id === manifestationId
+      ? { ...m, status: 'spilled' as const, cameToPassAt: new Date().toISOString(), seasonDecision: undefined }
+      : m));
+  }, []);
+
+  const markAskStirring = useCallback((manifestationId: string) => {
+    setManifestations(prev => prev.map(m => m.id === manifestationId && m.status === 'brewing'
+      ? { ...m, status: 'stirring' as const }
+      : m));
+  }, []);
+
+  const releaseAsk = useCallback((manifestationId: string, viaSeasonGate?: boolean) => {
+    setManifestations(prev => prev.map(m => m.id === manifestationId
+      ? { ...m, releasedAt: new Date().toISOString(), seasonDecision: viaSeasonGate ? ('release' as const) : m.seasonDecision }
+      : m));
+  }, []);
 
   // Check for rituals that should now have manifestations created (rituals scheduled for current month)
   useEffect(() => {
@@ -624,8 +802,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const currentMonth = now.getMonth();
     const currentYear = now.getFullYear();
 
-    // Find rituals scheduled for current month that don't have manifestations yet
+    // Find rituals scheduled for current month that don't have manifestations yet.
+    // Standing rituals tend the practice and never carry an ask.
     const ritualsNeedingManifest = rituals.filter(ritual => {
+      if (ritual.type === 'standing') return false;
       if (!ritual.tangibleOutcome || ritual.tangibleOutcome.trim().length === 0) return false;
       if (!ritual.scheduledDate) return false;
 
@@ -667,21 +847,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
           }
           return true;
         })
-        .map(ritual => ({
-          id: ritual.seriesId ? 'mf_series_' + ritual.seriesId : ritual.groupId ? 'mf_group_' + ritual.groupId : 'mf_' + ritual.id,
-          ritualId: ritual.id,
-          ritualName: ritual.name,
-          intention: ritual.tangibleOutcome!.trim(),
-          categories: ritual.categories && ritual.categories.length > 0 ? ritual.categories : (ritual.category ? [ritual.category] : []),
-          deities: ritual.deities || [],
-          status: 'brewing' as const,
-          results: [],
-          createdAt: new Date().toISOString(),
-        }));
+        .map(ritual => {
+          const w = getCycleWindow(new Date());
+          const cycleId = toCycleId(w.newMoonAt);
+          const currentEssenceId = cycles.find(c => c.id === cycleId)?.essenceId;
+          return {
+            id: ritual.seriesId ? 'mf_series_' + ritual.seriesId : ritual.groupId ? 'mf_group_' + ritual.groupId : 'mf_' + ritual.id,
+            ritualId: ritual.id,
+            ritualName: ritual.name,
+            intention: ritual.tangibleOutcome!.trim(),
+            categories: ritual.categories && ritual.categories.length > 0 ? ritual.categories : (ritual.category ? [ritual.category] : []),
+            deities: ritual.deities || [],
+            status: 'brewing' as const,
+            results: [],
+            createdAt: new Date().toISOString(),
+            essenceId: currentEssenceId,
+            askedInCycleId: cycleId,
+          };
+        });
 
       setManifestations(prev => [...newManifests, ...prev]);
     }
-  }, [isLoaded, rituals, manifestations]);
+  }, [isLoaded, rituals, manifestations, cycles]);
 
   // Clean up orphaned manifestations (ones whose ritualId no longer exists, or old duplicates from groups/series)
   useEffect(() => {
@@ -709,7 +896,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   }, [isLoaded]);
 
-  const addRitual = (ritual: Omit<Ritual, 'id' | 'createdAt' | 'timesPerformed' | 'journal'> & { status?: Ritual['status'] }) => {
+  const addRitual = (ritualInput: Omit<Ritual, 'id' | 'createdAt' | 'timesPerformed' | 'journal'> & { status?: Ritual['status'] }) => {
+    // Rituals created before the add flow exposes a type picker get the backfill inference
+    const ritual = { ...ritualInput, type: ritualInput.type ?? inferRitualType(ritualInput) };
     console.log('[addRitual] Starting with ritual:', ritual);
     const id = Date.now().toString();
     const seriesId = 'series_' + id;
@@ -837,6 +1026,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
               ritualId: id, // Store the current (first) ritual ID for reference
               ritualName: ritual.name,
               intention: manifSource,
+              deities: ritual.deities || [],
               categories,
               status: 'brewing',
               results: [],
@@ -1287,7 +1477,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const categoryIds = libRitual.categories && libRitual.categories.length > 0 ? libRitual.categories : (libRitual.category ? [libRitual.category] : []);
     addRitual({
       name: libRitual.name,
+      type: libRitual.type,
       categories: categoryIds,
+      deities: libRitual.deities || [],
       description: libRitual.description,
       intention: libRitual.intention,
       tangibleOutcome: overrides?.tangibleOutcome ?? libRitual.tangibleOutcome,
@@ -1362,7 +1554,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setViewingMonth(getCurrentMonthStr());
     setCurrentMonthIntention({ intention: '', release: '', ritualIntention: '', intentionSet: false, month: '' });
     setIsOnboarded(false);
-    await AsyncStorage.multiRemove([STORAGE_KEY, MANIFESTATIONS_KEY, STANDALONE_KEY, NOTIF_IDS_KEY, LIBRARY_KEY, JOURNAL_TYPES_KEY, MOODS_KEY, CORE_CATEGORIES_KEY, SNAPSHOTS_KEY, MONTHLY_INTENTION_KEY, MONTHLY_INTENTIONS_KEY, VIEWING_MONTH_KEY, ONBOARDED_KEY, 'grimoire_spell_research']);
+    setEssences([]);
+    setCycles([]);
+    await AsyncStorage.multiRemove([STORAGE_KEY, MANIFESTATIONS_KEY, STANDALONE_KEY, NOTIF_IDS_KEY, LIBRARY_KEY, JOURNAL_TYPES_KEY, MOODS_KEY, CORE_CATEGORIES_KEY, SNAPSHOTS_KEY, MONTHLY_INTENTION_KEY, MONTHLY_INTENTIONS_KEY, VIEWING_MONTH_KEY, ONBOARDED_KEY, ESSENCES_KEY, CYCLES_KEY, 'grimoire_spell_research']);
     await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
   };
 
@@ -1382,6 +1576,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       saveReflection,
       isOnboarded, markOnboarded,
       clearAllData,
+      essences, activeEssence, cycles, currentCycle, cyclesClosedStreak,
+      setEssence: setEssenceFn, carryEssence, planCycleRituals,
+      addCycleSign, deleteCycleSign, markHarvestDone, closeCycle,
+      markAskCameToPass, markAskStirring, releaseAsk,
     }}>
       {children}
     </AppContext.Provider>

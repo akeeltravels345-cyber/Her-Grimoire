@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    html,body{margin:0;background:#0c0a18}
+    a{color:#C9A0DC;text-decoration:none}
+    a:hover{color:#DFC4EB}
+    @keyframes twinkle{0%,100%{opacity:.2}50%{opacity:1}}
+    @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  </style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;margin:0 auto;overflow:hidden;border-radius:44px;background:linear-gradient(160deg,#4A2875 0%,#3A1F65 22%,#2D1855 48%,#231245 72%,#1C0E3A 100%);font-family:'Manrope',sans-serif">
+
+  <!-- starfield -->
+  <div style="position:absolute;inset:0;pointer-events:none;z-index:0">
+    <div style="position:absolute;top:120px;left:44px;width:2px;height:2px;border-radius:50%;background:#fff;animation:twinkle 3.5s ease-in-out infinite"></div>
+    <div style="position:absolute;top:210px;left:286px;width:2px;height:2px;border-radius:50%;background:#DFC4EB;animation:twinkle 4.2s ease-in-out .6s infinite"></div>
+    <div style="position:absolute;top:96px;left:200px;width:2px;height:2px;border-radius:50%;background:#fff;animation:twinkle 5s ease-in-out 1.2s infinite"></div>
+    <div style="position:absolute;top:300px;left:70px;width:2px;height:2px;border-radius:50%;background:#DFC4EB;animation:twinkle 4.6s ease-in-out .3s infinite"></div>
+  </div>
+
+  <!-- scrollable body -->
+  <div style="position:absolute;inset:0;overflow-y:auto;z-index:1;padding-bottom:120px">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 30px 6px;font:600 14px 'Manrope';color:#f4f0fa"><span>9:41</span><span style="font-size:12px;letter-spacing:2px">✦ ✦ ✦</span></div>
+
+    <!-- header -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:14px 24px 0">
+      <div>
+        <div style="font:600 11px 'Manrope';letter-spacing:.24em;text-transform:uppercase;color:#8878A8">Wednesday · July 9</div>
+        <div style="font:400 30px/1.05 'Georgia',serif;color:#F5D5E0;margin-top:6px;text-shadow:0 0 22px rgba(245,213,224,.28)">Good <span style="font-style:italic;color:#DFC4EB">evening</span></div>
+      </div>
+      <div style="display:flex;gap:9px">
+        <div style="width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#C4B0D8;cursor:pointer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg></div>
+        <div style="width:40px;height:40px;border-radius:20px;background:linear-gradient(135deg,#DFC4EB,#9B6DB5);display:flex;align-items:center;justify-content:center;color:#1C0E3A;font-size:22px;font-weight:700;cursor:pointer">+</div>
+      </div>
+    </div>
+
+    <!-- intention hero + celestial strip -->
+    <div style="margin:22px 22px 0;border-radius:24px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-top-color:rgba(255,255,255,.2);overflow:hidden">
+      <div style="padding:22px 22px 0">
+        <div style="display:flex;align-items:center;gap:18px">
+          <div style="width:76px;height:76px;flex:none;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fff,#efe0f5 48%,#c9a0dc 100%);box-shadow:0 0 36px rgba(201,160,220,.5);animation:floaty 7s ease-in-out infinite;display:flex;align-items:center;justify-content:center;color:#3a1f65"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.5 3.5 5 5 5 9a5 5 0 0 1-10 0c0-4 2.5-5.5 5-9Z"></path></svg></div>
+          <div style="flex:1">
+            <div style="font:600 10px 'Manrope';letter-spacing:.18em;text-transform:uppercase;color:#8878A8">What you're calling in</div>
+            <div style="font:400 24px/1.16 'Georgia',serif;color:#F5D5E0;margin-top:4px">A home that feels <span style="font-style:italic;color:#DFC4EB">like mine</span></div>
+          </div>
+        </div>
+        <div style="display:flex;margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1)">
+          <div style="flex:1;text-align:center"><div style="font:400 22px 'Georgia',serif;color:#E8C88A">{{ heroCount }}</div><div style="font:600 9px 'Manrope';letter-spacing:.1em;text-transform:uppercase;color:#8878A8;margin-top:3px">Rituals</div></div>
+          <div style="width:1px;background:rgba(255,255,255,.1)"></div>
+          <div style="flex:1;text-align:center"><div style="font:400 22px 'Georgia',serif;color:#DFC4EB">6</div><div style="font:600 9px 'Manrope';letter-spacing:.12em;text-transform:uppercase;color:#8878A8;margin-top:3px">Weeks</div></div>
+          <div style="width:1px;background:rgba(255,255,255,.1)"></div>
+          <div style="flex:1;text-align:center"><div style="font:400 22px 'Georgia',serif;color:#7ED4A8">62<span style="font-size:13px">%</span></div><div style="font:600 9px 'Manrope';letter-spacing:.12em;text-transform:uppercase;color:#8878A8;margin-top:3px">There</div></div>
+        </div>
+      </div>
+      <div onClick="{{ openSheet }}" style="margin-top:16px;padding:12px 14px;background:rgba(201,160,220,.12);border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;cursor:pointer">
+        <sc-for list="{{ cells }}" as="cell" hint-placeholder-count="3">
+          <div style="{{ cell.cellStyle }}">
+            <span style="{{ cell.glyphStyle }}">{{ cell.glyph }}</span>
+            <span style="{{ cell.labelStyle }}">{{ cell.label }}</span>
+          </div>
+        </sc-for>
+        <span style="font:600 13px 'Manrope';color:#C9A0DC;padding-left:10px">→</span>
+      </div>
+    </div>
+
+    <!-- today / past-due -->
+    <div style="margin:24px 22px 0">
+      <div style="display:flex;gap:6px;padding:4px;border-radius:14px;background:rgba(255,255,255,.06);margin-bottom:8px">
+        <div onClick="{{ setToday }}" style="{{ todayPillStyle }}">Today · 2</div>
+        <div onClick="{{ setPastdue }}" style="{{ pastduePillStyle }}">Past due · 1</div>
+      </div>
+      <sc-if value="{{ isToday }}" hint-placeholder-val="{{ true }}">
+        <sc-for list="{{ todayItems }}" as="item" hint-placeholder-count="2">
+          <div style="display:flex;align-items:center;gap:14px;padding:15px 4px;border-bottom:1px solid rgba(255,255,255,.07)">
+            <span style="{{ item.numStyle }}">{{ item.num }}</span>
+            <div style="flex:1"><div style="font:600 15px 'Manrope';color:#F5D5E0">{{ item.title }}</div><div style="font:400 11px 'Georgia',serif;font-style:italic;color:#8878A8;margin-top:1px">{{ item.sub }}</div></div>
+            <div onClick="{{ item.onToggle }}" style="{{ item.circleStyle }}">{{ item.check }}</div>
+          </div>
+        </sc-for>
+      </sc-if>
+      <sc-if value="{{ isPastdue }}" hint-placeholder-val="{{ false }}">
+        <sc-for list="{{ pastdueItems }}" as="item" hint-placeholder-count="1">
+          <div style="display:flex;align-items:center;gap:14px;padding:15px 4px;border-bottom:1px solid rgba(255,255,255,.07)">
+            <span style="{{ item.numStyle }}">{{ item.num }}</span>
+            <div style="flex:1"><div style="font:600 15px 'Manrope';color:#F5D5E0">{{ item.title }}</div><div style="font:400 11px 'Georgia',serif;font-style:italic;color:#8878A8;margin-top:1px">{{ item.sub }}</div></div>
+            <div onClick="{{ item.onToggle }}" style="{{ item.circleStyle }}">{{ item.check }}</div>
+          </div>
+        </sc-for>
+      </sc-if>
+    </div>
+
+    <!-- this month -->
+    <div style="margin:24px 22px 0;padding:20px;border-radius:24px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)">
+      <div style="display:flex;align-items:center;gap:18px">
+        <div style="width:64px;height:64px;flex:none"><svg width="64" height="64" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" stroke="rgba(255,255,255,.14)" stroke-width="1.5"></circle><polygon points="32,8 46.1,51.4 9.2,24.6 54.8,24.6 17.9,51.4" stroke="rgba(255,255,255,.12)" stroke-width="2.5" fill="none" stroke-linejoin="round"></polygon><polygon points="32,8 46.1,51.4 9.2,24.6 54.8,24.6 17.9,51.4" stroke="#DFC4EB" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="43" style="filter:drop-shadow(0 0 4px rgba(223,196,235,.85))"></polygon></svg></div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span style="font:400 20px 'Georgia',serif;color:#F5D5E0">This month</span><span style="font:700 9px 'Manrope';letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:20px;background:rgba(232,200,122,.12);border:1px solid rgba(232,200,122,.22);color:#E8C87A">✦ 12 rituals</span></div>
+          <div style="font:400 13px/1.4 'Georgia',serif;font-style:italic;color:#C4B0D8;margin-top:5px">The work is past half-cast.</div>
+        </div>
+      </div>
+      <div style="display:flex;margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1)"><div style="flex:1;text-align:center"><div style="font:400 26px 'Georgia',serif;color:#7ED4A8">12</div><div style="font:600 9px 'Manrope';letter-spacing:.12em;text-transform:uppercase;color:#8878A8;margin-top:3px">Cast</div></div><div style="width:1px;background:rgba(255,255,255,.1)"></div><div style="flex:1;text-align:center"><div style="font:400 26px 'Georgia',serif;color:#E88898">3</div><div style="font:600 9px 'Manrope';letter-spacing:.12em;text-transform:uppercase;color:#8878A8;margin-top:3px">Missed</div></div><div style="width:1px;background:rgba(255,255,255,.1)"></div><div style="flex:1;text-align:center"><div style="font:400 26px 'Georgia',serif;color:#DFC4EB">3</div><div style="font:600 9px 'Manrope';letter-spacing:.12em;text-transform:uppercase;color:#8878A8;margin-top:3px">Workings</div></div></div>
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);border-left:2px solid #C9A0DC;padding-left:14px"><div style="font:400 14px/1.4 'Georgia',serif;font-style:italic;color:#F5D5E0">Root deeper into self-worth this month.</div></div>
+      <div style="text-align:center;margin-top:16px;cursor:pointer"><span style="font:700 10px 'Manrope';letter-spacing:.22em;text-transform:uppercase;color:#C9A0DC">View breakdown →</span></div>
+    </div>
+
+    <!-- recent -->
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin:24px 22px 0"><span style="font:400 19px 'Georgia',serif;color:#F5D5E0">Recent</span><span style="font:600 13px 'Manrope';color:#C9A0DC;cursor:pointer">See all →</span></div>
+    <div style="margin:12px 22px 0;display:flex;gap:12px;padding:15px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)">
+      <span style="width:8px;height:8px;border-radius:50%;background:#C9A0DC;margin-top:6px"></span>
+      <div style="flex:1"><div style="font:600 14px 'Manrope';color:#F5D5E0">Named the room out loud</div><div style="font:400 12px/1.4 'Georgia',serif;font-style:italic;color:#C4B0D8;margin-top:3px">It felt real for the first time…</div><div style="font:600 10px 'Manrope';letter-spacing:.1em;text-transform:uppercase;color:#8878A8;margin-top:8px">Jul 7 · A home that feels like mine</div></div>
+    </div>
+  </div>
+
+  <!-- config sheet scrim -->
+  <div onClick="{{ closeSheet }}" style="{{ scrimStyle }}"></div>
+
+  <!-- config sheet -->
+  <div style="{{ sheetStyle }}">
+    <div style="width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.16);margin:0 auto 16px"></div>
+    <div style="font:400 21px 'Georgia',serif;color:#F5D5E0">Celestial strip</div>
+    <div style="font:400 12px/1.4 'Georgia',serif;font-style:italic;color:#8878A8;margin-top:3px">Choose what the sky shows in your hero.</div>
+    <div style="margin-top:16px;padding:12px 10px;border-radius:16px;background:rgba(201,160,220,.12);border:1px solid rgba(201,160,220,.22);display:flex;align-items:center;min-height:48px">
+      <sc-for list="{{ cells }}" as="cell" hint-placeholder-count="3">
+        <div style="{{ cell.cellStyle }}">
+          <span style="{{ cell.glyphStyle }}">{{ cell.glyph }}</span>
+          <span style="{{ cell.labelStyle }}">{{ cell.label }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="font:600 9px 'Manrope';letter-spacing:.16em;text-transform:uppercase;color:#7d7397;margin:20px 2px 0">{{ showingLabel }}</div>
+    <div style="margin-top:10px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);overflow:hidden">
+      <sc-for list="{{ toggles }}" as="row" hint-placeholder-count="4">
+        <div style="{{ row.rowStyle }}">
+          <span style="color:#4f4668;display:flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01"></path></svg></span>
+          <span style="{{ row.glyphStyle }}">{{ row.glyph }}</span>
+          <span style="{{ row.nameStyle }}">{{ row.name }}</span>
+          <span style="font:400 11px 'Georgia',serif;font-style:italic;color:#8878A8;margin-right:4px">{{ row.value }}</span>
+          <span onClick="{{ row.onToggle }}" style="{{ row.trackStyle }}"><span style="{{ row.knobStyle }}"></span></span>
+        </div>
+      </sc-for>
+    </div>
+    <div onClick="{{ closeSheet }}" style="margin-top:16px;padding:14px;border-radius:14px;background:rgba(201,160,220,.2);border:1px solid rgba(201,160,220,.3);text-align:center;font:700 12px 'Manrope';letter-spacing:.04em;color:#F5D5E0;cursor:pointer">Done</div>
+  </div>
+
+  <!-- bottom nav -->
+  <div style="position:absolute;left:0;right:0;bottom:0;padding:0 14px 18px;z-index:5">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;padding:11px 18px;border-radius:26px;background:rgba(24,16,44,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(232,200,138,.16);box-shadow:0 18px 44px rgba(0,0,0,.55)">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;color:#E8C88A;width:44px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.3A8 8 0 1 1 10.2 4a6.3 6.3 0 0 0 10.3 10.3Z"></path></svg>
+        <span style="font:700 9px 'Manrope'">Altar</span>
+        <div style="width:4px;height:4px;border-radius:50%;background:#E8C88A;box-shadow:0 0 8px #E8C88A"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;color:#6f6688;width:44px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5a7.5 6.5 0 0 0 15 0Z"></path><path d="M3 10.5h18"></path><path d="M9.2 4.6c-.3 1.3.2 2.3.9 2.9M14.8 4.6c.3 1.3-.2 2.3-.9 2.9"></path></svg>
+        <span style="font:700 9px 'Manrope'">Cauldron</span>
+      </div>
+      <div style="transform:translateY(-16px);width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 40% 34%,#F5E6C4,#E8C88A 68%,#c99b48);box-shadow:0 0 24px rgba(232,200,138,.6),0 10px 22px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;color:#2a1c08;cursor:pointer">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.7 5 2 6.3 7 7-5 .7-6.3 2-7 7-.7-5-2-6.3-7-7 5-.7 6.3-2 7-7Z"></path></svg>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;color:#6f6688;width:44px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16.5 11.5 8 18.5 14"></path><circle cx="5" cy="16.5" r="1.4" fill="currentColor" stroke="none"></circle><circle cx="11.5" cy="8" r="1.7" fill="currentColor" stroke="none"></circle><circle cx="18.5" cy="14" r="1.4" fill="currentColor" stroke="none"></circle></svg>
+        <span style="font:700 9px 'Manrope'">Sky</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;color:#6f6688;width:44px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 20c.6-4 3.8-6 7.5-6s6.9 2 7.5 6"></path></svg>
+        <span style="font:700 9px 'Manrope'">Self</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844}}">
+class Component extends DCLogic {
+  state = {
+    tab: 'today',
+    sheetOpen: false,
+    cfg: { dayRuler: true, planetaryHour: true, moonPhase: true, ascendant: false },
+    done: {}
+  };
+
+  meta = {
+    dayRuler:      { glyph: '♃', color: '#7FB0FF', label: "Jupiter's day", name: 'Day ruler',      value: 'Jupiter' },
+    planetaryHour: { glyph: '♀', color: '#EC4899', label: 'Venus hr · 21:14', name: 'Planetary hour', value: 'Venus · 21:14' },
+    moonPhase:     { glyph: '☾', color: '#DFC4EB', label: 'Full moon',     name: 'Moon phase',     value: 'Full' },
+    ascendant:     { glyph: '↑', color: '#a9c98a', label: 'Rising Scorpio', name: 'Ascendant',      value: 'Scorpio' }
+  };
+  order = ['dayRuler', 'planetaryHour', 'moonPhase', 'ascendant'];
+
+  todayBase = [
+    { id: 't1', num: '01', title: 'Light a candle, name the room', sub: 'for a home that feels like mine' },
+    { id: 't2', num: '02', title: 'Protection Ward', sub: 'shield the home' }
+  ];
+  pastdueBase = [
+    { id: 'p1', num: '01', title: 'Rose Honey Jar', sub: 'sweeten a connection' }
+  ];
+
+  openSheet = () => this.setState({ sheetOpen: true });
+  closeSheet = () => this.setState({ sheetOpen: false });
+  setToday = () => this.setState({ tab: 'today' });
+  setPastdue = () => this.setState({ tab: 'pastdue' });
+  toggleCfg = (k) => this.setState(s => ({ cfg: { ...s.cfg, [k]: !s.cfg[k] } }));
+  toggleDone = (id) => this.setState(s => ({ done: { ...s.done, [id]: !s.done[id] } }));
+
+  buildCells() {
+    const enabled = this.order.filter(k => this.state.cfg[k]);
+    const small = enabled.length > 3;
+    return enabled.map((k, i) => {
+      const m = this.meta[k];
+      return {
+        glyph: m.glyph,
+        label: small ? m.value : m.label,
+        cellStyle: 'flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:1px 2px;' + (i > 0 ? 'border-left:1px solid rgba(255,255,255,.12);' : ''),
+        glyphStyle: "font:400 " + (small ? '15px' : '17px') + " 'Georgia',serif;color:" + m.color,
+        labelStyle: 'font:600 ' + (small ? '7px' : '8px') + " 'Manrope';letter-spacing:.05em;text-transform:uppercase;color:#c8b3e0;white-space:nowrap"
+      };
+    });
+  }
+
+  buildToggles() {
+    return this.order.map((k, i) => {
+      const m = this.meta[k];
+      const on = this.state.cfg[k];
+      const last = i === this.order.length - 1;
+      return {
+        glyph: m.glyph,
+        name: m.name,
+        value: m.value,
+        rowStyle: 'display:flex;align-items:center;gap:12px;padding:13px 14px;' + (last ? '' : 'border-bottom:1px solid rgba(255,255,255,.06);'),
+        glyphStyle: "font:400 15px 'Georgia',serif;width:20px;color:" + (on ? m.color : '#6f6688'),
+        nameStyle: "flex:1;font:500 14px 'Manrope';color:" + (on ? '#F5D5E0' : '#a99fc0'),
+        trackStyle: 'display:flex;align-items:center;width:38px;height:22px;border-radius:12px;padding:2px;cursor:pointer;' + (on ? 'background:rgba(232,200,138,.9);justify-content:flex-end' : 'background:rgba(255,255,255,.1);justify-content:flex-start'),
+        knobStyle: 'width:18px;height:18px;border-radius:50%;background:' + (on ? '#2a1c08' : '#5f5678'),
+        onToggle: () => this.toggleCfg(k)
+      };
+    });
+  }
+
+  mapItems(list) {
+    return list.map(it => {
+      const done = !!this.state.done[it.id];
+      return {
+        num: it.num,
+        title: it.title,
+        sub: it.sub,
+        numStyle: "font:400 22px 'Georgia',serif;width:22px;color:" + (done ? '#7ED4A8' : '#C9A0DC'),
+        check: done ? '✓' : '',
+        circleStyle: 'width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;flex:none;' + (done ? 'background:#E8C88A;color:#2a1c08;border:1.5px solid #E8C88A' : 'border:1.5px solid rgba(201,160,220,.45);color:transparent'),
+        onToggle: () => this.toggleDone(it.id)
+      };
+    });
+  }
+
+  renderVals() {
+    const doneCount = Object.values(this.state.done).filter(Boolean).length;
+    const enabledCount = this.order.filter(k => this.state.cfg[k]).length;
+    const active = 'flex:1;text-align:center;padding:9px;border-radius:11px;font:700 12px "Manrope";cursor:pointer;';
+    return {
+      heroCount: 18 + doneCount,
+      cells: this.buildCells(),
+      toggles: this.buildToggles(),
+      showingLabel: 'Showing · ' + enabledCount + ' of 4',
+      isToday: this.state.tab === 'today',
+      isPastdue: this.state.tab === 'pastdue',
+      todayItems: this.mapItems(this.todayBase),
+      pastdueItems: this.mapItems(this.pastdueBase),
+      todayPillStyle: active + (this.state.tab === 'today' ? 'background:rgba(201,160,220,.28);color:#F5D5E0' : 'color:#a99fc0'),
+      pastduePillStyle: active + (this.state.tab === 'pastdue' ? 'background:rgba(232,136,152,.24);color:#F5D5E0' : 'color:#E88898'),
+      openSheet: this.openSheet,
+      closeSheet: this.closeSheet,
+      setToday: this.setToday,
+      setPastdue: this.setPastdue,
+      scrimStyle: 'position:absolute;inset:0;z-index:9;background:rgba(10,6,20,.55);transition:opacity .3s ease;' + (this.state.sheetOpen ? 'opacity:1;pointer-events:auto' : 'opacity:0;pointer-events:none'),
+      sheetStyle: 'position:absolute;left:0;right:0;bottom:0;z-index:10;background:rgba(20,12,38,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:28px 28px 0 0;border-top:1px solid rgba(201,160,220,.25);box-shadow:0 -20px 48px rgba(0,0,0,.55);padding:16px 22px 26px;transition:transform .32s cubic-bezier(.22,1,.36,1);transform:translateY(' + (this.state.sheetOpen ? '0' : '102%') + ')'
+    };
+  }
+}
+</script>
+</body>
+</html>
