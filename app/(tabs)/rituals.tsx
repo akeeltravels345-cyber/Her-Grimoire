@@ -10,6 +10,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { theme, getCurrentMoonPhase } from '../../constants/theme';
 import { getTodayPlanet } from '../../constants/planetaryData';
 import { getCurrentPlanetaryHour } from '../../services/planetaryHours';
+import { getAstroDaysForMonth } from '../../services/lunarCycles';
 import { useApp } from '../../contexts/AppContext';
 import { useAlert } from '@/template';
 import { getComputedStatus, getDaysUntil, getUniqueRitualCounts, Ritual } from '../../services/mockData';
@@ -299,6 +300,7 @@ export default function RitualsScreen() {
 
   const calMonth = useMemo(() => { const d = new Date(today.getFullYear(), today.getMonth() + monthOffset, 1); return { year: d.getFullYear(), month: d.getMonth() }; }, [today, monthOffset]);
   const calGrid = useMemo(() => getCalendarGrid(calMonth.year, calMonth.month), [calMonth]);
+  const astroDays = useMemo(() => getAstroDaysForMonth(calMonth.year, calMonth.month), [calMonth]);
   const calLabel = useMemo(() => formatMonthYear(new Date(calMonth.year, calMonth.month, 1)), [calMonth]);
   const monthStats = useMemo(() => { let total = 0; let completed = 0; let overdue = 0; let approaching = 0; const dim = new Date(calMonth.year, calMonth.month + 1, 0).getDate(); for (let d = 1; d <= dim; d++) { const date = new Date(calMonth.year, calMonth.month, d); const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`; (dayRitualMap.get(key) || []).forEach(r => { total++; if (r.computedStatus === 'completed') completed++; if (r.computedStatus === 'overdue') overdue++; if (r.computedStatus === 'approaching') approaching++; }); } return { total, completed, overdue, approaching, pct: total > 0 ? Math.round((completed / total) * 100) : 0 }; }, [calMonth, dayRitualMap]);
   const selectedDayRituals = useMemo(() => { if (!selectedCalDay) return []; const key = `${selectedCalDay.getFullYear()}-${selectedCalDay.getMonth()}-${selectedCalDay.getDate()}`; return dayRitualMap.get(key) || []; }, [selectedCalDay, dayRitualMap]);
@@ -760,6 +762,7 @@ export default function RitualsScreen() {
             return (
               <Pressable key={di} style={[styles.calCell, { width: cellSize }, isToday4 ? styles.calCellToday : null, isSelected3 ? styles.calCellSelected : null]} onPress={() => { setSelectedCalDay(prev => prev && isSameDay(prev, day) ? null : day); Haptics.selectionAsync(); }}>
                 <Text style={[styles.calCellNum, isToday4 ? styles.calCellNumToday : null, isSelected3 ? styles.calCellNumSelected : null]}>{day.getDate()}</Text>
+                {astroDays.has(key2) ? <Text style={styles.calAstroGlyph}>{astroDays.get(key2)!.glyph}</Text> : null}
                 {cellRituals.length > 0 ? <View style={styles.calDotRow}>{cellRituals.some(r => r.computedStatus === 'overdue') ? <View style={[styles.calDot, { backgroundColor: theme.error }]} /> : null}{cellRituals.some(r => r.computedStatus === 'approaching') ? <View style={[styles.calDot, { backgroundColor: theme.warning }]} /> : null}{cellRituals.some(r => r.computedStatus === 'scheduled') ? <View style={[styles.calDot, { backgroundColor: theme.accent }]} /> : null}{cellRituals.some(r => r.computedStatus === 'completed') ? <View style={[styles.calDot, { backgroundColor: theme.success }]} /> : null}</View> : <View style={styles.calDotRow} />}
               </Pressable>
             );
@@ -769,12 +772,13 @@ export default function RitualsScreen() {
         {selectedCalDay ? (
           <View style={styles.calSelectedSection}>
             <View style={styles.calSelectedHeader}><Text style={styles.calSelectedTitle}>{formatDateShortFull(selectedCalDay)}</Text><Text style={styles.calSelectedCount}>{selectedDayRituals.length} ritual{selectedDayRituals.length !== 1 ? 's' : ''}</Text></View>
+            {(() => { const ad = astroDays.get(`${selectedCalDay.getFullYear()}-${selectedCalDay.getMonth()}-${selectedCalDay.getDate()}`); return ad ? <View style={styles.calAstroNote}><Text style={styles.calAstroNoteText}>{ad.glyph} {ad.name} · {ad.energy}</Text></View> : null; })()}
             {selectedDayRituals.length > 0 ? selectedDayRituals.map(r => renderCompactRitual(r)) : <View style={styles.calEmptyDay}><Text style={styles.calEmptyText}>Nothing scheduled</Text></View>}
           </View>
         ) : <View style={styles.calHint}><MaterialIcons name="touch-app" size={14} color={theme.textMuted} /><Text style={styles.calHintText}>Tap a day to view</Text></View>}
       </ScrollView>
     );
-  }, [calLabel, calGrid, monthOffset, calMonth, dayRitualMap, selectedCalDay, selectedDayRituals, monthStats, insets.bottom, today]);
+  }, [calLabel, calGrid, astroDays, monthOffset, calMonth, dayRitualMap, selectedCalDay, selectedDayRituals, monthStats, insets.bottom, today]);
 
   const renderCategorySheet = () => (
     <Modal visible={showCategorySheet} transparent animationType="slide" onRequestClose={() => setShowCategorySheet(false)}>
@@ -1341,6 +1345,9 @@ const styles = StyleSheet.create({
   calSelectedTitle: { fontSize: 14, fontWeight: '700', color: theme.textPrimary },
   calSelectedCount: { fontSize: 11, fontWeight: '600', color: theme.textSecondary },
   calEmptyDay: { alignItems: 'center', paddingVertical: 20 },
+  calAstroGlyph: { fontSize: 8, marginTop: 1 },
+  calAstroNote: { backgroundColor: 'rgba(232,200,138,0.08)', borderWidth: 1, borderColor: 'rgba(232,200,138,0.22)', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7, marginBottom: 8 },
+  calAstroNoteText: { fontSize: 12, color: '#E8C88A' },
   calEmptyText: { fontSize: 12, color: theme.textMuted },
   calHint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingVertical: 12 },
   calHintText: { fontSize: 11, color: theme.textMuted, fontStyle: 'italic' },

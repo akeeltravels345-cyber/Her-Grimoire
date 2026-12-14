@@ -27,7 +27,7 @@ export default function LibraryRitualDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { libraryRituals, rituals, categories, categoryColors, deities, deityColors, deleteLibraryRitual, updateLibraryRitual } = useApp();
+  const { libraryRituals, rituals, manifestations, categories, categoryColors, deities, deityColors, deleteLibraryRitual, updateLibraryRitual } = useApp();
   const { showAlert } = useAlert();
 
   const libRitual = libraryRituals.find(r => r.id === id);
@@ -62,6 +62,17 @@ export default function LibraryRitualDetailScreen() {
   const completedCount = useMemo(() => {
     return practiceRituals.filter(r => r.status === 'completed').length;
   }, [practiceRituals]);
+
+  // Effectiveness, from history: every manifestation this spell has been cast
+  // for, how many stirred or came through, and the signs noticed on the way.
+  const effectiveness = useMemo(() => {
+    const ids = new Set(practiceRituals.map(r => r.id));
+    const records = manifestations.filter(m => ids.has(m.ritualId));
+    const spilled = records.filter(m => m.status === 'spilled').length;
+    const stirring = records.filter(m => m.status === 'stirring').length;
+    const signs = records.reduce((n, m) => n + m.results.filter(x => x.type === 'sign').length, 0);
+    return { tracked: records.length, spilled, stirring, signs };
+  }, [practiceRituals, manifestations]);
 
   const startEditing = () => {
     if (!libRitual) return;
@@ -528,6 +539,33 @@ export default function LibraryRitualDetailScreen() {
                 <Text style={styles.statLabel}>Logged</Text>
               </View>
             </View>
+
+            {effectiveness.tracked > 0 ? (
+              <View style={styles.effectivenessCard}>
+                <Text style={styles.effectivenessTitle}>EFFECTIVENESS · FROM YOUR HISTORY</Text>
+                <View style={styles.statsRow}>
+                  <View style={styles.statItem}>
+                    <Text style={[styles.statValue, { color: '#E8C88A' }]}>{effectiveness.spilled}</Text>
+                    <Text style={styles.statLabel}>Manifested</Text>
+                  </View>
+                  <View style={styles.statDivider} />
+                  <View style={styles.statItem}>
+                    <Text style={[styles.statValue, { color: '#4EA8DE' }]}>{effectiveness.stirring}</Text>
+                    <Text style={styles.statLabel}>Stirring</Text>
+                  </View>
+                  <View style={styles.statDivider} />
+                  <View style={styles.statItem}>
+                    <Text style={[styles.statValue, { color: theme.textSecondary }]}>{effectiveness.signs}</Text>
+                    <Text style={styles.statLabel}>Signs</Text>
+                  </View>
+                </View>
+                <Text style={styles.effectivenessSummary}>
+                  {effectiveness.spilled > 0
+                    ? `This working has come through ${effectiveness.spilled} of ${effectiveness.tracked} time${effectiveness.tracked === 1 ? '' : 's'} you cast it for something.`
+                    : `Tracked toward ${effectiveness.tracked} manifestation${effectiveness.tracked === 1 ? '' : 's'}. Nothing has come through yet; keep tending.`}
+                </Text>
+              </View>
+            ) : null}
           </View>
         )}
 
@@ -702,6 +740,9 @@ const styles = StyleSheet.create({
 
   // Practice Stats
   statsRow: { flexDirection: 'row', backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 18, ...theme.shadows.card },
+  effectivenessCard: { marginTop: 10, backgroundColor: 'rgba(232,200,138,0.06)', borderWidth: 1, borderColor: 'rgba(232,200,138,0.2)', borderRadius: theme.radius.md, padding: 14 },
+  effectivenessTitle: { fontSize: 10, fontWeight: '700', color: '#E8C88A', letterSpacing: 1.2, marginBottom: 10 },
+  effectivenessSummary: { fontSize: 12, color: theme.textSecondary, lineHeight: 17, marginTop: 10, fontStyle: 'italic' },
   statItem: { flex: 1, alignItems: 'center' },
   statValue: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, marginBottom: 4 },
   statLabel: { fontSize: 10, fontWeight: '600', color: theme.textMuted, textTransform: 'uppercase' as const, letterSpacing: 0.5 },

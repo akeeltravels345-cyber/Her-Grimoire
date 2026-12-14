@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef, ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
@@ -387,6 +387,24 @@ async function scheduleRemindersForRitual(ritual: { id: string; name: string; sc
     } catch {}
   }
 
+  const eveBefore = new Date(scheduledTime);
+  eveBefore.setDate(eveBefore.getDate() - 1);
+  eveBefore.setHours(18, 0, 0, 0);
+
+  if (eveBefore > now) {
+    try {
+      const id = await Notifications.scheduleNotificationAsync({
+        content: {
+          title: 'Ritual Tomorrow',
+          body: `\u{1F56F}\u{FE0F} ${ritual.name} is tomorrow. Gather what you need`,
+          data: { ritualId: ritual.id },
+        },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: eveBefore },
+      });
+      newIds.push(id);
+    } catch {}
+  }
+
   const dayOf = new Date(scheduledTime);
   dayOf.setHours(9, 0, 0, 0);
 
@@ -409,6 +427,84 @@ async function scheduleRemindersForRitual(ritual: { id: string; name: string; sc
     stored[ritual.id] = newIds;
     await setStoredNotifIds(stored);
   }
+}
+
+// \u2500\u2500 Cadence notifications (V1 sketch set): set intentions on the 1st,
+// review the month near its close, and a gentle nudge after quiet weeks.
+// Idempotent: each run cancels and reschedules its own reserved ids.
+const CADENCE_KEYS = {
+  intentions: '_cadence_set_intentions',
+  review: '_cadence_month_review',
+  inactivity: '_cadence_inactivity',
+} as const;
+
+async function ensureCadenceNotifications(lastActivityISO: string | null) {
+  if (Platform.OS === 'web') return; // local notifications are native-only; PWA push comes later
+  try {
+    const stored = await getStoredNotifIds();
+    for (const key of Object.values(CADENCE_KEYS)) {
+      for (const id of stored[key] || []) {
+        try { await Notifications.cancelScheduledNotificationAsync(id); } catch {}
+      }
+      delete stored[key];
+    }
+
+    const now = new Date();
+
+    // Set intentions: 10:00 on the 1st of next month
+    const firstOfNext = new Date(now.getFullYear(), now.getMonth() + 1, 1, 10, 0, 0);
+    try {
+      const id = await Notifications.scheduleNotificationAsync({
+        content: {
+          title: 'A New Chapter Begins',
+          body: '\u2726 What will you call in this month? Set your intentions.',
+          data: { screen: 'monthly-intention' },
+        },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: firstOfNext },
+      });
+      stored[CADENCE_KEYS.intentions] = [id];
+    } catch {}
+
+    // Review your month: 18:00 three days before this month ends (or next month's if passed)
+    const mkReviewDate = (year: number, month: number) => {
+      const lastDay = new Date(year, month + 1, 0).getDate();
+      return new Date(year, month, lastDay - 2, 18, 0, 0);
+    };
+    let review = mkReviewDate(now.getFullYear(), now.getMonth());
+    if (review <= now) review = mkReviewDate(now.getFullYear(), now.getMonth() + 1);
+    try {
+      const id = await Notifications.scheduleNotificationAsync({
+        content: {
+          title: 'This Chapter Is Closing',
+          body: '\u{1F318} Review your month: what worked, what came through?',
+          data: { screen: 'month-review' },
+        },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: review },
+      });
+      stored[CADENCE_KEYS.review] = [id];
+    } catch {}
+
+    // Inactivity nudge: 7 days after the last logged ritual (re-armed on every log)
+    const last = lastActivityISO ? new Date(lastActivityISO) : now;
+    const nudge = new Date(Math.max(last.getTime(), now.getTime() - 6 * 24 * 60 * 60 * 1000));
+    nudge.setDate(nudge.getDate() + 7);
+    nudge.setHours(10, 0, 0, 0);
+    if (nudge > now) {
+      try {
+        const id = await Notifications.scheduleNotificationAsync({
+          content: {
+            title: 'Your Practice Misses You',
+            body: '\u{1F4DC} It has been a while since your last ritual. The altar waits.',
+            data: { screen: 'home' },
+          },
+          trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: nudge },
+        });
+        stored[CADENCE_KEYS.inactivity] = [id];
+      } catch {}
+    }
+
+    await setStoredNotifIds(stored);
+  } catch {}
 }
 
 // Helper: generate propagation dates
@@ -646,6 +742,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => { if (isLoaded) AsyncStorage.setItem(VIEWING_MONTH_KEY, viewingMonth); }, [viewingMonth, isLoaded]);
   useEffect(() => { if (isLoaded) AsyncStorage.setItem(ESSENCES_KEY, JSON.stringify(essences)); }, [essences, isLoaded]);
   useEffect(() => { if (isLoaded) AsyncStorage.setItem(CYCLES_KEY, JSON.stringify(cycles)); }, [cycles, isLoaded]);
+
+  // Keep the cadence notifications armed (set intentions, month review,
+  // inactivity nudge). Re-runs when activity changes so the nudge re-arms.
+  const lastActivityISO = useMemo(() => {
+    let latest: string | null = null;
+    rituals.forEach(r => {
+      if (r.lastPerformed && (!latest || r.lastPerformed > latest)) latest = r.lastPerformed;
+      r.journal.forEach(j => { if (!latest || j.date > latest) latest = j.date; });
+    });
+    return latest;
+  }, [rituals]);
+  useEffect(() => {
+    if (!isLoaded) return;
+    ensureCadenceNotifications(lastActivityISO);
+  }, [isLoaded, lastActivityISO]);
 
   // ── Lunar cycle engine: ensure a Cycle record exists for the current lunation.
   // Silence carries by default — the previous cycle's essence flows into the new

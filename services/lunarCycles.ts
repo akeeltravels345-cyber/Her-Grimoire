@@ -146,6 +146,68 @@ const SEASON_TABLE: SeasonGate[] = [
   { date: '2030-12-21', name: 'Winter solstice' },
 ];
 
+/** The next solstice or equinox strictly after `after`. */
+export function getNextSeasonGate(after: Date): SeasonGate | undefined {
+  const from = after.toISOString().slice(0, 10);
+  return SEASON_TABLE.find(g => g.date > from);
+}
+
+/**
+ * The upcoming astro days worth marking: the next new moon, full moon and
+ * solstice/equinox, sorted by date. Pure V1 display data (no cycle engine).
+ */
+export interface AstroDay {
+  date: Date;
+  glyph: string;
+  name: string;
+  energy: string;
+}
+
+export function getUpcomingAstroDays(now: Date = new Date()): AstroDay[] {
+  const w = getCycleWindow(now);
+  const days: AstroDay[] = [];
+  if (w.fullMoonAt > now) {
+    days.push({ date: w.fullMoonAt, glyph: '\u{1F315}', name: `Full Moon · ${getMoonName(w)}`, energy: 'Power, clarity, culmination' });
+  }
+  days.push({ date: w.nextNewMoonAt, glyph: '\u{1F311}', name: 'New Moon', energy: 'New beginnings, set intentions' });
+  const gate = getNextSeasonGate(now);
+  if (gate) {
+    const [y, m, d] = gate.date.split('-').map(Number);
+    days.push({ date: new Date(y, m - 1, d), glyph: '☀️', name: gate.name, energy: 'The wheel turns: a day of power' });
+  }
+  return days.sort((a, b) => a.date.getTime() - b.date.getTime()).slice(0, 3);
+}
+
+/**
+ * Astro days falling inside one calendar month, keyed "YYYY-M-D" (local),
+ * for marking the schedule calendar. Covers new moons, full moons and
+ * solstices/equinoxes.
+ */
+export function getAstroDaysForMonth(year: number, month: number): Map<string, AstroDay> {
+  const map = new Map<string, AstroDay>();
+  const monthStart = new Date(year, month, 1);
+  const monthEnd = new Date(year, month + 1, 0, 23, 59, 59);
+  const put = (d: Date, glyph: string, name: string, energy: string) => {
+    if (d >= monthStart && d <= monthEnd) {
+      map.set(`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`, { date: d, glyph, name, energy });
+    }
+  };
+  // Walk every lunation touching the month
+  let w = getCycleWindow(new Date(monthStart.getTime() - SYNODIC_MS / 2));
+  for (let i = 0; i < 4 && w.newMoonAt <= monthEnd; i++) {
+    put(w.newMoonAt, '\u{1F311}', 'New Moon', 'New beginnings, set intentions');
+    put(w.fullMoonAt, '\u{1F315}', `Full Moon · ${getMoonName(w)}`, 'Power, clarity, culmination');
+    w = getCycleWindow(new Date(w.nextNewMoonAt.getTime() + 24 * 60 * 60 * 1000));
+  }
+  SEASON_TABLE.forEach(g => {
+    const [y, m, d] = g.date.split('-').map(Number);
+    if (y === year && m - 1 === month) {
+      put(new Date(y, m - 1, d), '☀️', g.name, 'The wheel turns: a day of power');
+    }
+  });
+  return map;
+}
+
 /**
  * The season gate that a recalibration must carry, if any: the most recent
  * solstice/equinox that fell after the previous cycle's close and on or before

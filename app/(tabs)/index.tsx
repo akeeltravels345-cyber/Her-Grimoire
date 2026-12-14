@@ -10,7 +10,7 @@ import { getTodayPlanet } from '../../constants/planetaryData';
 import { getCurrentPlanetaryHour, formatHourTime, PlanetaryHourInfo } from '../../services/planetaryHours';
 import { useApp } from '../../contexts/AppContext';
 import { getComputedStatus, getDaysUntil } from '../../services/mockData';
-import { getCyclePosition } from '../../services/lunarCycles';
+import { getCyclePosition, getUpcomingAstroDays } from '../../services/lunarCycles';
 import { LUNAR_CYCLES_ENABLED } from '../../constants/featureFlags';
 import { formatMonthLong, formatDateWithLongDay, formatShortDate } from '../../utils/dateHelpers';
 
@@ -567,6 +567,27 @@ locations={[0, 0.35, 0.65, 1]}
           </View>
           ) : null}
 
+          {/* ═══ ASTRO DAYS — upcoming days of power ═══ */}
+          <View style={styles.astroDaysCard}>
+            <Text style={styles.astroDaysTitle}>ASTRO DAYS AHEAD</Text>
+            {getUpcomingAstroDays().map((d, i) => (
+              <Pressable
+                key={i}
+                style={styles.astroDayRow}
+                onPress={() => router.push({ pathname: '/(tabs)/planetary', params: { tab: 'moon' } })}
+              >
+                <Text style={styles.astroDayGlyph}>{d.glyph}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.astroDayName}>{d.name}</Text>
+                  <Text style={styles.astroDayEnergy} numberOfLines={1}>{d.energy}</Text>
+                </View>
+                <Text style={styles.astroDayDate}>
+                  {d.date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+
           {/* ═══ OVERDUE ALERTS ═══ */}
           {overdueRituals.length > 0 ? (
             <View style={styles.alertsSection}>
@@ -1044,6 +1065,23 @@ const styles = StyleSheet.create({
   manifestationSection: {
     marginBottom: 20,
   },
+
+  // ═══ Astro days ═══
+  astroDaysCard: {
+    backgroundColor: theme.surface, borderRadius: theme.radius.lg,
+    borderWidth: 1, borderColor: theme.border,
+    paddingHorizontal: 14, paddingVertical: 12, marginBottom: 16,
+  },
+  astroDaysTitle: {
+    fontSize: 10, fontWeight: '700', color: theme.textMuted, letterSpacing: 1.4, marginBottom: 8,
+  },
+  astroDayRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 7,
+  },
+  astroDayGlyph: { fontSize: 18 },
+  astroDayName: { fontSize: 13, fontWeight: '600', color: theme.textPrimary },
+  astroDayEnergy: { fontSize: 11, color: theme.textMuted, marginTop: 1 },
+  astroDayDate: { fontSize: 12, fontWeight: '700', color: '#E8C88A' },
 
   // ═══ Harvest banner ═══
   harvestBanner: {
