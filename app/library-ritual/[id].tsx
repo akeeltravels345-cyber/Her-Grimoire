@@ -10,6 +10,7 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '../../constants/theme';
+import { EFFECTIVENESS_STATS_ENABLED } from '../../constants/featureFlags';
 import { useApp } from '../../contexts/AppContext';
 import { useAlert } from '@/template';
 import StarField from '../../components/StarField';
@@ -540,7 +541,7 @@ export default function LibraryRitualDetailScreen() {
               </View>
             </View>
 
-            {effectiveness.tracked > 0 ? (
+            {EFFECTIVENESS_STATS_ENABLED && effectiveness.tracked > 0 ? (
               <View style={styles.effectivenessCard}>
                 <Text style={styles.effectivenessTitle}>EFFECTIVENESS · FROM YOUR HISTORY</Text>
                 <View style={styles.statsRow}>

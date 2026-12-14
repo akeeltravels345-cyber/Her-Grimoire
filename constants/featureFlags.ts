@@ -5,3 +5,10 @@
  * flip LUNAR_CYCLES_ENABLED to bring it back. Do not delete the V2 code.
  */
 export const LUNAR_CYCLES_ENABLED = false;
+
+/**
+ * Per-spell "Effectiveness, from your history" block on the library detail
+ * page. Built and working, tabled from V1 by Akeel (2026-12-14) — on the
+ * waiting list alongside the lunar engine. Flip to show it.
+ */
+export const EFFECTIVENESS_STATS_ENABLED = false;
