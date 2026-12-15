@@ -1,4 +1,7 @@
 import { ScrollViewStyleReset } from 'expo-router/html';
+
+// Build-time app mode: this shell serves both The Circle and standalone Grimoire.
+const GRIMOIRE = process.env.EXPO_PUBLIC_APP_MODE === 'grimoire';
 import React from 'react';
 
 // Root HTML shell for web static export. Ensures the app fills the viewport
@@ -10,16 +13,16 @@ export default function Root({ children }: { children: React.ReactNode }) {
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
-        <title>The Circle</title>
-        <meta name="description" content="A free space for women to share, ask, and chill together." />
-        <link rel="manifest" href="/manifest.json" />
+        <title>{GRIMOIRE ? 'Grimoire' : 'The Circle'}</title>
+        <meta name="description" content={GRIMOIRE ? 'Track your practice. See your magic.' : 'A free space for women to share, ask, and chill together.'} />
+        <link rel="manifest" href={GRIMOIRE ? '/manifest-grimoire.json' : '/manifest.json'} />
         <meta name="theme-color" content="#1C0E3A" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="The Circle" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+        <meta name="apple-mobile-web-app-title" content={GRIMOIRE ? 'Grimoire' : 'The Circle'} />
+        <link rel="apple-touch-icon" href={GRIMOIRE ? '/grimoire-touch-icon.png' : '/apple-touch-icon.png'} />
+        <link rel="icon" type="image/png" sizes="192x192" href={GRIMOIRE ? '/grimoire-icon-192.png' : '/icon-192.png'} />
         <script dangerouslySetInnerHTML={{ __html: `
           (function(){
             if (!Object.hasOwn) { Object.hasOwn = function(o, k){ return Object.prototype.hasOwnProperty.call(o, k); }; }

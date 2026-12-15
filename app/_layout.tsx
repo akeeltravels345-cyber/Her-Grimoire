@@ -4,6 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider, useApp } from '../contexts/AppContext';
 import { ToastProvider } from '../contexts/ToastContext';
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import InstallPrompt from '../components/InstallPrompt';
 import { useEffect } from 'react';
 import { CIRCLE_ONLY, GRIMOIRE_STANDALONE, isAllowedInCircleOnly, isCircleRoute } from '../constants/launch';
 import { useCircle } from '../services/communityStore';
@@ -106,6 +107,7 @@ export default function RootLayout() {
               <CircleOnlyGate />
               <GrimoireOnlyGate />
               {!GRIMOIRE_STANDALONE ? <CircleBoot /> : null}
+              {GRIMOIRE_STANDALONE ? <InstallPrompt /> : null}
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />

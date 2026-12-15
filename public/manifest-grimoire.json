@@ -1,0 +1,16 @@
+{
+  "name": "Grimoire",
+  "short_name": "Grimoire",
+  "description": "Track your practice. See your magic.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1C0E3A",
+  "theme_color": "#1C0E3A",
+  "icons": [
+    { "src": "/grimoire-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/grimoire-icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/grimoire-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
