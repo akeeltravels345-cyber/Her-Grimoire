@@ -4,6 +4,8 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { Ritual, JournalEntry, ManifestationRecord, ManifestationResult, StandaloneJournalEntry, LibraryRitual, Deity, Essence, Cycle, CycleSign, EssencePolarity, SignType, inferRitualType } from '../services/mockData';
 import { getCycleWindow, getSeasonGateInWindow, toCycleId } from '../services/lunarCycles';
+import { maybeSeedDemoPractice } from '../services/demoSeed';
+import { DEMO_SEED_ENABLED } from '../constants/featureFlags';
 import { PracticeCategory, DEFAULT_CATEGORIES, DEFAULT_CATEGORY_COLORS, DEFAULT_DEITIES, DEFAULT_DEITY_COLORS } from '../constants/config';
 
 export interface JournalEntryType {
@@ -572,6 +574,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     (async () => {
       try {
+        await maybeSeedDemoPractice(DEMO_SEED_ENABLED);
         const storedVersion = await AsyncStorage.getItem(DATA_VERSION_KEY);
 
         if (storedVersion !== CURRENT_DATA_VERSION) {

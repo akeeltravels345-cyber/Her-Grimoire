@@ -12,3 +12,10 @@ export const LUNAR_CYCLES_ENABLED = false;
  * waiting list alongside the lunar engine. Flip to show it.
  */
 export const EFFECTIVENESS_STATS_ENABLED = false;
+
+/**
+ * Demo practice seed for showing the app populated (services/demoSeed.ts).
+ * Build-time: set EXPO_PUBLIC_DEMO_SEED=true (.env locally, or on a demo
+ * deployment). Fills an EMPTY practice once; never touches real data.
+ */
+export const DEMO_SEED_ENABLED = process.env.EXPO_PUBLIC_DEMO_SEED === 'true';
