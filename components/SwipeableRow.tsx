@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Animated, Pressable } from 'react-native';
+import { StyleProp, ViewStyle, View, StyleSheet, Animated, Pressable } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { theme } from '../constants/theme';
 
 interface SwipeableRowProps {
   children: React.ReactNode;
   onDelete: () => void;
+  /** Optional overrides — default keeps the solid card look. */
+  style?: StyleProp<ViewStyle>;
+  contentStyle?: StyleProp<ViewStyle>;
 }
 
-export default function SwipeableRow({ children, onDelete }: SwipeableRowProps) {
+export default function SwipeableRow({ children, onDelete, style, contentStyle }: SwipeableRowProps) {
   // Simplified non-native version that works in Expo Go
   // Uses long-press to show delete button instead of swipe
   const [showDelete, setShowDelete] = useState(false);
@@ -43,7 +46,7 @@ export default function SwipeableRow({ children, onDelete }: SwipeableRowProps) 
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, style]}>
       {showDelete && (
         <Animated.View style={[styles.deleteAction, { opacity: fadeAnim }]}>
           <Pressable onPress={handleDeleteConfirm} style={styles.deleteButton}>
@@ -57,7 +60,7 @@ export default function SwipeableRow({ children, onDelete }: SwipeableRowProps) 
       <Pressable
         onLongPress={handleShowDelete}
         delayLongPress={300}
-        style={styles.content}
+        style={[styles.content, contentStyle]}
       >
         {children}
       </Pressable>

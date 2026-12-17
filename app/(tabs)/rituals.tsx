@@ -8,9 +8,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { theme, getCurrentMoonPhase } from '../../constants/theme';
-import { getTodayPlanet } from '../../constants/planetaryData';
+import { getTodayPlanet, DAY_RULERS, getPlanetByKey } from '../../constants/planetaryData';
+import Svg, { Path, Line, Defs, LinearGradient as SvgLinearGradient, Stop } from 'react-native-svg';
+import PlanetVisual from '../../components/PlanetVisual';
+import { F, C, Cap, Spark, Moon, moonLight } from '../../components/rd';
 import { getCurrentPlanetaryHour } from '../../services/planetaryHours';
-import { getAstroDaysForMonth } from '../../services/lunarCycles';
+import { getAstroDaysForMonth, getCycleWindow } from '../../services/lunarCycles';
 import { useApp } from '../../contexts/AppContext';
 import { useAlert } from '@/template';
 import { getComputedStatus, getDaysUntil, getUniqueRitualCounts, Ritual } from '../../services/mockData';
@@ -92,7 +95,7 @@ function getDaysLabel(days: number): string {
 
 function getWeekStart(date: Date): Date {
   const d = new Date(date);
-  d.setDate(d.getDate() - d.getDay());
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); // weeks start on Monday
   d.setHours(0, 0, 0, 0);
   return d;
 }
@@ -110,7 +113,7 @@ function getWeekDays(weekStart: Date): Date[] {
 function getCalendarGrid(year: number, month: number): (Date | null)[][] {
   const firstDay = new Date(year, month, 1);
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const startDow = firstDay.getDay();
+  const startDow = (firstDay.getDay() + 6) % 7; // Monday-first grid
   const grid: (Date | null)[][] = [];
   let week: (Date | null)[] = [];
   for (let i = 0; i < startDow; i++) week.push(null);
@@ -517,281 +520,433 @@ export default function RitualsScreen() {
     }
   }, [rituals, deleteRitual, deleteFutureInSeries, showAlert]);
 
-  // Memoized ritual card component to prevent unnecessary re-renders in list view
-  const RitualCardItem = React.memo(({ ritual }: { ritual: RitualWithComputed }) => {
-    const cfg = STATUS_CONFIG[ritual.computedStatus];
-    // Handle both legacy (category) and new (categories) formats
-    const categoryIds = ritual.categories && ritual.categories.length > 0 ? ritual.categories : (ritual.category ? [ritual.category] : []);
-    const primaryCategoryId = categoryIds[0];
-    const cat = resolveCategory(primaryCategoryId, categories);
-    const catColor = resolveCategoryColor(primaryCategoryId, categoryColors, categories);
-    const days = ritual.scheduledDate ? getDaysUntil(ritual.scheduledDate) : null;
-    const daysLabel = days !== null ? getDaysLabel(days) : null;
-    const isOverdue = days !== null && days < 0;
-    const isToday2 = days === 0;
-    const isUrgent = days !== null && days > 0 && days <= 3;
-    // For series/group rituals, look up by series/group manifestation ID; for others, look by ritualId
-    const manif = ritual.seriesId
-      ? manifestations.find(m => m.id === 'mf_series_' + ritual.seriesId)
-      : ritual.groupId
-      ? manifestations.find(m => m.id === 'mf_group_' + ritual.groupId)
-      : manifestations.find(m => m.ritualId === ritual.id);
-    const dimmed = ritual.computedStatus === 'completed';
-    const daysBadgeColor = isOverdue ? theme.error : isToday2 ? theme.primary : isUrgent ? theme.warning : theme.textMuted;
-
-    return (
-      <SwipeableRow key={ritual.id} onDelete={() => handleDeleteRitual(ritual)}>
-        <Pressable
-          style={{
-            backgroundColor: theme.surface,
-            borderRadius: 14,
-            padding: 14,
-            borderWidth: 1,
-            borderColor: theme.border,
-            borderLeftWidth: 3,
-            borderLeftColor: catColor,
-            marginBottom: 10,
-            opacity: dimmed ? 0.55 : 1,
-          }}
-          onPress={() => router.push(`/ritual/${ritual.id}`)}
-        >
-          {/* Header Row */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: catColor, shadowColor: catColor, shadowOpacity: 0.6, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } }} />
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 15, fontWeight: '600', color: theme.textPrimary, fontFamily: theme.fonts.serif }} numberOfLines={1}>{ritual.name}</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
-                <Text style={{ fontSize: 11, color: theme.textSecondary, fontWeight: '500' }}>{cat?.name || primaryCategoryId}</Text>
-                {categoryIds.length > 1 && (
-                  <Text style={{ fontSize: 9, color: theme.textMuted, fontWeight: '600' }}>+{categoryIds.length - 1}</Text>
-                )}
-              </View>
-            </View>
-            {daysLabel ? (
-              <View style={{ backgroundColor: daysBadgeColor + '15', borderColor: daysBadgeColor + '30', borderWidth: 0.5, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12 }}>
-                <Text style={{ fontSize: 11, fontWeight: '600', color: daysBadgeColor }}>{daysLabel}</Text>
-              </View>
-            ) : null}
-            {ritual.imageUrl ? (
-              <View style={{ marginLeft: 4 }}>
-                <ImageDisplay imageUri={ritual.imageUrl} size={32} />
-              </View>
-            ) : null}
-            {ritual.computedStatus !== 'completed' ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                {ritual.computedStatus === 'overdue' ? (
-                  <Pressable style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, backgroundColor: theme.error + '15', borderWidth: 0.5, borderColor: theme.error + '30' }} onPress={(e) => { e.stopPropagation?.(); handleDismiss(ritual); }} hitSlop={8}>
-                    <Text style={{ fontSize: 10, fontWeight: '600', color: theme.error }}>Dismiss</Text>
-                  </Pressable>
-                ) : null}
-                <Pressable style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: theme.success + '15', borderWidth: 0.5, borderColor: theme.success + '30', alignItems: 'center', justifyContent: 'center' }} onPress={(e) => { e.stopPropagation?.(); handleComplete(ritual.id); }} hitSlop={8}>
-                  <MaterialIcons name="check" size={16} color={theme.success} />
-                </Pressable>
-              </View>
-            ) : (
-              <MaterialIcons name="check-circle" size={18} color={theme.success + '80'} />
-            )}
-          </View>
-
-          {/* Intention */}
-          {(ritual.tangibleOutcome || ritual.intention) ? (
-            <Text style={{ fontSize: 13, color: theme.textSecondary, lineHeight: 18, fontFamily: theme.fonts.serif, fontStyle: 'italic', marginBottom: 8 }} numberOfLines={2}>{ritual.tangibleOutcome || ritual.intention}</Text>
-          ) : null}
-
-          {/* Badges */}
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-            <View style={{ backgroundColor: catColor + '12', borderWidth: 0.5, borderColor: catColor + '30', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12 }}>
-              <Text style={{ fontSize: 10, fontWeight: '600', color: catColor }}>{getScheduleLabel(ritual.schedule, ritual.scheduleDetail)}</Text>
-            </View>
-            {ritual.groupId ? (() => {
-              const match = ritual.name.match(/— Day (\d+) of (\d+)/);
-              return match ? (
-                <View style={{ backgroundColor: theme.accent + '12', borderColor: theme.accent + '30', borderWidth: 0.5, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <MaterialIcons name="view-day" size={9} color={theme.accent} />
-                  <Text style={{ fontSize: 10, fontWeight: '600', color: theme.accent }}>Day {match[1]} of {match[2]}</Text>
-                </View>
-              ) : (
-                <View style={{ backgroundColor: theme.accent + '12', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <MaterialIcons name="repeat" size={9} color={theme.accent} />
-                  <Text style={{ fontSize: 10, fontWeight: '600', color: theme.accent }}>Group</Text>
-                </View>
-              );
-            })() : ritual.seriesId ? (
-              <View style={{ backgroundColor: theme.accent + '12', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                <MaterialIcons name="repeat" size={9} color={theme.accent} />
-                <Text style={{ fontSize: 10, fontWeight: '600', color: theme.accent }}>Series</Text>
-              </View>
-            ) : null}
-            {manif ? (
-              <View style={{ backgroundColor: manif.status === 'spilled' ? theme.success + '12' : manif.status === 'stirring' ? '#4EA8DE12' : theme.primary + '12', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12 }}>
-                <Text style={{ fontSize: 10, fontWeight: '600', color: manif.status === 'spilled' ? theme.success : manif.status === 'stirring' ? '#4EA8DE' : theme.primary }}>
-                  {manif.status === 'spilled' ? '⭐ Spilled' : manif.status === 'stirring' ? '🌊 Stirring' : '🪄 Brewing'}
-                </Text>
-              </View>
-            ) : null}
-          </View>
-        </Pressable>
-      </SwipeableRow>
-    );
-  });
-
-  RitualCardItem.displayName = 'RitualCardItem';
-
-  const renderRitualCard = (ritual: RitualWithComputed) => {
-    return <RitualCardItem ritual={ritual} key={ritual.id} />;
+  // ─── Redesign helpers (phase 2) ────────────────────────────────────────────
+  const catOf = (r: { categories?: string[]; category?: string }) => {
+    const ids = r.categories && r.categories.length > 0 ? r.categories : (r.category ? [r.category] : []);
+    const id = ids[0];
+    return { ids, id, cat: resolveCategory(id, categories), color: resolveCategoryColor(id, categoryColors, categories) };
   };
 
-  // Memoized compact ritual component to prevent unnecessary re-renders
-  const CompactRitualItem = React.memo(({ ritual }: { ritual: RitualWithComputed }) => {
-    const cfg = STATUS_CONFIG[ritual.computedStatus];
-    // Handle both legacy (category) and new (categories) formats
-    const categoryIds = ritual.categories && ritual.categories.length > 0 ? ritual.categories : (ritual.category ? [ritual.category] : []);
-    const primaryCategoryId = categoryIds[0];
-    const cat = resolveCategory(primaryCategoryId, categories);
-    const catColor = resolveCategoryColor(primaryCategoryId, categoryColors, categories);
-    const dimmed = ritual.computedStatus === 'completed';
+  // Next open date for each library spell, from its practice instances.
+  const libraryNext = useMemo(() => {
+    const map = new Map<string, { label: string; late: boolean }>();
+    const best = new Map<string, number>();
+    rituals.forEach(r => {
+      if (!r.libraryId || !r.scheduledDate) return;
+      if (r.status === 'completed' || (r.status as string) === 'dismissed') return;
+      const t = new Date(r.scheduledDate).getTime();
+      if (!best.has(r.libraryId) || t < best.get(r.libraryId)!) best.set(r.libraryId, t);
+    });
+    best.forEach((t, id) => {
+      const days = getDaysUntil(new Date(t).toISOString());
+      if (days < 0) map.set(id, { label: `${-days} day${days === -1 ? '' : 's'} late`, late: true });
+      else if (days === 0) map.set(id, { label: 'Today', late: false });
+      else if (days === 1) map.set(id, { label: 'Tomorrow', late: false });
+      else map.set(id, { label: `${MON_SHORT[new Date(t).getMonth()]} ${new Date(t).getDate()}`, late: false });
+    });
+    return map;
+  }, [rituals]);
+
+  const confirmDeleteSpell = (libR: typeof libraryRituals[0]) => {
+    const practiceCount = rituals.filter(r => r.libraryId === libR.id).length;
+    const message = practiceCount > 0
+      ? `Delete "${libR.name}" from your library? You have ${practiceCount} active practice instance${practiceCount === 1 ? '' : 's'} that will be preserved with all their history intact.`
+      : `Delete "${libR.name}" from your grimoire?`;
+    showAlert('Delete Spell?', message, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: () => { deleteLibraryRitual(libR.id); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); } },
+    ]);
+  };
+
+  const lateActions = (r: RitualWithComputed) => {
+    showAlert(r.name, 'This ritual slipped past its night. What would you like to do?', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Reschedule', onPress: () => router.push(`/ritual/${r.id}`) },
+      { text: 'Mark done', onPress: () => handleComplete(r.id) },
+      { text: 'Dismiss', style: 'destructive', onPress: () => handleDismiss(r) },
+    ]);
+  };
+
+  // One ritual in the schedule (week list and month day list).
+  const renderScheduleCard = (r: RitualWithComputed, onDay?: Date) => {
+    const { color } = catOf(r);
+    const day = onDay ?? (r.scheduledDate ? new Date(r.scheduledDate) : today);
+    const isTodayCard = isSameDay(day, today);
+    const status = r.computedStatus;
+    const late = status === 'overdue';
+    const done = status === 'completed';
+    const sub = r.intention || r.tangibleOutcome;
+    const groupMatch = r.groupId ? r.name.match(/— Day (\d+) of (\d+)/) : null;
     return (
-      <SwipeableRow key={ritual.id} onDelete={() => handleDeleteRitual(ritual)}>
-        <Pressable style={[styles.compactRow, dimmed ? { opacity: 0.5 } : null]} onPress={() => router.push(`/ritual/${ritual.id}`)}>
-          <View style={[styles.compactStrip, { backgroundColor: cfg.color }]} />
-          <View style={[styles.compactIcon, { backgroundColor: catColor + '18' }]}><MaterialIcons name={(cat?.icon || 'auto-fix-high') as keyof typeof MaterialIcons.glyphMap} size={16} color={catColor} /></View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.compactName} numberOfLines={1}>{ritual.name}</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <Text style={styles.compactCategory} numberOfLines={1}>{cat?.name || ''}</Text>
-              {categoryIds.length > 1 && (
-                <Text style={[styles.compactCategory, { fontSize: 9, color: theme.textMuted }]}>+{categoryIds.length - 1}</Text>
-              )}
-            </View>
+      <SwipeableRow key={r.id} onDelete={() => handleDeleteRitual(r)} style={st.swipe} contentStyle={st.swipeContent}>
+        <Pressable
+          style={[st.sCard, isTodayCard && !done ? st.sCardToday : null, late ? st.sCardLate : null]}
+          onPress={() => router.push(`/ritual/${r.id}`)}
+        >
+          <View style={[st.sBar, { backgroundColor: color }]} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={[st.sName, done ? { color: C.textSoft } : null]} numberOfLines={1}>{r.name.replace(/\s*— Day \d+ of \d+/, '')}</Text>
+            {sub ? <Text style={st.sSub} numberOfLines={1}>{sub}</Text> : null}
+            {groupMatch ? <Text style={st.sMeta}>DAY {groupMatch[1]} OF {groupMatch[2]}</Text> : r.seriesId ? <Text style={st.sMeta}>{plainSchedule(r.schedule, r.scheduleDetail).toUpperCase()}</Text> : null}
           </View>
-          {ritual.computedStatus !== 'completed' ? <Pressable style={styles.compactCheck} onPress={(e) => { e.stopPropagation?.(); handleComplete(ritual.id); }} hitSlop={8}><MaterialIcons name="check" size={15} color={theme.success} /></Pressable> : <MaterialIcons name="check-circle" size={18} color={theme.success + '60'} />}
+          {done ? (
+            <View style={st.sDone}><Flame /><Text style={st.sDoneText}>done</Text></View>
+          ) : late ? (
+            <Pressable style={st.sLateBtn} hitSlop={8} onPress={(e) => { e.stopPropagation?.(); lateActions(r); }}>
+              <Text style={st.sLateBtnText}>Reschedule</Text>
+            </Pressable>
+          ) : isTodayCard ? (
+            <Pressable style={st.sCompleteBtn} hitSlop={8} onPress={(e) => { e.stopPropagation?.(); handleComplete(r.id); }}>
+              <Text style={st.sCompleteBtnText}>Complete</Text>
+            </Pressable>
+          ) : (
+            <Text style={st.sWhen}>{plainSchedule(r.schedule, r.scheduleDetail).toLowerCase()}</Text>
+          )}
         </Pressable>
       </SwipeableRow>
     );
-  });
+  };
 
-  CompactRitualItem.displayName = 'CompactRitualItem';
-
-  const renderCompactRitual = useCallback((ritual: RitualWithComputed) => {
-    return <CompactRitualItem ritual={ritual} key={ritual.id} />;
-  }, []);
-
-  // Memoized week day section to prevent unnecessary re-renders when week changes
-  const WeekDaySection = React.memo(({ dayInfo }: { dayInfo: typeof weekDayInfo[0] }) => {
-    const isToday3 = isSameDay(dayInfo.day, today);
-    const isPast = dayInfo.day < today && !isToday3;
-    const progressPct = dayInfo.total > 0 ? Math.round((dayInfo.completed / dayInfo.total) * 100) : 0;
-    const progressColor = progressPct === 100 ? theme.success : progressPct > 50 ? theme.accent : theme.textMuted;
-
-    return (
-      <View style={[styles.weekDaySection, isToday3 ? styles.weekDaySectionToday : null, isToday3 ? styles.weekDaySectionGlow : null]}>
-        <View style={styles.weekDayHeader}>
-          <View style={[styles.weekDayPill, isToday3 ? styles.weekDayPillToday : null]}>
-            <Text style={[styles.weekDayName, isToday3 ? { color: theme.primary } : null]}>
-              {DAY_FULL[dayInfo.day.getDay()]}
-            </Text>
-            <Text style={[styles.weekDayNum, isToday3 ? { color: theme.primary } : null]}>
-              {dayInfo.day.getDate()}
-            </Text>
-          </View>
-          {dayInfo.total > 0 ? (
-            <View style={[styles.progressRing, { borderColor: progressColor }]}>
-              <View style={[styles.progressRingFill, {
-                width: `${progressPct}%`,
-                backgroundColor: progressColor
-              }]} />
-              <Text style={[styles.progressText, { color: progressColor }]}>
-                {dayInfo.completed}/{dayInfo.total}
-              </Text>
-            </View>
-          ) : null}
-          {isToday3 ? <View style={styles.todayDot} /> : null}
+  // ─── Header with text tabs ─────────────────────────────────────────────────
+  const renderHeader = () => (
+    <View style={st.header}>
+      <View style={st.tabs}>
+        {([{ key: 'library' as TabMode, label: 'Library' }, { key: 'practice' as TabMode, label: 'Schedule' }, { key: 'manifestations' as TabMode, label: 'Results' }]).map(tab => (
+          <Pressable key={tab.key} hitSlop={8} onPress={() => { setTabMode(tab.key); if (tab.key === 'practice') setSelectedDay(new Date()); Haptics.selectionAsync(); }}>
+            <Text style={[st.tab, tabMode === tab.key ? st.tabOn : null]}>{tab.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+      {tabMode !== 'manifestations' ? (
+        <View style={st.headerBtns}>
+          <Pressable style={[st.circleBtn, (tabMode === 'practice' && showPractSearch) || (tabMode === 'library' && showLibSearch) ? st.circleBtnOn : null]} hitSlop={6} onPress={() => {
+            if (tabMode === 'library') setShowLibSearch(v => !v);
+            else setShowPractSearch(p => !p);
+          }}>
+            <MaterialIcons name="search" size={19} color={C.text} />
+          </Pressable>
+          <Pressable style={st.circleBtn} hitSlop={6} onPress={() => router.push(tabMode === 'library' ? '/add-library-ritual' : '/add-ritual')}>
+            <MaterialIcons name="add" size={21} color={C.text} />
+          </Pressable>
         </View>
-        {dayInfo.total > 0 ? (
-          <View style={styles.weekDayRituals}>
-            {dayInfo.dayRituals.map(r => renderCompactRitual(r))}
+      ) : null}
+    </View>
+  );
+
+  const renderSearch = (value: string, onChange: (v: string) => void, onClose: () => void, placeholder: string) => (
+    <View style={st.search}>
+      <MaterialIcons name="search" size={17} color={C.textMuted} />
+      <TextInput style={st.searchInput} value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={C.placeholder} autoFocus />
+      <Pressable onPress={onClose} hitSlop={8}><MaterialIcons name="close" size={16} color={C.textMuted} /></Pressable>
+    </View>
+  );
+
+  // ─── Library ───────────────────────────────────────────────────────────────
+  const renderLibraryTab = () => (
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 90 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <View style={st.pad}>
+        <Cap style={{ marginTop: 26 }}>{countWord(libraryRituals.length)} {libraryRituals.length === 1 ? 'spell' : 'spells'}</Cap>
+        <Text style={st.bigTitle}>Book of Shadows</Text>
+      </View>
+      {showLibSearch ? renderSearch(libSearch, setLibSearch, () => { setLibSearch(''); setShowLibSearch(false); }, 'Search your grimoire…') : null}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.catTabs} style={{ flexGrow: 0 }}>
+        {[{ id: 'all', name: 'All' }, ...categories].map(c => {
+          const on = libCategory === c.id;
+          return (
+            <Pressable key={c.id} hitSlop={6} onPress={() => { setLibCategory(on && c.id !== 'all' ? 'all' : c.id); Haptics.selectionAsync(); }}>
+              <Text style={[st.catTab, on ? st.catTabOn : null]}>{c.name}</Text>
+              {on ? <View style={st.catTabLine} /> : null}
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+      <View style={st.pad}>
+        {filteredLibrary.length === 0 ? (
+          <View style={st.empty}>
+            <Moon size={64} />
+            <Text style={st.emptyTitle}>{libSearch.trim() || libCategory !== 'all' ? 'No spells found' : 'Your grimoire is empty'}</Text>
+            <Text style={st.emptyText}>{libSearch.trim() || libCategory !== 'all' ? 'Try another word or another path.' : 'Write down your first spell and it will live here.'}</Text>
+            {!libSearch.trim() && libCategory === 'all' ? (
+              <Pressable style={st.primaryBtn} onPress={() => router.push('/add-library-ritual')}><Text style={st.primaryBtnText}>Add a spell</Text></Pressable>
+            ) : null}
+          </View>
+        ) : filteredLibrary.map((libR, i) => {
+          const { color } = catOf(libR);
+          const next = libraryNext.get(libR.id);
+          return (
+            <SwipeableRow key={libR.id} onDelete={() => confirmDeleteSpell(libR)} style={st.swipeFlat} contentStyle={st.swipeContent}>
+              <Pressable style={[st.libRow, i === 0 ? { borderTopWidth: 0 } : null]} onPress={() => router.push(`/library-ritual/${libR.id}`)}>
+                <View style={[st.libDot, { backgroundColor: color, shadowColor: color }]} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={st.libName} numberOfLines={1}>{libR.name}</Text>
+                  {libR.intention ? <Text style={st.libSub} numberOfLines={1}>{libR.intention}</Text> : null}
+                </View>
+                {libR.imageUrl ? <View style={{ marginRight: 4 }}><ImageDisplay imageUri={libR.imageUrl} size={34} /></View> : null}
+                <View style={st.libRight}>
+                  {libR.timesPerformed > 0 ? <Text style={st.libCount}>×{libR.timesPerformed}</Text> : null}
+                  {next ? <Text style={[st.libNext, next.late ? { color: C.rose } : null]}>{next.label}</Text> : null}
+                </View>
+              </Pressable>
+            </SwipeableRow>
+          );
+        })}
+      </View>
+    </ScrollView>
+  );
+
+  // ─── Schedule ──────────────────────────────────────────────────────────────
+  const renderScheduleTop = () => {
+    const isWeek = timelineView === 'week';
+    const anchor = isWeek ? weekDays[3] : new Date(calMonth.year, calMonth.month, 15);
+    const eyebrow = isWeek
+      ? (weekDays[0].getMonth() === weekDays[6].getMonth()
+        ? `${MON_SHORT[weekDays[0].getMonth()]} ${weekDays[0].getDate()} – ${weekDays[6].getDate()}`
+        : `${MON_SHORT[weekDays[0].getMonth()]} ${weekDays[0].getDate()} – ${MON_SHORT[weekDays[6].getMonth()]} ${weekDays[6].getDate()}`)
+      : `${monthStats.total} ritual${monthStats.total === 1 ? '' : 's'} · ${monthStats.completed} done`;
+    const title = MONTHS_FULL[anchor.getMonth()] + (anchor.getFullYear() !== today.getFullYear() ? ` ${anchor.getFullYear()}` : '');
+    const activeCat = activeCategory !== 'all' ? categories.find(c => c.id === activeCategory) : null;
+    return (
+      <View style={st.pad}>
+        <View style={st.schedTopRow}>
+          <Cap>{eyebrow}</Cap>
+          <View style={{ flex: 1 }} />
+          <View style={st.toggle}>
+            {([{ key: 'week' as TimelineView, label: 'Week' }, { key: 'month' as TimelineView, label: 'Month' }]).map(t => (
+              <Pressable key={t.key} style={[st.toggleBtn, timelineView === t.key ? st.toggleBtnOn : null]} onPress={() => { setTimelineView(t.key); Haptics.selectionAsync(); }}>
+                <Text style={[st.toggleText, timelineView === t.key ? st.toggleTextOn : null]}>{t.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Pressable style={[st.circleBtnSm, activeCat ? st.circleBtnOn : null]} onPress={() => setShowCategorySheet(true)} hitSlop={6}>
+            <MaterialIcons name="filter-list" size={17} color={activeCat ? C.gold : C.text} />
+          </Pressable>
+        </View>
+        <Text style={st.monthTitle} numberOfLines={1}>{title}</Text>
+        {activeCat ? (
+          <Pressable style={st.filterNote} onPress={() => { setActiveCategory('all'); Haptics.selectionAsync(); }}>
+            <Text style={st.filterNoteText}>Showing {activeCat.name} only · </Text><Text style={[st.filterNoteText, { color: C.gold }]}>show all</Text>
+          </Pressable>
+        ) : null}
+        {showPractSearch ? <View style={{ marginTop: 12, marginHorizontal: -20 }}>{renderSearch(practSearch, setPractSearch, () => { setPractSearch(''); setShowPractSearch(false); }, 'Search your rituals…')}</View> : null}
+        <View style={st.navRow}>
+          <Pressable hitSlop={12} onPress={() => { if (isWeek) setWeekOffset(w => w - 1); else { setMonthOffset(m => m - 1); setSelectedCalDay(null); } }}>
+            <MaterialIcons name="chevron-left" size={22} color={C.textSoft} />
+          </Pressable>
+          <Pressable style={{ flex: 1 }} disabled={isWeek ? weekOffset === 0 : monthOffset === 0} onPress={() => { if (isWeek) setWeekOffset(0); else { setMonthOffset(0); setSelectedCalDay(null); } }}>
+            <Text style={st.navText} numberOfLines={1} adjustsFontSizeToFit>{isWeek ? weekMoonSentence(weekDays) : monthMoonSentence(calMonth.year, calMonth.month)}</Text>
+            {(isWeek ? weekOffset : monthOffset) !== 0 ? <Text style={st.navBack}>{isWeek ? 'back to this week' : 'back to this month'}</Text> : null}
+          </Pressable>
+          <Pressable hitSlop={12} onPress={() => { if (isWeek) setWeekOffset(w => w + 1); else { setMonthOffset(m => m + 1); setSelectedCalDay(null); } }}>
+            <MaterialIcons name="chevron-right" size={22} color={C.textSoft} />
+          </Pressable>
+        </View>
+      </View>
+    );
+  };
+
+  const renderWeekView = () => (
+    <View style={st.pad}>
+      {weekDayInfo.map(info => {
+        const d = info.day;
+        const isT = isSameDay(d, today);
+        const past = d < today && !isT;
+        const planet = getPlanetByKey(DAY_RULERS[d.getDay()]);
+        const noon = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 21);
+        return (
+          <View key={info.key} style={st.dayBlock}>
+            <View style={st.dayHead}>
+              <Text style={[st.dayNum, isT ? { color: C.gold } : null]}>{d.getDate()}</Text>
+              <Text style={[st.dayName, isT ? { color: C.gold } : null]}>{WEEKDAY_SHORT[d.getDay()]}{isT ? ' · TODAY' : ''}</Text>
+              <View style={st.dayRule} />
+              <PlanetVisual planetKey={planet.key} size={13} showGlow={false} />
+              <Text style={st.dayPlanet}>{planet.name}</Text>
+              <Moon size={15} date={noon} />
+            </View>
+            {info.total > 0
+              ? info.dayRituals.map(r => renderScheduleCard(r, d))
+              : <Text style={st.dayEmpty}>{past ? 'A quiet night' : 'Nothing scheduled — a free night for the moon'}</Text>}
+          </View>
+        );
+      })}
+      <View style={st.legend}>
+        <View style={st.legendItem}><Flame /><Text style={st.legendText}>Done</Text></View>
+        <View style={st.legendItem}><View style={[st.legendRing, { borderColor: C.lavender }]} /><Text style={st.legendText}>Today</Text></View>
+        <View style={st.legendItem}><View style={[st.legendRing, { borderColor: C.rose }]} /><Text style={st.legendText}>Late</Text></View>
+        <View style={st.legendItem}><View style={[st.legendDot, { backgroundColor: C.textMuted }]} /><Text style={st.legendText}>Ahead</Text></View>
+      </View>
+      {weekStats.total > 0 ? <Text style={st.weekFoot}>{weekStats.completed} of {weekStats.total} woven this week</Text> : null}
+    </View>
+  );
+
+  const renderMonthView = () => {
+    const cellW = Math.floor((Dimensions.get('window').width - 32) / 7);
+    const focus = selectedCalDay ?? (monthOffset === 0 ? today : null);
+    const focusKey = focus ? `${focus.getFullYear()}-${focus.getMonth()}-${focus.getDate()}` : '';
+    const focusRituals = focus ? (dayRitualMap.get(focusKey) || []) : [];
+    const focusPlanet = focus ? getPlanetByKey(DAY_RULERS[focus.getDay()]) : null;
+    const focusAstro = focus ? astroDays.get(focusKey) : undefined;
+    return (
+      <View>
+        <View style={st.calHead}>
+          {WEEK_LETTERS.map((l, i) => <Text key={i} style={[st.calHeadText, { width: cellW }]}>{l}</Text>)}
+        </View>
+        {calGrid.map((week, wi) => (
+          <View key={wi} style={st.calRow}>
+            {week.map((day, di) => {
+              if (!day) return <View key={di} style={{ width: cellW }} />;
+              const k = `${day.getFullYear()}-${day.getMonth()}-${day.getDate()}`;
+              const list = dayRitualMap.get(k) || [];
+              const isT = isSameDay(day, today);
+              const sel = focus ? isSameDay(day, focus) : false;
+              const late = list.some(r => r.computedStatus === 'overdue');
+              const dot = list.length === 0 ? null
+                : late ? C.rose
+                : list.every(r => r.computedStatus === 'completed') ? C.done
+                : isT ? C.gold : C.lavender;
+              return (
+                <Pressable key={di} style={[st.calCell, { width: cellW }]} onPress={() => { setSelectedCalDay(prev => prev && isSameDay(prev, day) ? null : day); Haptics.selectionAsync(); }}>
+                  <View style={[st.calInner, isT ? st.calToday : sel ? st.calSel : late ? st.calLate : null]}>
+                    <Text style={[st.calNum, list.length > 0 ? { color: C.textStrong } : null, isT ? { color: C.gold } : null]}>{day.getDate()}</Text>
+                    <Moon size={15} date={new Date(day.getFullYear(), day.getMonth(), day.getDate(), 21)} />
+                    <View style={[st.calDot, dot ? { backgroundColor: dot } : null]} />
+                  </View>
+                  {astroDays.has(k) ? <Text style={st.calGlyph}>{astroDays.get(k)!.glyph}</Text> : null}
+                </Pressable>
+              );
+            })}
+          </View>
+        ))}
+        <View style={st.legend}>
+          {[{ c: C.done, l: 'Done' }, { c: C.gold, l: 'Today' }, { c: C.lavender, l: 'Ahead' }, { c: C.rose, l: 'Late' }].map(x => (
+            <View key={x.l} style={st.legendItem}><View style={[st.legendDot, { backgroundColor: x.c }]} /><Text style={st.legendText}>{x.l}</Text></View>
+          ))}
+        </View>
+        {focus && focusPlanet ? (
+          <View style={[st.pad, { marginTop: 18 }]}>
+            <View style={st.ornRow}>
+              <Spark />
+              <Text style={st.ornText}>{WEEKDAY_FULL[focus.getDay()].toUpperCase()} {focus.getDate()} · DAY OF {focusPlanet.name.toUpperCase()}</Text>
+              <View style={st.ornLine} />
+            </View>
+            <View style={st.focusNote}>
+              <PlanetVisual planetKey={focusPlanet.key} size={38} />
+              <Text style={st.focusText}>A {phaseName(new Date(focus.getFullYear(), focus.getMonth(), focus.getDate(), 21)).toLowerCase()} under {focusPlanet.name} — {firstSentence(focusPlanet.energy)}</Text>
+            </View>
+            {focusAstro ? <Text style={st.astroNote}>{focusAstro.glyph}  {focusAstro.name} · {focusAstro.energy}</Text> : null}
+            {focusRituals.length > 0
+              ? focusRituals.map(r => renderScheduleCard(r, focus))
+              : <Text style={st.dayEmpty}>{focus < today && !isSameDay(focus, today) ? 'A quiet night' : 'Nothing scheduled — a free night for the moon'}</Text>}
           </View>
         ) : (
-          <View style={[styles.weekDayEmpty, isPast ? { opacity: 0.3 } : null]}>
-            <Text style={styles.weekDayEmptyText}>{isPast ? 'No rituals' : 'Nothing scheduled'}</Text>
-          </View>
+          <Text style={[st.dayEmpty, { textAlign: 'center', marginTop: 18 }]}>Tap a night to see what it holds</Text>
         )}
       </View>
     );
-  });
+  };
 
-  WeekDaySection.displayName = 'WeekDaySection';
+  // ─── Results (C · moonline) ────────────────────────────────────────────────
+  const askActions = (m: typeof manifestations[0]) => {
+    const buttons: any[] = [{ text: 'Cancel', style: 'cancel' }];
+    if (m.status !== 'spilled') {
+      buttons.push({ text: 'Log a sign', onPress: () => router.push({ pathname: '/add-manifestation', params: { ritualId: m.ritualId } }) });
+      buttons.push({ text: 'It came to pass', onPress: () => { addManifestationResult(m.ritualId, 'Granted', new Date().toISOString(), 'manifested', undefined, undefined, m.id); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); } });
+    }
+    if (m.status === 'stirring' || m.status === 'spilled') {
+      buttons.push({ text: 'Undo last', onPress: () => { undoLastManifestationAction(m.id); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); } });
+    }
+    showAlert(m.intention || m.ritualName, undefined, buttons);
+  };
 
-  const renderWeekView = useMemo(() => {
-    const moonPhase = getCurrentMoonPhase();
-    const moonEmoji = MOON_PHASE_EMOJIS[moonPhase.index] || '🌙';
-    const moonName = MOON_PHASE_NAMES[moonPhase.index] || 'Moon Phase';
-    const moonDescription = getMoonPhaseDescription(moonPhase.index);
+  const confirmDeleteAsk = (m: typeof manifestations[0]) => {
+    showAlert('Delete this?', `Delete "${m.intention || m.ritualName}" and its recorded signs? This cannot be undone.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: () => { deleteManifestationRecord(m.id); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); } },
+    ]);
+  };
 
+  const renderResults = () => {
+    const total = manifestations.length;
+    const nowPhase = phaseName(today).toLowerCase();
+    const moonWord = nowPhase.startsWith('wax') ? 'waxing' : nowPhase.startsWith('wan') ? 'waning' : nowPhase.includes('full') ? 'full' : nowPhase.includes('new') ? 'new' : nowPhase;
+    const usedSigns = Array.from(new Set(filteredManifestations.flatMap(m => m.results.filter(r => r.type === 'sign').map(r => r.signType || 'symbol'))));
     return (
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 16 }} showsVerticalScrollIndicator={false}>
-        {/* Book of Shadows Card */}
-        <View style={styles.moonPhaseCard}>
-          <Text style={styles.moonPhaseEmoji}>✨</Text>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.moonPhaseName}>Book of Shadows</Text>
-            <Text style={styles.moonPhaseDesc}>In Action</Text>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 90 }} showsVerticalScrollIndicator={false}>
+        <View style={st.resHero} pointerEvents="none">
+          <Moon size={250} hero date={today} />
+        </View>
+        <View style={st.pad}>
+          <Cap style={{ marginTop: 36, color: C.goldDeep }}>Asked & answered</Cap>
+          <View style={st.fracRow}>
+            <Text style={st.fracBig}>{manifestedCount}</Text>
+            <Text style={st.fracSlash}>/</Text>
+            <Text style={[st.fracBig, { color: C.lavender }]}>{total}</Text>
           </View>
-        </View>
-
-        <View style={styles.timelineNav}>
-          <Pressable onPress={() => setWeekOffset(w => w - 1)} style={styles.navArrow} hitSlop={12}><MaterialIcons name="chevron-left" size={22} color={theme.textSecondary} /></Pressable>
-          <View style={styles.navCenter}><Text style={styles.navLabel}>{weekLabel}</Text>{weekOffset !== 0 ? <Pressable onPress={() => setWeekOffset(0)}><Text style={styles.navToday}>Today</Text></Pressable> : null}</View>
-          <Pressable onPress={() => setWeekOffset(w => w + 1)} style={styles.navArrow} hitSlop={12}><MaterialIcons name="chevron-right" size={22} color={theme.textSecondary} /></Pressable>
-        </View>
-
-        <View style={styles.weekSummary}><Text style={styles.weekSummaryText}><Text style={{ color: theme.success, fontWeight: '700' }}>{weekStats.completed}</Text><Text style={{ color: theme.textMuted }}> / {weekStats.total} done</Text></Text><View style={styles.weekBarBg}><View style={[styles.weekBarFill, { width: `${Math.max(weekStats.pct, 3)}%` }]} /></View></View>
-        {weekDayInfo.map((dayInfo) => (
-          <WeekDaySection key={dayInfo.key} dayInfo={dayInfo} />
-        ))}
-      </ScrollView>
-    );
-  }, [weekDayInfo, weekStats, weekLabel, weekOffset, insets.bottom, weekViewCache]);
-
-  const renderMonthView = useMemo(() => {
-    const screenW = Math.max(1, Dimensions.get('window').width - 32);
-    const cellSize = Math.floor(screenW / 7);
-    return (
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 16 }} showsVerticalScrollIndicator={false}>
-        <View style={styles.timelineNav}>
-          <Pressable onPress={() => { setMonthOffset(m => m - 1); setSelectedCalDay(null); }} style={styles.navArrow} hitSlop={12}><MaterialIcons name="chevron-left" size={22} color={theme.textSecondary} /></Pressable>
-          <View style={styles.navCenter}><Text style={styles.navLabel}>{calLabel}</Text>{monthOffset !== 0 ? <Pressable onPress={() => { setMonthOffset(0); setSelectedCalDay(null); }}><Text style={styles.navToday}>This Month</Text></Pressable> : null}</View>
-          <Pressable onPress={() => { setMonthOffset(m => m + 1); setSelectedCalDay(null); }} style={styles.navArrow} hitSlop={12}><MaterialIcons name="chevron-right" size={22} color={theme.textSecondary} /></Pressable>
-        </View>
-        <View style={styles.monthSummaryRow}><Text style={[styles.monthSumVal, { color: theme.success }]}>{monthStats.completed}</Text><Text style={styles.monthSumSep}>/</Text><Text style={[styles.monthSumVal, { color: theme.textSecondary }]}>{monthStats.total}</Text><Text style={styles.monthSumLabel}>done</Text>{monthStats.overdue > 0 ? <><View style={styles.monthSumDivider} /><Text style={[styles.monthSumVal, { color: theme.error }]}>{monthStats.overdue}</Text><Text style={styles.monthSumLabel}>late</Text></> : null}<View style={{ flex: 1 }} /><Text style={styles.monthPctText}>{monthStats.pct}%</Text></View>
-        <View style={styles.calendarCard}>
-          <View style={styles.calendarHeaderRow}>{DAY_ABBRS.map(d => <View key={d} style={[styles.calHeaderCell, { width: cellSize }]}><Text style={styles.calHeaderText}>{d}</Text></View>)}</View>
-          {calGrid.map((week, wi) => <View key={wi} style={styles.calendarWeekRow}>{week.map((day, di) => {
-            if (!day) return <View key={di} style={[styles.calCell, { width: cellSize }]} />;
-            const key2 = `${day.getFullYear()}-${day.getMonth()}-${day.getDate()}`;
-            const cellRituals = dayRitualMap.get(key2) || [];
-            const isToday4 = isSameDay(day, today);
-            const isSelected3 = selectedCalDay ? isSameDay(day, selectedCalDay) : false;
-            return (
-              <Pressable key={di} style={[styles.calCell, { width: cellSize }, isToday4 ? styles.calCellToday : null, isSelected3 ? styles.calCellSelected : null]} onPress={() => { setSelectedCalDay(prev => prev && isSameDay(prev, day) ? null : day); Haptics.selectionAsync(); }}>
-                <Text style={[styles.calCellNum, isToday4 ? styles.calCellNumToday : null, isSelected3 ? styles.calCellNumSelected : null]}>{day.getDate()}</Text>
-                {astroDays.has(key2) ? <Text style={styles.calAstroGlyph}>{astroDays.get(key2)!.glyph}</Text> : null}
-                {cellRituals.length > 0 ? <View style={styles.calDotRow}>{cellRituals.some(r => r.computedStatus === 'overdue') ? <View style={[styles.calDot, { backgroundColor: theme.error }]} /> : null}{cellRituals.some(r => r.computedStatus === 'approaching') ? <View style={[styles.calDot, { backgroundColor: theme.warning }]} /> : null}{cellRituals.some(r => r.computedStatus === 'scheduled') ? <View style={[styles.calDot, { backgroundColor: theme.accent }]} /> : null}{cellRituals.some(r => r.computedStatus === 'completed') ? <View style={[styles.calDot, { backgroundColor: theme.success }]} /> : null}</View> : <View style={styles.calDotRow} />}
+          <Text style={st.resLine}>
+            {total === 0 ? 'nothing asked yet —\nname an ask in a ritual'
+              : pendingCount === 0 ? `everything asked has\ncome to pass`
+              : `${countWord(pendingCount).toLowerCase()} still unfolding\nunder a ${moonWord} moon`}
+          </Text>
+          <View style={st.chips}>
+            {([{ key: 'all' as const, label: `All · ${total}` }, { key: 'brewing' as const, label: `Unfolding · ${pendingCount}` }, { key: 'spilled' as const, label: `Answered · ${manifestedCount}` }]).map(f => (
+              <Pressable key={f.key} style={[st.chip, manifFilter === f.key ? st.chipOn : null]} onPress={() => { setManifFilter(f.key); Haptics.selectionAsync(); }}>
+                <Text style={[st.chipText, manifFilter === f.key ? st.chipTextOn : null]}>{f.label}</Text>
               </Pressable>
-            );
-          })}</View>)}
-        </View>
-        <View style={styles.calLegend}>{[{ color: theme.accent, label: 'Scheduled' }, { color: theme.warning, label: 'Soon' }, { color: theme.success, label: 'Done' }, { color: theme.error, label: 'Late' }].map(l => <View key={l.label} style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: l.color }]} /><Text style={styles.legendText}>{l.label}</Text></View>)}</View>
-        {selectedCalDay ? (
-          <View style={styles.calSelectedSection}>
-            <View style={styles.calSelectedHeader}><Text style={styles.calSelectedTitle}>{formatDateShortFull(selectedCalDay)}</Text><Text style={styles.calSelectedCount}>{selectedDayRituals.length} ritual{selectedDayRituals.length !== 1 ? 's' : ''}</Text></View>
-            {(() => { const ad = astroDays.get(`${selectedCalDay.getFullYear()}-${selectedCalDay.getMonth()}-${selectedCalDay.getDate()}`); return ad ? <View style={styles.calAstroNote}><Text style={styles.calAstroNoteText}>{ad.glyph} {ad.name} · {ad.energy}</Text></View> : null; })()}
-            {selectedDayRituals.length > 0 ? selectedDayRituals.map(r => renderCompactRitual(r)) : <View style={styles.calEmptyDay}><Text style={styles.calEmptyText}>Nothing scheduled</Text></View>}
+            ))}
           </View>
-        ) : <View style={styles.calHint}><MaterialIcons name="touch-app" size={14} color={theme.textMuted} /><Text style={styles.calHintText}>Tap a day to view</Text></View>}
+
+          {filteredManifestations.length === 0 ? (
+            <View style={[st.empty, { paddingTop: 30 }]}>
+              <Text style={st.emptyTitle}>{manifFilter === 'spilled' ? 'Nothing has come to pass yet' : manifFilter === 'brewing' ? 'Nothing unfolding' : 'Nothing asked yet'}</Text>
+              <Text style={st.emptyText}>
+                {manifFilter === 'spilled' ? 'When something you asked for arrives, it rests here.'
+                  : 'Name what you are asking for when you create a ritual, and its path will show here.'}
+              </Text>
+            </View>
+          ) : filteredManifestations.map(m => {
+            const src = rituals.find(r => r.id === m.ritualId);
+            const color = catOf(src ?? m).color;
+            const signs = m.results.filter(r => r.type === 'sign');
+            const granted = m.status === 'spilled';
+            const passedAt = m.cameToPassAt || [...m.results].reverse().find(r => r.type === 'manifested')?.date;
+            return (
+              <SwipeableRow key={m.id} onDelete={() => confirmDeleteAsk(m)} style={st.swipeFlat} contentStyle={st.swipeContent}>
+                <Pressable style={granted ? st.grantedCard : st.askRow} onPress={() => router.push(`/manifestation/${m.id}`)}>
+                  <View style={st.askTop}>
+                    <View style={[st.askDot, { backgroundColor: color }]} />
+                    <Text style={st.askRitual} numberOfLines={1}>{m.ritualName}</Text>
+                    <Pressable hitSlop={10} onPress={(e) => { e.stopPropagation?.(); askActions(m); }}>
+                      <MaterialIcons name="more-horiz" size={18} color={C.textMuted} />
+                    </Pressable>
+                  </View>
+                  <Text style={[st.askTitle, granted ? { fontFamily: F.displayItalic } : null]}>{m.intention || m.ritualName}</Text>
+                  <MoonLine start={new Date(m.createdAt)} end={granted && passedAt ? new Date(passedAt) : today} signs={signs} granted={granted} />
+                  <View style={st.askFoot}>
+                    <Text style={st.askFootText}>asked {shortDate(m.createdAt)}</Text>
+                    {granted
+                      ? <Text style={[st.askFootText, { color: C.gold }]}>came to pass {passedAt ? shortDate(passedAt) : ''}</Text>
+                      : signs.length > 0
+                        ? <Text style={st.askFootText}>{signs.length} sign{signs.length === 1 ? '' : 's'} so far</Text>
+                        : <Text style={[st.askFootText, { fontFamily: F.displayItalic, fontSize: 14 }]}>the veil is still</Text>}
+                    {!granted ? <Text style={st.askFootText}>tonight</Text> : <View />}
+                  </View>
+                </Pressable>
+              </SwipeableRow>
+            );
+          })}
+
+          {usedSigns.length > 0 ? (
+            <View style={[st.legend, { marginTop: 10 }]}>
+              {usedSigns.slice(0, 4).map(s => (
+                <View key={s} style={st.legendItem}><SignGlyph type={s} size={16} /><Text style={st.legendText}>{SIGN_LABEL[s] || s}</Text></View>
+              ))}
+            </View>
+          ) : null}
+          {filteredManifestations.length > 0 ? <Text style={st.hint}>Tap ··· on an ask to log a sign or mark it as come to pass.</Text> : null}
+        </View>
       </ScrollView>
     );
-  }, [calLabel, calGrid, astroDays, monthOffset, calMonth, dayRitualMap, selectedCalDay, selectedDayRituals, monthStats, insets.bottom, today]);
+  };
+
 
   const renderCategorySheet = () => (
     <Modal visible={showCategorySheet} transparent animationType="slide" onRequestClose={() => setShowCategorySheet(false)}>
@@ -810,344 +965,18 @@ export default function RitualsScreen() {
     </Modal>
   );
 
-  const renderLibraryTab = () => (
-    <View style={{ flex: 1 }}>
-      <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
-        <Text style={{ fontSize: 24, fontWeight: '700', color: theme.textPrimary, marginBottom: 4 }}>Book of Shadows</Text>
-        <Text style={{ fontSize: 13, color: theme.textMuted }}>Your collection of spells and rituals</Text>
-      </View>
-      {showLibSearch ? (
-  <View style={styles.libSearchWrap}>
-    <MaterialIcons name="search" size={18} color={theme.textMuted} />
-    <TextInput style={styles.libSearchInput} value={libSearch} onChangeText={setLibSearch} placeholder="Search your grimoire..." placeholderTextColor={theme.textMuted} autoFocus />
-    <Pressable onPress={() => { setLibSearch(''); setShowLibSearch(false); }} hitSlop={8}>
-      <MaterialIcons name="close" size={16} color={theme.textMuted} />
-    </Pressable>
-  </View>
-) : null}
-      <View style={styles.libChipStripContainer}><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.libChipStripContent}>
-        <Pressable style={[styles.libCatChip, libCategory === 'all' ? { backgroundColor: 'rgba(245,213,224,0.15)', borderColor: 'rgba(245,213,224,0.4)' } : { backgroundColor: 'rgba(245,213,224,0.15)', borderColor: 'rgba(245,213,224,0.4)', opacity: 0.7 }]} onPress={() => { setLibCategory('all'); Haptics.selectionAsync(); }}><Text style={[styles.libCatChipText, { color: '#F5D5E0' }]}>All</Text></Pressable>
-        {categories.map(cat => { const catColor = categoryColors[cat.id] || theme.accent; const isActive = libCategory === cat.id; return (
-          <Pressable key={cat.id} style={[styles.libCatChip, isActive ? { backgroundColor: catColor + '25', borderColor: catColor + '60' } : { backgroundColor: catColor + '18', borderColor: catColor + '35', opacity: 0.7 }]} onPress={() => { setLibCategory(isActive ? 'all' : cat.id); Haptics.selectionAsync(); }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><MaterialIcons name={cat.icon as keyof typeof MaterialIcons.glyphMap} size={14} color={catColor} /><Text style={[styles.libCatChipText, { color: catColor }]}>{cat.name}</Text></View></Pressable>
-        ); })}
-      </ScrollView></View>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 32, paddingBottom: insets.bottom + 80, gap: 8 }} showsVerticalScrollIndicator={false}>
-        {filteredLibrary.length === 0 ? (
-          <View style={styles.libEmptyState}>
-            <MaterialIcons name="auto-stories" size={52} color={theme.textMuted} />
-            <Text style={styles.libEmptyTitle}>{libSearch.trim() || libCategory !== 'all' ? 'No spells found' : 'Your grimoire is empty'}</Text>
-            <Text style={styles.libEmptyText}>{libSearch.trim() || libCategory !== 'all' ? 'Try adjusting your search or filter' : 'Add your first spell to build your personal grimoire'}</Text>
-            {!libSearch.trim() && libCategory === 'all' ? <Pressable style={styles.libEmptyCta} onPress={() => router.push('/add-library-ritual')}><MaterialIcons name="add" size={18} color={theme.background} /><Text style={styles.libEmptyCtaText}>Add Spell</Text></Pressable> : null}
-          </View>
-        ) : filteredLibrary.map(libR => {
-          // Handle both legacy (category) and new (categories) formats
-          const categoryIds = libR.categories && libR.categories.length > 0 ? libR.categories : (libR.category ? [libR.category] : []);
-          const primaryCategoryId = categoryIds[0];
-          const cat = resolveCategory(primaryCategoryId, categories);
-          const catColor = resolveCategoryColor(primaryCategoryId, categoryColors, categories);
-          const inPractice = libraryInPractice.has(libR.id);
-          return (
-            <SwipeableRow key={libR.id} onDelete={() => {
-              const practiceCount = rituals.filter(r => r.libraryId === libR.id).length;
-              const message = practiceCount > 0
-                ? `Delete "${libR.name}" from your library? You have ${practiceCount} active practice instance${practiceCount === 1 ? '' : 's'} that will be preserved with all their history intact.`
-                : `Delete "${libR.name}" from your grimoire?`;
-              showAlert('Delete Spell?', message, [
-                { text: 'Cancel', style: 'cancel' },
-                { text: 'Delete', style: 'destructive', onPress: () => { deleteLibraryRitual(libR.id); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); } }
-              ]);
-            }}>
-              <Pressable
-                style={{
-                  backgroundColor: theme.surface,
-                  borderRadius: 14,
-                  padding: 16,
-                  borderWidth: 1,
-                  borderColor: theme.border,
-                  borderLeftWidth: 3,
-                  borderLeftColor: catColor,
-                }}
-                onPress={() => router.push(`/library-ritual/${libR.id}`)}
-              >
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                  <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: catColor, shadowColor: catColor, shadowOpacity: 0.6, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } }} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ fontSize: 15, fontWeight: '600', color: '#F5D5E0', fontFamily: theme.fonts.serif }} numberOfLines={1}>{libR.name}</Text>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 1 }}>
-                      <Text style={{ fontSize: 11, color: theme.accent, fontWeight: '500' }}>{cat?.name || primaryCategoryId}</Text>
-                      {categoryIds.length > 1 && (
-                        <Text style={{ fontSize: 9, color: theme.textMuted, fontWeight: '600' }}>+{categoryIds.length - 1}</Text>
-                      )}
-                    </View>
-                  </View>
-                  {libR.timesPerformed > 0 ? (
-                    <View style={{ backgroundColor: catColor + '20', borderWidth: 0.5, borderColor: catColor + '50', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 20 }}>
-                      <Text style={{ fontSize: 11, fontWeight: '600', color: catColor }}>×{libR.timesPerformed}</Text>
-                    </View>
-                  ) : null}
-                  {libR.imageUrl ? (
-                    <View style={{ marginLeft: 8 }}>
-                      <ImageDisplay imageUri={libR.imageUrl} size={32} />
-                    </View>
-                  ) : null}
-                  {inPractice ? (
-                    <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(94,189,138,0.15)', borderWidth: 0.5, borderColor: 'rgba(94,189,138,0.4)', alignItems: 'center', justifyContent: 'center' }}>
-                      <MaterialIcons name="check" size={14} color="#7ED4A8" />
-                    </View>
-                  ) : null}
-                </View>
-                {libR.intention ? (
-                  <Text style={{ fontSize: 14, color: theme.textSecondary, lineHeight: 20, fontFamily: theme.fonts.serif, fontStyle: 'italic', marginBottom: 8 }} numberOfLines={2}>{libR.intention}</Text>
-                ) : null}
-                <View style={{ flexDirection: 'row', marginTop: 6 }}>
-                  <Pressable
-                    style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 20, backgroundColor: catColor + '12', borderWidth: 0.5, borderColor: catColor + '50' }}
-                    onPress={(e) => { e.stopPropagation?.(); router.push({ pathname: '/add-to-practice', params: { libraryId: libR.id } }); }}
-                    hitSlop={8}
-                  >
-                    <Text style={{ fontSize: 11, fontWeight: '600', color: catColor }}>+ Add to Practice</Text>
-                  </Pressable>
-                </View>
-              </Pressable>
-            </SwipeableRow>
-          );
-        })}
-      </ScrollView>
-    </View>
-  );
-
   return (
     <GradientScreen>
-      <View style={styles.header}>
-  <Text style={styles.title}>Rituals</Text>
-  <View style={styles.headerRight}>
-    <Pressable style={styles.headerIconBtn} onPress={() => {
-      if (tabMode === 'library') setShowLibSearch(true);
-      else if (tabMode === 'practice') setShowPractSearch(p => !p);
-    }}>
-      <MaterialIcons name="search" size={20} color={tabMode === 'practice' && showPractSearch ? theme.primary : theme.textSecondary} />
-    </Pressable>
-    <Pressable style={styles.headerIconBtn} onPress={() => router.push('/manage-categories')}>
-      <MaterialIcons name="tune" size={20} color={theme.textSecondary} />
-    </Pressable>
-    {tabMode !== 'manifestations' ? (
-  <Pressable style={styles.addButton} onPress={() => {
-    if (tabMode === 'library') {
-      router.push('/add-library-ritual');
-    } else {
-      router.push('/add-ritual');
-    }
-  }}>
-    <MaterialIcons name="add" size={22} color={theme.background} />
-  </Pressable>
-) : null}
-  </View>
-</View>
-
-      <View style={styles.segmentWrap}><View style={styles.segmentPill}>{([{ key: 'library' as TabMode, label: 'Library' }, { key: 'practice' as TabMode, label: 'Schedule' }, { key: 'manifestations' as TabMode, label: 'Results' }]).map(tab => <Pressable key={tab.key} style={[styles.segmentBtn, tabMode === tab.key && styles.segmentBtnActive]} onPress={() => { setTabMode(tab.key); if (tab.key === 'practice') setSelectedDay(new Date()); Haptics.selectionAsync(); }}><Text style={[styles.segmentText, tabMode === tab.key && styles.segmentTextActive]}>{tab.label}</Text></Pressable>)}</View></View>
-
+      {renderHeader()}
       {tabMode === 'library' ? renderLibraryTab() : tabMode === 'practice' ? (
-        <>
-          {showPractSearch ? (
-            <View style={styles.libSearchWrap}>
-              <MaterialIcons name="search" size={18} color={theme.textMuted} />
-              <TextInput
-                style={styles.libSearchInput}
-                value={practSearch}
-                onChangeText={setPractSearch}
-                placeholder="Search practice rituals..."
-                placeholderTextColor={theme.textMuted}
-                autoFocus
-              />
-              <Pressable onPress={() => { setPractSearch(''); setShowPractSearch(false); }} hitSlop={8}>
-                <MaterialIcons name="close" size={16} color={theme.textMuted} />
-              </Pressable>
-            </View>
-          ) : null}
-          <View style={styles.toolbar}>
-            <View style={styles.timelinePill}>{([{ key: 'week' as TimelineView, label: 'Week' }, { key: 'month' as TimelineView, label: 'Month' }]).map(t => <Pressable key={t.key} style={[styles.timelineBtn, timelineView === t.key && styles.timelineBtnActive]} onPress={() => { setTimelineView(t.key); Haptics.selectionAsync(); }}><Text style={[styles.timelineBtnText, timelineView === t.key && styles.timelineBtnTextActive]}>{t.label}</Text></Pressable>)}</View>
-            <Pressable style={[styles.catFilterBtn, activeCategory !== 'all' && styles.catFilterBtnActive]} onPress={() => setShowCategorySheet(true)}><MaterialIcons name="filter-list" size={18} color={activeCategory !== 'all' ? theme.primary : theme.textSecondary} />{activeCategory !== 'all' ? <Text style={styles.catFilterLabel} numberOfLines={1}>{categories.find(c => c.id === activeCategory)?.name || 'Filter'}</Text> : null}</Pressable>
-          </View>
-
-          {timelineView === 'week' ? renderWeekView : renderMonthView}
-        </>
-      ) : (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 16 }} showsVerticalScrollIndicator={false}>
-          <View style={styles.manifSummaryRow}><View style={styles.manifSummaryCard}><Text style={[styles.manifSummaryValue, { color: theme.primary }]}>{pendingCount}</Text><Text style={styles.manifSummaryLabel}>OPEN ASKS</Text></View><View style={styles.manifSummaryCard}><Text style={[styles.manifSummaryValue, { color: theme.success }]}>{manifestedCount}</Text><Text style={styles.manifSummaryLabel}>GRANTED</Text></View><View style={styles.manifSummaryCard}><Text style={[styles.manifSummaryValue, { color: '#4EA8DE' }]}>{manifestations.length > 0 ? Math.round((manifestedCount / manifestations.length) * 100) : 0}%</Text><Text style={styles.manifSummaryLabel}>GRANTED %</Text></View></View>
-          <View style={styles.manifFilterTabs}>{([{ key: 'all' as const, label: 'All' }, { key: 'brewing' as const, label: '🙏 Asked' }, { key: 'spilled' as const, label: '⭐ Granted' }]).map(f => <Pressable key={f.key} style={[styles.manifFilterTab, manifFilter === f.key && styles.manifFilterTabActive]} onPress={() => setManifFilter(f.key)}><Text style={[styles.manifFilterText, manifFilter === f.key && styles.manifFilterTextActive]}>{f.label}</Text></Pressable>)}</View>
-          {filteredManifestations.length === 0 ? (
-            <View style={styles.emptyState}>
-              <MaterialIcons name="auto-awesome" size={48} color={theme.textMuted} />
-              <Text style={styles.emptyTitle}>
-                {manifFilter === 'spilled'
-                  ? '✨ Nothing Granted Yet'
-                  : manifFilter === 'brewing'
-                  ? '🙏 No Open Asks'
-                  : '\ud83d\udd2e Nothing Asked Yet'}
-              </Text>
-              <Text style={styles.emptyText}>
-                {manifFilter === 'spilled'
-                  ? 'When something you asked for is granted, it appears here. Keep tending your open asks!'
-                  : manifFilter === 'brewing'
-                  ? 'Name what you are asking for in your ritual work and it will be tracked here'
-                  : 'Add what you are asking for when creating rituals to track what gets granted'}
-              </Text>
-            </View>
-          ) : filteredManifestations.map(m => {
-            const ss = getStatusStyle(m.status);
-            const daysBrewing = getDaysBrewing(m.createdAt);
-            const sourceRitual = rituals.find(r => r.id === m.ritualId);
-            const categoryIds = sourceRitual?.categories && sourceRitual.categories.length > 0 ? sourceRitual.categories : (sourceRitual?.category ? [sourceRitual.category] : []);
-            const primaryCategoryId = categoryIds[0];
-            const cat = resolveCategory(primaryCategoryId, categories);
-            const catColor = resolveCategoryColor(primaryCategoryId, categoryColors, categories);
-
-            return (
-              <SwipeableRow
-                key={m.id}
-                onDelete={() => {
-                  showAlert(
-                    'Delete Manifestation?',
-                    `Delete "${m.ritualName}" and its recorded signs? This cannot be undone.`,
-                    [
-                      { text: 'Cancel', style: 'cancel' },
-                      {
-                        text: 'Delete',
-                        style: 'destructive',
-                        onPress: () => {
-                          deleteManifestationRecord(m.id);
-                          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-                        }
-                      }
-                    ]
-                  );
-                }}
-              >
-                <Pressable
-                  key={m.id}
-                  style={[styles.manifCard, { borderLeftColor: ss.border }]}
-                  onPress={() => router.push(`/manifestation/${m.id}`)}
-                >
-                  {/* Header with name, date, and status */}
-                  <View style={styles.manifCardHeader}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.manifRitualName}>{m.ritualName}</Text>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
-                        {cat && (
-                          <View style={{ backgroundColor: catColor + '18', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12, borderWidth: 0.5, borderColor: catColor + '40' }}>
-                            <Text style={{ fontSize: 10, fontWeight: '600', color: catColor }}>{cat.name}</Text>
-                          </View>
-                        )}
-                        <Text style={styles.manifDate}>
-                          {formatShortDate(m.createdAt)}
-                        </Text>
-                        {m.status !== 'spilled' && (
-                          <Text style={{ fontSize: 10, fontWeight: '600', color: theme.textMuted }}>
-                            • Asked {daysBrewing}d ago
-                          </Text>
-                        )}
-                      </View>
-                    </View>
-                    <View style={[styles.manifStatusBadge, { backgroundColor: ss.bg, borderColor: ss.border }]}>
-                      <Text style={[styles.manifStatusText, { color: ss.color }]}>{ss.label}</Text>
-                    </View>
-                  </View>
-
-                  {/* Intention */}
-                  <Text style={styles.manifIntention}>{m.intention}</Text>
-
-                  {/* Results/Signs */}
-                  {m.results.length > 0 ? (
-                    <View style={styles.manifResults}>
-                      {m.results.map(r => (
-                        <View key={r.id} style={[styles.manifResultEntry, { borderLeftColor: r.type === 'manifested' ? theme.success : '#4EA8DE' }]}>
-                          <View style={styles.manifResultHeader}>
-                            <Text style={[styles.manifResultType, { color: r.type === 'manifested' ? theme.success : '#4EA8DE' }]}>
-                              {r.type === 'manifested' ? '⭐ Granted' : '✨ Sign'}
-                            </Text>
-                            <Text style={styles.manifResultDate}>
-                              {formatShortDate(r.date)}
-                            </Text>
-                          </View>
-                          <Text style={styles.manifResultNote}>{r.note}</Text>
-                        </View>
-                      ))}
-                    </View>
-                  ) : null}
-
-                  {/* Quick Action Buttons */}
-                  {m.status === 'brewing' ? (
-                    <View style={styles.manifActionButtons}>
-                      <Pressable
-                        style={[styles.manifActionBtn, { backgroundColor: theme.success + '18', borderColor: theme.success + '40', flex: 1 }]}
-                        onPress={(e) => {
-                          e.stopPropagation?.();
-                          addManifestationResult(m.ritualId, 'Granted', new Date().toISOString(), 'manifested', undefined, undefined, m.id);
-                          Haptics.selectionAsync();
-                        }}
-                      >
-                        <Text style={[styles.manifActionBtnText, { color: theme.success }]}>⭐ Mark Granted</Text>
-                      </Pressable>
-                    </View>
-                  ) : m.status === 'stirring' ? (
-                    <View style={styles.manifActionButtons}>
-                      <Pressable
-                        style={[styles.manifActionBtn, { backgroundColor: theme.success + '18', borderColor: theme.success + '40', flex: 1 }]}
-                        onPress={(e) => {
-                          e.stopPropagation?.();
-                          addManifestationResult(m.ritualId, 'Granted', new Date().toISOString(), 'manifested', undefined, undefined, m.id);
-                          Haptics.selectionAsync();
-                        }}
-                      >
-                        <Text style={[styles.manifActionBtnText, { color: theme.success }]}>⭐ Mark Granted</Text>
-                      </Pressable>
-                      <Pressable
-                        style={[styles.manifActionBtn, { backgroundColor: theme.textMuted + '15', borderColor: theme.textMuted + '30' }]}
-                        onPress={(e) => {
-                          e.stopPropagation?.();
-                          undoLastManifestationAction(m.id);
-                          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-                        }}
-                      >
-                        <Text style={[styles.manifActionBtnText, { color: theme.textMuted }]}>↶ Undo</Text>
-                      </Pressable>
-                    </View>
-                  ) : m.status === 'spilled' ? (
-                    <View style={styles.manifActionButtons}>
-                      <Pressable
-                        style={[styles.manifActionBtn, { backgroundColor: theme.warning + '18', borderColor: theme.warning + '40', flex: 1 }]}
-                        onPress={(e) => {
-                          e.stopPropagation?.();
-                          undoLastManifestationAction(m.id);
-                          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-                        }}
-                      >
-                        <Text style={[styles.manifActionBtnText, { color: theme.warning }]}>↶ Undo</Text>
-                      </Pressable>
-                    </View>
-                  ) : null}
-
-                  {/* Log Button (always available for non-spilled) */}
-                  {m.status !== 'spilled' ? (
-                    <Pressable
-                      style={styles.manifLogBtn}
-                      onPress={(e) => {
-                        e.stopPropagation?.();
-                        router.push({ pathname: '/add-manifestation', params: { ritualId: m.ritualId } });
-                      }}
-                    >
-                      <MaterialIcons name="add-circle-outline" size={16} color={theme.primary} />
-                      <Text style={styles.manifLogBtnText}>Log a Sign</Text>
-                    </Pressable>
-                  ) : null}
-                </Pressable>
-              </SwipeableRow>
-            );
-          })}
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 90 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          {renderScheduleTop()}
+          {timelineView === 'week' ? renderWeekView() : renderMonthView()}
         </ScrollView>
-      )}
+      ) : renderResults()}
 
       {renderCategorySheet()}
+
 
       {/* ═══ QUICK LOG BOTTOM SHEET ═══ */}
       <Modal visible={showQuickLog} transparent animationType="slide" onRequestClose={() => { setShowQuickLog(false); setShowQuickDatePicker(false); }}>
@@ -1210,6 +1039,243 @@ export default function RitualsScreen() {
     </GradientScreen>
   );
 }
+
+// ─── Redesign (phase 2) — module helpers ────────────────────────────────────
+const MON_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WEEKDAY_SHORT = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+const WEEKDAY_FULL = DAY_FULL;
+const WEEK_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const FULL_MOON_NAMES = ['Wolf', 'Snow', 'Worm', 'Pink', 'Flower', 'Strawberry', 'Buck', 'Sturgeon', 'Harvest', "Hunter's", 'Beaver', 'Cold'];
+const NUM_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty'];
+const countWord = (n: number) => (n >= 0 && n <= 20 ? NUM_WORDS[n] : String(n));
+const ordinal = (n: number) => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+const shortDate = (iso: string) => { const d = new Date(iso); return `${MON_SHORT[d.getMonth()]} ${d.getDate()}`; };
+const firstSentence = (s: string) => { const f = (s.split('. ')[0] || s).replace(/\.$/, ''); return f.charAt(0).toLowerCase() + f.slice(1) + '.'; };
+const plainSchedule = (schedule: string, detail?: string) => getScheduleLabel(schedule, detail).replace(/^[^\p{L}]+/u, '');
+
+function phaseName(date: Date): string {
+  const { frac, waxing } = moonLight(date);
+  if (frac <= 0.03) return 'New moon';
+  if (frac >= 0.97) return 'Full moon';
+  if (Math.abs(frac - 0.5) < 0.08) return waxing ? 'First quarter' : 'Last quarter';
+  return `${waxing ? 'Waxing' : 'Waning'} ${frac < 0.5 ? 'crescent' : 'gibbous'}`;
+}
+
+function weekMoonSentence(days: Date[]): string {
+  const mid = new Date(days[3].getFullYear(), days[3].getMonth(), days[3].getDate(), 21);
+  const w = getCycleWindow(mid);
+  const inWeek = (d: Date) => d >= days[0] && d < new Date(days[6].getFullYear(), days[6].getMonth(), days[6].getDate() + 1);
+  const fullName = `the ${FULL_MOON_NAMES[w.fullMoonAt.getMonth()]} Moon`;
+  if (inWeek(w.fullMoonAt)) return `${fullName} rises ${WEEKDAY_FULL[w.fullMoonAt.getDay()]}`;
+  if (inWeek(w.nextNewMoonAt)) return `A new moon ${WEEKDAY_FULL[w.nextNewMoonAt.getDay()]} — seeds go in`;
+  if (inWeek(w.newMoonAt)) return `A new moon ${WEEKDAY_FULL[w.newMoonAt.getDay()]} — seeds go in`;
+  return mid < w.fullMoonAt ? `The moon waxes toward ${fullName}` : 'The moon wanes toward the dark';
+}
+
+function monthMoonSentence(year: number, month: number): string {
+  const news: number[] = []; const fulls: number[] = [];
+  for (let d = 1; d <= new Date(year, month + 1, 0).getDate(); d++) {
+    const w = getCycleWindow(new Date(year, month, d, 12));
+    [w.newMoonAt, w.nextNewMoonAt].forEach(x => { if (x.getFullYear() === year && x.getMonth() === month && !news.includes(x.getDate())) news.push(x.getDate()); });
+    if (w.fullMoonAt.getFullYear() === year && w.fullMoonAt.getMonth() === month && !fulls.includes(w.fullMoonAt.getDate())) fulls.push(w.fullMoonAt.getDate());
+  }
+  const parts = [
+    ...news.sort((a, b) => a - b).map(d => ({ d, t: `new moon the ${ordinal(d)}` })),
+    ...fulls.sort((a, b) => a - b).map(d => ({ d, t: `full moon the ${ordinal(d)}` })),
+  ].sort((a, b) => a.d - b.d).map(p => p.t);
+  const s = parts.join(' · ');
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+}
+
+// A small candle flame for "done".
+function Flame({ size = 11 }: { size?: number }) {
+  return (
+    <Svg width={size * 0.7} height={size} viewBox="0 0 7 10">
+      <Path d="M3.5 0C4.4 2 6.5 3.6 6.5 6.4C6.5 8.4 5.1 10 3.5 10C1.9 10 0.5 8.4 0.5 6.4C0.5 4.6 1.8 3.6 2.4 2.3C2.7 3.4 3.2 3.9 3.6 4.1C3.8 2.8 3.7 1.4 3.5 0Z" fill={C.gold} />
+    </Svg>
+  );
+}
+
+const SIGN_ICON: Record<string, keyof typeof MaterialIcons.glyphMap> = {
+  synchronicity: 'all-inclusive', omen: 'visibility', dream: 'bedtime', encounter: 'people-outline', symbol: 'star-outline', number: 'tag',
+};
+const SIGN_LABEL: Record<string, string> = {
+  synchronicity: 'Synchronicity', omen: 'Omen', dream: 'Dream', encounter: 'Encounter', symbol: 'Symbol', number: 'Number',
+};
+const SIGN_COLOR: Record<string, string> = {
+  synchronicity: '#9FDDB9', omen: '#D9C2E8', dream: '#B9C6F2', encounter: '#E8A0AC', symbol: '#E3C98A', number: '#E3C98A',
+};
+
+function SignGlyph({ type, size = 22 }: { type: string; size?: number }) {
+  const col = SIGN_COLOR[type] || C.lavender;
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 1, borderColor: col + '99', backgroundColor: col + '22', alignItems: 'center', justifyContent: 'center' }}>
+      <MaterialIcons name={SIGN_ICON[type] || 'auto-awesome'} size={size * 0.58} color={col} />
+    </View>
+  );
+}
+
+// The path of an ask: asked-moon → signs along the way → tonight's moon (or a star when it came to pass).
+function MoonLine({ start, end, signs, granted }: { start: Date; end: Date; signs: { id: string; date: string; signType?: string }[]; granted: boolean }) {
+  const [w, setW] = useState(0);
+  const H = 30, R = 13;
+  const span = Math.max(1, end.getTime() - start.getTime());
+  const x0 = R, x1 = Math.max(R, w - R);
+  return (
+    <View style={{ height: H, marginTop: 12 }} onLayout={e => setW(e.nativeEvent.layout.width)}>
+      {w > 0 ? (
+        <>
+          <Svg width={w} height={H} style={{ position: 'absolute' }}>
+            {granted ? (
+              <>
+                <Defs>
+                  <SvgLinearGradient id="gl" x1="0" y1="0" x2="1" y2="0">
+                    <Stop offset="0" stopColor={C.gold} stopOpacity="0.25" />
+                    <Stop offset="1" stopColor={C.gold} stopOpacity="1" />
+                  </SvgLinearGradient>
+                </Defs>
+                <Line x1={x0 + R} y1={H / 2} x2={x1 - 10} y2={H / 2} stroke="url(#gl)" strokeWidth={1.5} />
+              </>
+            ) : (
+              <Line x1={x0 + R} y1={H / 2} x2={x1 - R} y2={H / 2} stroke="rgba(239,228,242,0.35)" strokeWidth={1} strokeDasharray="3 5" />
+            )}
+          </Svg>
+          <View style={{ position: 'absolute', left: x0 - R, top: H / 2 - R }}><Moon size={R * 2} date={start} /></View>
+          {!granted ? signs.map(s => {
+            const t = Math.min(0.86, Math.max(0.14, (new Date(s.date).getTime() - start.getTime()) / span));
+            const cx = x0 + (x1 - x0) * t;
+            return <View key={s.id} style={{ position: 'absolute', left: cx - 11, top: H / 2 - 11 }}><SignGlyph type={s.signType || 'symbol'} /></View>;
+          }) : null}
+          {granted ? (
+            <View style={{ position: 'absolute', left: x1 - 12, top: H / 2 - 12 }}><Spark size={24} color={C.gold} /></View>
+          ) : (
+            <View style={{ position: 'absolute', left: x1 - R, top: H / 2 - R }}><Moon size={R * 2} date={end} /></View>
+          )}
+        </>
+      ) : null}
+    </View>
+  );
+}
+
+const st = StyleSheet.create({
+  pad: { paddingHorizontal: 20 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 10, paddingBottom: 2, minHeight: 52 },
+  tabs: { flexDirection: 'row', alignItems: 'center', gap: 20 },
+  tab: { fontFamily: F.sans, fontSize: 15, color: C.textMuted },
+  tabOn: { fontFamily: F.sansSemi, color: C.textStrong },
+  headerBtns: { flexDirection: 'row', gap: 10 },
+  circleBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: C.cardBg, alignItems: 'center', justifyContent: 'center' },
+  circleBtnSm: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: C.cardBg, alignItems: 'center', justifyContent: 'center' },
+  circleBtnOn: { borderColor: 'rgba(227,201,138,0.5)', backgroundColor: 'rgba(227,201,138,0.10)' },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 20, marginTop: 14, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: C.cardSolid },
+  searchInput: { flex: 1, fontFamily: F.sans, fontSize: 14, color: C.text, padding: 0 },
+
+  bigTitle: { fontFamily: F.display, fontSize: 44, lineHeight: 50, color: C.textStrong, marginTop: 6 },
+  catTabs: { paddingHorizontal: 20, gap: 22, paddingTop: 26, paddingBottom: 10 },
+  catTab: { fontFamily: F.sans, fontSize: 15, color: C.textMuted, paddingBottom: 8 },
+  catTabOn: { fontFamily: F.sansSemi, color: C.textStrong },
+  catTabLine: { position: 'absolute', left: 0, bottom: 0, width: 20, height: 1.5, backgroundColor: C.textStrong, borderRadius: 1 },
+  swipe: { marginBottom: 10, borderRadius: 16 },
+  swipeFlat: { marginBottom: 0, borderRadius: 0 },
+  swipeContent: { backgroundColor: 'transparent' },
+  libRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 20, borderTopWidth: 1, borderTopColor: C.hair },
+  libDot: { width: 7, height: 7, borderRadius: 4, alignSelf: 'flex-start', marginTop: 13, shadowOpacity: 0.8, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } },
+  libName: { fontFamily: F.display, fontSize: 24, color: C.textStrong },
+  libSub: { fontFamily: F.displayItalic, fontSize: 17, color: C.textSoft, marginTop: 2 },
+  libRight: { alignItems: 'flex-end', gap: 6, minWidth: 54 },
+  libCount: { fontFamily: F.sansMedium, fontSize: 14, color: C.text },
+  libNext: { fontFamily: F.sans, fontSize: 13, color: C.textMuted },
+
+  empty: { alignItems: 'center', paddingTop: 50, gap: 10 },
+  emptyTitle: { fontFamily: F.display, fontSize: 24, color: C.textStrong, textAlign: 'center', marginTop: 8 },
+  emptyText: { fontFamily: F.displayItalic, fontSize: 17, color: C.textSoft, textAlign: 'center', lineHeight: 23, paddingHorizontal: 20 },
+  primaryBtn: { marginTop: 10, backgroundColor: C.lavender, borderRadius: 999, paddingHorizontal: 22, paddingVertical: 11 },
+  primaryBtnText: { fontFamily: F.sansSemi, fontSize: 14, color: C.ink },
+
+  schedTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 },
+  monthTitle: { fontFamily: F.display, fontSize: 46, lineHeight: 52, color: C.textStrong, marginTop: 2 },
+  schedTopRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 18 },
+  toggle: { flexDirection: 'row', borderRadius: 999, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: C.cardBg, padding: 3 },
+  toggleBtn: { paddingHorizontal: 13, paddingVertical: 6, borderRadius: 999 },
+  toggleBtnOn: { backgroundColor: 'rgba(239,228,242,0.14)' },
+  toggleText: { fontFamily: F.sans, fontSize: 12.5, color: C.textMuted },
+  toggleTextOn: { fontFamily: F.sansSemi, color: C.textStrong },
+  filterNote: { flexDirection: 'row', marginTop: 8 },
+  filterNoteText: { fontFamily: F.sans, fontSize: 12.5, color: C.textMuted },
+  navRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 16, marginBottom: 8 },
+  navText: { fontFamily: F.displayItalic, fontSize: 18, color: C.text, textAlign: 'center' },
+  navBack: { fontFamily: F.sansMedium, fontSize: 11, color: C.gold, textAlign: 'center', marginTop: 2, letterSpacing: 0.4 },
+
+  dayBlock: { marginTop: 18 },
+  dayHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
+  dayNum: { fontFamily: F.display, fontSize: 26, color: C.textStrong, fontVariant: ['lining-nums'] },
+  dayName: { fontFamily: F.sansMedium, fontSize: 11, letterSpacing: 1.6, color: C.cap },
+  dayRule: { flex: 1, height: 1, backgroundColor: C.hair, marginHorizontal: 4 },
+  dayPlanet: { fontFamily: F.sans, fontSize: 12, color: C.textSoft, marginRight: 4 },
+  dayEmpty: { fontFamily: F.displayItalic, fontSize: 16, color: C.textMuted },
+
+  sCard: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingLeft: 14, paddingRight: 12, borderRadius: 16, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: C.cardSolid },
+  sCardToday: { borderColor: 'rgba(227,201,138,0.45)', backgroundColor: 'rgba(58,32,92,0.85)' },
+  sCardLate: { borderColor: 'rgba(232,160,172,0.45)', backgroundColor: 'rgba(70,26,62,0.78)' },
+  sBar: { width: 2.5, alignSelf: 'stretch', borderRadius: 2, marginVertical: 2 },
+  sName: { fontFamily: F.display, fontSize: 19, color: C.textStrong },
+  sSub: { fontFamily: F.displayItalic, fontSize: 15, color: C.textSoft, marginTop: 1 },
+  sMeta: { fontFamily: F.sansMedium, fontSize: 9.5, letterSpacing: 1.3, color: C.cap, marginTop: 4 },
+  sDone: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  sDoneText: { fontFamily: F.sansMedium, fontSize: 12.5, color: C.goldPale },
+  sLateBtn: { borderWidth: 1, borderColor: 'rgba(232,160,172,0.6)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  sLateBtnText: { fontFamily: F.sansMedium, fontSize: 12, color: C.rose },
+  sCompleteBtn: { backgroundColor: C.lavender, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  sCompleteBtnText: { fontFamily: F.sansSemi, fontSize: 12.5, color: C.ink },
+  sWhen: { fontFamily: F.sans, fontSize: 12.5, color: C.textSoft },
+
+  legend: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 16, marginTop: 22 },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  legendDot: { width: 6, height: 6, borderRadius: 3 },
+  legendRing: { width: 9, height: 9, borderRadius: 5, borderWidth: 1.2 },
+  legendText: { fontFamily: F.sans, fontSize: 12, color: C.textSoft },
+  weekFoot: { fontFamily: F.displayItalic, fontSize: 15, color: C.textMuted, textAlign: 'center', marginTop: 10 },
+
+  calHead: { flexDirection: 'row', paddingHorizontal: 16, marginTop: 6, marginBottom: 4 },
+  calHeadText: { textAlign: 'center', fontFamily: F.sansMedium, fontSize: 11, color: C.cap },
+  calRow: { flexDirection: 'row', paddingHorizontal: 16 },
+  calCell: { alignItems: 'center', paddingVertical: 3 },
+  calInner: { alignItems: 'center', gap: 4, paddingTop: 7, paddingBottom: 6, width: '88%', borderRadius: 12, borderWidth: 1, borderColor: 'transparent' },
+  calToday: { borderColor: 'rgba(227,201,138,0.8)', backgroundColor: 'rgba(227,201,138,0.08)' },
+  calSel: { borderColor: 'rgba(239,228,242,0.45)' },
+  calLate: { borderColor: 'rgba(232,160,172,0.35)' },
+  calNum: { fontFamily: F.sans, fontSize: 13, color: C.textMuted, fontVariant: ['tabular-nums'] },
+  calDot: { width: 4, height: 4, borderRadius: 2 },
+  calGlyph: { position: 'absolute', top: 2, right: 4, fontSize: 8, color: C.gold },
+
+  ornRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  ornText: { fontFamily: F.sansMedium, fontSize: 11, letterSpacing: 1.8, color: C.goldDeep },
+  ornLine: { flex: 1, height: 1, backgroundColor: 'rgba(227,201,138,0.22)' },
+  focusNote: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 16, marginBottom: 16 },
+  focusText: { flex: 1, fontFamily: F.displayItalic, fontSize: 17, lineHeight: 23, color: C.text },
+  astroNote: { fontFamily: F.sans, fontSize: 12.5, color: C.gold, marginBottom: 12 },
+
+  resHero: { position: 'absolute', top: -10, right: -95, opacity: 0.95 },
+  fracRow: { flexDirection: 'row', alignItems: 'flex-end', marginTop: 4 },
+  fracBig: { fontFamily: F.display, fontSize: 78, lineHeight: 84, color: C.gold, fontVariant: ['lining-nums'] },
+  fracSlash: { fontFamily: F.display, fontSize: 70, lineHeight: 84, color: C.textMuted, marginHorizontal: 2 },
+  resLine: { fontFamily: F.displayItalic, fontSize: 19, lineHeight: 25, color: C.textSoft, marginTop: 2, maxWidth: 220 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 24, marginBottom: 10 },
+  chip: { borderRadius: 999, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: C.cardBg, paddingHorizontal: 13, paddingVertical: 7 },
+  chipOn: { borderColor: 'rgba(227,201,138,0.6)', backgroundColor: 'rgba(227,201,138,0.10)' },
+  chipText: { fontFamily: F.sans, fontSize: 13, color: C.textSoft },
+  chipTextOn: { fontFamily: F.sansMedium, color: C.goldPale },
+  askRow: { paddingVertical: 20, borderBottomWidth: 1, borderBottomColor: C.hair },
+  grantedCard: { marginTop: 16, padding: 18, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(227,201,138,0.35)', backgroundColor: 'rgba(60,34,80,0.72)' },
+  askTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  askDot: { width: 6, height: 6, borderRadius: 3 },
+  askRitual: { flex: 1, fontFamily: F.sans, fontSize: 13, color: C.textSoft },
+  askTitle: { fontFamily: F.display, fontSize: 26, lineHeight: 31, color: C.textStrong, marginTop: 4 },
+  askFoot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 },
+  askFootText: { fontFamily: F.sans, fontSize: 12, color: C.textMuted },
+  hint: { fontFamily: F.displayItalic, fontSize: 14, color: C.textMuted, textAlign: 'center', marginTop: 16 },
+});
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4 },
@@ -1360,13 +1426,13 @@ const styles = StyleSheet.create({
   emptyCta: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.primary, paddingHorizontal: 20, paddingVertical: 10, borderRadius: theme.radius.full },
   emptyCtaText: { fontSize: 14, fontWeight: '600', color: theme.background },
   sheetOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
-  sheetContainer: { backgroundColor: '#1C0E3A', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 20, paddingBottom: 40, paddingTop: 12 },
+  sheetContainer: { backgroundColor: '#1E0F3C', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 20, paddingBottom: 40, paddingTop: 12 },
   sheetHandle: { width: 36, height: 4, borderRadius: 2, backgroundColor: theme.surfaceLight, alignSelf: 'center', marginBottom: 16 },
-  sheetTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, marginBottom: 16 },
+  sheetTitle: { fontFamily: F.display, fontSize: 26, color: C.textStrong, marginBottom: 16 },
   sheetChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   sheetChip: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 14, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border },
   sheetChipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
-  sheetChipText: { fontSize: 14, fontWeight: '600', color: theme.textSecondary },
+  sheetChipText: { fontFamily: F.sansMedium, fontSize: 14, color: C.textSoft },
   sheetChipTextActive: { color: '#FFF' },
   sheetChipCount: { fontSize: 12, fontWeight: '700', color: theme.textMuted },
   manifFilterTabs: { flexDirection: 'row', backgroundColor: theme.surfaceLight, borderRadius: theme.radius.md, padding: 3, marginBottom: 14, marginTop: 4 },
@@ -1397,16 +1463,16 @@ const styles = StyleSheet.create({
   manifLogBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 40, borderWidth: 1, borderColor: theme.primary + '40', borderRadius: 12, marginTop: 4, backgroundColor: theme.primary + '06' },
   manifLogBtnText: { fontSize: 13, fontWeight: '600', color: theme.primary },
   qlOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
-  qlSheet: { backgroundColor: '#1C0E3A', borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '88%', paddingTop: 8, paddingBottom: 16 },
+  qlSheet: { backgroundColor: '#1E0F3C', borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '88%', paddingTop: 8, paddingBottom: 16 },
   qlHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: theme.surfaceLight, alignSelf: 'center', marginBottom: 12 },
-  qlRitualName: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, textAlign: 'center', fontFamily: theme.fonts.serif, marginBottom: 16 },
+  qlRitualName: { fontFamily: F.display, fontSize: 28, color: C.textStrong, textAlign: 'center', marginBottom: 16 },
   qlCosmicCard: { backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 14, borderWidth: 1, borderColor: theme.primary + '20', marginBottom: 4 },
   qlCosmicRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
   qlCosmicEmoji: { fontSize: 20 },
-  qlCosmicLabel: { fontSize: 13, fontWeight: '600', color: theme.textPrimary },
-  qlCosmicSub: { fontSize: 11, color: theme.textSecondary },
+  qlCosmicLabel: { fontFamily: F.display, fontSize: 17, color: C.textStrong },
+  qlCosmicSub: { fontFamily: F.displayItalic, fontSize: 14, color: C.textSoft },
   qlCosmicDivider: { height: 1, backgroundColor: theme.border + '60', marginVertical: 6 },
-  qlLabel: { fontSize: 12, fontWeight: '600', color: theme.textSecondary, marginTop: 18, marginBottom: 8, textTransform: 'uppercase' as const, letterSpacing: 0.5 },
+  qlLabel: { fontFamily: F.sansMedium, fontSize: 11, color: C.cap, marginTop: 20, marginBottom: 8, textTransform: 'uppercase' as const, letterSpacing: 1.6 },
   qlDateField: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 12, borderWidth: 1, borderColor: theme.primary + '30' },
   qlDateText: { flex: 1, fontSize: 14, color: theme.textPrimary, fontWeight: '500' },
   qlDateHint: { fontSize: 11, color: theme.textMuted, marginTop: 4, fontStyle: 'italic' },
@@ -1416,9 +1482,9 @@ const styles = StyleSheet.create({
   qlMoodChipText: { fontSize: 12, fontWeight: '600', color: theme.textMuted },
   qlMoodChipTextActive: { color: theme.primary, fontWeight: '700' },
   qlNotesInput: { backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 12, fontSize: 15, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border, minHeight: 80, lineHeight: 22 },
-  qlSaveBtn: { backgroundColor: theme.primary, borderRadius: theme.radius.md, paddingVertical: 16, alignItems: 'center', marginTop: 20 },
+  qlSaveBtn: { backgroundColor: C.lavender, borderRadius: 999, paddingVertical: 16, alignItems: 'center', marginTop: 22 },
   qlSaveBtnDisabled: { backgroundColor: theme.surfaceLight },
-  qlSaveBtnText: { fontSize: 15, fontWeight: '700', color: theme.background },
+  qlSaveBtnText: { fontFamily: F.sansSemi, fontSize: 15, color: C.ink },
   qlSaveBtnTextDisabled: { color: theme.textMuted },
   qlMoodAddChip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 18, borderWidth: 1.5, borderColor: theme.accent + '40', borderStyle: 'dashed', backgroundColor: theme.accent + '08' },
   qlMoodAddChipText: { fontSize: 12, fontWeight: '600', color: theme.accent },
