@@ -88,7 +88,7 @@ export default function AddManifestationScreen() {
     return (
       <GradientScreen>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: theme.textSecondary, fontSize: 17 }}>Ritual not found</Text>
+          <Text style={{ color: theme.textSecondary, fontSize: 16 }}>Ritual not found</Text>
           <Pressable onPress={() => router.back()} style={{ marginTop: 16 }}>
             <Text style={{ color: theme.primary, fontWeight: '600' }}>Go back</Text>
           </Pressable>
@@ -102,10 +102,10 @@ export default function AddManifestationScreen() {
     return (
       <GradientScreen>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 }}>
-          <Text style={{ color: theme.textSecondary, fontSize: 17, textAlign: 'center', marginBottom: 16 }}>
+          <Text style={{ color: theme.textSecondary, fontSize: 16, textAlign: 'center', marginBottom: 16 }}>
             No manifestation found for this ritual
           </Text>
-          <Text style={{ color: theme.textMuted, fontSize: 15, textAlign: 'center', marginBottom: 24 }}>
+          <Text style={{ color: theme.textMuted, fontSize: 14, textAlign: 'center', marginBottom: 24 }}>
             Manifestations are created automatically when you log a ritual completion
           </Text>
           <Pressable onPress={() => router.back()} style={{ marginTop: 16 }}>
@@ -286,43 +286,43 @@ export default function AddManifestationScreen() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.border },
   closeBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 18, fontWeight: '600', color: theme.textPrimary },
+  headerTitle: { fontSize: 17, fontWeight: '600', color: theme.textPrimary },
   saveBtn: { paddingHorizontal: 18, paddingVertical: 8, borderRadius: theme.radius.sm },
-  saveBtnText: { fontSize: 16, fontWeight: '600', color: theme.background },
+  saveBtnText: { fontSize: 15, fontWeight: '600', color: theme.background },
   saveBtnTextDisabled: { color: theme.textMuted },
 
   intentionCard: { backgroundColor: theme.primary + '10', borderLeftWidth: 3, borderLeftColor: theme.primary, borderRadius: 12, padding: 14, marginTop: 18, marginBottom: 4 },
-  intentionLabel: { fontSize: 11, fontWeight: '700', color: theme.primary, letterSpacing: 1, marginBottom: 6 },
-  intentionText: { fontSize: 16, color: theme.textPrimary, lineHeight: 23, fontStyle: 'italic', fontFamily: theme.fonts.serif },
-  ritualNameSmall: { fontSize: 13, color: theme.textMuted, marginTop: 6 },
+  intentionLabel: { fontSize: 9, fontWeight: '700', color: theme.primary, letterSpacing: 1, marginBottom: 6 },
+  intentionText: { fontSize: 15, color: theme.textPrimary, lineHeight: 22, fontStyle: 'italic', fontFamily: theme.fonts.serif },
+  ritualNameSmall: { fontSize: 11, color: theme.textMuted, marginTop: 6 },
   ritualImageContainer: { alignItems: 'center', marginTop: 14, marginBottom: 16 },
 
   modeToggleRow: { flexDirection: 'row', backgroundColor: theme.surfaceLight, borderRadius: 12, padding: 3, marginTop: 18, marginBottom: 4 },
   modeToggle: { flex: 1, paddingVertical: 10, borderRadius: 10, alignItems: 'center' },
   modeToggleActive: { backgroundColor: theme.surface },
   modeToggleSpillActive: { backgroundColor: '#7ED4A820' },
-  modeToggleText: { fontSize: 15, fontWeight: '600', color: theme.textMuted },
+  modeToggleText: { fontSize: 13, fontWeight: '600', color: theme.textMuted },
   modeToggleTextActive: { color: theme.textPrimary },
   modeToggleSpillText: { color: '#7ED4A8' },
 
-  sectionLabel: { fontSize: 13, fontWeight: '700', color: theme.textSecondary, textTransform: 'uppercase', letterSpacing: 0.8, marginTop: 22, marginBottom: 10 },
+  sectionLabel: { fontSize: 11, fontWeight: '700', color: theme.textSecondary, textTransform: 'uppercase', letterSpacing: 0.8, marginTop: 22, marginBottom: 10 },
 
   signGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   signTile: { width: '47%', borderWidth: 1.5, borderRadius: 12, padding: 12, gap: 4 },
   signTileEmoji: { fontSize: 22 },
-  signTileLabel: { fontSize: 15, fontWeight: '600' },
-  signTileDesc: { fontSize: 13, color: theme.textMuted, lineHeight: 17 },
+  signTileLabel: { fontSize: 13, fontWeight: '600' },
+  signTileDesc: { fontSize: 11, color: theme.textMuted, lineHeight: 15 },
 
   spillInfo: { alignItems: 'center', paddingVertical: 20, gap: 6 },
   spillInfoEmoji: { fontSize: 40 },
-  spillInfoTitle: { fontSize: 18, fontWeight: '700', color: '#7ED4A8' },
-  spillInfoDesc: { fontSize: 15, color: theme.textSecondary, textAlign: 'center', lineHeight: 22, paddingHorizontal: 20, fontFamily: theme.fonts.serif },
+  spillInfoTitle: { fontSize: 17, fontWeight: '700', color: '#7ED4A8' },
+  spillInfoDesc: { fontSize: 13, color: theme.textSecondary, textAlign: 'center', lineHeight: 20, paddingHorizontal: 20, fontFamily: theme.fonts.serif },
 
-  textArea: { backgroundColor: theme.surface, borderRadius: 12, padding: 14, fontSize: 16, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border, minHeight: 140, paddingTop: 14, lineHeight: 23 },
+  textArea: { backgroundColor: theme.surface, borderRadius: 12, padding: 14, fontSize: 15, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border, minHeight: 140, paddingTop: 14, lineHeight: 22 },
 
   prevEntry: { borderLeftWidth: 2, paddingLeft: 12, paddingVertical: 10, paddingRight: 4, marginBottom: 8 },
   prevEntryHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
-  prevEntryType: { fontSize: 13, fontWeight: '700', letterSpacing: 0.3 },
-  prevEntryDate: { fontSize: 13, color: theme.textMuted },
-  prevEntryNote: { fontSize: 15, color: theme.textPrimary, lineHeight: 20, fontFamily: theme.fonts.serif },
+  prevEntryType: { fontSize: 11, fontWeight: '700', letterSpacing: 0.3 },
+  prevEntryDate: { fontSize: 11, color: theme.textMuted },
+  prevEntryNote: { fontSize: 13, color: theme.textPrimary, lineHeight: 18, fontFamily: theme.fonts.serif },
 });

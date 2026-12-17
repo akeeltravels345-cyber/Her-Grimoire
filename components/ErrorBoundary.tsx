@@ -83,14 +83,14 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   message: {
-    fontSize: 17,
+    fontSize: 16,
     color: theme.textSecondary,
     textAlign: 'center',
     marginBottom: 24,
-    lineHeight: 25,
+    lineHeight: 24,
   },
   errorText: {
-    fontSize: 14,
+    fontSize: 12,
     color: theme.warning,
     backgroundColor: theme.surface,
     padding: 12,
@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: theme.background,
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: '600',
   },
 });

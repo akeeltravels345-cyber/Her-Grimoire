@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.sm,
   },
   monthText: {
-    fontSize: 19,
+    fontSize: 18,
     fontWeight: '700',
     color: theme.textPrimary,
   },
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   dayLabel: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: '600',
     color: theme.textSecondary,
     textAlign: 'center',
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
     borderColor: theme.primary,
   },
   dayText: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '500',
     color: theme.textPrimary,
   },

@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
     marginVertical: 12,
   },
   label: {
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: '700',
     color: theme.textPrimary,
     marginBottom: 12,
@@ -111,13 +111,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   dateText: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: '700',
     color: theme.textPrimary,
     textAlign: 'center',
   },
   todayBadge: {
-    fontSize: 13,
+    fontSize: 11,
     color: theme.primary,
     fontWeight: '600',
     marginTop: 4,
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.accent,
   },
   quickButtonText: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: '600',
     color: '#fff',
   },

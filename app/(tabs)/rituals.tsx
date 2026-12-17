@@ -546,17 +546,17 @@ export default function RitualsScreen() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
             <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: catColor, shadowColor: catColor, shadowOpacity: 0.6, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } }} />
             <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 16, fontWeight: '600', color: theme.textPrimary, fontFamily: theme.fonts.serif }} numberOfLines={1}>{ritual.name}</Text>
+              <Text style={{ fontSize: 15, fontWeight: '600', color: theme.textPrimary, fontFamily: theme.fonts.serif }} numberOfLines={1}>{ritual.name}</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
-                <Text style={{ fontSize: 13, color: theme.textSecondary, fontWeight: '500' }}>{cat?.name || primaryCategoryId}</Text>
+                <Text style={{ fontSize: 11, color: theme.textSecondary, fontWeight: '500' }}>{cat?.name || primaryCategoryId}</Text>
                 {categoryIds.length > 1 && (
-                  <Text style={{ fontSize: 11, color: theme.textMuted, fontWeight: '600' }}>+{categoryIds.length - 1}</Text>
+                  <Text style={{ fontSize: 9, color: theme.textMuted, fontWeight: '600' }}>+{categoryIds.length - 1}</Text>
                 )}
               </View>
             </View>
             {daysLabel ? (
               <View style={{ backgroundColor: daysBadgeColor + '15', borderColor: daysBadgeColor + '30', borderWidth: 0.5, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12 }}>
-                <Text style={{ fontSize: 13, fontWeight: '600', color: daysBadgeColor }}>{daysLabel}</Text>
+                <Text style={{ fontSize: 11, fontWeight: '600', color: daysBadgeColor }}>{daysLabel}</Text>
               </View>
             ) : null}
             {ritual.imageUrl ? (
@@ -568,7 +568,7 @@ export default function RitualsScreen() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 {ritual.computedStatus === 'overdue' ? (
                   <Pressable style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, backgroundColor: theme.error + '15', borderWidth: 0.5, borderColor: theme.error + '30' }} onPress={(e) => { e.stopPropagation?.(); handleDismiss(ritual); }} hitSlop={8}>
-                    <Text style={{ fontSize: 12, fontWeight: '600', color: theme.error }}>Dismiss</Text>
+                    <Text style={{ fontSize: 10, fontWeight: '600', color: theme.error }}>Dismiss</Text>
                   </Pressable>
                 ) : null}
                 <Pressable style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: theme.success + '15', borderWidth: 0.5, borderColor: theme.success + '30', alignItems: 'center', justifyContent: 'center' }} onPress={(e) => { e.stopPropagation?.(); handleComplete(ritual.id); }} hitSlop={8}>
@@ -582,36 +582,36 @@ export default function RitualsScreen() {
 
           {/* Intention */}
           {(ritual.tangibleOutcome || ritual.intention) ? (
-            <Text style={{ fontSize: 15, color: theme.textSecondary, lineHeight: 20, fontFamily: theme.fonts.serif, fontStyle: 'italic', marginBottom: 8 }} numberOfLines={2}>{ritual.tangibleOutcome || ritual.intention}</Text>
+            <Text style={{ fontSize: 13, color: theme.textSecondary, lineHeight: 18, fontFamily: theme.fonts.serif, fontStyle: 'italic', marginBottom: 8 }} numberOfLines={2}>{ritual.tangibleOutcome || ritual.intention}</Text>
           ) : null}
 
           {/* Badges */}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             <View style={{ backgroundColor: catColor + '12', borderWidth: 0.5, borderColor: catColor + '30', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12 }}>
-              <Text style={{ fontSize: 12, fontWeight: '600', color: catColor }}>{getScheduleLabel(ritual.schedule, ritual.scheduleDetail)}</Text>
+              <Text style={{ fontSize: 10, fontWeight: '600', color: catColor }}>{getScheduleLabel(ritual.schedule, ritual.scheduleDetail)}</Text>
             </View>
             {ritual.groupId ? (() => {
               const match = ritual.name.match(/— Day (\d+) of (\d+)/);
               return match ? (
                 <View style={{ backgroundColor: theme.accent + '12', borderColor: theme.accent + '30', borderWidth: 0.5, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                   <MaterialIcons name="view-day" size={9} color={theme.accent} />
-                  <Text style={{ fontSize: 12, fontWeight: '600', color: theme.accent }}>Day {match[1]} of {match[2]}</Text>
+                  <Text style={{ fontSize: 10, fontWeight: '600', color: theme.accent }}>Day {match[1]} of {match[2]}</Text>
                 </View>
               ) : (
                 <View style={{ backgroundColor: theme.accent + '12', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                   <MaterialIcons name="repeat" size={9} color={theme.accent} />
-                  <Text style={{ fontSize: 12, fontWeight: '600', color: theme.accent }}>Group</Text>
+                  <Text style={{ fontSize: 10, fontWeight: '600', color: theme.accent }}>Group</Text>
                 </View>
               );
             })() : ritual.seriesId ? (
               <View style={{ backgroundColor: theme.accent + '12', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                 <MaterialIcons name="repeat" size={9} color={theme.accent} />
-                <Text style={{ fontSize: 12, fontWeight: '600', color: theme.accent }}>Series</Text>
+                <Text style={{ fontSize: 10, fontWeight: '600', color: theme.accent }}>Series</Text>
               </View>
             ) : null}
             {manif ? (
               <View style={{ backgroundColor: manif.status === 'spilled' ? theme.success + '12' : manif.status === 'stirring' ? '#4EA8DE12' : theme.primary + '12', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12 }}>
-                <Text style={{ fontSize: 12, fontWeight: '600', color: manif.status === 'spilled' ? theme.success : manif.status === 'stirring' ? '#4EA8DE' : theme.primary }}>
+                <Text style={{ fontSize: 10, fontWeight: '600', color: manif.status === 'spilled' ? theme.success : manif.status === 'stirring' ? '#4EA8DE' : theme.primary }}>
                   {manif.status === 'spilled' ? '⭐ Spilled' : manif.status === 'stirring' ? '🌊 Stirring' : '🪄 Brewing'}
                 </Text>
               </View>
@@ -647,7 +647,7 @@ export default function RitualsScreen() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <Text style={styles.compactCategory} numberOfLines={1}>{cat?.name || ''}</Text>
               {categoryIds.length > 1 && (
-                <Text style={[styles.compactCategory, { fontSize: 11, color: theme.textMuted }]}>+{categoryIds.length - 1}</Text>
+                <Text style={[styles.compactCategory, { fontSize: 9, color: theme.textMuted }]}>+{categoryIds.length - 1}</Text>
               )}
             </View>
           </View>
@@ -800,8 +800,8 @@ export default function RitualsScreen() {
   const renderLibraryTab = () => (
     <View style={{ flex: 1 }}>
       <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
-        <Text style={{ fontSize: 30, fontFamily: theme.fonts.serif, color: theme.textPrimary, marginBottom: 4 }}>Book of Shadows</Text>
-        <Text style={{ fontSize: 15, color: theme.textMuted }}>Your collection of spells and rituals</Text>
+        <Text style={{ fontSize: 24, fontWeight: '700', color: theme.textPrimary, marginBottom: 4 }}>Book of Shadows</Text>
+        <Text style={{ fontSize: 13, color: theme.textMuted }}>Your collection of spells and rituals</Text>
       </View>
       {showLibSearch ? (
   <View style={styles.libSearchWrap}>
@@ -859,17 +859,17 @@ export default function RitualsScreen() {
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
                   <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: catColor, shadowColor: catColor, shadowOpacity: 0.6, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } }} />
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontSize: 16, fontWeight: '600', color: '#F5D5E0', fontFamily: theme.fonts.serif }} numberOfLines={1}>{libR.name}</Text>
+                    <Text style={{ fontSize: 15, fontWeight: '600', color: '#F5D5E0', fontFamily: theme.fonts.serif }} numberOfLines={1}>{libR.name}</Text>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 1 }}>
-                      <Text style={{ fontSize: 13, color: theme.accent, fontWeight: '500' }}>{cat?.name || primaryCategoryId}</Text>
+                      <Text style={{ fontSize: 11, color: theme.accent, fontWeight: '500' }}>{cat?.name || primaryCategoryId}</Text>
                       {categoryIds.length > 1 && (
-                        <Text style={{ fontSize: 11, color: theme.textMuted, fontWeight: '600' }}>+{categoryIds.length - 1}</Text>
+                        <Text style={{ fontSize: 9, color: theme.textMuted, fontWeight: '600' }}>+{categoryIds.length - 1}</Text>
                       )}
                     </View>
                   </View>
                   {libR.timesPerformed > 0 ? (
                     <View style={{ backgroundColor: catColor + '20', borderWidth: 0.5, borderColor: catColor + '50', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 20 }}>
-                      <Text style={{ fontSize: 13, fontWeight: '600', color: catColor }}>×{libR.timesPerformed}</Text>
+                      <Text style={{ fontSize: 11, fontWeight: '600', color: catColor }}>×{libR.timesPerformed}</Text>
                     </View>
                   ) : null}
                   {libR.imageUrl ? (
@@ -884,7 +884,7 @@ export default function RitualsScreen() {
                   ) : null}
                 </View>
                 {libR.intention ? (
-                  <Text style={{ fontSize: 15, color: theme.textSecondary, lineHeight: 22, fontFamily: theme.fonts.serif, fontStyle: 'italic', marginBottom: 8 }} numberOfLines={2}>{libR.intention}</Text>
+                  <Text style={{ fontSize: 14, color: theme.textSecondary, lineHeight: 20, fontFamily: theme.fonts.serif, fontStyle: 'italic', marginBottom: 8 }} numberOfLines={2}>{libR.intention}</Text>
                 ) : null}
                 <View style={{ flexDirection: 'row', marginTop: 6 }}>
                   <Pressable
@@ -892,7 +892,7 @@ export default function RitualsScreen() {
                     onPress={(e) => { e.stopPropagation?.(); router.push({ pathname: '/add-to-practice', params: { libraryId: libR.id } }); }}
                     hitSlop={8}
                   >
-                    <Text style={{ fontSize: 13, fontWeight: '600', color: catColor }}>+ Add to Practice</Text>
+                    <Text style={{ fontSize: 11, fontWeight: '600', color: catColor }}>+ Add to Practice</Text>
                   </Pressable>
                 </View>
               </Pressable>
@@ -1022,14 +1022,14 @@ export default function RitualsScreen() {
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
                         {cat && (
                           <View style={{ backgroundColor: catColor + '18', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12, borderWidth: 0.5, borderColor: catColor + '40' }}>
-                            <Text style={{ fontSize: 12, fontWeight: '600', color: catColor }}>{cat.name}</Text>
+                            <Text style={{ fontSize: 10, fontWeight: '600', color: catColor }}>{cat.name}</Text>
                           </View>
                         )}
                         <Text style={styles.manifDate}>
                           {formatShortDate(m.createdAt)}
                         </Text>
                         {m.status !== 'spilled' && (
-                          <Text style={{ fontSize: 12, fontWeight: '600', color: theme.textMuted }}>
+                          <Text style={{ fontSize: 10, fontWeight: '600', color: theme.textMuted }}>
                             • Asked {daysBrewing}d ago
                           </Text>
                         )}
@@ -1200,7 +1200,7 @@ export default function RitualsScreen() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4 },
-  title: { fontSize: 30, fontFamily: theme.fonts.serif, color: theme.textPrimary },
+  title: { fontSize: 24, fontWeight: '700', color: theme.textPrimary },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   headerIconBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: theme.border },
   addButton: { width: 38, height: 38, borderRadius: 19, backgroundColor: theme.primary, alignItems: 'center', justifyContent: 'center' },
@@ -1208,88 +1208,88 @@ const styles = StyleSheet.create({
   segmentPill: { flexDirection: 'row', backgroundColor: theme.surfaceLight, borderRadius: 14, padding: 3 },
   segmentBtn: { flex: 1, paddingVertical: 10, borderRadius: 12, alignItems: 'center' },
   segmentBtnActive: { backgroundColor: theme.surface },
-  segmentText: { fontSize: 15, fontWeight: '600', color: theme.textMuted },
+  segmentText: { fontSize: 13, fontWeight: '600', color: theme.textMuted },
   segmentTextActive: { color: theme.textPrimary, fontWeight: '700' },
   libSearchWrap: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginBottom: 10, backgroundColor: theme.surface, borderRadius: theme.radius.md, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderColor: theme.border },
-  libSearchInput: { flex: 1, fontSize: 15, color: theme.textPrimary, padding: 0 },
+  libSearchInput: { flex: 1, fontSize: 14, color: theme.textPrimary, padding: 0 },
   libChipStripContainer: { marginBottom: 10 },
   libChipStripContent: { paddingHorizontal: 16, gap: 8 },
   libCatChip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 20, backgroundColor: theme.surface, borderWidth: 1.5, borderColor: theme.border },
-  libCatChipText: { fontSize: 14, fontWeight: '600', color: theme.textMuted },
+  libCatChipText: { fontSize: 12, fontWeight: '600', color: theme.textMuted },
 
   libEmptyState: { alignItems: 'center', paddingVertical: 50 },
-  libEmptyTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, marginTop: 12, marginBottom: 4 },
-  libEmptyText: { fontSize: 15, color: theme.textSecondary, textAlign: 'center', lineHeight: 20, paddingHorizontal: 24, marginBottom: 16 },
+  libEmptyTitle: { fontSize: 17, fontWeight: '700', color: theme.textPrimary, marginTop: 12, marginBottom: 4 },
+  libEmptyText: { fontSize: 13, color: theme.textSecondary, textAlign: 'center', lineHeight: 18, paddingHorizontal: 24, marginBottom: 16 },
   libEmptyCta: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.primary, paddingHorizontal: 20, paddingVertical: 10, borderRadius: theme.radius.full },
-  libEmptyCtaText: { fontSize: 15, fontWeight: '600', color: theme.background },
+  libEmptyCtaText: { fontSize: 14, fontWeight: '600', color: theme.background },
   toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 10 },
   timelinePill: { flexDirection: 'row', backgroundColor: theme.surfaceLight, borderRadius: 10, padding: 3 },
   timelineBtn: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 8 },
   timelineBtnActive: { backgroundColor: theme.surface },
-  timelineBtnText: { fontSize: 14, fontWeight: '600', color: theme.textMuted },
+  timelineBtnText: { fontSize: 12, fontWeight: '600', color: theme.textMuted },
   timelineBtnTextActive: { color: theme.primary },
   catFilterBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border },
   catFilterBtnActive: { borderColor: theme.primary + '50', backgroundColor: theme.primary + '10' },
-  catFilterLabel: { fontSize: 14, fontWeight: '600', color: theme.primary, maxWidth: 80 },
+  catFilterLabel: { fontSize: 12, fontWeight: '600', color: theme.primary, maxWidth: 80 },
   dateStripContainer: { paddingBottom: 10 },
   dateStripContent: { paddingHorizontal: 12, gap: DAY_PILL_GAP },
   dayPill: { width: DAY_PILL_WIDTH, height: DAY_PILL_HEIGHT, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: theme.surface, borderWidth: 1.5, borderColor: 'transparent' },
   dayPillToday: { backgroundColor: theme.primary + '18', borderColor: theme.primary + '40' },
   dayPillSelected: { backgroundColor: theme.accent + '22', borderColor: theme.accent },
-  dayAbbr: { fontSize: 12, fontWeight: '600', color: theme.textMuted, marginBottom: 2 },
+  dayAbbr: { fontSize: 10, fontWeight: '600', color: theme.textMuted, marginBottom: 2 },
   dayAbbrToday: { color: theme.primary },
   dayAbbrSelected: { color: theme.accent },
-  dayNum: { fontSize: 19, fontWeight: '700', color: theme.textSecondary },
+  dayNum: { fontSize: 18, fontWeight: '700', color: theme.textSecondary },
   dayNumToday: { color: theme.primary },
   dayNumSelected: { color: theme.accent },
   dotRow: { flexDirection: 'row', gap: 3, marginTop: 3, minHeight: 5 },
   dot: { width: 5, height: 5, borderRadius: 3 },
   filterBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 6 },
-  filterText: { fontSize: 14, fontWeight: '500', color: theme.textSecondary },
-  filterClear: { fontSize: 14, fontWeight: '700', color: theme.primary },
+  filterText: { fontSize: 12, fontWeight: '500', color: theme.textSecondary },
+  filterClear: { fontSize: 12, fontWeight: '700', color: theme.primary },
   swipeHint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4, paddingHorizontal: 16, paddingBottom: 6 },
-  swipeHintText: { fontSize: 12, color: theme.textMuted, fontStyle: 'italic' },
+  swipeHintText: { fontSize: 10, color: theme.textMuted, fontStyle: 'italic' },
   ritualCard: { flexDirection: 'row', backgroundColor: theme.surface, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: theme.border },
   cardLeftBorder: { width: 3 },
   cardBody: { flex: 1, padding: 14, gap: 10 },
   cardTopRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   catIconBox: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   cardInfo: { flex: 1, paddingTop: 2 },
-  cardName: { fontSize: 16, fontWeight: '600', color: theme.textPrimary, marginBottom: 3 },
-  cardIntention: { fontSize: 15, color: theme.textSecondary, fontStyle: 'italic', lineHeight: 20, fontFamily: theme.fonts.serif },
+  cardName: { fontSize: 15, fontWeight: '600', color: theme.textPrimary, marginBottom: 3 },
+  cardIntention: { fontSize: 13, color: theme.textSecondary, fontStyle: 'italic', lineHeight: 18, fontFamily: theme.fonts.serif },
   cardActions: { alignItems: 'flex-end', gap: 6, paddingTop: 2 },
   daysBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, borderWidth: 1 },
-  daysBadgeText: { fontSize: 12, fontWeight: '700' },
+  daysBadgeText: { fontSize: 10, fontWeight: '700' },
   completeBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: theme.success + '50', backgroundColor: theme.success + '08' },
   cardActionBtns: { alignItems: 'flex-end', gap: 4 },
   dismissBtn: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, backgroundColor: theme.error + '10', borderWidth: 1, borderColor: theme.error + '25' },
-  dismissBtnText: { fontSize: 12, fontWeight: '700', color: theme.error },
+  dismissBtnText: { fontSize: 10, fontWeight: '700', color: theme.error },
   completedIcon: { paddingTop: 2 },
   cardBadgeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginLeft: 54 },
   cardBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, backgroundColor: theme.surfaceLight },
-  cardBadgeText: { fontSize: 13, fontWeight: '600', color: theme.textMuted },
+  cardBadgeText: { fontSize: 11, fontWeight: '600', color: theme.textMuted },
   cardImageContainer: { marginTop: 12, marginLeft: 54 },
 
   compactRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: theme.surface, borderRadius: 10, padding: 10, minHeight: 44, overflow: 'hidden', borderWidth: 1, borderColor: theme.border },
   compactStrip: { width: 3, height: 28, borderRadius: 2 },
   compactIcon: { width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  compactName: { fontSize: 15, fontWeight: '600', color: theme.textPrimary },
-  compactCategory: { fontSize: 12, fontWeight: '600', color: theme.textMuted },
+  compactName: { fontSize: 13, fontWeight: '600', color: theme.textPrimary },
+  compactCategory: { fontSize: 10, fontWeight: '600', color: theme.textMuted },
   compactCheck: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: theme.success + '40', backgroundColor: theme.success + '08' },
   timelineNav: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10 },
   navArrow: { width: 34, height: 34, borderRadius: 17, backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center' },
   navCenter: { flex: 1, alignItems: 'center' },
-  navLabel: { fontSize: 16, fontWeight: '700', color: theme.textPrimary },
-  navToday: { fontSize: 14, fontWeight: '600', color: theme.primary, marginTop: 2 },
+  navLabel: { fontSize: 15, fontWeight: '700', color: theme.textPrimary },
+  navToday: { fontSize: 12, fontWeight: '600', color: theme.primary, marginTop: 2 },
 
   // Moon Phase Card
   moonPhaseCard: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, marginTop: 12, marginBottom: 14, paddingHorizontal: 14, paddingVertical: 12, backgroundColor: theme.primary + '10', borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.primary + '25' },
   moonPhaseEmoji: { fontSize: 32 },
-  moonPhaseName: { fontSize: 15, fontWeight: '700', color: theme.textPrimary, marginBottom: 2 },
-  moonPhaseDesc: { fontSize: 14, color: theme.textSecondary, fontStyle: 'italic' },
+  moonPhaseName: { fontSize: 14, fontWeight: '700', color: theme.textPrimary, marginBottom: 2 },
+  moonPhaseDesc: { fontSize: 12, color: theme.textSecondary, fontStyle: 'italic' },
 
   weekSummary: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginBottom: 12 },
-  weekSummaryText: { fontSize: 15, fontWeight: '500' },
+  weekSummaryText: { fontSize: 13, fontWeight: '500' },
   weekBarBg: { flex: 1, height: 4, backgroundColor: theme.surfaceLight, borderRadius: 2, overflow: 'hidden' },
   weekBarFill: { height: 4, backgroundColor: theme.success, borderRadius: 2 },
   weekDaySection: { marginHorizontal: 16, marginBottom: 4, borderRadius: theme.radius.md, overflow: 'hidden', backgroundColor: 'transparent' },
@@ -1298,30 +1298,30 @@ const styles = StyleSheet.create({
   weekDayHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.border },
   weekDayPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: theme.surface },
   weekDayPillToday: { backgroundColor: theme.primary + '15' },
-  weekDayName: { fontSize: 14, fontWeight: '600', color: theme.textSecondary },
-  weekDayNum: { fontSize: 16, fontWeight: '700', color: theme.textPrimary },
+  weekDayName: { fontSize: 12, fontWeight: '600', color: theme.textSecondary },
+  weekDayNum: { fontSize: 15, fontWeight: '700', color: theme.textPrimary },
   progressRing: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', width: 48, height: 28, borderRadius: 14, backgroundColor: theme.surface, borderWidth: 1.5, overflow: 'hidden', marginRight: 4 },
   progressRingFill: { position: 'absolute', left: 0, top: 0, height: '100%', opacity: 0.15 },
-  progressText: { fontSize: 12, fontWeight: '700', zIndex: 1 },
+  progressText: { fontSize: 10, fontWeight: '700', zIndex: 1 },
   todayDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: theme.primary },
   weekDayRituals: { padding: 14 },
   weekDayEmpty: { paddingVertical: 14, alignItems: 'center' },
-  weekDayEmptyText: { fontSize: 13, color: theme.textMuted, fontStyle: 'italic' },
+  weekDayEmptyText: { fontSize: 11, color: theme.textMuted, fontStyle: 'italic' },
   monthSummaryRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 16, marginBottom: 8 },
-  monthSumVal: { fontSize: 17, fontWeight: '700' },
-  monthSumSep: { fontSize: 15, color: theme.textMuted },
-  monthSumLabel: { fontSize: 14, fontWeight: '500', color: theme.textMuted, marginLeft: 2 },
+  monthSumVal: { fontSize: 16, fontWeight: '700' },
+  monthSumSep: { fontSize: 14, color: theme.textMuted },
+  monthSumLabel: { fontSize: 12, fontWeight: '500', color: theme.textMuted, marginLeft: 2 },
   monthSumDivider: { width: 1, height: 14, backgroundColor: theme.border, marginHorizontal: 6 },
-  monthPctText: { fontSize: 15, fontWeight: '700', color: theme.primary },
+  monthPctText: { fontSize: 13, fontWeight: '700', color: theme.primary },
   calendarCard: { marginHorizontal: 16, backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 6, marginBottom: 8 },
   calendarHeaderRow: { flexDirection: 'row' },
   calHeaderCell: { alignItems: 'center', paddingVertical: 4 },
-  calHeaderText: { fontSize: 12, fontWeight: '700', color: theme.textMuted, letterSpacing: 0.5 },
+  calHeaderText: { fontSize: 10, fontWeight: '700', color: theme.textMuted, letterSpacing: 0.5 },
   calendarWeekRow: { flexDirection: 'row' },
   calCell: { alignItems: 'center', justifyContent: 'center', paddingVertical: 5, borderRadius: 8 },
   calCellToday: { backgroundColor: theme.primary + '12' },
   calCellSelected: { backgroundColor: theme.primary + '22' },
-  calCellNum: { fontSize: 15, fontWeight: '600', color: theme.textSecondary },
+  calCellNum: { fontSize: 13, fontWeight: '600', color: theme.textSecondary },
   calCellNumToday: { color: theme.primary, fontWeight: '700' },
   calCellNumSelected: { color: theme.primary, fontWeight: '700' },
   calDotRow: { flexDirection: 'row', gap: 2, marginTop: 2, minHeight: 4 },
@@ -1329,95 +1329,95 @@ const styles = StyleSheet.create({
   calLegend: { flexDirection: 'row', justifyContent: 'center', gap: 12, paddingHorizontal: 16, marginBottom: 10 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   legendDot: { width: 5, height: 5, borderRadius: 3 },
-  legendText: { fontSize: 12, fontWeight: '500', color: theme.textMuted },
+  legendText: { fontSize: 10, fontWeight: '500', color: theme.textMuted },
   calSelectedSection: { paddingHorizontal: 16 },
   calSelectedHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  calSelectedTitle: { fontSize: 15, fontWeight: '700', color: theme.textPrimary },
-  calSelectedCount: { fontSize: 13, fontWeight: '600', color: theme.textSecondary },
+  calSelectedTitle: { fontSize: 14, fontWeight: '700', color: theme.textPrimary },
+  calSelectedCount: { fontSize: 11, fontWeight: '600', color: theme.textSecondary },
   calEmptyDay: { alignItems: 'center', paddingVertical: 20 },
-  calAstroGlyph: { fontSize: 10, marginTop: 1 },
+  calAstroGlyph: { fontSize: 8, marginTop: 1 },
   calAstroNote: { backgroundColor: 'rgba(232,200,138,0.08)', borderWidth: 1, borderColor: 'rgba(232,200,138,0.22)', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7, marginBottom: 8 },
-  calAstroNoteText: { fontSize: 14, color: '#E8C88A' },
-  calEmptyText: { fontSize: 14, color: theme.textMuted },
+  calAstroNoteText: { fontSize: 12, color: '#E8C88A' },
+  calEmptyText: { fontSize: 12, color: theme.textMuted },
   calHint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingVertical: 12 },
-  calHintText: { fontSize: 13, color: theme.textMuted, fontStyle: 'italic' },
+  calHintText: { fontSize: 11, color: theme.textMuted, fontStyle: 'italic' },
   emptyState: { alignItems: 'center', paddingVertical: 40 },
-  emptyTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, marginTop: 6, marginBottom: 4 },
-  emptyText: { fontSize: 15, color: theme.textSecondary, textAlign: 'center', lineHeight: 20, paddingHorizontal: 20, marginBottom: 16 },
+  emptyTitle: { fontSize: 17, fontWeight: '700', color: theme.textPrimary, marginTop: 6, marginBottom: 4 },
+  emptyText: { fontSize: 13, color: theme.textSecondary, textAlign: 'center', lineHeight: 18, paddingHorizontal: 20, marginBottom: 16 },
   emptyCta: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.primary, paddingHorizontal: 20, paddingVertical: 10, borderRadius: theme.radius.full },
-  emptyCtaText: { fontSize: 15, fontWeight: '600', color: theme.background },
+  emptyCtaText: { fontSize: 14, fontWeight: '600', color: theme.background },
   sheetOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
   sheetContainer: { backgroundColor: '#1C0E3A', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 20, paddingBottom: 40, paddingTop: 12 },
   sheetHandle: { width: 36, height: 4, borderRadius: 2, backgroundColor: theme.surfaceLight, alignSelf: 'center', marginBottom: 16 },
-  sheetTitle: { fontSize: 19, fontWeight: '700', color: theme.textPrimary, marginBottom: 16 },
+  sheetTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, marginBottom: 16 },
   sheetChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   sheetChip: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 14, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border },
   sheetChipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
-  sheetChipText: { fontSize: 15, fontWeight: '600', color: theme.textSecondary },
+  sheetChipText: { fontSize: 14, fontWeight: '600', color: theme.textSecondary },
   sheetChipTextActive: { color: '#FFF' },
-  sheetChipCount: { fontSize: 14, fontWeight: '700', color: theme.textMuted },
+  sheetChipCount: { fontSize: 12, fontWeight: '700', color: theme.textMuted },
   manifFilterTabs: { flexDirection: 'row', backgroundColor: theme.surfaceLight, borderRadius: theme.radius.md, padding: 3, marginBottom: 14, marginTop: 4 },
   manifFilterTab: { flex: 1, paddingVertical: 8, borderRadius: 10, alignItems: 'center' },
   manifFilterTabActive: { backgroundColor: theme.surface },
-  manifFilterText: { fontSize: 15, fontWeight: '500', color: theme.textMuted },
+  manifFilterText: { fontSize: 13, fontWeight: '500', color: theme.textMuted },
   manifFilterTextActive: { color: theme.textPrimary, fontWeight: '600' },
   manifSummaryRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
   manifSummaryCard: { flex: 1, backgroundColor: theme.surface, borderRadius: theme.radius.md, paddingVertical: 16, paddingHorizontal: 12, alignItems: 'center' },
   manifSummaryValue: { fontSize: 24, fontWeight: '700', marginBottom: 4 },
-  manifSummaryLabel: { fontSize: 11, fontWeight: '700', color: theme.textSecondary, letterSpacing: 0.8 },
+  manifSummaryLabel: { fontSize: 9, fontWeight: '700', color: theme.textSecondary, letterSpacing: 0.8 },
   manifCard: { backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, borderRadius: theme.radius.lg, padding: 16, marginBottom: 12, borderLeftWidth: 3, overflow: 'hidden' },
   manifCardHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
-  manifRitualName: { fontSize: 15, fontWeight: '700', color: theme.textPrimary },
-  manifDate: { fontSize: 13, color: theme.textMuted, marginTop: 2 },
+  manifRitualName: { fontSize: 14, fontWeight: '700', color: theme.textPrimary },
+  manifDate: { fontSize: 11, color: theme.textMuted, marginTop: 2 },
   manifStatusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 16, borderWidth: 1 },
-  manifStatusText: { fontSize: 13, fontWeight: '600' },
-  manifIntention: { fontSize: 16, color: theme.textPrimary, lineHeight: 23, fontStyle: 'italic', marginBottom: 12 },
+  manifStatusText: { fontSize: 11, fontWeight: '600' },
+  manifIntention: { fontSize: 15, color: theme.textPrimary, lineHeight: 22, fontStyle: 'italic', marginBottom: 12 },
   manifResults: { gap: 8, marginBottom: 12 },
   manifResultEntry: { backgroundColor: theme.surfaceLight, borderLeftWidth: 2, paddingHorizontal: 12, paddingVertical: 10, borderTopRightRadius: 8, borderBottomRightRadius: 8 },
   manifResultHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
-  manifResultType: { fontSize: 12, fontWeight: '700', letterSpacing: 0.5 },
-  manifResultDate: { fontSize: 12, color: theme.textMuted },
-  manifResultNote: { fontSize: 15, color: theme.textPrimary, lineHeight: 20 },
+  manifResultType: { fontSize: 10, fontWeight: '700', letterSpacing: 0.5 },
+  manifResultDate: { fontSize: 10, color: theme.textMuted },
+  manifResultNote: { fontSize: 13, color: theme.textPrimary, lineHeight: 18 },
   manifActionButtons: { flexDirection: 'row', gap: 8, marginTop: 12, marginBottom: 10 },
   manifActionBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  manifActionBtnText: { fontSize: 14, fontWeight: '600' },
+  manifActionBtnText: { fontSize: 12, fontWeight: '600' },
   manifLogBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 40, borderWidth: 1, borderColor: theme.primary + '40', borderRadius: 12, marginTop: 4, backgroundColor: theme.primary + '06' },
-  manifLogBtnText: { fontSize: 15, fontWeight: '600', color: theme.primary },
+  manifLogBtnText: { fontSize: 13, fontWeight: '600', color: theme.primary },
   qlOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
   qlSheet: { backgroundColor: '#1C0E3A', borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '88%', paddingTop: 8, paddingBottom: 16 },
   qlHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: theme.surfaceLight, alignSelf: 'center', marginBottom: 12 },
-  qlRitualName: { fontSize: 19, fontWeight: '700', color: theme.textPrimary, textAlign: 'center', fontFamily: theme.fonts.serif, marginBottom: 16 },
+  qlRitualName: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, textAlign: 'center', fontFamily: theme.fonts.serif, marginBottom: 16 },
   qlCosmicCard: { backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 14, borderWidth: 1, borderColor: theme.primary + '20', marginBottom: 4 },
   qlCosmicRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
   qlCosmicEmoji: { fontSize: 20 },
-  qlCosmicLabel: { fontSize: 15, fontWeight: '600', color: theme.textPrimary },
-  qlCosmicSub: { fontSize: 13, color: theme.textSecondary },
+  qlCosmicLabel: { fontSize: 13, fontWeight: '600', color: theme.textPrimary },
+  qlCosmicSub: { fontSize: 11, color: theme.textSecondary },
   qlCosmicDivider: { height: 1, backgroundColor: theme.border + '60', marginVertical: 6 },
-  qlLabel: { fontSize: 14, fontWeight: '600', color: theme.textSecondary, marginTop: 18, marginBottom: 8, textTransform: 'uppercase' as const, letterSpacing: 0.5 },
+  qlLabel: { fontSize: 12, fontWeight: '600', color: theme.textSecondary, marginTop: 18, marginBottom: 8, textTransform: 'uppercase' as const, letterSpacing: 0.5 },
   qlDateField: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 12, borderWidth: 1, borderColor: theme.primary + '30' },
-  qlDateText: { flex: 1, fontSize: 15, color: theme.textPrimary, fontWeight: '500' },
-  qlDateHint: { fontSize: 13, color: theme.textMuted, marginTop: 4, fontStyle: 'italic' },
+  qlDateText: { flex: 1, fontSize: 14, color: theme.textPrimary, fontWeight: '500' },
+  qlDateHint: { fontSize: 11, color: theme.textMuted, marginTop: 4, fontStyle: 'italic' },
   qlMoodGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   qlMoodChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 18, backgroundColor: theme.surface, borderWidth: 1.5, borderColor: theme.border },
   qlMoodChipActive: { backgroundColor: theme.primary + '20', borderColor: theme.primary },
-  qlMoodChipText: { fontSize: 14, fontWeight: '600', color: theme.textMuted },
+  qlMoodChipText: { fontSize: 12, fontWeight: '600', color: theme.textMuted },
   qlMoodChipTextActive: { color: theme.primary, fontWeight: '700' },
-  qlNotesInput: { backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 12, fontSize: 16, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border, minHeight: 80, lineHeight: 23 },
+  qlNotesInput: { backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 12, fontSize: 15, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border, minHeight: 80, lineHeight: 22 },
   qlSaveBtn: { backgroundColor: theme.primary, borderRadius: theme.radius.md, paddingVertical: 16, alignItems: 'center', marginTop: 20 },
   qlSaveBtnDisabled: { backgroundColor: theme.surfaceLight },
-  qlSaveBtnText: { fontSize: 16, fontWeight: '700', color: theme.background },
+  qlSaveBtnText: { fontSize: 15, fontWeight: '700', color: theme.background },
   qlSaveBtnTextDisabled: { color: theme.textMuted },
   qlMoodAddChip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 18, borderWidth: 1.5, borderColor: theme.accent + '40', borderStyle: 'dashed', backgroundColor: theme.accent + '08' },
-  qlMoodAddChipText: { fontSize: 14, fontWeight: '600', color: theme.accent },
+  qlMoodAddChipText: { fontSize: 12, fontWeight: '600', color: theme.accent },
   qlMoodAddInline: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 18, backgroundColor: theme.surface, borderWidth: 1.5, borderColor: theme.primary + '40' },
-  qlMoodAddInput: { fontSize: 14, color: theme.textPrimary, minWidth: 80, padding: 0 },
+  qlMoodAddInput: { fontSize: 12, color: theme.textPrimary, minWidth: 80, padding: 0 },
   qlDatePickerOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', alignItems: 'center' },
   qlDateModal: { backgroundColor: '#231248', borderRadius: 20, paddingBottom: 16, maxHeight: '70%', width: '85%', zIndex: 100, elevation: 100 },
   qlDateModalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: theme.border },
-  qlDateModalTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary },
+  qlDateModalTitle: { fontSize: 17, fontWeight: '700', color: theme.textPrimary },
   qlDateModalClose: { width: 36, height: 36, borderRadius: 18, backgroundColor: theme.surfaceLight, alignItems: 'center', justifyContent: 'center' },
   qlDateOption: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: theme.border + '40' },
   qlDateOptionActive: { backgroundColor: theme.primary + '12' },
-  qlDateOptionText: { fontSize: 16, color: theme.textPrimary, fontWeight: '500' },
+  qlDateOptionText: { fontSize: 15, color: theme.textPrimary, fontWeight: '500' },
   qlDateOptionTextActive: { color: theme.primary, fontWeight: '700' },
 });

@@ -170,15 +170,15 @@ export default function CirclePostScreen() {
                     disabled={!editDraft.trim()}
                     onPress={() => { editPost(post.id, editDraft); setEditing(false); }}
                   >
-                    <Text style={{ fontSize: 15, fontWeight: '700', color: '#2A1F0A' }}>Save</Text>
+                    <Text style={{ fontSize: 13, fontWeight: '700', color: '#2A1F0A' }}>Save</Text>
                   </Pressable>
                   <Pressable style={styles.editCancelBtn} onPress={() => setEditing(false)}>
-                    <Text style={{ fontSize: 15, fontWeight: '600', color: '#8878A8' }}>Cancel</Text>
+                    <Text style={{ fontSize: 13, fontWeight: '600', color: '#8878A8' }}>Cancel</Text>
                   </Pressable>
                 </View>
               </View>
             ) : (
-              <Text style={styles.postText}>{post.text}{post.edited ? <Text style={{ fontSize: 13, color: '#8878A8' }}>  · edited</Text> : null}</Text>
+              <Text style={styles.postText}>{post.text}{post.edited ? <Text style={{ fontSize: 11, color: '#8878A8' }}>  · edited</Text> : null}</Text>
             )}
 
             {post.imageUrls && post.imageUrls.length > 0 ? (
@@ -251,25 +251,25 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.07)',
     alignItems: 'center', justifyContent: 'center',
   },
-  topTitle: { fontSize: 15, fontWeight: '600', color: '#C4B0D8' },
+  topTitle: { fontSize: 14, fontWeight: '600', color: '#C4B0D8' },
 
   postHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
-  author: { fontSize: 16, fontWeight: '600', color: '#F5D5E0' },
-  time: { fontSize: 13, color: '#8878A8', marginTop: 1 },
+  author: { fontSize: 15, fontWeight: '600', color: '#F5D5E0' },
+  time: { fontSize: 11, color: '#8878A8', marginTop: 1 },
 
   challengeRibbon: {
     alignSelf: 'flex-start', backgroundColor: 'rgba(201,160,220,0.12)',
     borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, marginBottom: 10,
   },
-  challengeRibbonText: { fontSize: 13, color: '#DFC4EB', fontWeight: '600' },
+  challengeRibbonText: { fontSize: 11, color: '#DFC4EB', fontWeight: '600' },
 
   postText: {
-    fontSize: 18, color: '#E9DCF2', fontFamily: theme.fonts.serif, lineHeight: 26,
+    fontSize: 17, color: '#E9DCF2', fontFamily: theme.fonts.serif, lineHeight: 25,
   },
   editInput: {
     backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12,
     borderWidth: 1, borderColor: 'rgba(232,200,138,0.4)',
-    padding: 12, fontSize: 17, color: '#F5D5E0', fontFamily: theme.fonts.serif,
+    padding: 12, fontSize: 16, color: '#F5D5E0', fontFamily: theme.fonts.serif,
     minHeight: 90, textAlignVertical: 'top',
   },
   editSaveBtn: { backgroundColor: '#E8C88A', borderRadius: 10, paddingHorizontal: 16, paddingVertical: 9 },
@@ -292,9 +292,9 @@ const styles = StyleSheet.create({
     paddingVertical: 14, paddingHorizontal: 6,
     borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)',
   },
-  menuRowText: { fontSize: 16, color: '#E9DCF2', fontWeight: '600' },
+  menuRowText: { fontSize: 15, color: '#E9DCF2', fontWeight: '600' },
   menuNote: {
-    fontSize: 15, color: '#DFC4EB', textAlign: 'center', lineHeight: 22,
+    fontSize: 14, color: '#DFC4EB', textAlign: 'center', lineHeight: 21,
     paddingVertical: 18, fontStyle: 'italic',
   },
 
@@ -306,24 +306,24 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.09)',
   },
   candleBtnLit: { backgroundColor: 'rgba(232,200,138,0.14)', borderColor: 'rgba(232,200,138,0.4)' },
-  candleLabel: { fontSize: 14, fontWeight: '600', color: '#8878A8' },
+  candleLabel: { fontSize: 12, fontWeight: '600', color: '#8878A8' },
   answeredBtn: {
     backgroundColor: 'rgba(126,212,168,0.12)', borderRadius: 18,
     paddingHorizontal: 14, paddingVertical: 8,
     borderWidth: 1, borderColor: 'rgba(126,212,168,0.35)',
   },
-  answeredBtnText: { fontSize: 14, fontWeight: '700', color: '#7ED4A8' },
+  answeredBtnText: { fontSize: 12, fontWeight: '700', color: '#7ED4A8' },
 
   divider: { height: 1, backgroundColor: 'rgba(255,255,255,0.08)', marginVertical: 16 },
-  commentsLabel: { fontSize: 14, color: '#8878A8', marginBottom: 12 },
+  commentsLabel: { fontSize: 12, color: '#8878A8', marginBottom: 12 },
 
   commentRow: { flexDirection: 'row', gap: 10, marginBottom: 12, alignItems: 'flex-start' },
   commentBubble: {
     flex: 1, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12,
     padding: 11, borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)',
   },
-  commentAuthor: { fontSize: 14, fontWeight: '700', color: '#DFC4EB' },
-  commentText: { fontSize: 15, color: '#E9DCF2', lineHeight: 21, marginTop: 3 },
+  commentAuthor: { fontSize: 12, fontWeight: '700', color: '#DFC4EB' },
+  commentText: { fontSize: 13, color: '#E9DCF2', lineHeight: 19, marginTop: 3 },
 
   composerBar: {
     flexDirection: 'row', alignItems: 'flex-end', gap: 10,
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
     flex: 1, minHeight: 40, maxHeight: 110,
     backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 14,
     paddingHorizontal: 14, paddingVertical: 10,
-    fontSize: 15, color: '#F5D5E0',
+    fontSize: 14, color: '#F5D5E0',
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
   },
   sendBtn: {

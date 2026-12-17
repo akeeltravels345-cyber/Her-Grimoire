@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
     borderColor: theme.primary,
   },
   pillText: {
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: '600',
     color: theme.textPrimary,
   },

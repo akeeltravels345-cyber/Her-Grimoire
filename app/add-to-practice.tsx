@@ -126,7 +126,7 @@ export default function AddToPracticeScreen() {
     return (
       <GradientScreen>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: theme.textSecondary, fontSize: 17 }}>Ritual not found</Text>
+          <Text style={{ color: theme.textSecondary, fontSize: 16 }}>Ritual not found</Text>
           <Pressable onPress={() => router.back()} style={{ marginTop: 16 }}>
             <Text style={{ color: theme.primary, fontWeight: '600' }}>Go back</Text>
           </Pressable>
@@ -329,41 +329,41 @@ export default function AddToPracticeScreen() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.border },
   closeBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 18, fontWeight: '600', color: theme.textPrimary },
+  headerTitle: { fontSize: 17, fontWeight: '600', color: theme.textPrimary },
   saveBtn: { paddingHorizontal: 18, paddingVertical: 8, backgroundColor: theme.primary, borderRadius: theme.radius.sm },
   saveBtnDisabled: { backgroundColor: theme.surfaceLight },
-  saveBtnText: { fontSize: 16, fontWeight: '600', color: theme.background },
+  saveBtnText: { fontSize: 15, fontWeight: '600', color: theme.background },
   saveBtnTextDisabled: { color: theme.textMuted },
 
   ritualCard: { backgroundColor: theme.surface, borderRadius: 14, padding: 16, marginTop: 20, borderWidth: 1, borderColor: theme.primary + '20' },
   ritualCardHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  ritualName: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, marginBottom: 4 },
+  ritualName: { fontSize: 17, fontWeight: '700', color: theme.textPrimary, marginBottom: 4 },
   categoryBadge: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12 },
-  categoryBadgeText: { fontSize: 13, fontWeight: '600' },
-  ritualIntention: { fontSize: 15, color: theme.textSecondary, marginTop: 10, lineHeight: 20, fontStyle: 'italic' },
+  categoryBadgeText: { fontSize: 11, fontWeight: '600' },
+  ritualIntention: { fontSize: 13, color: theme.textSecondary, marginTop: 10, lineHeight: 18, fontStyle: 'italic' },
   ritualImageContainer: { alignItems: 'center', marginTop: 14 },
 
-  label: { fontSize: 15, fontWeight: '600', color: theme.textSecondary, marginTop: 24, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.5 },
-  input: { backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 14, fontSize: 16, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border },
-  textArea: { minHeight: 90, paddingTop: 14, lineHeight: 23 },
-  hint: { fontSize: 14, color: theme.textMuted, marginTop: 6, fontStyle: 'italic' },
+  label: { fontSize: 13, fontWeight: '600', color: theme.textSecondary, marginTop: 24, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.5 },
+  input: { backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 14, fontSize: 15, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border },
+  textArea: { minHeight: 90, paddingTop: 14, lineHeight: 22 },
+  hint: { fontSize: 12, color: theme.textMuted, marginTop: 6, fontStyle: 'italic' },
 
   scheduleGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   scheduleOption: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20, backgroundColor: theme.surface, borderWidth: 1.5, borderColor: theme.border },
   scheduleOptionActive: { backgroundColor: theme.primary + '15', borderColor: theme.primary },
-  scheduleOptionText: { fontSize: 15, fontWeight: '600', color: theme.textMuted },
+  scheduleOptionText: { fontSize: 13, fontWeight: '600', color: theme.textMuted },
   scheduleOptionTextActive: { color: theme.primary },
 
   consecutiveRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   consecutiveBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, alignItems: 'center', justifyContent: 'center' },
   consecutiveValue: { fontSize: 22, fontWeight: '700', color: theme.textPrimary, minWidth: 32, textAlign: 'center' },
-  consecutiveLabel: { fontSize: 15, color: theme.textSecondary },
+  consecutiveLabel: { fontSize: 14, color: theme.textSecondary },
 
   moonPhaseGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   moonPhaseOption: { width: '48%', padding: 12, borderRadius: theme.radius.md, backgroundColor: theme.surface, borderWidth: 1.5, borderColor: theme.border, alignItems: 'center', gap: 4 },
   moonPhaseOptionActive: { backgroundColor: theme.primary + '18', borderColor: theme.primary },
   moonPhaseEmoji: { fontSize: 28 },
-  moonPhaseName: { fontSize: 15, fontWeight: '700', color: theme.textPrimary, textAlign: 'center' },
+  moonPhaseName: { fontSize: 13, fontWeight: '700', color: theme.textPrimary, textAlign: 'center' },
   moonPhaseNameActive: { color: theme.primary },
-  moonPhaseEnergy: { fontSize: 12, color: theme.textMuted, textAlign: 'center', fontStyle: 'italic' },
+  moonPhaseEnergy: { fontSize: 10, color: theme.textMuted, textAlign: 'center', fontStyle: 'italic' },
 });

@@ -59,7 +59,7 @@ export function CandleButton({ lit, count, onToggle, label }: { lit: boolean; co
       onPress={() => { Haptics.selectionAsync(); pop(); }}
       hitSlop={6}
     >
-      <Animated.Text style={{ fontSize: 15, transform: [{ scale }] }}>🕯</Animated.Text>
+      <Animated.Text style={{ fontSize: 14, transform: [{ scale }] }}>🕯</Animated.Text>
       <Text style={[styles.candleCount, lit && { color: GOLD }]}>
         {label ? (lit ? 'Lit' : 'Light') + (count > 0 ? ` · ${count}` : '') : (count > 0 ? String(count) : '')}
       </Text>
@@ -84,12 +84,12 @@ function FeedCandle({ post }: { post: CirclePost }) {
   };
   return (
     <Pressable style={fd.candle} onPress={onPress} hitSlop={8}>
-      <Animated.Text style={{ fontSize: 17, opacity: lit ? 1 : 0.5, transform: [{ scale }] }}>🕯</Animated.Text>
+      <Animated.Text style={{ fontSize: 16, opacity: lit ? 1 : 0.5, transform: [{ scale }] }}>🕯</Animated.Text>
       {lit && reactors.length > 0 ? (
         <View style={{ flexDirection: 'row' }}>
           {reactors.map(r => (
             <View key={r.id} style={[fd.reactor, { backgroundColor: r.avatarColor + '33' }]}>
-              <Text style={{ fontSize: 9, fontStyle: 'italic', fontWeight: '700', fontFamily: theme.fonts.serif, color: r.avatarColor }}>{r.avatarGlyph}</Text>
+              <Text style={{ fontSize: 7, fontStyle: 'italic', fontWeight: '700', fontFamily: theme.fonts.serif, color: r.avatarColor }}>{r.avatarGlyph}</Text>
             </View>
           ))}
         </View>
@@ -241,7 +241,7 @@ function FeedSegment() {
     <>
       {newCount > 0 ? (
         <Pressable style={fd.newPill} onPress={() => { Haptics.selectionAsync(); markFeedSeen(); }}>
-          <Text style={{ fontSize: 14 }}>🕯</Text>
+          <Text style={{ fontSize: 12 }}>🕯</Text>
           <Text style={fd.newPillText}>{newCount} new post{newCount === 1 ? '' : 's'} · tap to jump in</Text>
           <CircleIcon name="chevron-up" size={13} color={GOLD} strokeWidth={2.5} />
         </Pressable>
@@ -264,7 +264,7 @@ function FeedSegment() {
           onPress={() => r.challenge ? router.push({ pathname: '/circle-challenge/[id]', params: { id: r.challenge.id } } as any) : null}
         >
           <View style={fd.reflectionHead}>
-            <Text style={{ fontSize: 13 }}>🕯</Text>
+            <Text style={{ fontSize: 11 }}>🕯</Text>
             <Text style={fd.reflectionAuthor}>{r.author.craftName}</Text>
             <Text style={fd.time}>reflected on</Text>
             <Text style={fd.reflectionChallenge}>{r.challenge ? r.challenge.title : 'a challenge'}</Text>
@@ -374,11 +374,11 @@ function EventCard({ ev }: { ev: CircleEvent }) {
         <Text style={[fd.coverEmoji, { left: undefined, right: 10 }]}>{ev.emoji}</Text>
       </LinearGradient>
       <View style={{ padding: 16 }}>
-        <Text style={[fd.cardTitle, { fontSize: 17 }]}>{ev.title}</Text>
+        <Text style={[fd.cardTitle, { fontSize: 16 }]}>{ev.title}</Text>
         <Text style={[fd.time, { marginTop: 2 }]}>{dateLabel}</Text>
         <Text style={fd.cardBody}>{ev.description}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Text style={[fd.time, { fontSize: 14, flex: 1 }]}>{countLabel}</Text>
+          <Text style={[fd.time, { fontSize: 12, flex: 1 }]}>{countLabel}</Text>
           {!past ? (
             <>
               <Pressable
@@ -452,7 +452,7 @@ function SelfSegment() {
         {me.bio ? <Text style={pf.bio}>{me.bio}</Text> : null}
         {me.intention ? (
           <View style={pf.intention}>
-            <Text style={{ fontSize: 13 }}>🕯</Text>
+            <Text style={{ fontSize: 11 }}>🕯</Text>
             <Text style={pf.intentionText}>{me.intention}</Text>
           </View>
         ) : null}
@@ -495,7 +495,7 @@ function SelfSegment() {
 
       {badges.length > 0 ? (
         <View style={pf.badgeRow}>
-          <View style={pf.badge}><Text style={{ fontSize: 14 }}>🕯</Text><Text style={pf.badgeText}>First Flame</Text></View>
+          <View style={pf.badge}><Text style={{ fontSize: 12 }}>🕯</Text><Text style={pf.badgeText}>First Flame</Text></View>
         </View>
       ) : null}
 
@@ -546,7 +546,7 @@ function SelfSegment() {
             <Text style={pf.postMetaText}>💬 {cc(p.id)}</Text>
             <View style={{ flex: 1 }} />
             <Pressable onPress={(e) => { e.stopPropagation?.(); togglePinnedOwnPost(p.id); }} hitSlop={8}>
-              <Text style={{ fontSize: 15, color: MUTED }}>📌</Text>
+              <Text style={{ fontSize: 13, color: MUTED }}>📌</Text>
             </Pressable>
             <Text style={pf.postTime}>{timeAgo(p.createdAt)}</Text>
           </View>
@@ -712,7 +712,7 @@ export default function CircleScreen() {
             <View style={[nv.me, { borderColor: segment === 'self' ? GOLD : MUTED, backgroundColor: (myProfile?.avatarColor || '#C9A0DC') + '33' }]}>
               {myProfile?.avatarUrl
                 ? <Image source={{ uri: myProfile.avatarUrl }} style={{ width: 18, height: 18, borderRadius: 9 }} />
-                : <Text style={{ fontSize: 10, fontStyle: 'italic', fontWeight: '700', fontFamily: theme.fonts.serif, color: myProfile?.avatarColor || '#C9A0DC' }}>{myProfile?.avatarGlyph || '✦'}</Text>}
+                : <Text style={{ fontSize: 8, fontStyle: 'italic', fontWeight: '700', fontFamily: theme.fonts.serif, color: myProfile?.avatarColor || '#C9A0DC' }}>{myProfile?.avatarGlyph || '✦'}</Text>}
             </View>
             <Text style={[nv.label, segment === 'self' && { color: GOLD }]}>Self</Text>
           </Pressable>
@@ -729,10 +729,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'flex-start',
     paddingHorizontal: 20, paddingTop: 10,
   },
-  headerEyebrow: { fontSize: 11, fontWeight: '600', color: MUTED, letterSpacing: 1.8, marginBottom: 2 },
+  headerEyebrow: { fontSize: 9, fontWeight: '600', color: MUTED, letterSpacing: 1.8, marginBottom: 2 },
   headerTitle: { fontSize: 27, fontWeight: '700', color: INK, fontFamily: theme.fonts.serif },
   headerSub: {
-    fontSize: 14, color: MUTED, fontStyle: 'italic', fontFamily: theme.fonts.serif,
+    fontSize: 12, color: MUTED, fontStyle: 'italic', fontFamily: theme.fonts.serif,
     paddingHorizontal: 20, marginTop: 2, marginBottom: 10,
   },
   iconBtn: {
@@ -753,12 +753,12 @@ const styles = StyleSheet.create({
     width: '100%', height: '100%', borderRadius: 26, backgroundColor: '#2D1855',
     alignItems: 'center', justifyContent: 'center',
   },
-  presenceName: { fontSize: 11.5, fontWeight: '700', color: '#DFC4EB' },
+  presenceName: { fontSize: 9.5, fontWeight: '700', color: '#DFC4EB' },
   onlineDot: {
     position: 'absolute', bottom: 1, right: 1, width: 12, height: 12, borderRadius: 6,
     backgroundColor: '#7ED4A8', borderWidth: 2, borderColor: '#1C0E3A',
   },
-  onlineCount: { fontSize: 13, color: MUTED, paddingHorizontal: 20, marginTop: 6, marginBottom: 10 },
+  onlineCount: { fontSize: 11, color: MUTED, paddingHorizontal: 20, marginTop: 6, marginBottom: 10 },
 
   scroll: { paddingHorizontal: 20 },
 
@@ -768,7 +768,7 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
     paddingHorizontal: 14, paddingVertical: 10, marginBottom: 12,
   },
-  newPostsText: { fontSize: 14, fontWeight: '700', color: INK_SOFT },
+  newPostsText: { fontSize: 12, fontWeight: '700', color: INK_SOFT },
 
   promptCard: {
     backgroundColor: 'rgba(232,200,138,0.1)', borderRadius: 16,
@@ -779,7 +779,7 @@ const styles = StyleSheet.create({
     position: 'absolute', top: -14, left: 8, fontSize: 84, color: 'rgba(232,200,138,0.15)',
     fontFamily: theme.fonts.serif,
   },
-  promptEyebrow: { fontSize: 11, fontWeight: '600', color: GOLD, letterSpacing: 1.6, marginBottom: 8 },
+  promptEyebrow: { fontSize: 9, fontWeight: '600', color: GOLD, letterSpacing: 1.6, marginBottom: 8 },
   promptText: {
     fontSize: 19, color: INK, fontFamily: theme.fonts.serif, fontStyle: 'italic', lineHeight: 27,
   },
@@ -787,24 +787,24 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start', backgroundColor: GOLD, borderRadius: 10,
     paddingHorizontal: 13, paddingVertical: 8, marginTop: 12,
   },
-  promptCtaText: { fontSize: 14, fontWeight: '700', color: '#2A1F0A' },
+  promptCtaText: { fontSize: 12, fontWeight: '700', color: '#2A1F0A' },
 
   postCard: {
     backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 16,
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.09)',
     padding: 14, marginBottom: 12,
   },
-  pinnedText: { fontSize: 11, fontWeight: '700', color: GOLD, letterSpacing: 1.2, marginBottom: 8 },
-  mostLitText: { fontSize: 11, fontWeight: '700', color: GOLD, letterSpacing: 1.2, marginBottom: 8 },
+  pinnedText: { fontSize: 9, fontWeight: '700', color: GOLD, letterSpacing: 1.2, marginBottom: 8 },
+  mostLitText: { fontSize: 9, fontWeight: '700', color: GOLD, letterSpacing: 1.2, marginBottom: 8 },
   postHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
-  postAuthor: { fontSize: 15, fontWeight: '600', color: INK },
-  attributionText: { fontSize: 14, fontWeight: '500', color: MUTED },
-  postTime: { fontSize: 13, color: MUTED, marginTop: 1 },
+  postAuthor: { fontSize: 14, fontWeight: '600', color: INK },
+  attributionText: { fontSize: 12, fontWeight: '500', color: MUTED },
+  postTime: { fontSize: 11, color: MUTED, marginTop: 1 },
   tag: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 10, borderWidth: 1 },
   tagQuestion: { backgroundColor: 'rgba(126,196,232,0.12)', borderColor: 'rgba(126,196,232,0.35)' },
   tagAnswered: { backgroundColor: 'rgba(126,212,168,0.12)', borderColor: 'rgba(126,212,168,0.35)' },
-  tagText: { fontSize: 12, fontWeight: '700' },
-  postText: { fontSize: 16, color: '#E9DCF2', fontFamily: theme.fonts.serif, lineHeight: 23 },
+  tagText: { fontSize: 10, fontWeight: '700' },
+  postText: { fontSize: 15, color: '#E9DCF2', fontFamily: theme.fonts.serif, lineHeight: 22 },
   postImagesWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
   postImageFull: { width: '100%', height: 220, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.05)' },
   postImageHalf: { width: '48.5%', height: 130, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.05)' },
@@ -816,18 +816,18 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.09)',
   },
   candleBtnLit: { backgroundColor: 'rgba(232,200,138,0.14)', borderColor: 'rgba(232,200,138,0.4)' },
-  candleCount: { fontSize: 14, fontWeight: '600', color: MUTED },
+  candleCount: { fontSize: 12, fontWeight: '600', color: MUTED },
   commentPill: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 4 },
-  commentCount: { fontSize: 14, fontWeight: '600', color: MUTED },
+  commentCount: { fontSize: 12, fontWeight: '600', color: MUTED },
   topicChip: {
     marginLeft: 'auto', backgroundColor: 'rgba(201,160,220,0.12)', borderRadius: 10,
     paddingHorizontal: 9, paddingVertical: 4,
   },
-  topicChipText: { fontSize: 12, fontWeight: '700', color: '#DFC4EB' },
-  litByLine: { fontSize: 14, color: INK_SOFT, marginTop: 9, fontWeight: '600' },
-  commentPreviewText: { fontSize: 15, color: INK_SOFT, lineHeight: 20 },
+  topicChipText: { fontSize: 10, fontWeight: '700', color: '#DFC4EB' },
+  litByLine: { fontSize: 12, color: INK_SOFT, marginTop: 9, fontWeight: '600' },
+  commentPreviewText: { fontSize: 13, color: INK_SOFT, lineHeight: 18 },
   commentPreviewAuthor: { fontWeight: '700', color: '#DFC4EB' },
-  commentPreviewMore: { fontSize: 14, color: MUTED, marginTop: 4 },
+  commentPreviewMore: { fontSize: 12, color: MUTED, marginTop: 4 },
   skelAvatar: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.08)' },
   skelLine: { height: 11, borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.08)' },
 
@@ -836,16 +836,16 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(201,160,220,0.2)',
     padding: 14, marginBottom: 12,
   },
-  reflectionMeta: { fontSize: 13, fontWeight: '700', color: MUTED, marginBottom: 6 },
-  reflectionText: { fontSize: 15, color: '#E9DCF2', fontFamily: theme.fonts.serif, fontStyle: 'italic', lineHeight: 22, marginBottom: 6 },
+  reflectionMeta: { fontSize: 11, fontWeight: '700', color: MUTED, marginBottom: 6 },
+  reflectionText: { fontSize: 14, color: '#E9DCF2', fontFamily: theme.fonts.serif, fontStyle: 'italic', lineHeight: 21, marginBottom: 6 },
 
   emptyFeed: {
     backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 16,
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
     padding: 22, alignItems: 'center',
   },
-  emptyFeedTitle: { fontSize: 18, color: INK, fontFamily: theme.fonts.serif, marginBottom: 6 },
-  emptyFeedSub: { fontSize: 15, color: MUTED, textAlign: 'center', lineHeight: 21 },
+  emptyFeedTitle: { fontSize: 17, color: INK, fontFamily: theme.fonts.serif, marginBottom: 6 },
+  emptyFeedSub: { fontSize: 13, color: MUTED, textAlign: 'center', lineHeight: 19 },
 
   bigCard: {
     backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 16,
@@ -862,29 +862,29 @@ const styles = StyleSheet.create({
     borderRadius: 10, paddingHorizontal: 9, paddingVertical: 4,
     borderWidth: 1, borderColor: 'rgba(126,212,168,0.4)', backgroundColor: 'rgba(126,212,168,0.1)',
   },
-  joinedPillText: { fontSize: 11, fontWeight: '700', color: '#7ED4A8', letterSpacing: 0.8 },
-  chTitle: { fontSize: 18, fontWeight: '700', color: INK, fontFamily: theme.fonts.serif },
-  bigCardMeta: { fontSize: 14, color: MUTED, marginTop: 2, marginBottom: 8 },
+  joinedPillText: { fontSize: 9, fontWeight: '700', color: '#7ED4A8', letterSpacing: 0.8 },
+  chTitle: { fontSize: 17, fontWeight: '700', color: INK, fontFamily: theme.fonts.serif },
+  bigCardMeta: { fontSize: 12, color: MUTED, marginTop: 2, marginBottom: 8 },
   chProgressBg: { height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden', marginBottom: 10 },
   chProgressFill: { height: '100%', borderRadius: 2 },
-  bigCardBody: { fontSize: 15, color: INK_SOFT, lineHeight: 21, marginBottom: 12 },
+  bigCardBody: { fontSize: 13, color: INK_SOFT, lineHeight: 19, marginBottom: 12 },
   participantRow: { flexDirection: 'row', alignItems: 'center' },
   joinBtn: {
     backgroundColor: 'rgba(232,200,138,0.14)', borderRadius: 12,
     paddingHorizontal: 16, paddingVertical: 9,
     borderWidth: 1, borderColor: 'rgba(232,200,138,0.4)',
   },
-  joinBtnText: { fontSize: 15, fontWeight: '700', color: GOLD },
-  detailsLink: { fontSize: 14, fontWeight: '700', color: MUTED },
+  joinBtnText: { fontSize: 13, fontWeight: '700', color: GOLD },
+  detailsLink: { fontSize: 12, fontWeight: '700', color: MUTED },
 
   dateTile: {
     width: 46, height: 50, borderRadius: 12,
     backgroundColor: 'rgba(201,160,220,0.1)', borderWidth: 1, borderColor: 'rgba(201,160,220,0.25)',
     alignItems: 'center', justifyContent: 'center',
   },
-  dateTileDay: { fontSize: 19, color: INK, fontFamily: theme.fonts.serif },
-  dateTileMonth: { fontSize: 10, fontWeight: '700', color: MUTED, letterSpacing: 1 },
-  rsvpCount: { fontSize: 14, color: MUTED },
+  dateTileDay: { fontSize: 18, color: INK, fontFamily: theme.fonts.serif },
+  dateTileMonth: { fontSize: 8, fontWeight: '700', color: MUTED, letterSpacing: 1 },
+  rsvpCount: { fontSize: 12, color: MUTED },
   rsvpBtn: {
     borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9, marginLeft: 8,
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)',
@@ -892,14 +892,14 @@ const styles = StyleSheet.create({
   rsvpBtnActive: { backgroundColor: 'rgba(201,160,220,0.16)', borderColor: 'rgba(201,160,220,0.45)' },
   rsvpGoing: { borderColor: 'rgba(232,200,138,0.4)' },
   rsvpGoingActive: { backgroundColor: GOLD, borderColor: GOLD },
-  rsvpBtnText: { fontSize: 15, fontWeight: '700', color: INK_SOFT },
+  rsvpBtnText: { fontSize: 13, fontWeight: '700', color: INK_SOFT },
   eventsToggle: {
     flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.06)',
     borderRadius: 12, padding: 3, marginBottom: 12,
   },
   eventsToggleBtn: { flex: 1, paddingVertical: 8, borderRadius: 10, alignItems: 'center' },
   eventsToggleOn: { backgroundColor: 'rgba(201,160,220,0.25)' },
-  eventsToggleText: { fontSize: 15, fontWeight: '600', color: MUTED },
+  eventsToggleText: { fontSize: 13, fontWeight: '600', color: MUTED },
 
   // Self
   selfActionRow: { flexDirection: 'row', gap: 8, marginBottom: 4 },
@@ -911,23 +911,23 @@ const styles = StyleSheet.create({
   },
   selfName: { fontSize: 24, fontWeight: '700', color: INK, fontFamily: theme.fonts.serif, marginTop: 12 },
   selfBio: {
-    fontSize: 15, color: INK_SOFT, fontFamily: theme.fonts.serif, fontStyle: 'italic',
-    textAlign: 'center', marginTop: 4, lineHeight: 22, paddingHorizontal: 24,
+    fontSize: 14, color: INK_SOFT, fontFamily: theme.fonts.serif, fontStyle: 'italic',
+    textAlign: 'center', marginTop: 4, lineHeight: 20, paddingHorizontal: 24,
   },
   intentionPill: {
     marginTop: 10, backgroundColor: 'rgba(232,200,138,0.1)', borderRadius: 14,
     borderWidth: 1, borderColor: 'rgba(232,200,138,0.3)',
     paddingHorizontal: 13, paddingVertical: 7,
   },
-  intentionPillText: { fontSize: 14, fontStyle: 'italic', fontFamily: theme.fonts.serif, color: GOLD },
-  selfJoined: { fontSize: 13, color: MUTED, marginTop: 8 },
+  intentionPillText: { fontSize: 12, fontStyle: 'italic', fontFamily: theme.fonts.serif, color: GOLD },
+  selfJoined: { fontSize: 11, color: MUTED, marginTop: 8 },
   pathRow: { flexDirection: 'row', gap: 8, marginTop: 10 },
   pathChip: {
     backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 12,
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)',
     paddingHorizontal: 12, paddingVertical: 6,
   },
-  pathChipText: { fontSize: 13, fontWeight: '600', color: INK_SOFT },
+  pathChipText: { fontSize: 11, fontWeight: '600', color: INK_SOFT },
   statsRow: {
     flexDirection: 'row', alignItems: 'center', marginTop: 16,
     backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 14,
@@ -937,21 +937,21 @@ const styles = StyleSheet.create({
   statCell: { flex: 1, alignItems: 'center' },
   statDivider: { width: 1, height: 26, backgroundColor: 'rgba(255,255,255,0.1)' },
   statValue: { fontSize: 19, color: INK, fontFamily: theme.fonts.serif },
-  statLabel: { fontSize: 10, fontWeight: '600', color: MUTED, letterSpacing: 1, marginTop: 2 },
+  statLabel: { fontSize: 8, fontWeight: '600', color: MUTED, letterSpacing: 1, marginTop: 2 },
   sectionLabel: {
-    fontSize: 12, fontWeight: '600', color: MUTED, letterSpacing: 1.4,
+    fontSize: 10, fontWeight: '600', color: MUTED, letterSpacing: 1.4,
     marginTop: 18, marginBottom: 10,
   },
   friendCell: { alignItems: 'center', gap: 5, width: 56, marginRight: 8 },
-  friendName: { fontSize: 11.5, fontWeight: '600', color: INK_SOFT },
-  quietNote: { fontSize: 14, color: MUTED, fontStyle: 'italic' },
+  friendName: { fontSize: 9.5, fontWeight: '600', color: INK_SOFT },
+  quietNote: { fontSize: 12, color: MUTED, fontStyle: 'italic' },
   badge: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
     backgroundColor: 'rgba(232,200,138,0.1)', borderRadius: 14,
     paddingHorizontal: 11, paddingVertical: 6,
     borderWidth: 1, borderColor: 'rgba(232,200,138,0.28)',
   },
-  badgeText: { fontSize: 13, fontWeight: '600', color: GOLD },
+  badgeText: { fontSize: 11, fontWeight: '600', color: GOLD },
   galleryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   galleryImg: { width: '31.5%', aspectRatio: 1, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.05)' },
   postRow: {
@@ -959,9 +959,9 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
     padding: 14, marginBottom: 10,
   },
-  postRowText: { fontSize: 15, color: '#E9DCF2', fontFamily: theme.fonts.serif, lineHeight: 22 },
+  postRowText: { fontSize: 14, color: '#E9DCF2', fontFamily: theme.fonts.serif, lineHeight: 20 },
   postRowMeta: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 },
-  postRowMetaText: { fontSize: 13, color: MUTED },
+  postRowMetaText: { fontSize: 11, color: MUTED },
 
   bottomNav: {
     position: 'absolute', left: 0, right: 0, bottom: 0,
@@ -971,7 +971,7 @@ const styles = StyleSheet.create({
     paddingTop: 8, paddingBottom: 16, paddingHorizontal: 8,
   },
   navItem: { flex: 1, alignItems: 'center', gap: 3 },
-  navLabel: { fontSize: 11, fontWeight: '700', color: MUTED },
+  navLabel: { fontSize: 9, fontWeight: '700', color: MUTED },
   fab: {
     width: 54, height: 54, borderRadius: 27, backgroundColor: GOLD,
     alignItems: 'center', justifyContent: 'center', marginTop: -22,
@@ -984,13 +984,13 @@ const styles = StyleSheet.create({
 const mh = StyleSheet.create({
   wrap: { paddingHorizontal: 20, paddingTop: 18 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  eyebrow: { fontSize: 11, fontWeight: '600', color: MUTED, letterSpacing: 2 },
+  eyebrow: { fontSize: 9, fontWeight: '600', color: MUTED, letterSpacing: 2 },
   icons: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   bellDot: { position: 'absolute', top: -3, right: -4, width: 6, height: 6, borderRadius: 3, backgroundColor: GOLD },
   titleRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 8 },
   title: { fontSize: 38, fontStyle: 'italic', fontFamily: theme.fonts.serif, color: INK, letterSpacing: 0.3, lineHeight: 44 },
   rule: { height: 1, marginTop: 12 },
-  sub: { fontSize: 14, fontStyle: 'italic', fontFamily: theme.fonts.serif, color: MUTED, marginTop: 9 },
+  sub: { fontSize: 12, fontStyle: 'italic', fontFamily: theme.fonts.serif, color: MUTED, marginTop: 9 },
 });
 
 // Bottom nav — prototype: 64px bar, 21px icons, 46px gold plus lifted 16px
@@ -1002,7 +1002,7 @@ const nv = StyleSheet.create({
     borderTopWidth: 1, borderTopColor: 'rgba(232,200,138,0.14)',
   },
   item: { alignItems: 'center', gap: 4 },
-  label: { fontSize: 11, fontWeight: '700', color: MUTED },
+  label: { fontSize: 9, fontWeight: '700', color: MUTED },
   plus: {
     width: 46, height: 46, borderRadius: 23, backgroundColor: GOLD,
     alignItems: 'center', justifyContent: 'center', marginTop: -16,
@@ -1021,49 +1021,49 @@ const pf = StyleSheet.create({
     backgroundColor: GOLD, borderWidth: 2, borderColor: '#1C0E3A', alignItems: 'center', justifyContent: 'center',
   },
   name: { fontSize: 23, fontWeight: '700', fontFamily: theme.fonts.serif, color: INK, marginTop: 12 },
-  bio: { fontSize: 15, fontStyle: 'italic', fontFamily: theme.fonts.serif, color: INK_SOFT, textAlign: 'center', marginTop: 6, lineHeight: 22 },
+  bio: { fontSize: 14, fontStyle: 'italic', fontFamily: theme.fonts.serif, color: INK_SOFT, textAlign: 'center', marginTop: 6, lineHeight: 20 },
   intention: {
     flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10,
     backgroundColor: 'rgba(232,200,138,0.1)', borderWidth: 1, borderColor: 'rgba(232,200,138,0.25)',
     borderRadius: 14, paddingVertical: 6, paddingHorizontal: 12,
   },
-  intentionText: { fontSize: 14, fontStyle: 'italic', fontFamily: theme.fonts.serif, color: GOLD },
-  joined: { fontSize: 13, color: MUTED, marginTop: 8 },
+  intentionText: { fontSize: 12, fontStyle: 'italic', fontFamily: theme.fonts.serif, color: GOLD },
+  joined: { fontSize: 11, color: MUTED, marginTop: 8 },
   pathRow: { flexDirection: 'row', gap: 6, marginTop: 10 },
   pathChip: { backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', borderRadius: 12, paddingVertical: 4, paddingHorizontal: 10 },
-  pathChipText: { fontSize: 12, fontWeight: '600', color: INK_SOFT },
+  pathChipText: { fontSize: 10, fontWeight: '600', color: INK_SOFT },
   stats: { flexDirection: 'row', justifyContent: 'center', gap: 26, marginVertical: 18 },
   stat: { alignItems: 'center' },
   statValue: { fontSize: 20, fontWeight: '700', color: INK },
-  statLabel: { fontSize: 12, fontWeight: '600', letterSpacing: 0.6, color: MUTED, marginTop: 2 },
-  label: { fontSize: 12, fontWeight: '600', letterSpacing: 1.4, color: MUTED, marginBottom: 10 },
+  statLabel: { fontSize: 10, fontWeight: '600', letterSpacing: 0.6, color: MUTED, marginTop: 2 },
+  label: { fontSize: 10, fontWeight: '600', letterSpacing: 1.4, color: MUTED, marginBottom: 10 },
   friendCell: { alignItems: 'center', gap: 6 },
   friendRing: { width: 52, height: 52, borderRadius: 26, padding: 2 },
   friendInner: { flex: 1, borderRadius: 24, borderWidth: 2, borderColor: '#241245', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   friendAdd: { width: 52, height: 52, borderRadius: 26, borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.25)', alignItems: 'center', justifyContent: 'center' },
-  friendName: { fontSize: 11.5, fontWeight: '600', color: MUTED, maxWidth: 60 },
+  friendName: { fontSize: 9.5, fontWeight: '600', color: MUTED, maxWidth: 60 },
   badgeRow: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginBottom: 20 },
   badge: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
     backgroundColor: 'rgba(232,200,138,0.1)', borderWidth: 1, borderColor: 'rgba(232,200,138,0.28)',
     borderRadius: 14, paddingVertical: 6, paddingHorizontal: 11,
   },
-  badgeText: { fontSize: 13, fontWeight: '600', color: GOLD },
+  badgeText: { fontSize: 11, fontWeight: '600', color: GOLD },
   galleryHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  seeAll: { fontSize: 13, fontWeight: '700', color: GOLD, marginBottom: 10 },
+  seeAll: { fontSize: 11, fontWeight: '700', color: GOLD, marginBottom: 10 },
   galleryGrid: { flexDirection: 'row', gap: 6, height: 170, marginBottom: 20 },
   galleryHero: { flex: 1.4, borderRadius: 12, overflow: 'hidden', backgroundColor: 'rgba(232,200,138,0.14)' },
   galleryTiles: { flex: 2, flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   galleryTile: { width: '48%', flexGrow: 1, height: 82, borderRadius: 10, overflow: 'hidden', backgroundColor: 'rgba(155,109,181,0.12)' },
   galleryImg: { width: '100%', height: '100%' },
   galleryMore: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(10,5,25,0.55)', alignItems: 'center', justifyContent: 'center' },
-  galleryMoreText: { fontSize: 15, fontWeight: '700', color: INK },
+  galleryMoreText: { fontSize: 14, fontWeight: '700', color: INK },
   postRow: { paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)' },
-  pinnedLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 1.3, color: GOLD, marginBottom: 8 },
-  postText: { fontSize: 16, fontFamily: theme.fonts.serif, color: '#E9DCF2', lineHeight: 23 },
+  pinnedLabel: { fontSize: 9, fontWeight: '700', letterSpacing: 1.3, color: GOLD, marginBottom: 8 },
+  postText: { fontSize: 15, fontFamily: theme.fonts.serif, color: '#E9DCF2', lineHeight: 22 },
   postMeta: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 12 },
-  postMetaText: { fontSize: 14, fontWeight: '600', color: MUTED },
-  postTime: { fontSize: 13, color: MUTED },
+  postMetaText: { fontSize: 12, fontWeight: '600', color: MUTED },
+  postTime: { fontSize: 11, color: MUTED },
 });
 
 // Feed — prototype: hairline items, gradient prompt card, cover-band challenge/event cards
@@ -1073,67 +1073,67 @@ const fd = StyleSheet.create({
     backgroundColor: 'rgba(232,200,138,0.1)', borderWidth: 1, borderColor: 'rgba(232,200,138,0.25)',
     borderRadius: 12, paddingVertical: 9, paddingHorizontal: 13, marginVertical: 14,
   },
-  newPillText: { flex: 1, fontSize: 14, fontWeight: '700', color: GOLD },
+  newPillText: { flex: 1, fontSize: 12, fontWeight: '700', color: GOLD },
   prompt: {
     position: 'relative', overflow: 'hidden', borderRadius: 18,
     borderWidth: 1, borderColor: 'rgba(232,200,138,0.25)',
     paddingTop: 22, paddingHorizontal: 20, paddingBottom: 20, marginTop: 14, marginBottom: 22,
   },
   promptQuote: { position: 'absolute', top: -14, left: 14, fontSize: 90, lineHeight: 90, fontStyle: 'italic', fontFamily: theme.fonts.serif, color: 'rgba(232,200,138,0.18)' },
-  promptEyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.6, color: GOLD, marginBottom: 10 },
+  promptEyebrow: { fontSize: 9, fontWeight: '700', letterSpacing: 1.6, color: GOLD, marginBottom: 10 },
   promptText: { fontSize: 21, fontStyle: 'italic', fontFamily: theme.fonts.serif, color: INK, lineHeight: 29 },
   promptCta: { alignSelf: 'flex-start', backgroundColor: GOLD, borderRadius: 12, paddingVertical: 8, paddingHorizontal: 16, marginTop: 14 },
-  promptCtaText: { fontSize: 14, fontWeight: '700', color: '#2A1F0A' },
+  promptCtaText: { fontSize: 12, fontWeight: '700', color: '#2A1F0A' },
   reflection: {
     paddingTop: 16, paddingBottom: 16, paddingLeft: 14, marginBottom: 2,
     borderLeftWidth: 2, borderLeftColor: 'rgba(232,200,138,0.5)',
     borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.07)',
   },
   reflectionHead: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 8, flexWrap: 'wrap' },
-  reflectionAuthor: { fontSize: 14, fontWeight: '700', color: INK },
-  reflectionChallenge: { fontSize: 13, fontWeight: '700', color: GOLD },
-  reflectionText: { fontSize: 16, fontStyle: 'italic', fontFamily: theme.fonts.serif, color: '#E9DCF2', lineHeight: 24 },
+  reflectionAuthor: { fontSize: 12, fontWeight: '700', color: INK },
+  reflectionChallenge: { fontSize: 11, fontWeight: '700', color: GOLD },
+  reflectionText: { fontSize: 15, fontStyle: 'italic', fontFamily: theme.fonts.serif, color: '#E9DCF2', lineHeight: 23 },
   item: { paddingVertical: 20, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.07)' },
   itemHead: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
-  author: { fontSize: 16, fontWeight: '700', color: INK },
-  flag: { fontSize: 11, fontWeight: '700', letterSpacing: 0.7, color: GOLD },
-  time: { fontSize: 13, color: MUTED },
-  tag: { fontSize: 12, fontWeight: '700' },
+  author: { fontSize: 15, fontWeight: '700', color: INK },
+  flag: { fontSize: 9, fontWeight: '700', letterSpacing: 0.7, color: GOLD },
+  time: { fontSize: 11, color: MUTED },
+  tag: { fontSize: 10, fontWeight: '700' },
   chipRow: { flexDirection: 'row', gap: 8, marginBottom: 10, flexWrap: 'wrap' },
   topicChip: { backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', borderRadius: 20, paddingVertical: 3, paddingHorizontal: 10 },
-  topicChipText: { fontSize: 12, fontWeight: '700', color: INK_SOFT },
+  topicChipText: { fontSize: 10, fontWeight: '700', color: INK_SOFT },
   challengeChip: { borderWidth: 1, borderColor: 'rgba(232,200,138,0.3)', borderRadius: 20, paddingVertical: 3, paddingHorizontal: 10 },
-  challengeChipText: { fontSize: 12, fontWeight: '700', letterSpacing: 0.3, color: GOLD },
-  text: { fontSize: 16.5, fontFamily: theme.fonts.serif, color: '#E9DCF2', lineHeight: 25 },
+  challengeChipText: { fontSize: 10, fontWeight: '700', letterSpacing: 0.3, color: GOLD },
+  text: { fontSize: 15.5, fontFamily: theme.fonts.serif, color: '#E9DCF2', lineHeight: 24 },
   imageWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 },
   imageFull: { width: '100%', height: 170, borderRadius: 14, backgroundColor: 'rgba(232,200,138,0.13)' },
   imageHalf: { width: '48.5%', flexGrow: 1, height: 120, borderRadius: 14, backgroundColor: 'rgba(232,200,138,0.13)' },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 20, marginTop: 14 },
   candle: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  candleCount: { fontSize: 14, fontWeight: '600', color: MUTED },
+  candleCount: { fontSize: 12, fontWeight: '600', color: MUTED },
   reactor: { width: 17, height: 17, borderRadius: 8.5, borderWidth: 1.5, borderColor: '#2D1855', alignItems: 'center', justifyContent: 'center', marginRight: -6 },
   reply: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  replyText: { fontSize: 14, fontWeight: '600', color: MUTED },
+  replyText: { fontSize: 12, fontWeight: '600', color: MUTED },
   card: { backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', borderRadius: 16, overflow: 'hidden', marginBottom: 16 },
   cover100: { height: 100, position: 'relative' },
   cover96: { height: 96, position: 'relative' },
   coverEmoji: { position: 'absolute', top: 10, left: 10, fontSize: 20 },
   joinedBadge: { position: 'absolute', top: 10, right: 10, backgroundColor: 'rgba(126,212,168,0.85)', borderRadius: 10, paddingVertical: 3, paddingHorizontal: 9 },
-  joinedBadgeText: { fontSize: 11, fontWeight: '700', letterSpacing: 0.4, color: '#0d2818' },
+  joinedBadgeText: { fontSize: 9, fontWeight: '700', letterSpacing: 0.4, color: '#0d2818' },
   finishedBadge: { position: 'absolute', top: 10, right: 10, backgroundColor: 'rgba(28,14,58,0.8)', borderRadius: 10, paddingVertical: 3, paddingHorizontal: 9 },
-  finishedBadgeText: { fontSize: 11, fontWeight: '700', letterSpacing: 0.4, color: MUTED },
-  cardTitle: { fontSize: 18, fontWeight: '700', fontFamily: theme.fonts.serif, color: INK },
+  finishedBadgeText: { fontSize: 9, fontWeight: '700', letterSpacing: 0.4, color: MUTED },
+  cardTitle: { fontSize: 17, fontWeight: '700', fontFamily: theme.fonts.serif, color: INK },
   progressBg: { height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.08)', marginTop: 10, overflow: 'hidden' },
   progressFill: { height: '100%' },
-  cardBody: { fontSize: 15, color: INK_SOFT, lineHeight: 22, marginTop: 12, marginBottom: 14 },
+  cardBody: { fontSize: 13, color: INK_SOFT, lineHeight: 20, marginTop: 12, marginBottom: 14 },
   memberRing: { width: 28, height: 28, borderRadius: 14, padding: 1.5, marginRight: -8 },
   memberInner: { flex: 1, borderRadius: 13, borderWidth: 1.5, borderColor: '#241245', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  details: { fontSize: 14, fontWeight: '700', color: MUTED },
+  details: { fontSize: 12, fontWeight: '700', color: MUTED },
   dateTile: { position: 'absolute', top: 10, left: 10, backgroundColor: 'rgba(28,14,58,0.85)', borderRadius: 10, paddingVertical: 5, paddingHorizontal: 10, minWidth: 34, alignItems: 'center' },
-  dateDay: { fontSize: 15, fontWeight: '700', color: INK, lineHeight: 18 },
-  dateMonth: { fontSize: 10, fontWeight: '700', letterSpacing: 0.5, color: MUTED },
+  dateDay: { fontSize: 14, fontWeight: '700', color: INK, lineHeight: 16 },
+  dateMonth: { fontSize: 8, fontWeight: '700', letterSpacing: 0.5, color: MUTED },
   rsvp: { borderRadius: 12, paddingVertical: 9, paddingHorizontal: 12, borderWidth: 1 },
-  rsvpText: { fontSize: 15, fontWeight: '700' },
+  rsvpText: { fontSize: 13, fontWeight: '700' },
   rsvpInterestedOff: { borderColor: 'rgba(255,255,255,0.14)' },
   rsvpInterestedOn: { backgroundColor: 'rgba(201,160,220,0.16)', borderColor: 'rgba(201,160,220,0.45)' },
   rsvpGoingOff: { borderColor: 'rgba(232,200,138,0.4)' },
@@ -1141,5 +1141,5 @@ const fd = StyleSheet.create({
   evToggle: { flexDirection: 'row', gap: 8, marginBottom: 16, marginTop: 14 },
   evChip: { backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', borderRadius: 14, paddingVertical: 7, paddingHorizontal: 14 },
   evChipOn: { backgroundColor: 'rgba(232,200,138,0.16)', borderColor: 'rgba(232,200,138,0.4)' },
-  evChipText: { fontSize: 14, fontWeight: '700', color: MUTED },
+  evChipText: { fontSize: 12, fontWeight: '700', color: MUTED },
 });

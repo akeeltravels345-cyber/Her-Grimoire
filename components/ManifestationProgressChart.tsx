@@ -240,12 +240,12 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   title: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: '700',
     color: theme.textPrimary,
   },
   timeframe: {
-    fontSize: 14,
+    fontSize: 12,
     color: theme.textMuted,
     fontWeight: '500',
   },
@@ -263,12 +263,12 @@ const styles = StyleSheet.create({
     borderColor: theme.primary + '25',
   },
   statValue: {
-    fontSize: 19,
+    fontSize: 18,
     fontWeight: '800',
     color: theme.primary,
   },
   statLabel: {
-    fontSize: 11,
+    fontSize: 9,
     color: theme.textMuted,
     fontWeight: '600',
     textTransform: 'uppercase',
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sectionLabel: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: '700',
     color: theme.textSecondary,
     textTransform: 'uppercase',
@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   statusText: {
-    fontSize: 14,
+    fontSize: 12,
     color: theme.textSecondary,
     fontWeight: '500',
   },
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
     width: 30,
   },
   yAxisLabel: {
-    fontSize: 11,
+    fontSize: 9,
     color: theme.textMuted,
     fontWeight: '600',
     textAlign: 'right',
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   pointLabel: {
-    fontSize: 10,
+    fontSize: 8,
     color: theme.textMuted,
     fontWeight: '600',
     textAlign: 'center',
@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   legendText: {
-    fontSize: 13,
+    fontSize: 11,
     color: theme.textSecondary,
     fontWeight: '500',
   },

@@ -191,7 +191,7 @@ export default function CircleAuthGate({ children }: { children: React.ReactNode
                 disabled={!customPractice.trim()}
                 onPress={addCustomPractice}
               >
-                <Text style={{ fontSize: 16, fontWeight: '700', color: '#2A1F0A' }}>Add</Text>
+                <Text style={{ fontSize: 15, fontWeight: '700', color: '#2A1F0A' }}>Add</Text>
               </Pressable>
             </View>
           ) : null}
@@ -224,7 +224,7 @@ export default function CircleAuthGate({ children }: { children: React.ReactNode
 
           <Pressable style={styles.agreeRow} onPress={() => { Haptics.selectionAsync(); setAgreed(a => !a); }}>
             <View style={[styles.checkbox, agreed && styles.checkboxOn]}>
-              {agreed ? <Text style={{ color: '#2A1F0A', fontSize: 14, fontWeight: '700' }}>✓</Text> : null}
+              {agreed ? <Text style={{ color: '#2A1F0A', fontSize: 12, fontWeight: '700' }}>✓</Text> : null}
             </View>
             <Text style={styles.agreeText}>
               I agree to hold this space kindly: no judgment of paths, what's shared here stays here, no selling.
@@ -339,18 +339,18 @@ const styles = StyleSheet.create({
     textAlign: 'center', marginBottom: 8,
   },
   sub: {
-    fontSize: 15, color: '#C4B0D8', textAlign: 'center', lineHeight: 22, marginBottom: 26,
+    fontSize: 14, color: '#C4B0D8', textAlign: 'center', lineHeight: 21, marginBottom: 26,
   },
   label: {
-    fontSize: 12, fontWeight: '600', color: '#8878A8', letterSpacing: 1.4, marginBottom: 8, marginTop: 6,
+    fontSize: 10, fontWeight: '600', color: '#8878A8', letterSpacing: 1.4, marginBottom: 8, marginTop: 6,
   },
   input: {
     backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 14,
     borderWidth: 1, borderColor: 'rgba(201,160,220,0.3)',
     paddingHorizontal: 14, paddingVertical: 12, marginBottom: 14,
-    fontSize: 16, color: '#F5D5E0',
+    fontSize: 15, color: '#F5D5E0',
   },
-  fieldHint: { fontSize: 13, color: '#8878A8', marginTop: -8, marginBottom: 10, lineHeight: 18 },
+  fieldHint: { fontSize: 11, color: '#8878A8', marginTop: -8, marginBottom: 10, lineHeight: 16 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 },
   chip: {
     paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16,
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#E8C88A', borderRadius: 12,
     paddingHorizontal: 16, paddingVertical: 12,
   },
-  chipText: { fontSize: 14, fontWeight: '600', color: '#8878A8' },
+  chipText: { fontSize: 12, fontWeight: '600', color: '#8878A8' },
   chipTextOn: { color: '#DFC4EB' },
   agreeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginVertical: 10 },
   checkbox: {
@@ -374,13 +374,13 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   checkboxOn: { backgroundColor: '#E8C88A', borderColor: '#E8C88A' },
-  agreeText: { flex: 1, fontSize: 14, color: '#C4B0D8', lineHeight: 20 },
-  error: { fontSize: 14, color: '#F09595', textAlign: 'center', marginVertical: 8 },
+  agreeText: { flex: 1, fontSize: 12, color: '#C4B0D8', lineHeight: 18 },
+  error: { fontSize: 12, color: '#F09595', textAlign: 'center', marginVertical: 8 },
   goldBtn: {
     backgroundColor: '#E8C88A', borderRadius: 14, paddingVertical: 15,
     alignItems: 'center', marginTop: 12,
   },
-  goldBtnText: { fontSize: 16, fontWeight: '700', color: '#2A1F0A', fontFamily: theme.fonts.serif },
+  goldBtnText: { fontSize: 15, fontWeight: '700', color: '#2A1F0A', fontFamily: theme.fonts.serif },
   linkBtn: { paddingVertical: 14, alignItems: 'center' },
-  linkText: { fontSize: 15, color: '#8878A8', textDecorationLine: 'underline' },
+  linkText: { fontSize: 13, color: '#8878A8', textDecorationLine: 'underline' },
 });

@@ -98,19 +98,19 @@ const styles = StyleSheet.create({
     borderBottomColor: theme.border,
   },
   headerBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 18, fontWeight: '600', color: theme.textPrimary },
+  headerTitle: { fontSize: 17, fontWeight: '600', color: theme.textPrimary },
 
   updated: {
-    fontSize: 14,
+    fontSize: 12,
     color: theme.textMuted,
     marginTop: 20,
     marginBottom: 12,
     fontStyle: 'italic',
   },
   intro: {
-    fontSize: 16,
+    fontSize: 15,
     color: theme.textSecondary,
-    lineHeight: 25,
+    lineHeight: 24,
     marginBottom: 28,
     fontFamily: theme.fonts.serif,
     fontStyle: 'italic',
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
 
   section: { marginBottom: 28 },
   sectionTitle: {
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: '700',
     color: theme.primary,
     textTransform: 'uppercase',
@@ -126,15 +126,15 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   sectionBody: {
-    fontSize: 15,
+    fontSize: 14,
     color: theme.textSecondary,
-    lineHeight: 23,
+    lineHeight: 22,
   },
 
   footer: { alignItems: 'center', paddingTop: 16, gap: 8 },
   footerGlyph: { fontSize: 24, color: theme.primary },
   footerText: {
-    fontSize: 15,
+    fontSize: 13,
     color: theme.textMuted,
     fontStyle: 'italic',
     fontFamily: theme.fonts.serif,

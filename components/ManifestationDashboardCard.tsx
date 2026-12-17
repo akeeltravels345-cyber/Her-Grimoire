@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   readyBadgeText: {
-    fontSize: 13,
+    fontSize: 11,
     fontWeight: '600',
   },
   header: {
@@ -246,13 +246,13 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   title: {
-    fontSize: 19,
+    fontSize: 18,
     fontWeight: '600',
     color: theme.textPrimary,
     marginBottom: 4,
   },
   intention: {
-    fontSize: 15,
+    fontSize: 13,
     color: theme.textSecondary,
     fontStyle: 'italic',
   },
@@ -266,11 +266,11 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   progressLabel: {
-    fontSize: 14,
+    fontSize: 12,
     color: theme.textSecondary,
   },
   progressValue: {
-    fontSize: 14,
+    fontSize: 12,
     color: theme.textSecondary,
   },
   progressBarBg: {
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.1)',
   },
   phaseChipText: {
-    fontSize: 13,
+    fontSize: 11,
     fontWeight: '500',
     color: theme.textMuted,
   },
@@ -308,7 +308,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 2,
   },
   phaseArrowText: {
-    fontSize: 14,
+    fontSize: 12,
     color: theme.textMuted,
   },
   statsGrid: {
@@ -320,12 +320,12 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   statLabel: {
-    fontSize: 14,
+    fontSize: 12,
     color: theme.textSecondary,
     marginBottom: 4,
   },
   statValue: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: '600',
     color: theme.textPrimary,
   },
@@ -338,14 +338,14 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   recentSignLabel: {
-    fontSize: 14,
+    fontSize: 12,
     color: theme.textSecondary,
     marginBottom: 4,
   },
   recentSignText: {
-    fontSize: 15,
+    fontSize: 13,
     color: theme.textPrimary,
-    lineHeight: 20,
+    lineHeight: 18,
   },
   actions: {
     flexDirection: 'row',
@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   actionButtonText: {
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: '600',
   },
   secondaryActionButton: {
@@ -368,7 +368,7 @@ const styles = StyleSheet.create({
     borderColor: theme.border,
   },
   secondaryActionButtonText: {
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: '600',
     color: theme.textSecondary,
   },

@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
     borderColor: theme.primary,
   },
   badgeText: {
-    fontSize: 11,
+    fontSize: 9,
     fontWeight: '800',
     color: theme.primary,
     textTransform: 'uppercase',
@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.serif,
   },
   subtitle: {
-    fontSize: 15,
+    fontSize: 14,
     color: theme.textSecondary,
     textAlign: 'center',
     fontStyle: 'italic',
@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   streakLabel: {
-    fontSize: 14,
+    fontSize: 12,
     color: theme.textSecondary,
     fontWeight: '700',
     textTransform: 'uppercase',
@@ -392,9 +392,9 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   messageText: {
-    fontSize: 15,
+    fontSize: 14,
     color: theme.textSecondary,
-    lineHeight: 22,
+    lineHeight: 21,
     fontWeight: '500',
     textAlign: 'center',
   },
@@ -420,11 +420,11 @@ const styles = StyleSheet.create({
     backgroundColor: theme.primary,
   },
   buttonText: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
   },
   primaryButtonText: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
     color: theme.background,
   },

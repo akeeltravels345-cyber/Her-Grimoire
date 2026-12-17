@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   statLabel: {
-    fontSize: 13,
+    fontSize: 11,
     color: theme.colors.textSecondary,
     marginTop: 4,
     textAlign: 'center',
@@ -419,7 +419,7 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.border,
   },
   chartTitle: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: '600',
     color: theme.colors.text,
     marginBottom: 16,
@@ -450,12 +450,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   legendLabel: {
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: '500',
     color: theme.colors.text,
   },
   legendValue: {
-    fontSize: 14,
+    fontSize: 12,
     color: theme.colors.textSecondary,
     marginTop: 2,
   },
@@ -481,13 +481,13 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   barLabel: {
-    fontSize: 13,
+    fontSize: 11,
     color: theme.colors.textSecondary,
     textAlign: 'center',
     maxWidth: 60,
   },
   barValue: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: '600',
     color: theme.colors.text,
   },
@@ -514,17 +514,17 @@ const styles = StyleSheet.create({
     paddingRight: 8,
   },
   timelineTitle: {
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: '600',
     color: theme.colors.text,
   },
   timelineDate: {
-    fontSize: 13,
+    fontSize: 11,
     color: theme.colors.textSecondary,
     marginTop: 4,
   },
   timelineIntention: {
-    fontSize: 14,
+    fontSize: 12,
     color: theme.colors.text,
     marginTop: 4,
     fontStyle: 'italic',
@@ -537,7 +537,7 @@ const styles = StyleSheet.create({
     paddingVertical: 48,
   },
   emptyText: {
-    fontSize: 15,
+    fontSize: 14,
     color: theme.colors.textSecondary,
     marginTop: 16,
     textAlign: 'center',

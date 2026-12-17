@@ -273,7 +273,7 @@ export default function CircleChallengeScreen() {
                   />
                   <Pressable style={styles.shareRow} onPress={() => { Haptics.selectionAsync(); setReflectionShared(v => !v); }}>
                     <View style={[styles.checkbox, reflectionShared && styles.checkboxOn]}>
-                      {reflectionShared ? <Text style={{ color: '#2A1F0A', fontSize: 13, fontWeight: '700' }}>✓</Text> : null}
+                      {reflectionShared ? <Text style={{ color: '#2A1F0A', fontSize: 11, fontWeight: '700' }}>✓</Text> : null}
                     </View>
                     <Text style={styles.shareText}>Your reflections are private by default — if you want to share this with the circle, you can!</Text>
                   </Pressable>
@@ -381,7 +381,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.07)',
     alignItems: 'center', justifyContent: 'center',
   },
-  topTitle: { fontSize: 15, fontWeight: '600', color: '#C4B0D8' },
+  topTitle: { fontSize: 14, fontWeight: '600', color: '#C4B0D8' },
 
   hero: {
     backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 18,
@@ -389,27 +389,27 @@ const styles = StyleSheet.create({
     padding: 18, alignItems: 'center', marginBottom: 14,
   },
   heroTitle: { fontSize: 22, fontWeight: '700', color: '#F5D5E0', fontFamily: theme.fonts.serif, textAlign: 'center' },
-  heroMeta: { fontSize: 14, color: MUTED, marginTop: 4, marginBottom: 12 },
+  heroMeta: { fontSize: 12, color: MUTED, marginTop: 4, marginBottom: 12 },
   heroProgressBg: { height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden', alignSelf: 'stretch' },
   heroProgressFill: { height: '100%', borderRadius: 3 },
 
-  sectionLabel: { fontSize: 12, fontWeight: '600', color: MUTED, letterSpacing: 1.4, marginTop: 18, marginBottom: 10 },
+  sectionLabel: { fontSize: 10, fontWeight: '600', color: MUTED, letterSpacing: 1.4, marginTop: 18, marginBottom: 10 },
   card: {
     backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 16,
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.09)', padding: 15,
   },
-  instructionLine: { fontSize: 15, color: '#E9DCF2', lineHeight: 23, marginBottom: 6 },
+  instructionLine: { fontSize: 14, color: '#E9DCF2', lineHeight: 22, marginBottom: 6 },
   instructionBullet: { paddingLeft: 6 },
   mediaRow: {
     flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10,
     backgroundColor: 'rgba(232,200,138,0.08)', borderRadius: 12, padding: 10,
     borderWidth: 1, borderColor: 'rgba(232,200,138,0.25)',
   },
-  mediaText: { fontSize: 15, fontWeight: '600', color: GOLD },
-  mediaSoon: { fontSize: 14, color: MUTED, fontStyle: 'italic', marginTop: 10 },
+  mediaText: { fontSize: 13, fontWeight: '600', color: GOLD },
+  mediaSoon: { fontSize: 12, color: MUTED, fontStyle: 'italic', marginTop: 10 },
   video: { width: '100%', height: 200, borderRadius: 12, marginTop: 10, backgroundColor: '#000' },
 
-  leaveLink: { fontSize: 13, color: MUTED, textDecorationLine: 'underline' },
+  leaveLink: { fontSize: 11, color: MUTED, textDecorationLine: 'underline' },
   statRow: { flexDirection: 'row', gap: 10, marginBottom: 12 },
   statCard: {
     flex: 1, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 14,
@@ -417,17 +417,17 @@ const styles = StyleSheet.create({
     paddingVertical: 14, alignItems: 'center',
   },
   statValue: { fontSize: 22, color: '#F5D5E0', fontFamily: theme.fonts.serif },
-  statLabel: { fontSize: 10, fontWeight: '600', color: MUTED, letterSpacing: 1, marginTop: 3 },
+  statLabel: { fontSize: 8, fontWeight: '600', color: MUTED, letterSpacing: 1, marginTop: 3 },
 
   goldBtn: { backgroundColor: GOLD, borderRadius: 13, paddingVertical: 13, alignItems: 'center', marginTop: 4 },
-  goldBtnText: { fontSize: 15, fontWeight: '700', color: '#2A1F0A' },
+  goldBtnText: { fontSize: 14, fontWeight: '700', color: '#2A1F0A' },
 
   checkinBox: { gap: 10 },
   checkinInput: {
     backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12,
     borderWidth: 1, borderColor: 'rgba(201,160,220,0.28)',
     paddingHorizontal: 12, paddingVertical: 10, minHeight: 60,
-    fontSize: 15, color: '#F5D5E0', textAlignVertical: 'top', marginBottom: 10,
+    fontSize: 14, color: '#F5D5E0', textAlignVertical: 'top', marginBottom: 10,
   },
 
   dayGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 14 },
@@ -439,22 +439,22 @@ const styles = StyleSheet.create({
   },
   dayCellMissed: { backgroundColor: 'rgba(232,136,152,0.07)', borderColor: 'rgba(232,136,152,0.25)' },
   dayCellDone: { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' },
-  dayNum: { fontSize: 14, fontWeight: '700', color: '#C4B0D8' },
-  dayNumDone: { fontSize: 14, fontWeight: '700', color: '#2A1F0A' },
+  dayNum: { fontSize: 12, fontWeight: '700', color: '#C4B0D8' },
+  dayNumDone: { fontSize: 12, fontWeight: '700', color: '#2A1F0A' },
   legend: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
   legendDot: { width: 8, height: 8, borderRadius: 4, marginLeft: 8 },
-  legendText: { fontSize: 12, color: MUTED },
+  legendText: { fontSize: 10, color: MUTED },
 
-  quiet: { fontSize: 14, color: MUTED, fontStyle: 'italic' },
+  quiet: { fontSize: 12, color: MUTED, fontStyle: 'italic' },
   checkinRow: {
     backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 12,
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)',
     padding: 12, marginBottom: 8,
   },
-  checkinDay: { fontSize: 14, fontWeight: '700', color: GOLD },
-  checkinTime: { fontSize: 13, color: MUTED },
-  checkinNote: { fontSize: 15, color: '#E9DCF2', fontFamily: theme.fonts.serif, lineHeight: 21, marginTop: 4 },
-  moreLink: { fontSize: 14, color: MUTED, textDecorationLine: 'underline' },
+  checkinDay: { fontSize: 12, fontWeight: '700', color: GOLD },
+  checkinTime: { fontSize: 11, color: MUTED },
+  checkinNote: { fontSize: 13, color: '#E9DCF2', fontFamily: theme.fonts.serif, lineHeight: 19, marginTop: 4 },
+  moreLink: { fontSize: 12, color: MUTED, textDecorationLine: 'underline' },
 
   shareRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 12 },
   checkbox: {
@@ -463,16 +463,16 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   checkboxOn: { backgroundColor: GOLD, borderColor: GOLD },
-  shareText: { flex: 1, fontSize: 13, color: '#C4B0D8', lineHeight: 18 },
+  shareText: { flex: 1, fontSize: 11, color: '#C4B0D8', lineHeight: 16 },
 
   reflectionRow: {
     backgroundColor: 'rgba(201,160,220,0.06)', borderRadius: 14,
     borderWidth: 1, borderColor: 'rgba(201,160,220,0.18)',
     padding: 13, marginTop: 8,
   },
-  reflectionAuthor: { fontSize: 14, fontWeight: '700', color: '#DFC4EB' },
-  reflectionPrivacy: { fontSize: 12, color: MUTED },
-  reflectionBody: { fontSize: 15, color: '#E9DCF2', fontFamily: theme.fonts.serif, fontStyle: 'italic', lineHeight: 21, marginTop: 6 },
+  reflectionAuthor: { fontSize: 12, fontWeight: '700', color: '#DFC4EB' },
+  reflectionPrivacy: { fontSize: 10, color: MUTED },
+  reflectionBody: { fontSize: 13, color: '#E9DCF2', fontFamily: theme.fonts.serif, fontStyle: 'italic', lineHeight: 19, marginTop: 6 },
 
   celebrateBackdrop: { flex: 1, backgroundColor: 'rgba(10,5,25,0.85)', justifyContent: 'center', paddingHorizontal: 24 },
   celebrateSheet: {
@@ -480,6 +480,6 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(232,200,138,0.3)',
   },
   celebrateTitle: { fontSize: 26, color: '#F5D5E0', fontFamily: theme.fonts.serif, textAlign: 'center', marginTop: 6, marginBottom: 6 },
-  celebrateSub: { fontSize: 15, color: '#C4B0D8', textAlign: 'center', marginBottom: 18 },
-  finalNote: { fontSize: 13, color: GOLD, fontStyle: 'italic', textAlign: 'center', marginBottom: 10 },
+  celebrateSub: { fontSize: 13, color: '#C4B0D8', textAlign: 'center', marginBottom: 18 },
+  finalNote: { fontSize: 11, color: GOLD, fontStyle: 'italic', textAlign: 'center', marginBottom: 10 },
 });

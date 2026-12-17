@@ -142,21 +142,21 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   glyph: { fontSize: 22, color: '#E8C88A', marginTop: 2 },
   title: {
-    fontSize: 18, color: '#F5D5E0', fontFamily: theme.fonts.serif, marginBottom: 3,
+    fontSize: 17, color: '#F5D5E0', fontFamily: theme.fonts.serif, marginBottom: 3,
   },
-  sub: { fontSize: 15, color: '#C4B0D8', lineHeight: 20 },
+  sub: { fontSize: 13, color: '#C4B0D8', lineHeight: 18 },
   closeBtn: {
     width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.08)',
   },
-  closeText: { fontSize: 14, color: '#8878A8' },
+  closeText: { fontSize: 12, color: '#8878A8' },
 
   installBtn: {
     marginTop: 14, borderRadius: 12, paddingVertical: 13, alignItems: 'center',
     backgroundColor: '#E8C88A',
   },
   installBtnText: {
-    fontSize: 16, fontWeight: '700', color: '#2A1F0A', fontFamily: theme.fonts.serif,
+    fontSize: 15, fontWeight: '700', color: '#2A1F0A', fontFamily: theme.fonts.serif,
   },
 
   steps: { marginTop: 14, gap: 9 },
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center',
     backgroundColor: 'rgba(232,200,138,0.18)', borderWidth: 1, borderColor: 'rgba(232,200,138,0.4)',
   },
-  stepNumText: { fontSize: 14, fontWeight: '700', color: '#E8C88A' },
-  stepText: { flex: 1, fontSize: 15, color: '#DFC4EB', lineHeight: 22 },
+  stepNumText: { fontSize: 12, fontWeight: '700', color: '#E8C88A' },
+  stepText: { flex: 1, fontSize: 14, color: '#DFC4EB', lineHeight: 20 },
   stepStrong: { fontWeight: '700', color: '#F5D5E0' },
 });

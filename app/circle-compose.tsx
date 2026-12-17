@@ -169,24 +169,24 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.07)',
     alignItems: 'center', justifyContent: 'center',
   },
-  topTitle: { fontSize: 15, fontWeight: '600', color: '#C4B0D8' },
+  topTitle: { fontSize: 14, fontWeight: '600', color: '#C4B0D8' },
   postBtn: {
     backgroundColor: '#E8C88A', borderRadius: 14,
     paddingHorizontal: 16, paddingVertical: 9,
   },
-  postBtnText: { fontSize: 15, fontWeight: '700', color: '#2A1F0A' },
+  postBtnText: { fontSize: 14, fontWeight: '700', color: '#2A1F0A' },
 
   promptEcho: {
     backgroundColor: 'rgba(232,200,138,0.1)', borderRadius: 12,
     borderWidth: 1, borderColor: 'rgba(232,200,138,0.28)',
     padding: 12, marginBottom: 14,
   },
-  promptEchoLabel: { fontSize: 11, fontWeight: '600', color: '#E8C88A', letterSpacing: 1.4, marginBottom: 4 },
-  promptEchoText: { fontSize: 15, color: '#F5D5E0', fontFamily: theme.fonts.serif, lineHeight: 22 },
+  promptEchoLabel: { fontSize: 9, fontWeight: '600', color: '#E8C88A', letterSpacing: 1.4, marginBottom: 4 },
+  promptEchoText: { fontSize: 14, color: '#F5D5E0', fontFamily: theme.fonts.serif, lineHeight: 20 },
 
   input: {
-    minHeight: 140, fontSize: 18, color: '#F5D5E0',
-    fontFamily: theme.fonts.serif, lineHeight: 26,
+    minHeight: 140, fontSize: 17, color: '#F5D5E0',
+    fontFamily: theme.fonts.serif, lineHeight: 25,
     textAlignVertical: 'top',
   },
 
@@ -198,14 +198,14 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(28,14,58,0.95)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)',
     alignItems: 'center', justifyContent: 'center',
   },
-  topicLabel: { fontSize: 11, fontWeight: '600', color: '#8878A8', letterSpacing: 1.4, marginTop: 16, marginBottom: 8 },
+  topicLabel: { fontSize: 9, fontWeight: '600', color: '#8878A8', letterSpacing: 1.4, marginTop: 16, marginBottom: 8 },
   topicRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   topicOption: {
     paddingHorizontal: 11, paddingVertical: 7, borderRadius: 13,
     backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
   },
   topicOptionOn: { backgroundColor: 'rgba(232,200,138,0.16)', borderColor: 'rgba(232,200,138,0.45)' },
-  topicOptionText: { fontSize: 14, fontWeight: '600', color: '#8878A8' },
+  topicOptionText: { fontSize: 12, fontWeight: '600', color: '#8878A8' },
   optionsRow: { flexDirection: 'row', gap: 8, marginTop: 16 },
   optionChip: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
@@ -214,11 +214,11 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
   },
   optionChipActive: { backgroundColor: 'rgba(126,196,232,0.12)', borderColor: 'rgba(126,196,232,0.4)' },
-  optionChipText: { fontSize: 14, fontWeight: '600', color: '#8878A8' },
-  soonTag: { fontSize: 11, color: '#8878A8', fontStyle: 'italic' },
+  optionChipText: { fontSize: 12, fontWeight: '600', color: '#8878A8' },
+  soonTag: { fontSize: 9, color: '#8878A8', fontStyle: 'italic' },
 
   gentleNote: {
-    fontSize: 14, color: '#8878A8', fontStyle: 'italic',
+    fontSize: 12, color: '#8878A8', fontStyle: 'italic',
     marginTop: 18, textAlign: 'center',
   },
 });

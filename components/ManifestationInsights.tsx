@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   title: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700',
     color: theme.textPrimary,
   },
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   statLabel: {
-    fontSize: 12,
+    fontSize: 10,
     fontWeight: '700',
     color: theme.textMuted,
     textTransform: 'uppercase',
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   modalTitle: {
-    fontSize: 19,
+    fontSize: 18,
     fontWeight: '700',
     color: theme.textPrimary,
   },
@@ -247,14 +247,14 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   keyStatLabel: {
-    fontSize: 12,
+    fontSize: 10,
     fontWeight: '700',
     color: theme.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.3,
   },
   keyStatValue: {
-    fontSize: 19,
+    fontSize: 18,
     fontWeight: '700',
     color: theme.primary,
   },
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
   },
 
   sectionTitle: {
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: '700',
     color: theme.textSecondary,
     marginBottom: 12,
@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   distributionLabel: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: '600',
     color: theme.textPrimary,
     width: 90,
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   distributionCount: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: '700',
     color: theme.textSecondary,
     width: 20,
@@ -318,9 +318,9 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   insightText: {
-    fontSize: 14,
+    fontSize: 12,
     color: theme.textSecondary,
     flex: 1,
-    lineHeight: 20,
+    lineHeight: 18,
   },
 });

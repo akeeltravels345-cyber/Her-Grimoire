@@ -171,19 +171,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: {
-    fontSize: 13,
+    fontSize: 11,
     color: 'rgba(255, 255, 255, 0.8)',
     fontWeight: '500',
     letterSpacing: 0.5,
   },
   achievementName: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: 'bold',
     color: 'white',
     marginTop: 2,
   },
   description: {
-    fontSize: 14,
+    fontSize: 12,
     color: 'rgba(255, 255, 255, 0.85)',
     marginTop: 4,
   },

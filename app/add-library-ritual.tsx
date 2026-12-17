@@ -180,7 +180,7 @@ export default function AddLibraryRitualScreen() {
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
               <Text style={styles.label}>Categories (min 1, max 3)</Text>
               {form.values.selectedCategories.length > 0 && (
-                <Text style={{ fontSize: 14, fontWeight: '600', color: theme.textMuted }}>{form.values.selectedCategories.length} of 3</Text>
+                <Text style={{ fontSize: 12, fontWeight: '600', color: theme.textMuted }}>{form.values.selectedCategories.length} of 3</Text>
               )}
             </View>
             <View style={styles.categoryGrid}>
@@ -236,7 +236,7 @@ export default function AddLibraryRitualScreen() {
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
               <Text style={styles.label}>Deities & Spiritual Beings (optional)</Text>
               {form.values.selectedDeities.length > 0 && (
-                <Text style={{ fontSize: 14, fontWeight: '600', color: theme.textMuted }}>{form.values.selectedDeities.length} selected</Text>
+                <Text style={{ fontSize: 12, fontWeight: '600', color: theme.textMuted }}>{form.values.selectedDeities.length} selected</Text>
               )}
             </View>
             <View style={styles.categoryGrid}>
@@ -364,31 +364,31 @@ export default function AddLibraryRitualScreen() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.border },
   closeBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 18, fontWeight: '600', color: theme.textPrimary },
+  headerTitle: { fontSize: 17, fontWeight: '600', color: theme.textPrimary },
   saveBtn: { paddingHorizontal: 18, paddingVertical: 8, backgroundColor: theme.primary, borderRadius: theme.radius.sm },
   saveBtnDisabled: { backgroundColor: theme.surfaceLight },
-  saveBtnText: { fontSize: 16, fontWeight: '600', color: theme.background },
+  saveBtnText: { fontSize: 15, fontWeight: '600', color: theme.background },
   saveBtnTextDisabled: { color: theme.textMuted },
   subtitleWrap: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 16, paddingHorizontal: 4 },
-  subtitle: { flex: 1, fontSize: 15, color: theme.textSecondary, lineHeight: 20, fontStyle: 'italic' },
-  label: { fontSize: 15, fontWeight: '600', color: theme.textSecondary, marginTop: 20, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 },
-  errorText: { fontSize: 14, color: theme.error, marginTop: -6, marginBottom: 8, marginLeft: 4, fontWeight: '500' },
-  input: { backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 14, fontSize: 16, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border },
+  subtitle: { flex: 1, fontSize: 13, color: theme.textSecondary, lineHeight: 18, fontStyle: 'italic' },
+  label: { fontSize: 13, fontWeight: '600', color: theme.textSecondary, marginTop: 20, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 },
+  errorText: { fontSize: 12, color: theme.error, marginTop: -6, marginBottom: 8, marginLeft: 4, fontWeight: '500' },
+  input: { backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 14, fontSize: 15, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border },
   textArea: { minHeight: 100, paddingTop: 14 },
-  hint: { fontSize: 14, color: theme.textMuted, marginTop: 4, marginLeft: 4, fontStyle: 'italic' },
-  sectionDivider: { fontSize: 13, fontWeight: '700', color: theme.textMuted, letterSpacing: 1.2, marginTop: 32, marginBottom: 4, textAlign: 'center' },
+  hint: { fontSize: 12, color: theme.textMuted, marginTop: 4, marginLeft: 4, fontStyle: 'italic' },
+  sectionDivider: { fontSize: 11, fontWeight: '700', color: theme.textMuted, letterSpacing: 1.2, marginTop: 32, marginBottom: 4, textAlign: 'center' },
   categoryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   categoryOption: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 10, borderRadius: theme.radius.md, backgroundColor: theme.surface, borderWidth: 1.5, borderColor: theme.border },
-  categoryOptionText: { fontSize: 15, fontWeight: '600', color: theme.textMuted },
+  categoryOptionText: { fontSize: 13, fontWeight: '600', color: theme.textMuted },
   newCategoryOption: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 10, borderRadius: theme.radius.md, backgroundColor: 'transparent', borderWidth: 1.5, borderColor: theme.textMuted + '40', borderStyle: 'dashed' },
-  newCategoryOptionText: { fontSize: 15, fontWeight: '600', color: theme.textMuted },
+  newCategoryOptionText: { fontSize: 13, fontWeight: '600', color: theme.textMuted },
   deityGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   deityOption: { flexDirection: 'column', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 10, borderRadius: theme.radius.md, backgroundColor: theme.surface, borderWidth: 1.5, borderColor: theme.border, width: '31%' },
-  deityOptionText: { fontSize: 13, fontWeight: '600', color: theme.textMuted, textAlign: 'center' },
+  deityOptionText: { fontSize: 11, fontWeight: '600', color: theme.textMuted, textAlign: 'center' },
   newDeityOption: { flexDirection: 'column', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 10, borderRadius: theme.radius.md, backgroundColor: 'transparent', borderWidth: 1.5, borderColor: theme.textMuted + '40', borderStyle: 'dashed', width: '31%' },
-  newDeityOptionText: { fontSize: 13, fontWeight: '600', color: theme.textMuted },
+  newDeityOptionText: { fontSize: 11, fontWeight: '600', color: theme.textMuted },
 
-  imageLabelHint: { fontSize: 14, color: theme.textMuted, marginBottom: 12, fontStyle: 'italic' },
+  imageLabelHint: { fontSize: 12, color: theme.textMuted, marginBottom: 12, fontStyle: 'italic' },
 
   referenceImagesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 16 },
   referenceImageItem: { position: 'relative' },
@@ -397,10 +397,10 @@ const styles = StyleSheet.create({
   promptOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', alignItems: 'center', justifyContent: 'center', padding: 32 },
   promptCard: { backgroundColor: '#231248', borderRadius: 20, padding: 28, alignItems: 'center', width: '100%', borderWidth: 1, borderColor: theme.primary + '30' },
   promptEmoji: { fontSize: 40, marginBottom: 12 },
-  promptTitle: { fontSize: 19, fontWeight: '700', color: theme.textPrimary, textAlign: 'center', marginBottom: 8 },
-  promptSubtitle: { fontSize: 15, color: theme.textSecondary, textAlign: 'center', lineHeight: 22, marginBottom: 24 },
+  promptTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, textAlign: 'center', marginBottom: 8 },
+  promptSubtitle: { fontSize: 14, color: theme.textSecondary, textAlign: 'center', lineHeight: 20, marginBottom: 24 },
   promptPrimaryBtn: { width: '100%', backgroundColor: theme.primary, borderRadius: 14, paddingVertical: 14, alignItems: 'center', marginBottom: 10 },
-  promptPrimaryBtnText: { fontSize: 16, fontWeight: '700', color: theme.background },
+  promptPrimaryBtnText: { fontSize: 15, fontWeight: '700', color: theme.background },
   promptSkipBtn: { width: '100%', paddingVertical: 12, alignItems: 'center' },
-  promptSkipBtnText: { fontSize: 15, color: theme.textMuted, fontWeight: '500' },
+  promptSkipBtnText: { fontSize: 14, color: theme.textMuted, fontWeight: '500' },
 });
