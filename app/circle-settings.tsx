@@ -25,6 +25,7 @@ export default function CircleSettingsScreen() {
   const [fbText, setFbText] = useState('');
   const [fbNote, setFbNote] = useState<string | null>(null);
   const [pushOn, setPushOn] = useState<boolean | null>(null);
+  const [confirmLeave, setConfirmLeave] = useState(false);
   useEffect(() => {
     if (Platform.OS === 'web' || !myProfile) return;
     supabase.from('profiles').select('push_enabled').eq('id', myProfile.id).maybeSingle()
@@ -143,9 +144,26 @@ export default function CircleSettingsScreen() {
 
             <Pressable
               style={styles.signOut}
-              onPress={async () => { await signOut(); router.replace('/(tabs)/community' as any); }}
+              onPress={async () => {
+                // An anonymous identity has no way back in: warn before it is lost.
+                let anonymous = false;
+                try {
+                  const { data } = await supabase.auth.getUser();
+                  anonymous = !!(data.user as any)?.is_anonymous || !data.user?.email;
+                } catch {}
+                if (anonymous && !confirmLeave) {
+                  setConfirmLeave(true);
+                  return;
+                }
+                await signOut();
+                router.replace('/(tabs)/community' as any);
+              }}
             >
-              <Text style={styles.signOutText}>Leave quietly (sign out)</Text>
+              <Text style={styles.signOutText}>
+                {confirmLeave
+                  ? 'Your Circle identity has no email attached, so signing out loses it for good. Tap again to leave anyway.'
+                  : 'Leave quietly (sign out)'}
+              </Text>
             </Pressable>
           </ScrollView>
         </KeyboardAvoidingView>

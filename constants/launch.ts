@@ -9,3 +9,9 @@
 // stale import keeps compiling; both are permanently false.
 export const CIRCLE_ONLY = false;
 export const GRIMOIRE_STANDALONE = false;
+
+// The Circle community ships after launch. While this is false the Community
+// tab is hidden, Circle routes bounce home, and no Supabase session, profile,
+// socket or push registration is created at startup. Flip to true to launch
+// the Circle (also un-hide the tab in app/(tabs)/_layout.tsx if still gated).
+export const CIRCLE_ENABLED = false;

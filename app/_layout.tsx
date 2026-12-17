@@ -9,26 +9,53 @@ import { useEffect } from 'react';
 import { useCircle } from '../services/communityStore';
 import { Platform } from 'react-native';
 import { routeForNotificationData } from '../services/circlePush';
+import { CIRCLE_ENABLED } from '../constants/launch';
+import { usePathname } from 'expo-router';
 
 /** Boot the Circle auth/session globally so deep links hydrate without visiting the feed first. */
 function CircleBoot() {
   const initAuth = useCircle(s => s.initAuth);
-  const router = useRouter();
   useEffect(() => { initAuth(); }, []);
-  // Open the right screen when a push notification is tapped (native only).
+  return null;
+}
+
+/** Open the right screen when a notification is tapped (native only).
+ *  Always mounted: ritual reminders route here whether or not the Circle is live. */
+function NotificationTapRouter() {
+  const router = useRouter();
   useEffect(() => {
     if (Platform.OS === 'web') return;
     let sub: { remove: () => void } | null = null;
     import('expo-notifications').then(Notifications => {
       const go = (resp: any) => {
         const url = routeForNotificationData(resp?.notification?.request?.content?.data);
-        if (url) setTimeout(() => router.push(url as any), 300);
+        if (!url) return;
+        // Circle routes stay closed pre-launch.
+        if (!CIRCLE_ENABLED && (url.startsWith('/circle') || url.startsWith('/community'))) return;
+        setTimeout(() => router.push(url as any), 300);
       };
       Notifications.getLastNotificationResponseAsync().then(r => { if (r) go(r); });
       sub = Notifications.addNotificationResponseReceivedListener(go);
     });
     return () => { sub?.remove(); };
   }, []);
+  return null;
+}
+
+/** While the Circle is pre-launch, bounce any circle route back home. */
+function CircleHiddenGate() {
+  const pathname = usePathname();
+  const router = useRouter();
+  useEffect(() => {
+    if (CIRCLE_ENABLED) return;
+    if (pathname.startsWith('/circle') || pathname.startsWith('/community')) {
+      // Deferred a tick so the root navigator is mounted on a cold start.
+      const t = setTimeout(() => {
+        try { router.replace('/(tabs)'); } catch {}
+      }, 80);
+      return () => clearTimeout(t);
+    }
+  }, [pathname]);
   return null;
 }
 
@@ -52,7 +79,8 @@ export default function RootLayout() {
           <AppProvider>
             <ToastProvider>
               <OnboardingGate />
-              <CircleBoot />
+              <NotificationTapRouter />
+              {CIRCLE_ENABLED ? <CircleBoot /> : <CircleHiddenGate />}
               <InstallPrompt />
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Screen name="(tabs)" />

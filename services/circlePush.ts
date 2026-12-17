@@ -48,5 +48,12 @@ export async function clearCirclePush(userId: string): Promise<void> {
 export function routeForNotificationData(data: any): string | null {
   if (!data) return null;
   if (typeof data.url === 'string' && data.url.startsWith('/')) return data.url;
+  // Local ritual reminders and cadence notifications use their own payloads.
+  if (typeof data.ritualId === 'string' && data.ritualId) return `/ritual/${data.ritualId}`;
+  if (typeof data.screen === 'string') {
+    if (data.screen === 'monthly-intention') return '/monthly-intention';
+    if (data.screen === 'month-review') return '/month-review';
+    if (data.screen === 'home') return '/(tabs)';
+  }
   return null;
 }

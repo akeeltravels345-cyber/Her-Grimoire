@@ -209,7 +209,7 @@ function SkeletonCard() {
 
 function FeedSegment() {
   const router = useRouter();
-  const { posts, dailyPrompt, hydrated, profiles, challenges, reflections, meId, lastSeenPostsAt, markFeedSeen } = useCircle();
+  const { posts, dailyPrompt, hydrated, hydrateError, hydrate, profiles, challenges, reflections, meId, lastSeenPostsAt, markFeedSeen } = useCircle();
 
   const sorted = useMemo(
     () => [...posts].sort((a, b) => (Number(b.pinned || false) - Number(a.pinned || false)) || b.createdAt.localeCompare(a.createdAt)),
@@ -274,7 +274,17 @@ function FeedSegment() {
         </Pressable>
       ))}
 
-      {!hydrated ? (<><SkeletonCard /><SkeletonCard /><SkeletonCard /></>) : null}
+      {!hydrated && !hydrateError ? (<><SkeletonCard /><SkeletonCard /><SkeletonCard /></>) : null}
+
+      {!hydrated && hydrateError ? (
+        <View style={styles.emptyFeed}>
+          <Text style={styles.emptyFeedTitle}>The Circle is out of reach.</Text>
+          <Text style={styles.emptyFeedSub}>Check your connection, then try again.</Text>
+          <Pressable onPress={() => hydrate()} style={{ marginTop: 14, paddingVertical: 10, paddingHorizontal: 22, borderRadius: 20, backgroundColor: theme.primary }}>
+            <Text style={{ color: theme.background, fontWeight: '700' }}>Retry</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       {hydrated && sorted.length === 0 ? (
         <View style={styles.emptyFeed}>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View, Text, Pressable, TextInput, StyleSheet, Platform, KeyboardAvoidingView, ScrollView, Image,
 } from 'react-native';
@@ -10,6 +10,9 @@ import * as ImagePicker from 'expo-image-picker';
 import { theme } from '../constants/theme';
 import StarField from '../components/StarField';
 import { useCircle, TOPICS } from '../services/communityStore';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const AGREEMENT_KEY = 'circle_agreement_v1';
 
 export default function CircleComposeScreen() {
   const router = useRouter();
@@ -24,6 +27,18 @@ export default function CircleComposeScreen() {
   const [topic, setTopic] = useState<string | undefined>(undefined);
   const [imageUris, setImageUris] = useState<string[]>([]);
   const [posting, setPosting] = useState(false);
+
+  // One-time community agreement: members join silently, so the agreement
+  // shows the first time they go to speak.
+  const [agreed, setAgreed] = useState<boolean | null>(null);
+  useEffect(() => {
+    AsyncStorage.getItem(AGREEMENT_KEY).then(v => setAgreed(v === 'true')).catch(() => setAgreed(true));
+  }, []);
+  const acceptAgreement = () => {
+    AsyncStorage.setItem(AGREEMENT_KEY, 'true').catch(() => {});
+    setAgreed(true);
+    Haptics.selectionAsync();
+  };
 
   const exit = () => {
     if (router.canGoBack()) router.back();
@@ -56,6 +71,26 @@ export default function CircleComposeScreen() {
     setPosting(false);
     exit();
   };
+
+  if (agreed === false) {
+    return (
+      <View style={{ flex: 1, backgroundColor: theme.background }}>
+        <StarField />
+        <SafeAreaView style={{ flex: 1, justifyContent: 'center', padding: 28 }}>
+          <Text style={{ fontSize: 22, fontWeight: '700', color: theme.text, textAlign: 'center', marginBottom: 14 }}>Before you speak in the Circle</Text>
+          <Text style={{ fontSize: 14, color: theme.textSecondary, lineHeight: 22, textAlign: 'center', marginBottom: 10 }}>
+            The Circle is a shared space for practitioners. Be kind, keep what others share here sacred, and never post anything hateful, harassing, or unsafe. Posts are visible to the whole community, and moderators may remove what breaks this trust.
+          </Text>
+          <Pressable onPress={acceptAgreement} style={{ marginTop: 18, alignSelf: 'center', paddingVertical: 12, paddingHorizontal: 34, borderRadius: 24, backgroundColor: theme.primary }}>
+            <Text style={{ color: theme.background, fontWeight: '700', fontSize: 15 }}>I agree</Text>
+          </Pressable>
+          <Pressable onPress={exit} style={{ marginTop: 14, alignSelf: 'center' }}>
+            <Text style={{ fontSize: 13, color: '#8878A8', textDecorationLine: 'underline' }}>Not now</Text>
+          </Pressable>
+        </SafeAreaView>
+      </View>
+    );
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>

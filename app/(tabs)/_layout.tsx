@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Platform } from 'react-native';
 import { theme } from '../../constants/theme';
+import { CIRCLE_ENABLED } from '../../constants/launch';
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
@@ -77,7 +78,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="community"
         options={{
-          href: null, // Circle hidden until after launch; tab returns post-launch
+          href: CIRCLE_ENABLED ? undefined : null, // Circle tab appears when the community launches
           title: 'Circle',
           tabBarIcon: ({ color, size }) => (
             <MaterialCommunityIcons name="account-group-outline" size={size} color={color} />
@@ -86,10 +87,6 @@ export default function TabLayout() {
       />
       <Tabs.Screen
         name="tracker"
-        options={{ href: null }}
-      />
-      <Tabs.Screen
-        name="manifestations"
         options={{ href: null }}
       />
     </Tabs>

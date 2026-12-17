@@ -168,6 +168,7 @@ interface CircleState {
   challenges: CircleChallenge[];
   events: CircleEvent[];
   hydrated: boolean;
+  hydrateError: string | null;
 
   badgesByUser: Record<string, string[]>;
   myFriendIds: string[];
@@ -254,6 +255,7 @@ export const useCircle = create<CircleState>((set, get) => ({
   feedbackList: [],
   lastSeenPostsAt: 0,
   hydrated: false,
+  hydrateError: null,
 
   initAuth: () => {
     if (authInitialised) return;
@@ -274,7 +276,8 @@ export const useCircle = create<CircleState>((set, get) => ({
       return 'Practitioner';
     };
 
-    const onSession = async (session: { user: { id: string } } | null) => {
+    let sessionChain: Promise<void> = Promise.resolve();
+    const onSessionInner = async (session: { user: { id: string } } | null) => {
       if (!session) {
         if (anonAttempted) {
           set({ authPhase: 'signedOut', meId: null, myProfile: null });
@@ -289,7 +292,14 @@ export const useCircle = create<CircleState>((set, get) => ({
       }
       const uid = session.user.id;
       set({ meId: uid });
-      const { data: profile } = await supabase.from('profiles').select('*').eq('id', uid).maybeSingle();
+      const { data: profile, error: profileErr } = await supabase.from('profiles').select('*').eq('id', uid).maybeSingle();
+      if (profileErr) {
+        // Network/server failure is not "no profile": do not create a
+        // duplicate or push the member to the welcome form. Try again on the
+        // next auth event or app start.
+        set({ authPhase: 'signedOut' });
+        return;
+      }
       if (!profile) {
         if (profileAttempted) {
           set({ authPhase: 'needsProfile' });
@@ -309,6 +319,10 @@ export const useCircle = create<CircleState>((set, get) => ({
       registerCirclePush(uid);
     };
 
+    const onSession = (session: { user: { id: string } } | null) => {
+      sessionChain = sessionChain.then(() => onSessionInner(session)).catch(() => {});
+      return sessionChain;
+    };
     supabase.auth.getSession().then(({ data }) => onSession(data.session as any));
     supabase.auth.onAuthStateChange((_event, session) => { onSession(session as any); });
   },
@@ -401,7 +415,7 @@ export const useCircle = create<CircleState>((set, get) => ({
     try {
       const today = new Date().toISOString().slice(0, 10);
       const [profilesQ, postsQ, commentsQ, candlesQ, challengesQ, chMembersQ, eventsQ, rsvpsQ, promptQ, badgesQ] = await Promise.all([
-        supabase.from('profiles').select('*'),
+        supabase.from('profiles').select('id,username,display_name,bio,avatar_url,joined_at,role,intention,path,accent_color,gender,country,pinned_post_id'),
         supabase.from('posts').select('*').is('removed_at', null).order('created_at', { ascending: false }).limit(200),
         supabase.from('comments').select('*').is('removed_at', null).order('created_at', { ascending: true }),
         supabase.from('candles').select('post_id,user_id'),
@@ -412,6 +426,9 @@ export const useCircle = create<CircleState>((set, get) => ({
         supabase.from('prompts').select('text').eq('show_on', today).maybeSingle(),
         supabase.from('badges').select('user_id,badge'),
       ]);
+      if (postsQ.error || profilesQ.error) {
+        throw postsQ.error || profilesQ.error;
+      }
       const meIdNow = get().meId;
       const [friendsQ, notifsQ, checkinsQ, reflectionsQ] = await Promise.all([
         supabase.from('friends').select('user_id,friend_id'),
@@ -508,9 +525,13 @@ export const useCircle = create<CircleState>((set, get) => ({
         })),
         dailyPrompt: promptQ.data?.text || DAILY_PROMPT_FALLBACK,
         hydrated: true,
+        hydrateError: null,
       });
-    } catch (e) {
+    } catch (e: any) {
       console.warn('[circle] hydrate failed', e);
+      // Leave previous data in place; the feed shows a retry instead of
+      // pretending the Circle is empty.
+      set({ hydrateError: e?.message || 'Could not reach the Circle.' });
     }
   },
 
