@@ -57,7 +57,15 @@
           "color": "#E8C88A",
           "sounds": []
         }
-      ]
+      ],
+      "expo-asset",
+      "expo-audio",
+      "expo-localization",
+      "expo-mail-composer",
+      "expo-secure-store",
+      "expo-sqlite",
+      "expo-video",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true

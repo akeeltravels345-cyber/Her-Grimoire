@@ -186,6 +186,12 @@ Notifications.setNotificationHandler({
 
 async function requestNotificationPermissions(): Promise<boolean> {
   if (Platform.OS === 'web') return false;
+  if (Platform.OS === 'android') {
+    await Notifications.setNotificationChannelAsync('rituals', {
+      name: 'Ritual reminders',
+      importance: Notifications.AndroidImportance.DEFAULT,
+    }).catch(() => {});
+  }
   const { status: existingStatus } = await Notifications.getPermissionsAsync();
   if (existingStatus === 'granted') return true;
   const { status } = await Notifications.requestPermissionsAsync();
@@ -705,20 +711,34 @@ export function AppProvider({ children }: { children: ReactNode }) {
     })();
   }, []);
 
+  const scheduleChainRef = useRef<Promise<void>>(Promise.resolve());
   const scheduleAllReminders = useCallback(async () => {
-    // The profile's Ritual Reminders switch governs scheduling.
-    let remindersOn = true;
-    try {
-      const raw = await AsyncStorage.getItem('grimoire_settings');
-      if (raw && JSON.parse(raw).ritualReminders === false) remindersOn = false;
-    } catch {}
-    if (!remindersOn) {
-      for (const r of rituals) await cancelNotificationsForRitual(r.id);
-      return;
-    }
-    for (const r of rituals) {
-      await scheduleRemindersForRitual(r);
-    }
+    // Serialized: rapid ritual edits must not interleave schedule/cancel calls.
+    const run = async () => {
+      // The profile's Ritual Reminders switch governs scheduling.
+      let remindersOn = true;
+      try {
+        const raw = await AsyncStorage.getItem('grimoire_settings');
+        if (raw && JSON.parse(raw).ritualReminders === false) remindersOn = false;
+      } catch {}
+      if (!remindersOn) {
+        for (const r of rituals) await cancelNotificationsForRitual(r.id);
+        return;
+      }
+      // iOS keeps at most 64 pending notifications; each ritual schedules up
+      // to 3. Arm only the 20 soonest upcoming rituals and release the rest.
+      const now = Date.now();
+      const upcoming = rituals
+        .filter(r => r.scheduledDate && new Date(r.scheduledDate).getTime() >= now - 86400000 && r.status !== 'completed' && r.status !== 'dismissed')
+        .sort((a, b) => new Date(a.scheduledDate!).getTime() - new Date(b.scheduledDate!).getTime());
+      const armed = new Set(upcoming.slice(0, 20).map(r => r.id));
+      for (const r of rituals) {
+        if (armed.has(r.id)) await scheduleRemindersForRitual(r);
+        else await cancelNotificationsForRitual(r.id);
+      }
+    };
+    scheduleChainRef.current = scheduleChainRef.current.then(run).catch(() => {});
+    return scheduleChainRef.current;
   }, [rituals]);
 
   useEffect(() => {

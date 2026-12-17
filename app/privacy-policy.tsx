@@ -6,7 +6,7 @@ import { useRouter } from 'expo-router';
 import { theme } from '../constants/theme';
 import GradientScreen from '../components/GradientScreen';
 
-const LAST_UPDATED = 'May 2025';
+const LAST_UPDATED = 'December 2026';
 
 interface SectionProps { title: string; children: string }
 function Section({ title, children }: SectionProps) {
@@ -47,11 +47,19 @@ export default function PrivacyPolicyScreen() {
 
 When you set up your profile, we ask for your name, spiritual tradition, and experience level. This information is stored locally on your device only.
 
-We do not operate servers that receive, process, or store your personal practice data.`}
+Your practice data is not sent to our servers.`}
+        </Section>
+
+        <Section title="The Circle (Community)">
+          {`Grimoire includes an optional community space called The Circle, hosted on Supabase (a cloud database service). If you take part in The Circle, the following is stored on those servers: a community identity created for you, your chosen display name (taken from the first name on your Grimoire profile unless you change it), and anything you choose to post, comment, or share there, along with any community profile details you add.
+
+Posts and comments in The Circle are visible to other members. Your private practice data (rituals, journals, intentions, manifestations) is never uploaded to The Circle or anywhere else.
+
+If you enable community push notifications on a phone build, a push token is stored so the service can deliver them; you can switch this off in Circle settings.`}
         </Section>
 
         <Section title="Notifications">
-          {`If you enable ritual reminders or moon phase alerts, Grimoire schedules local push notifications on your device. These notifications are generated entirely on-device and do not involve any external servers or third-party notification services that receive your personal data.`}
+          {`If you enable ritual reminders, Grimoire schedules local notifications on your device. These are generated entirely on-device; no external service receives your practice data for them. Community notifications from The Circle, if you turn them on, are described above.`}
         </Section>
 
         <Section title="Analytics & Tracking">
@@ -59,7 +67,7 @@ We do not operate servers that receive, process, or store your personal practice
         </Section>
 
         <Section title="Data Sharing">
-          {`We do not sell, rent, or share your personal data with any third parties. Your rituals, intentions, journal entries, and profile information stay on your device.`}
+          {`We do not sell, rent, or share your personal data with any third parties. Your rituals, intentions, journal entries, and profile information stay on your device. What you post in The Circle is shared with the community by your own choice.`}
         </Section>
 
         <Section title="Children's Privacy">
@@ -67,7 +75,9 @@ We do not operate servers that receive, process, or store your personal practice
         </Section>
 
         <Section title="Data Deletion">
-          {`You can delete all your practice data at any time from the app: go to Profile → Clear All Practice Data. This permanently removes everything stored by Grimoire on your device. Uninstalling the app also removes all locally stored data.`}
+          {`You can delete all your practice data at any time from the app: go to Profile → Clear All Practice Data. This permanently removes everything stored by Grimoire on your device. Uninstalling the app also removes all locally stored data.
+
+To remove your Circle posts or community identity, delete them in the app or contact us and we will remove them from the community servers.`}
         </Section>
 
         <Section title="Changes to This Policy">
