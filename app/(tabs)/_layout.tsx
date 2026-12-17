@@ -3,7 +3,6 @@ import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Platform } from 'react-native';
 import { theme } from '../../constants/theme';
-import { CIRCLE_ONLY, GRIMOIRE_STANDALONE } from '../../constants/launch';
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
@@ -12,7 +11,7 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarStyle: CIRCLE_ONLY ? { display: 'none' } : {
+        tabBarStyle: {
           height: Platform.select({
             ios: insets.bottom + 60,
             android: insets.bottom + 60,
@@ -42,7 +41,6 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          href: CIRCLE_ONLY ? null : undefined,
           title: 'Home',
           tabBarIcon: ({ color, size }) => (
             <MaterialIcons name="menu-book" size={size} color={color} />
@@ -52,7 +50,6 @@ export default function TabLayout() {
       <Tabs.Screen
         name="rituals"
         options={{
-          href: CIRCLE_ONLY ? null : undefined,
           title: 'Rituals',
           tabBarIcon: ({ color, size }) => (
             <MaterialCommunityIcons name="candle" size={size} color={color} />
@@ -62,7 +59,6 @@ export default function TabLayout() {
       <Tabs.Screen
         name="planetary"
         options={{
-          href: CIRCLE_ONLY ? null : undefined,
           title: 'Planets',
           tabBarIcon: ({ color, size }) => (
             <MaterialIcons name="brightness-7" size={size} color={color} />
@@ -72,7 +68,6 @@ export default function TabLayout() {
       <Tabs.Screen
         name="journal"
         options={{
-          href: CIRCLE_ONLY ? null : undefined,
           title: 'Journal',
           tabBarIcon: ({ color, size }) => (
             <MaterialIcons name="edit-note" size={size} color={color} />
@@ -82,7 +77,6 @@ export default function TabLayout() {
       <Tabs.Screen
         name="community"
         options={{
-          href: GRIMOIRE_STANDALONE ? null : undefined,
           title: 'Circle',
           tabBarIcon: ({ color, size }) => (
             <MaterialCommunityIcons name="account-group-outline" size={size} color={color} />

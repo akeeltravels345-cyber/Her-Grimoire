@@ -1,7 +1,7 @@
 import { ScrollViewStyleReset } from 'expo-router/html';
 
-// Build-time app mode: this shell serves both The Circle and standalone Grimoire.
-const GRIMOIRE = process.env.EXPO_PUBLIC_APP_MODE === 'grimoire';
+// Grimoire is the app; The Circle lives inside it as the Community tab.
+const GRIMOIRE = true;
 import React from 'react';
 
 // Root HTML shell for web static export. Ensures the app fills the viewport

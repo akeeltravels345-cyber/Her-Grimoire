@@ -1,47 +1,11 @@
-// Launch gating — one codebase, two standalone apps, chosen at build time.
+// Launch gating — retired 2026-12-17.
 //
-// EXPO_PUBLIC_APP_MODE:
-//   'circle'   → the deployed app IS the community. Tab bar hidden, every
-//                practice route redirects to the Circle. (Current live deploy.)
-//   'grimoire' → the deployed app IS the practice app, standalone. The Circle
-//                tab and every circle route are hidden/redirected.
+// Grimoire is the app. The Circle is a community component inside it (the
+// Community tab), never the main thing. There is no circle-only mode and no
+// route gating in either direction; the community's own sign-in lives inside
+// the Community tab (CircleAuthGate), nowhere else.
 //
-// The default (no env var) is 'circle' so the existing Circle deployment can
-// never accidentally reveal the practice app. Local Grimoire dev and the
-// Grimoire deployment set EXPO_PUBLIC_APP_MODE=grimoire (.env locally,
-// project env on Vercel). Nothing is deleted in either mode.
-export type AppMode = 'circle' | 'grimoire';
-
-export const APP_MODE: AppMode =
-  process.env.EXPO_PUBLIC_APP_MODE === 'grimoire' ? 'grimoire' : 'circle';
-
-export const CIRCLE_ONLY = APP_MODE === 'circle';
-export const GRIMOIRE_STANDALONE = APP_MODE === 'grimoire';
-
-// Route prefixes that stay reachable while CIRCLE_ONLY is on.
-const CIRCLE_PREFIXES = [
-  '/community',
-  '/circle-post',
-  '/circle-profile',
-  '/circle-compose',
-  '/circle-admin',
-  '/circle-notifications',
-  '/circle-search',
-  '/circle-topics',
-  '/circle-settings',
-  '/circle-edit-profile',
-  '/circle-challenge',
-];
-
-function matchesPrefix(pathname: string, prefixes: string[]): boolean {
-  return prefixes.some(p => pathname === p || pathname.startsWith(p + '/') || pathname.startsWith(p + '?'));
-}
-
-export function isAllowedInCircleOnly(pathname: string): boolean {
-  return matchesPrefix(pathname, CIRCLE_PREFIXES);
-}
-
-/** In standalone Grimoire, circle routes are the ones locked away. */
-export function isCircleRoute(pathname: string): boolean {
-  return matchesPrefix(pathname, CIRCLE_PREFIXES);
-}
+// EXPO_PUBLIC_APP_MODE is no longer read. These exports remain only so any
+// stale import keeps compiling; both are permanently false.
+export const CIRCLE_ONLY = false;
+export const GRIMOIRE_STANDALONE = false;
