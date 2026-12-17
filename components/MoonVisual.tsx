@@ -1,48 +1,12 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Animated, Easing } from 'react-native';
-import Svg, {
-  Circle, Path, Defs, RadialGradient, Stop, ClipPath, G, Line,
-} from 'react-native-svg';
+import { View, StyleSheet, Animated, Easing } from 'react-native';
 
 interface MoonVisualProps {
   phaseIndex: number;
   size: number;
 }
 
-// Drawn in a 130x130 viewBox: moon r=44 at (65,65), gold compass ring r=56,
-// a few faint stars outside the ring. The phase shadow is a two-arc path:
-// one arc of the moon's limb over the dark side, one elliptical terminator.
-
-const CX = 65;
-const CY = 65;
-const R = 44;
-
-function shadowPath(phaseIndex: number): string | null {
-  const top = `${CX} ${CY - R}`;
-  const bottom = `${CX} ${CY + R}`;
-  const bulge = R * 0.72; // terminator semi-axis for crescent/gibbous
-  switch (phaseIndex) {
-    case 1: // waxing crescent: shadow left, bowing right past center
-      return `M ${top} A ${R} ${R} 0 0 0 ${bottom} A ${bulge} ${R} 0 0 0 ${top} Z`;
-    case 2: // first quarter: shadow is the left half
-      return `M ${top} A ${R} ${R} 0 0 0 ${bottom} L ${top} Z`;
-    case 3: // waxing gibbous: thin shadow left, bowing left
-      return `M ${top} A ${R} ${R} 0 0 0 ${bottom} A ${bulge} ${R} 0 0 1 ${top} Z`;
-    case 5: // waning gibbous: thin shadow right, bowing right
-      return `M ${top} A ${R} ${R} 0 0 1 ${bottom} A ${bulge} ${R} 0 0 0 ${top} Z`;
-    case 6: // last quarter: shadow is the right half
-      return `M ${top} A ${R} ${R} 0 0 1 ${bottom} L ${top} Z`;
-    case 7: // waning crescent: shadow right, bowing left past center
-      return `M ${top} A ${R} ${R} 0 0 1 ${bottom} A ${bulge} ${R} 0 0 1 ${top} Z`;
-    default:
-      return null; // new (0) and full (4) have no partial shadow
-  }
-}
-
-let uidCounter = 0;
-
 export default function MoonVisual({ phaseIndex, size }: MoonVisualProps) {
-  const uid = useRef(`m${++uidCounter}`).current;
   const breathe = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -62,19 +26,49 @@ export default function MoonVisual({ phaseIndex, size }: MoonVisualProps) {
   const isFullMoon = phaseIndex === 4;
 
   const glowSize = size * 1.4;
-  const svgSize = size * 1.32; // moon disc itself stays `size` (44/130 * 1.32 ≈ 0.45)
+
+  const moonSurfaceColor = isNewMoon ? '#3A3245' : '#F0E6D0';
 
   const glowColor = isNewMoon
     ? 'rgba(160,150,180,0.08)'
     : isFullMoon
-      ? 'rgba(248,216,90,0.32)'
-      : 'rgba(245,210,90,0.18)';
+      ? 'rgba(245,230,200,0.35)'
+      : 'rgba(230,220,190,0.2)';
 
-  const shadow = shadowPath(phaseIndex);
-  const showOrnament = size >= 36;
+  const getShadowStyle = () => {
+    if (isFullMoon) return null;
+    if (isNewMoon) return { width: size, left: 0 };
+
+    const halfSize = size / 2;
+
+    switch (phaseIndex) {
+      case 1: return { width: size * 0.75, left: 0 };
+      case 2: return { width: halfSize, left: 0 };
+      case 3: return { width: size * 0.3, left: 0 };
+      case 5: return { width: size * 0.3, right: 0 };
+      case 6: return { width: halfSize, right: 0 };
+      case 7: return { width: size * 0.75, right: 0 };
+      default: return null;
+    }
+  };
+
+  const shadowStyle = getShadowStyle();
+
+  const getTerminatorBorderRadius = () => {
+    switch (phaseIndex) {
+      case 1: return { borderTopRightRadius: size * 0.6, borderBottomRightRadius: size * 0.6 };
+      case 3: return { borderTopRightRadius: size * 0.3, borderBottomRightRadius: size * 0.3 };
+      case 5: return { borderTopLeftRadius: size * 0.3, borderBottomLeftRadius: size * 0.3 };
+      case 7: return { borderTopLeftRadius: size * 0.6, borderBottomLeftRadius: size * 0.6 };
+      default: return {};
+    }
+  };
+
+  const terminatorRadius = getTerminatorBorderRadius();
 
   return (
     <View style={{ width: glowSize, height: glowSize, alignItems: 'center', justifyContent: 'center' }}>
+      {/* Animated atmospheric glow */}
       <Animated.View
         style={[
           {
@@ -88,69 +82,93 @@ export default function MoonVisual({ phaseIndex, size }: MoonVisualProps) {
         ]}
       />
 
-      <Svg width={svgSize} height={svgSize} viewBox="0 0 130 130">
-        <Defs>
-          <RadialGradient id={`surf-${uid}`} cx="38%" cy="32%" r="80%">
-            <Stop offset="0%" stopColor="#FCE988" />
-            <Stop offset="55%" stopColor="#F5CF52" />
-            <Stop offset="100%" stopColor="#D09F2E" />
-          </RadialGradient>
-          <RadialGradient id={`dark-${uid}`} cx="40%" cy="35%" r="80%">
-            <Stop offset="0%" stopColor="#4A5070" />
-            <Stop offset="100%" stopColor="#32374E" />
-          </RadialGradient>
-          <ClipPath id={`disc-${uid}`}>
-            <Circle cx={CX} cy={CY} r={R} />
-          </ClipPath>
-        </Defs>
+      {/* Glow ring */}
+      {!isNewMoon ? (
+        <Animated.View
+          style={[
+            {
+              position: 'absolute',
+              width: size * 1.15,
+              height: size * 1.15,
+              borderRadius: size * 0.575,
+              borderWidth: 1,
+              borderColor: isFullMoon ? 'rgba(255,248,230,0.12)' : 'rgba(230,220,200,0.08)',
+            },
+            glowAnimStyle,
+          ]}
+        />
+      ) : null}
 
-        {showOrnament ? (
-          <G>
-            <Circle cx={CX} cy={CY} r={56} fill="none" stroke="#E8C88A" strokeOpacity={isNewMoon ? 0.22 : 0.4} strokeWidth={1} />
-            <G stroke="#E8C88A" strokeOpacity={isNewMoon ? 0.3 : 0.55} strokeWidth={1}>
-              <Line x1={CX} y1={CY - 56} x2={CX} y2={CY - 51} />
-              <Line x1={CX + 56} y1={CY} x2={CX + 51} y2={CY} />
-              <Line x1={CX} y1={CY + 56} x2={CX} y2={CY + 51} />
-              <Line x1={CX - 56} y1={CY} x2={CX - 51} y2={CY} />
-            </G>
-            <Circle cx={CX + 36} cy={CY - 42} r={1.5} fill="#F5E6C8" opacity={0.9} />
-            <Circle cx={CX - 44} cy={CY + 30} r={1.1} fill="#F5E6C8" opacity={0.7} />
-            <Circle cx={CX + 47} cy={CY + 26} r={1} fill="#F5E6C8" opacity={0.55} />
-          </G>
+      {/* Moon disc */}
+      <View
+        style={{
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: moonSurfaceColor,
+          overflow: 'hidden',
+          shadowColor: isNewMoon ? '#8880AA' : '#FFF5E0',
+          shadowOffset: { width: 0, height: 0 },
+          shadowOpacity: isNewMoon ? 0.15 : 0.3,
+          shadowRadius: size * 0.15,
+          elevation: isNewMoon ? 1 : 3,
+        }}
+      >
+        {!isNewMoon ? (
+          <View
+            style={{
+              position: 'absolute',
+              top: size * 0.1,
+              left: size * 0.1,
+              width: size * 0.55,
+              height: size * 0.55,
+              borderRadius: size * 0.275,
+              backgroundColor: 'rgba(255,255,248,0.15)',
+            }}
+          />
+        ) : null}
+
+        {!isNewMoon ? (
+          <>
+            <View style={{ position: 'absolute', top: size * 0.2, left: size * 0.25, width: size * 0.3, height: size * 0.22, borderRadius: size * 0.12, backgroundColor: 'rgba(120,110,95,0.18)' }} />
+            <View style={{ position: 'absolute', top: size * 0.45, left: size * 0.4, width: size * 0.25, height: size * 0.18, borderRadius: size * 0.1, backgroundColor: 'rgba(120,110,95,0.14)' }} />
+            <View style={{ position: 'absolute', top: size * 0.15, left: size * 0.55, width: size * 0.18, height: size * 0.14, borderRadius: size * 0.08, backgroundColor: 'rgba(120,110,95,0.12)' }} />
+            <View style={{ position: 'absolute', top: size * 0.6, left: size * 0.2, width: size * 0.08, height: size * 0.08, borderRadius: size * 0.04, backgroundColor: 'rgba(140,130,115,0.15)' }} />
+            <View style={{ position: 'absolute', top: size * 0.35, left: size * 0.65, width: size * 0.06, height: size * 0.06, borderRadius: size * 0.03, backgroundColor: 'rgba(140,130,115,0.12)' }} />
+          </>
+        ) : null}
+
+        <View
+          style={{
+            position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+            borderRadius: size / 2,
+            borderWidth: size * 0.06,
+            borderColor: isNewMoon ? 'rgba(15,10,25,0.4)' : 'rgba(100,85,70,0.12)',
+          }}
+        />
+
+        {shadowStyle && !isNewMoon ? (
+          <View
+            style={{
+              position: 'absolute', top: 0, bottom: 0,
+              backgroundColor: 'rgba(8,5,18,0.92)',
+              ...shadowStyle,
+              ...terminatorRadius,
+            }}
+          />
         ) : null}
 
         {isNewMoon ? (
-          <G>
-            <Circle cx={CX} cy={CY} r={R} fill={`url(#dark-${uid})`} />
-            <G clipPath={`url(#disc-${uid})`}>
-              <Circle cx={CX - 10} cy={CY - 14} r={8} fill="#404663" opacity={0.9} />
-              <Circle cx={CX + 12} cy={CY + 8} r={6} fill="#404663" opacity={0.8} />
-              <Circle cx={CX + 4} cy={CY + 24} r={4} fill="#444A68" opacity={0.8} />
-            </G>
-            <Circle cx={CX} cy={CY} r={R} fill="none" stroke="#C8BED2" strokeOpacity={0.25} strokeWidth={1} />
-          </G>
-        ) : (
-          <G>
-            <Circle cx={CX} cy={CY} r={R} fill={`url(#surf-${uid})`} />
-            <G clipPath={`url(#disc-${uid})`}>
-              <Circle cx={CX - 8} cy={CY - 12} r={8} fill="#E3B43E" opacity={0.9} />
-              <Circle cx={CX - 6} cy={CY - 10} r={5} fill="#D2A435" opacity={0.95} />
-              <Circle cx={CX + 12} cy={CY + 8} r={6} fill="#E3B43E" opacity={0.8} />
-              <Circle cx={CX + 4} cy={CY + 24} r={4} fill="#DCAC38" opacity={0.8} />
-              <Circle cx={CX + 20} cy={CY - 18} r={3} fill="#DCAC38" opacity={0.7} />
-              <Circle cx={CX - 18} cy={CY + 14} r={3.5} fill="#E3B43E" opacity={0.6} />
-              <Circle cx={CX - 26} cy={CY - 2} r={2.5} fill="#DCAC38" opacity={0.55} />
-              {shadow ? (
-                <G>
-                  <Path d={shadow} fill="#3A3F58" opacity={0.97} />
-                  <Path d={shadow} fill="none" stroke="#4A5070" strokeOpacity={0.6} strokeWidth={2.5} />
-                </G>
-              ) : null}
-            </G>
-            <Circle cx={CX} cy={CY} r={R} fill="none" stroke="#F8DC6E" strokeOpacity={0.35} strokeWidth={1} />
-          </G>
-        )}
-      </Svg>
+          <View
+            style={{
+              position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+              borderRadius: size / 2,
+              borderWidth: 1,
+              borderColor: 'rgba(200,190,210,0.2)',
+            }}
+          />
+        ) : null}
+      </View>
     </View>
   );
 }
