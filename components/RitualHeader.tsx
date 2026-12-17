@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   tagText: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '600',
   },
   editCatHeader: {
@@ -256,14 +256,14 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   editFieldLabel: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '700',
     color: theme.textSecondary,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
   },
   editCatCounter: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '600',
     color: theme.textMuted,
   },
@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
     borderColor: theme.border,
   },
   editCatChipText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '600',
     color: theme.textMuted,
   },
@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.surface,
   },
   categoryOptionText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '600',
     color: theme.textMuted,
   },
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
   },
   newCategoryOptionText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '600',
     color: theme.textMuted,
   },
@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.surface,
     borderRadius: theme.radius.md,
     padding: 14,
-    fontSize: 15,
+    fontSize: 16,
     color: theme.textPrimary,
     borderWidth: 1.5,
     borderColor: theme.border,

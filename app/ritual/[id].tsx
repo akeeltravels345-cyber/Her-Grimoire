@@ -638,7 +638,7 @@ export default function RitualDetailScreen() {
       {editIngredients.split(',').map((ing, i) => (
         <View key={i} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8, gap: 8 }}>
           <TextInput
-            style={{ flex: 1, backgroundColor: theme.surface, borderRadius: 10, padding: 12, fontSize: 15, color: theme.textPrimary, borderWidth: 1.5, borderColor: theme.primary + '30' }}
+            style={{ flex: 1, backgroundColor: theme.surface, borderRadius: 10, padding: 12, fontSize: 16, color: theme.textPrimary, borderWidth: 1.5, borderColor: theme.primary + '30' }}
             value={ing.trim()}
             onChangeText={(text) => {
               const parts = editIngredients.split(',');
@@ -667,7 +667,7 @@ export default function RitualDetailScreen() {
         }}
       >
         <MaterialIcons name="add-circle-outline" size={22} color={theme.primary} />
-        <Text style={{ fontSize: 14, color: theme.primary, fontWeight: '700', letterSpacing: 0.3 }}>Add Ingredient</Text>
+        <Text style={{ fontSize: 15, color: theme.primary, fontWeight: '700', letterSpacing: 0.3 }}>Add Ingredient</Text>
       </Pressable>
     </View>
   </View>
@@ -699,14 +699,14 @@ export default function RitualDetailScreen() {
                     style={[styles.editInput, { flex: 0, paddingVertical: 10, paddingHorizontal: 14, backgroundColor: isActive ? theme.primary + '20' : theme.surface, borderColor: isActive ? theme.primary : theme.border }]}
                     onPress={() => { setEditSchedule(s); if (s !== 'moon_phase') setEditScheduleDetail(undefined); Haptics.selectionAsync(); }}
                   >
-                    <Text style={{ fontSize: 13, fontWeight: '600', color: isActive ? theme.primary : theme.textSecondary }}>{label}</Text>
+                    <Text style={{ fontSize: 15, fontWeight: '600', color: isActive ? theme.primary : theme.textSecondary }}>{label}</Text>
                   </Pressable>
                 );
               })}
             </View>
             {editSchedule === 'moon_phase' && (
               <View style={{ marginTop: 10 }}>
-                <Text style={[styles.editFieldLabel, { fontSize: 11, marginBottom: 6 }]}>Moon Phase</Text>
+                <Text style={[styles.editFieldLabel, { fontSize: 13, marginBottom: 6 }]}>Moon Phase</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {MOON_PHASE_NAMES.map((name, idx) => {
                     const isActive = editScheduleDetail === String(idx);
@@ -716,7 +716,7 @@ export default function RitualDetailScreen() {
                         style={[styles.editInput, { flex: 0, paddingVertical: 8, paddingHorizontal: 12, backgroundColor: isActive ? theme.primary + '20' : theme.surface, borderColor: isActive ? theme.primary : theme.border }]}
                         onPress={() => { setEditScheduleDetail(String(idx)); Haptics.selectionAsync(); }}
                       >
-                        <Text style={{ fontSize: 12, fontWeight: '600', color: isActive ? theme.primary : theme.textSecondary }}>{MOON_PHASE_EMOJIS[idx]} {name}</Text>
+                        <Text style={{ fontSize: 14, fontWeight: '600', color: isActive ? theme.primary : theme.textSecondary }}>{MOON_PHASE_EMOJIS[idx]} {name}</Text>
                       </Pressable>
                     );
                   })}
@@ -731,7 +731,7 @@ export default function RitualDetailScreen() {
           <View style={styles.editSection}>
             <Text style={styles.editFieldLabel}>Scheduled Date</Text>
             <Pressable style={styles.editInput} onPress={() => setShowEditDatePicker(true)}>
-              <Text style={{ color: editScheduledDate ? theme.textPrimary : theme.textMuted, fontSize: 15 }}>
+              <Text style={{ color: editScheduledDate ? theme.textPrimary : theme.textMuted, fontSize: 16 }}>
                 {editScheduledDate
                   ? formatDateWithDayAndYear(editScheduledDate)
                   : 'No date set — tap to add'}
@@ -751,7 +751,7 @@ export default function RitualDetailScreen() {
               >
                 <MaterialIcons name="remove" size={20} color={theme.accent} />
               </Pressable>
-              <Text style={{ fontSize: 18, fontWeight: '700', color: theme.textPrimary, minWidth: 40, textAlign: 'center' }}>
+              <Text style={{ fontSize: 19, fontWeight: '700', color: theme.textPrimary, minWidth: 40, textAlign: 'center' }}>
                 {editConsecutiveDays}
               </Text>
               <Pressable
@@ -762,7 +762,7 @@ export default function RitualDetailScreen() {
               </Pressable>
             </View>
             {editConsecutiveDays > (ritual.consecutiveDays || 1) && (
-              <Text style={{ fontSize: 12, color: theme.success, marginTop: 8 }}>
+              <Text style={{ fontSize: 14, color: theme.success, marginTop: 8 }}>
                 Will add {editConsecutiveDays - (ritual.consecutiveDays || 1)} new day(s)
               </Text>
             )}
@@ -773,7 +773,7 @@ export default function RitualDetailScreen() {
           <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' }} onPress={() => setShowEditDatePicker(false)}>
             <Pressable style={{ backgroundColor: theme.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingBottom: 32, maxHeight: '80%' }} onPress={() => {}}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: theme.border }}>
-                <Text style={{ fontSize: 17, fontWeight: '700', color: theme.textPrimary }}>Select Date</Text>
+                <Text style={{ fontSize: 18, fontWeight: '700', color: theme.textPrimary }}>Select Date</Text>
                 <Pressable onPress={() => setShowEditDatePicker(false)} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: theme.surfaceLight, alignItems: 'center', justifyContent: 'center' }}>
                   <MaterialIcons name="close" size={22} color={theme.textPrimary} />
                 </Pressable>
@@ -795,7 +795,7 @@ export default function RitualDetailScreen() {
                     onPress={() => { setEditScheduledDate(undefined); setShowEditDatePicker(false); }}
                   >
                     <MaterialIcons name="close" size={18} color={theme.error} />
-                    <Text style={{ fontSize: 14, color: theme.error, fontWeight: '600', marginLeft: 10 }}>Remove date</Text>
+                    <Text style={{ fontSize: 15, color: theme.error, fontWeight: '600', marginLeft: 10 }}>Remove date</Text>
                   </Pressable>
                 ) : null}
               </ScrollView>
@@ -923,7 +923,7 @@ export default function RitualDetailScreen() {
         <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' }} onPress={() => setShowRescheduleModal(false)}>
           <Pressable style={{ backgroundColor: theme.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingBottom: 32, maxHeight: '80%' }} onPress={() => {}}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: theme.border }}>
-              <Text style={{ fontSize: 17, fontWeight: '700', color: theme.textPrimary }}>Reschedule Spell</Text>
+              <Text style={{ fontSize: 18, fontWeight: '700', color: theme.textPrimary }}>Reschedule Spell</Text>
               <Pressable onPress={() => setShowRescheduleModal(false)} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: theme.surfaceLight, alignItems: 'center', justifyContent: 'center' }}>
                 <MaterialIcons name="close" size={22} color={theme.textPrimary} />
               </Pressable>
@@ -945,7 +945,7 @@ export default function RitualDetailScreen() {
                   style={{ backgroundColor: catColor, borderRadius: 12, paddingVertical: 14, alignItems: 'center' }}
                   onPress={handleRescheduleConfirm}
                 >
-                  <Text style={{ color: theme.background, fontSize: 16, fontWeight: '700' }}>Reschedule for {formatShortMonthYear(rescheduleDate)}</Text>
+                  <Text style={{ color: theme.background, fontSize: 17, fontWeight: '700' }}>Reschedule for {formatShortMonthYear(rescheduleDate)}</Text>
                 </Pressable>
               </View>
             ) : null}
@@ -1016,7 +1016,7 @@ export default function RitualDetailScreen() {
           <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center' }}>
             <View style={{ backgroundColor: theme.backgroundSecondary, borderRadius: theme.radius.lg, padding: 32, alignItems: 'center', borderWidth: 1, borderColor: theme.border }}>
               <LoadingSpinner size={52} color={theme.primary} />
-              <Text style={{ marginTop: 20, fontSize: 16, fontWeight: '600', color: theme.textPrimary }}>Saving...</Text>
+              <Text style={{ marginTop: 20, fontSize: 17, fontWeight: '600', color: theme.textPrimary }}>Saving...</Text>
             </View>
           </View>
         </Modal>
@@ -1028,12 +1028,12 @@ export default function RitualDetailScreen() {
 
 const styles = StyleSheet.create({
   errorContainer: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  errorText: { fontSize: 18, color: theme.textSecondary, marginBottom: 16 },
+  errorText: { fontSize: 19, color: theme.textSecondary, marginBottom: 16 },
   backLink: { paddingHorizontal: 20, paddingVertical: 10, backgroundColor: theme.surface, borderRadius: theme.radius.md },
-  backLinkText: { fontSize: 14, color: theme.primary, fontWeight: '600' },
+  backLinkText: { fontSize: 15, color: theme.primary, fontWeight: '600' },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8 },
   headerBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  headerEditTitle: { fontSize: 16, fontWeight: '600', color: theme.textSecondary, marginLeft: 4 },
+  headerEditTitle: { fontSize: 17, fontWeight: '600', color: theme.textSecondary, marginLeft: 4 },
   saveEditBtn: { backgroundColor: theme.success, borderRadius: 22 },
   ritualHeader: { alignItems: 'center', paddingBottom: 20, paddingTop: 8 },
   categoryRing: { width: 88, height: 88, borderRadius: 44, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
@@ -1043,18 +1043,18 @@ const styles = StyleSheet.create({
   nameSeparatorLine: { flex: 1, height: 1 },
   tagRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
   tag: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 12, backgroundColor: theme.surfaceLight },
-  tagText: { fontSize: 12, fontWeight: '600', color: theme.textSecondary },
+  tagText: { fontSize: 14, fontWeight: '600', color: theme.textSecondary },
 
   imageSection: { alignItems: 'center', marginBottom: 20, marginHorizontal: 16 },
-  imageSectionLabel: { fontSize: 10, fontWeight: '700', color: theme.textMuted, letterSpacing: 1, marginBottom: 12, textAlign: 'center' },
+  imageSectionLabel: { fontSize: 12, fontWeight: '700', color: theme.textMuted, letterSpacing: 1, marginBottom: 12, textAlign: 'center' },
 
   statusBar: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
     borderLeftWidth: 3, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 10,
     marginBottom: 16,
   },
-  statusBarLabel: { flex: 1, fontSize: 13, fontWeight: '600' },
-  statusBarCountdown: { fontSize: 12, fontWeight: '700' },
+  statusBarLabel: { flex: 1, fontSize: 15, fontWeight: '600' },
+  statusBarCountdown: { fontSize: 14, fontWeight: '700' },
 
   // Stop Schedule Banner
   stopBanner: {
@@ -1062,98 +1062,98 @@ const styles = StyleSheet.create({
     backgroundColor: theme.warning + '0A', borderWidth: 1, borderColor: theme.warning + '30',
     borderRadius: theme.radius.md, padding: 14, marginBottom: 16,
   },
-  stopBannerTitle: { fontSize: 13, fontWeight: '600', color: theme.textPrimary },
-  stopBannerSub: { fontSize: 11, color: theme.textSecondary, marginTop: 1 },
-  stopBannerAction: { fontSize: 13, fontWeight: '700', color: theme.warning },
+  stopBannerTitle: { fontSize: 15, fontWeight: '600', color: theme.textPrimary },
+  stopBannerSub: { fontSize: 13, color: theme.textSecondary, marginTop: 1 },
+  stopBannerAction: { fontSize: 15, fontWeight: '700', color: theme.warning },
 
   statsRow: { flexDirection: 'row', backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 18, marginBottom: 20, ...theme.shadows.card },
   statItem: { flex: 1, alignItems: 'center' },
-  statValue: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, marginBottom: 4 },
-  statLabel: { fontSize: 10, fontWeight: '600', color: theme.textMuted, textTransform: 'uppercase' as const, letterSpacing: 0.5 },
+  statValue: { fontSize: 19, fontWeight: '700', color: theme.textPrimary, marginBottom: 4 },
+  statLabel: { fontSize: 12, fontWeight: '600', color: theme.textMuted, textTransform: 'uppercase' as const, letterSpacing: 0.5 },
   statDivider: { width: 1, backgroundColor: theme.border, marginVertical: 4 },
 
   outcomeCard: { backgroundColor: theme.success + '10', borderRadius: theme.radius.md, padding: 16, marginBottom: 20, borderLeftWidth: 3, borderLeftColor: theme.success },
   outcomeHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
-  outcomeLabel: { fontSize: 10, fontWeight: '700', color: theme.success, letterSpacing: 1 },
-  outcomeText: { fontSize: 14, color: theme.textPrimary, lineHeight: 20, fontWeight: '500', marginBottom: 10 },
+  outcomeLabel: { fontSize: 12, fontWeight: '700', color: theme.success, letterSpacing: 1 },
+  outcomeText: { fontSize: 15, color: theme.textPrimary, lineHeight: 22, fontWeight: '500', marginBottom: 10 },
   outcomeManifLink: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: 10, borderTopWidth: 1, borderTopColor: theme.border + '40' },
-  outcomeManifText: { fontSize: 12, fontWeight: '600' },
-  outcomeManifAction: { marginLeft: 'auto', fontSize: 12, fontWeight: '600', color: theme.primary },
+  outcomeManifText: { fontSize: 14, fontWeight: '600' },
+  outcomeManifAction: { marginLeft: 'auto', fontSize: 14, fontWeight: '600', color: theme.primary },
 
   section: { marginBottom: 20, marginHorizontal: 16 },
-  sectionTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, marginBottom: 10 },
-  descriptionText: { fontSize: 15, color: theme.textSecondary, lineHeight: 22 },
+  sectionTitle: { fontSize: 19, fontWeight: '700', color: theme.textPrimary, marginBottom: 10 },
+  descriptionText: { fontSize: 16, color: theme.textSecondary, lineHeight: 23 },
   referenceImagesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   intentionCard: { flexDirection: 'row', gap: 12, backgroundColor: theme.primary + '10', borderRadius: theme.radius.md, padding: 16, marginBottom: 20, borderLeftWidth: 3, borderLeftColor: theme.primary },
-  intentionLabel: { fontSize: 10, fontWeight: '700', color: theme.primary, letterSpacing: 1, marginBottom: 4 },
-  intentionText: { fontSize: 14, color: theme.textPrimary, lineHeight: 20, fontStyle: 'italic', fontFamily: theme.fonts.serif },
+  intentionLabel: { fontSize: 12, fontWeight: '700', color: theme.primary, letterSpacing: 1, marginBottom: 4 },
+  intentionText: { fontSize: 15, color: theme.textPrimary, lineHeight: 22, fontStyle: 'italic', fontFamily: theme.fonts.serif },
   ingredientsList: { backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 16, gap: 10, ...theme.shadows.card },
   ingredientItem: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   ingredientDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: theme.accent },
-  ingredientText: { fontSize: 14, color: theme.textSecondary, fontWeight: '500' },
+  ingredientText: { fontSize: 15, color: theme.textSecondary, fontWeight: '500' },
 
   // Edit mode
   editSection: { marginBottom: 16 },
-  editFieldLabel: { fontSize: 11, fontWeight: '700', color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8, marginTop: 4 },
-  editInput: { backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 14, fontSize: 15, color: theme.textPrimary, borderWidth: 1.5, borderColor: theme.primary + '30' },
-  editTextArea: { minHeight: 80, paddingTop: 14, lineHeight: 21 },
-  editHint: { fontSize: 11, color: theme.textMuted, marginTop: 4, fontStyle: 'italic' },
+  editFieldLabel: { fontSize: 13, fontWeight: '700', color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8, marginTop: 4 },
+  editInput: { backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 14, fontSize: 16, color: theme.textPrimary, borderWidth: 1.5, borderColor: theme.primary + '30' },
+  editTextArea: { minHeight: 80, paddingTop: 14, lineHeight: 22 },
+  editHint: { fontSize: 13, color: theme.textMuted, marginTop: 4, fontStyle: 'italic' },
   editCatScroll: { marginBottom: 12 },
   editCatRow: { gap: 8, paddingVertical: 4 },
   editCatChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, backgroundColor: theme.surface, borderWidth: 1.5, borderColor: theme.border },
-  editCatChipText: { fontSize: 13, fontWeight: '600', color: theme.textMuted },
+  editCatChipText: { fontSize: 15, fontWeight: '600', color: theme.textMuted },
   editCatHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  editCatCounter: { fontSize: 12, fontWeight: '600', color: theme.textMuted },
+  editCatCounter: { fontSize: 14, fontWeight: '600', color: theme.textMuted },
   editCatIconWrapper: { position: 'relative', alignItems: 'center', justifyContent: 'center' },
   editCatCheck: { position: 'absolute', bottom: -4, right: -4, width: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
 
   manifHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
   manifStatusBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, borderWidth: 1 },
-  manifStatusText: { fontSize: 11, fontWeight: '600' },
+  manifStatusText: { fontSize: 13, fontWeight: '600' },
   manifIntentionBox: { backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 16, marginBottom: 12, borderLeftWidth: 3, borderLeftColor: theme.primary, ...theme.shadows.card },
-  manifIntention: { fontSize: 14, color: theme.textPrimary, lineHeight: 20, fontStyle: 'italic', fontFamily: theme.fonts.serif },
+  manifIntention: { fontSize: 15, color: theme.textPrimary, lineHeight: 22, fontStyle: 'italic', fontFamily: theme.fonts.serif },
   manifResultsList: { gap: 8, marginBottom: 12 },
   manifResult: { backgroundColor: theme.surfaceLight, borderLeftWidth: 2, paddingHorizontal: 12, paddingVertical: 10, borderTopRightRadius: 8, borderBottomRightRadius: 8 },
   manifResultHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
-  manifResultType: { fontSize: 11, fontWeight: '700', letterSpacing: 0.5 },
-  manifResultDate: { fontSize: 11, color: theme.textMuted },
-  manifResultNote: { fontSize: 13, color: theme.textPrimary, lineHeight: 19 },
+  manifResultType: { fontSize: 13, fontWeight: '700', letterSpacing: 0.5 },
+  manifResultDate: { fontSize: 13, color: theme.textMuted },
+  manifResultNote: { fontSize: 15, color: theme.textPrimary, lineHeight: 21 },
   addManifestBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, borderWidth: 1, borderColor: theme.success + '40', borderRadius: theme.radius.md, backgroundColor: theme.success + '08' },
-  addManifestText: { fontSize: 13, fontWeight: '600', color: theme.success },
+  addManifestText: { fontSize: 15, fontWeight: '600', color: theme.success },
 
-  sectionLabel: { fontSize: 10, fontWeight: '700', color: theme.textMuted, letterSpacing: 1.2, textTransform: 'uppercase' as const, marginBottom: 10 },
+  sectionLabel: { fontSize: 12, fontWeight: '700', color: theme.textMuted, letterSpacing: 1.2, textTransform: 'uppercase' as const, marginBottom: 10 },
 
   journalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 },
-  journalCount: { fontSize: 13, color: theme.textMuted },
+  journalCount: { fontSize: 15, color: theme.textMuted },
   emptyJournal: { alignItems: 'center', paddingVertical: 24, backgroundColor: theme.surface, borderRadius: theme.radius.md },
-  emptyJournalText: { fontSize: 15, fontWeight: '600', color: theme.textPrimary, marginBottom: 4 },
-  emptyJournalSub: { fontSize: 13, color: theme.textSecondary, fontWeight: '500' },
+  emptyJournalText: { fontSize: 16, fontWeight: '600', color: theme.textPrimary, marginBottom: 4 },
+  emptyJournalSub: { fontSize: 15, color: theme.textSecondary, fontWeight: '500' },
   journalEntry: { backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 16, marginBottom: 10, borderLeftWidth: 3, ...theme.shadows.card },
   journalEntryHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  journalDate: { fontSize: 13, fontWeight: '600', color: theme.textSecondary },
-  journalCosmic: { fontSize: 11, color: theme.textMuted, marginTop: 3, fontStyle: 'italic' },
+  journalDate: { fontSize: 15, fontWeight: '600', color: theme.textSecondary },
+  journalCosmic: { fontSize: 13, color: theme.textMuted, marginTop: 3, fontStyle: 'italic' },
   moodBadges: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, alignItems: 'center' },
   moodBadge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 8 },
-  moodText: { fontSize: 11, fontWeight: '600' },
-  journalNotes: { fontSize: 14, color: theme.textPrimary, lineHeight: 20, fontFamily: theme.fonts.serif, marginTop: 8 },
+  moodText: { fontSize: 13, fontWeight: '600' },
+  journalNotes: { fontSize: 15, color: theme.textPrimary, lineHeight: 22, fontFamily: theme.fonts.serif, marginTop: 8 },
 
   reflectEmptyBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: theme.primary + '40', backgroundColor: theme.primary + '10' },
-  reflectEmptyBtnText: { fontSize: 13, fontWeight: '600', color: theme.primary },
+  reflectEmptyBtnText: { fontSize: 15, fontWeight: '600', color: theme.primary },
 
   floatingContainer: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', gap: 10 },
   manifestButton: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: theme.success, paddingVertical: 16, borderRadius: theme.radius.lg, ...theme.shadows.elevated },
-  manifestButtonText: { fontSize: 14, fontWeight: '700', color: theme.background },
+  manifestButtonText: { fontSize: 15, fontWeight: '700', color: theme.background },
   reflectBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
     backgroundColor: theme.primary + '12', paddingVertical: 16,
     borderRadius: theme.radius.lg, borderWidth: 1.5, borderColor: theme.primary + '30',
     ...theme.shadows.elevated,
   },
-  reflectBtnText: { fontSize: 14, fontWeight: '700', color: theme.primary },
+  reflectBtnText: { fontSize: 15, fontWeight: '700', color: theme.primary },
   completeRitualBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
     backgroundColor: theme.primary, paddingVertical: 16, borderRadius: theme.radius.lg,
     ...theme.shadows.elevated,
   },
-  completeRitualBtnText: { fontSize: 14, fontWeight: '700', color: theme.background, letterSpacing: 0.3 },
+  completeRitualBtnText: { fontSize: 15, fontWeight: '700', color: theme.background, letterSpacing: 0.3 },
 });

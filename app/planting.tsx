@@ -381,7 +381,7 @@ const styles = StyleSheet.create({
   stepWrap: { alignItems: 'center', paddingHorizontal: 24, paddingTop: 12, paddingBottom: 120 },
   moonGlyph: { fontSize: 44, marginBottom: 12 },
   ceremonyLabel: {
-    fontSize: 10, fontWeight: '700', color: theme.textMuted,
+    fontSize: 12, fontWeight: '700', color: theme.textMuted,
     letterSpacing: 1.6, marginBottom: 16,
   },
   stepTitle: {
@@ -393,8 +393,8 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.serif, fontStyle: 'italic', textAlign: 'center', marginBottom: 10,
   },
   stepSub: {
-    fontSize: 14, color: theme.textMuted, textAlign: 'center',
-    lineHeight: 21, marginBottom: 24, paddingHorizontal: 8,
+    fontSize: 15, color: theme.textMuted, textAlign: 'center',
+    lineHeight: 22, marginBottom: 24, paddingHorizontal: 8,
   },
 
   carryCard: {
@@ -403,10 +403,10 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: theme.border, marginBottom: 14,
   },
   carryCardActive: { borderColor: theme.primary, backgroundColor: theme.primary + '12' },
-  carryLabel: { fontSize: 16, fontWeight: '600', color: theme.textPrimary },
-  carrySub: { fontSize: 12, color: theme.textMuted, marginTop: 2 },
+  carryLabel: { fontSize: 17, fontWeight: '600', color: theme.textPrimary },
+  carrySub: { fontSize: 14, color: theme.textMuted, marginTop: 2 },
   newEssenceLink: { paddingVertical: 10 },
-  newEssenceLinkText: { fontSize: 13, color: theme.textMuted, textDecorationLine: 'underline' },
+  newEssenceLinkText: { fontSize: 15, color: theme.textMuted, textDecorationLine: 'underline' },
 
   polarityRow: { flexDirection: 'row', gap: 8, width: '100%', marginBottom: 24 },
   polarityCard: {
@@ -414,11 +414,11 @@ const styles = StyleSheet.create({
     backgroundColor: theme.surface, borderRadius: 12, paddingVertical: 14, paddingHorizontal: 6,
     borderWidth: 1, borderColor: theme.border,
   },
-  polarityLabel: { fontSize: 14, fontWeight: '600', color: theme.textPrimary },
-  polaritySub: { fontSize: 10, color: theme.textMuted, textAlign: 'center' },
+  polarityLabel: { fontSize: 15, fontWeight: '600', color: theme.textPrimary },
+  polaritySub: { fontSize: 12, color: theme.textMuted, textAlign: 'center' },
 
   fieldLabel: {
-    fontSize: 10, fontWeight: '700', color: theme.textMuted,
+    fontSize: 12, fontWeight: '700', color: theme.textMuted,
     letterSpacing: 1.2, alignSelf: 'flex-start', marginBottom: 10,
   },
   inputBox: {
@@ -426,16 +426,16 @@ const styles = StyleSheet.create({
     borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.04)', marginBottom: 12,
   },
   essenceInput: {
-    fontSize: 18, color: '#F5D5E0', fontFamily: theme.fonts.serif,
+    fontSize: 19, color: '#F5D5E0', fontFamily: theme.fonts.serif,
     padding: 16, textAlign: 'center',
   },
-  hint: { fontSize: 12, color: theme.textMuted, textAlign: 'center', lineHeight: 18, fontStyle: 'italic' },
+  hint: { fontSize: 14, color: theme.textMuted, textAlign: 'center', lineHeight: 20, fontStyle: 'italic' },
 
   emptyBox: {
     width: '100%', padding: 20, borderRadius: 12,
     backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: theme.border,
   },
-  emptyText: { fontSize: 13, color: theme.textMuted, textAlign: 'center', lineHeight: 19 },
+  emptyText: { fontSize: 15, color: theme.textMuted, textAlign: 'center', lineHeight: 21 },
 
   riteCard: {
     width: '100%', flexDirection: 'row', alignItems: 'center', gap: 12,
@@ -443,31 +443,31 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: theme.border, marginBottom: 8,
   },
   riteDot: { width: 8, height: 8, borderRadius: 4 },
-  riteName: { fontSize: 14, fontWeight: '600', color: theme.textPrimary },
-  riteAsk: { fontSize: 12, color: theme.textMuted, marginTop: 2, fontStyle: 'italic' },
-  riteAskMissing: { fontSize: 12, color: theme.textMuted, marginTop: 2 },
+  riteName: { fontSize: 15, fontWeight: '600', color: theme.textPrimary },
+  riteAsk: { fontSize: 14, color: theme.textMuted, marginTop: 2, fontStyle: 'italic' },
+  riteAskMissing: { fontSize: 14, color: theme.textMuted, marginTop: 2 },
   riteUnchecked: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: theme.border },
 
   askInputWrap: {
     marginTop: -4, marginBottom: 10, marginLeft: 20,
     paddingLeft: 12, borderLeftWidth: 2, borderLeftColor: theme.primary + '55',
   },
-  askInputLabel: { fontSize: 12, color: theme.textSecondary, marginBottom: 6, fontWeight: '600' },
+  askInputLabel: { fontSize: 14, color: theme.textSecondary, marginBottom: 6, fontWeight: '600' },
   askInput: {
-    fontSize: 14, color: '#F5D5E0', backgroundColor: 'rgba(255,255,255,0.05)',
+    fontSize: 15, color: '#F5D5E0', backgroundColor: 'rgba(255,255,255,0.05)',
     borderRadius: 10, padding: 12, borderWidth: 1, borderColor: theme.border,
   },
 
   standingDivider: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 20, marginBottom: 10, width: '100%' },
   standingDividerLine: { flex: 1, height: 1, backgroundColor: theme.border },
-  standingDividerText: { fontSize: 9, fontWeight: '700', color: theme.textMuted, letterSpacing: 1 },
+  standingDividerText: { fontSize: 11, fontWeight: '700', color: theme.textMuted, letterSpacing: 1 },
   standingCard: {
     width: '100%', flexDirection: 'row', alignItems: 'center', gap: 10,
     backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 10, padding: 12,
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: 6,
   },
-  standingName: { flex: 1, fontSize: 13, color: theme.textSecondary },
-  standingTag: { fontSize: 10, color: theme.textMuted, fontStyle: 'italic' },
+  standingName: { flex: 1, fontSize: 15, color: theme.textSecondary },
+  standingTag: { fontSize: 12, color: theme.textMuted, fontStyle: 'italic' },
 
   summaryCard: {
     width: '100%', backgroundColor: 'rgba(255,255,255,0.05)',
@@ -476,24 +476,24 @@ const styles = StyleSheet.create({
   },
   summaryEssenceRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   polarityPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
-  polarityPillText: { fontSize: 11, fontWeight: '700' },
+  polarityPillText: { fontSize: 13, fontWeight: '700' },
   summaryEssence: {
     flex: 1, fontSize: 20, fontWeight: '700', color: '#F5D5E0',
     fontFamily: theme.fonts.serif, fontStyle: 'italic',
   },
   summaryDivider: { height: 1, backgroundColor: theme.border, marginVertical: 14 },
-  summaryEmptyRites: { fontSize: 13, color: theme.textMuted, fontStyle: 'italic', lineHeight: 19 },
+  summaryEmptyRites: { fontSize: 15, color: theme.textMuted, fontStyle: 'italic', lineHeight: 21 },
   summaryRiteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 10 },
-  summaryRiteName: { fontSize: 14, fontWeight: '600', color: theme.textPrimary },
-  summaryRiteAsk: { fontSize: 12, color: theme.textMuted, fontStyle: 'italic', marginTop: 1 },
-  sealCopy: { fontSize: 14, color: theme.textSecondary, textAlign: 'center', lineHeight: 21, paddingHorizontal: 12 },
+  summaryRiteName: { fontSize: 15, fontWeight: '600', color: theme.textPrimary },
+  summaryRiteAsk: { fontSize: 14, color: theme.textMuted, fontStyle: 'italic', marginTop: 1 },
+  sealCopy: { fontSize: 15, color: theme.textSecondary, textAlign: 'center', lineHeight: 22, paddingHorizontal: 12 },
 
   stickyBottom: { position: 'absolute', bottom: 28, left: 24, right: 24 },
   btn: { width: '100%', borderRadius: 14, overflow: 'hidden' },
   btnDisabled: { opacity: 0.38 },
   btnGrad: { paddingVertical: 16, alignItems: 'center', borderRadius: 14 },
   btnText: {
-    fontSize: 16, fontWeight: '700', color: '#F5D5E0',
+    fontSize: 17, fontWeight: '700', color: '#F5D5E0',
     fontFamily: theme.fonts.serif, letterSpacing: 0.3,
   },
 });

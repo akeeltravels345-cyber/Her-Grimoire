@@ -404,7 +404,7 @@ export default function ManifestationDetailScreen() {
           <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center' }}>
             <View style={{ backgroundColor: theme.backgroundSecondary, borderRadius: theme.radius.lg, padding: 32, alignItems: 'center', borderWidth: 1, borderColor: theme.border }}>
               <LoadingSpinner size={52} color={theme.primary} />
-              <Text style={{ marginTop: 20, fontSize: 16, fontWeight: '600', color: theme.textPrimary }}>Saving...</Text>
+              <Text style={{ marginTop: 20, fontSize: 17, fontWeight: '600', color: theme.textPrimary }}>Saving...</Text>
             </View>
           </View>
         </Modal>
@@ -477,7 +477,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
   },
   statusEmoji: {
-    fontSize: 18,
+    fontSize: 19,
   },
   statusLabel: {
     ...theme.typography.badge,
@@ -536,7 +536,7 @@ const styles = StyleSheet.create({
   spilledHelpDescription: {
     ...theme.typography.bodySmall,
     color: theme.textSecondary,
-    lineHeight: 18,
+    lineHeight: 20,
   },
   spilledHelpLink: {
     flexDirection: 'row',
@@ -676,7 +676,7 @@ const styles = StyleSheet.create({
     ...theme.typography.body,
     color: theme.textPrimary,
     marginBottom: 12,
-    lineHeight: 22,
+    lineHeight: 23,
   },
   resultImageContainer: {
     marginTop: 12,

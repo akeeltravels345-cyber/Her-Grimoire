@@ -61,9 +61,9 @@ export default function ConfirmationModal({
 
 const styles = StyleSheet.create({
   message: {
-    fontSize: 15,
+    fontSize: 16,
     color: theme.textSecondary,
-    lineHeight: 22,
+    lineHeight: 23,
     marginTop: 4,
   },
 });

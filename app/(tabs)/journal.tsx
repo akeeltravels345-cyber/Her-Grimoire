@@ -70,7 +70,7 @@ function CalendarView({ entryDates }: { entryDates: string[] }) {
         <Text style={calStyles.monthLabel}>{monthName}</Text>
         {streak > 0 && (
           <View style={calStyles.streakPill}>
-            <Text style={{ fontSize: 13 }}>🔥</Text>
+            <Text style={{ fontSize: 15 }}>🔥</Text>
             <Text style={calStyles.streakText}>{streak} day{streak !== 1 ? 's' : ''}</Text>
           </View>
         )}
@@ -237,7 +237,7 @@ export default function JournalScreen() {
             <View style={[styles.ritualDot, { backgroundColor: catColor }]} />
           ) : (
             <View style={[styles.typeIconWrap, { backgroundColor: accentColor + '20' }]}>
-              <Text style={{ fontSize: 15 }}>{getTypeIcon(item.type)}</Text>
+              <Text style={{ fontSize: 16 }}>{getTypeIcon(item.type)}</Text>
             </View>
           )}
           <View style={{ flex: 1 }}>
@@ -456,26 +456,26 @@ const calStyles = StyleSheet.create({
     elevation: 2,
   },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
-  monthLabel: { fontSize: 14, fontWeight: '700', color: theme.textPrimary },
+  monthLabel: { fontSize: 15, fontWeight: '700', color: theme.textPrimary },
   streakPill: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: theme.primary + '15', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 16, borderWidth: 0.5, borderColor: theme.primary + '30' },
-  streakText: { fontSize: 11, fontWeight: '600', color: theme.primary },
+  streakText: { fontSize: 13, fontWeight: '600', color: theme.primary },
   dayLabels: { flexDirection: 'row', marginBottom: 8 },
-  dayLabel: { flex: 1, textAlign: 'center', fontSize: 10, fontWeight: '600', color: theme.textMuted },
+  dayLabel: { flex: 1, textAlign: 'center', fontSize: 12, fontWeight: '600', color: theme.textMuted },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: { width: `${100 / 7}%`, aspectRatio: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 1 },
   dayCircle: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   dayCircleFilled: { backgroundColor: theme.primary },
   dayCircleToday: { borderWidth: 1.5, borderColor: theme.primary },
-  dayNum: { fontSize: 11, fontWeight: '500', color: theme.textSecondary },
+  dayNum: { fontSize: 13, fontWeight: '500', color: theme.textSecondary },
   dayNumFilled: { color: theme.background, fontWeight: '700' },
-  calFooter: { fontSize: 10, color: theme.textMuted, textAlign: 'center', marginTop: 10 },
+  calFooter: { fontSize: 12, color: theme.textMuted, textAlign: 'center', marginTop: 10 },
 });
 
 // ─── Screen styles ─────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 },
-  title: { fontSize: 24, fontWeight: '700', color: theme.textPrimary, letterSpacing: 0.2 },
-  headerCount: { fontSize: 12, color: theme.textMuted, marginTop: 2, fontWeight: '500' },
+  title: { fontSize: 30, fontFamily: theme.fonts.serif, color: theme.textPrimary, letterSpacing: 0.2 },
+  headerCount: { fontSize: 14, color: theme.textMuted, marginTop: 2, fontWeight: '500' },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   iconBtn: {
     width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border,
@@ -489,10 +489,10 @@ const styles = StyleSheet.create({
   writeBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.primary, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, shadowColor: theme.primary, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 4, elevation: 2,
   },
-  writeBtnText: { fontSize: 12, fontWeight: '700', color: theme.background },
+  writeBtnText: { fontSize: 14, fontWeight: '700', color: theme.background },
 
   searchBar: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: theme.surface, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1, borderColor: theme.border },
-  searchInput: { flex: 1, fontSize: 15, color: theme.textPrimary, padding: 0 },
+  searchInput: { flex: 1, fontSize: 16, color: theme.textPrimary, padding: 0 },
 
   tabRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 14, flexWrap: 'wrap' },
   tabChip: {
@@ -511,10 +511,10 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
     elevation: 1,
   },
-  tabChipText: { fontSize: 12, fontWeight: '600', color: theme.textMuted },
+  tabChipText: { fontSize: 14, fontWeight: '600', color: theme.textMuted },
   tabChipTextActive: { color: theme.primary, fontWeight: '700' },
   typeFilterPill: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 14, backgroundColor: theme.primary + '15', borderWidth: 0.5, borderColor: theme.primary + '30' },
-  typeFilterPillText: { fontSize: 11, fontWeight: '600', color: theme.primary },
+  typeFilterPillText: { fontSize: 13, fontWeight: '600', color: theme.primary },
 
   summaryCard: {
     backgroundColor: theme.surface, borderRadius: 16, borderWidth: 1, borderColor: theme.border, borderLeftWidth: 3, padding: 14, width: 140,
@@ -542,14 +542,14 @@ const styles = StyleSheet.create({
   },
   summaryEmoji: { fontSize: 20, marginBottom: 6 },
   summaryEmojiLarge: { fontSize: 36, lineHeight: 40 },
-  summaryNum: { fontSize: 22, fontWeight: '700', lineHeight: 26, textAlign: 'center' },
-  summaryLabel: { fontSize: 10, fontWeight: '600', color: theme.textMuted, letterSpacing: 1, marginTop: 6, textTransform: 'uppercase', textAlign: 'center' },
-  summarySub: { fontSize: 10, color: theme.textMuted, marginTop: 4, fontStyle: 'italic', textAlign: 'center', lineHeight: 14 },
+  summaryNum: { fontSize: 22, fontWeight: '700', lineHeight: 27, textAlign: 'center' },
+  summaryLabel: { fontSize: 12, fontWeight: '600', color: theme.textMuted, letterSpacing: 1, marginTop: 6, textTransform: 'uppercase', textAlign: 'center' },
+  summarySub: { fontSize: 12, color: theme.textMuted, marginTop: 4, fontStyle: 'italic', textAlign: 'center', lineHeight: 16 },
 
   dateSection: { marginBottom: 18 },
   dateDivider: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12, marginTop: 8 },
   dateDividerLine: { flex: 1, height: 0.5, backgroundColor: theme.border },
-  dateDividerText: { fontSize: 10, fontWeight: '700', color: theme.textMuted, letterSpacing: 1.2, textTransform: 'uppercase' },
+  dateDividerText: { fontSize: 12, fontWeight: '700', color: theme.textMuted, letterSpacing: 1.2, textTransform: 'uppercase' },
 
   entryCard: {
     backgroundColor: theme.surface, borderRadius: 14, padding: 13,
@@ -564,24 +564,24 @@ const styles = StyleSheet.create({
   entryTop: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
   ritualDot: { width: 8, height: 8, borderRadius: 4, shadowOpacity: 0.4, shadowRadius: 2, shadowOffset: { width: 0, height: 0 } },
   typeIconWrap: { width: 26, height: 26, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  entryTitle: { fontSize: 14, fontWeight: '700', color: theme.textPrimary, fontFamily: theme.fonts.serif },
-  entryType: { fontSize: 11, fontWeight: '600', marginTop: 2 },
+  entryTitle: { fontSize: 15, fontWeight: '700', color: theme.textPrimary, fontFamily: theme.fonts.serif },
+  entryType: { fontSize: 13, fontWeight: '600', marginTop: 2 },
   moodPill: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 12, borderWidth: 0.5 },
-  moodPillText: { fontSize: 10, fontWeight: '600' },
-  entryPreview: { fontSize: 13, color: theme.textSecondary, lineHeight: 18, fontFamily: theme.fonts.serif, fontStyle: 'italic', marginBottom: 3 },
+  moodPillText: { fontSize: 12, fontWeight: '600' },
+  entryPreview: { fontSize: 15, color: theme.textSecondary, lineHeight: 20, fontFamily: theme.fonts.serif, fontStyle: 'italic', marginBottom: 3 },
   tagRow: { flexDirection: 'row', gap: 6, marginTop: 8 },
   tagChip: { backgroundColor: theme.accent + '12', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, borderWidth: 0.5, borderColor: theme.accent + '25' },
-  tagText: { fontSize: 11, color: theme.accent, fontWeight: '600' },
+  tagText: { fontSize: 13, color: theme.accent, fontWeight: '600' },
 
   searchEmpty: { alignItems: 'center', paddingVertical: 50, gap: 10 },
-  searchEmptyText: { fontSize: 13, color: theme.textMuted, textAlign: 'center' },
+  searchEmptyText: { fontSize: 15, color: theme.textMuted, textAlign: 'center' },
 
   emptyContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
   emptyImage: { width: 140, height: 140, marginBottom: 20 },
-  emptyTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, marginBottom: 8 },
-  emptyText: { fontSize: 13, color: theme.textSecondary, textAlign: 'center', lineHeight: 19, marginBottom: 24, fontFamily: theme.fonts.serif },
+  emptyTitle: { fontSize: 19, fontWeight: '700', color: theme.textPrimary, marginBottom: 8 },
+  emptyText: { fontSize: 15, color: theme.textSecondary, textAlign: 'center', lineHeight: 21, marginBottom: 24, fontFamily: theme.fonts.serif },
   emptyCta: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.primary, paddingHorizontal: 20, paddingVertical: 11, borderRadius: 22 },
-  emptyCtaText: { fontSize: 13, fontWeight: '700', color: theme.background },
+  emptyCtaText: { fontSize: 15, fontWeight: '700', color: theme.background },
 
   fab: {
     position: 'absolute', right: 20,

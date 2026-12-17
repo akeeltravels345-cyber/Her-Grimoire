@@ -236,12 +236,12 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   title: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
     color: theme.textPrimary,
   },
   subtitle: {
-    fontSize: 13,
+    fontSize: 15,
     color: theme.textSecondary,
   },
   content: {
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   sectionLabel: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
     color: theme.textMuted,
     textTransform: 'uppercase',
@@ -279,18 +279,18 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   previewText: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: '700',
     color: theme.textPrimary,
     opacity: 0.8,
   },
   previewSubtext: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
     color: theme.textPrimary,
   },
   hexCode: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: theme.textMuted,
     letterSpacing: 1,
@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
     borderWidth: 3,
   },
   colorLabel: {
-    fontSize: 11,
+    fontSize: 13,
     color: theme.textSecondary,
     fontWeight: '600',
     textAlign: 'center',
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
   },
   customButtonText: {
     flex: 1,
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
     color: theme.textPrimary,
     marginLeft: 10,
@@ -354,7 +354,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   inputLabel: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
     color: theme.textSecondary,
     textTransform: 'uppercase',
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   hashSymbol: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: '700',
     color: theme.primary,
   },
@@ -378,13 +378,13 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 12,
     paddingHorizontal: 8,
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
     color: theme.textPrimary,
     fontFamily: 'Courier',
   },
   hint: {
-    fontSize: 11,
+    fontSize: 13,
     color: theme.textMuted,
     fontWeight: '500',
     fontStyle: 'italic',
@@ -400,9 +400,9 @@ const styles = StyleSheet.create({
   },
   infoText: {
     flex: 1,
-    fontSize: 12,
+    fontSize: 14,
     color: theme.textSecondary,
-    lineHeight: 18,
+    lineHeight: 20,
     fontWeight: '500',
   },
   footer: {
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.primary + '12',
   },
   cancelButtonText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
     color: theme.primary,
   },
@@ -436,7 +436,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.primary,
   },
   confirmButtonText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
     color: theme.background,
   },

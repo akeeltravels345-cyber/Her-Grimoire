@@ -942,7 +942,7 @@ const msStyles = StyleSheet.create({
     fontFamily: theme.fonts.serif,
   },
   headerSub: {
-    fontSize: 12, color: theme.textMuted, fontWeight: '500', marginTop: 3,
+    fontSize: 14, color: theme.textMuted, fontWeight: '500', marginTop: 3,
   },
   streakBadge: {
     backgroundColor: 'rgba(232,200,138,0.12)', borderRadius: 12,
@@ -950,19 +950,19 @@ const msStyles = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(232,200,138,0.25)',
   },
   streakText: {
-    fontSize: 11, fontWeight: '700', color: '#E8C88A',
+    fontSize: 13, fontWeight: '700', color: '#E8C88A',
   },
   // Completion
   completionSection: { marginBottom: 16 },
   completionLabel: {
-    fontSize: 13, fontWeight: '600', color: theme.textSecondary, marginBottom: 8,
+    fontSize: 15, fontWeight: '600', color: theme.textSecondary, marginBottom: 8,
   },
 
   completionBarBg: {
     height: 8, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 4, overflow: 'hidden',
   },
   completionSub: {
-    fontSize: 11, color: theme.textMuted, fontWeight: '500', marginTop: 6,
+    fontSize: 13, color: theme.textMuted, fontWeight: '500', marginTop: 6,
   },
   // Core divider
   coreDivider: {
@@ -972,7 +972,7 @@ const msStyles = StyleSheet.create({
     flex: 1, height: 1, backgroundColor: theme.border,
   },
   coreDividerText: {
-    fontSize: 9, fontWeight: '700', color: theme.textMuted, letterSpacing: 1.2,
+    fontSize: 11, fontWeight: '700', color: theme.textMuted, letterSpacing: 1.2,
   },
   // Core category rows
   coreCatRow: {
@@ -990,11 +990,11 @@ const msStyles = StyleSheet.create({
     width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center',
   },
   coreCatName: {
-    fontSize: 13, fontWeight: '600', color: theme.textPrimary,
+    fontSize: 15, fontWeight: '600', color: theme.textPrimary,
   },
 
   coreCatLast: {
-    fontSize: 10, color: theme.textMuted, fontWeight: '500', marginTop: 1,
+    fontSize: 12, color: theme.textMuted, fontWeight: '500', marginTop: 1,
   },
   coreCatBarBg: {
     height: 4, backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: 2, overflow: 'hidden',
@@ -1006,12 +1006,12 @@ const msStyles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 4,
     paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10,
   },
-  coreCatStatusText: { fontSize: 11, fontWeight: '700' },
-  coreCatCount: { fontSize: 12, fontWeight: '700' },
-  coreCatNeutral: { fontSize: 12, color: theme.textMuted },
-  coreCatSoftHint: { fontSize: 11, color: '#4EA8DE', fontWeight: '600', fontStyle: 'italic' },
-  coreCatAmberCta: { fontSize: 11, fontWeight: '700', color: theme.warning },
-  coreCatRedCta: { fontSize: 11, fontWeight: '700', color: theme.error },
+  coreCatStatusText: { fontSize: 13, fontWeight: '700' },
+  coreCatCount: { fontSize: 14, fontWeight: '700' },
+  coreCatNeutral: { fontSize: 14, color: theme.textMuted },
+  coreCatSoftHint: { fontSize: 13, color: '#4EA8DE', fontWeight: '600', fontStyle: 'italic' },
+  coreCatAmberCta: { fontSize: 13, fontWeight: '700', color: theme.warning },
+  coreCatRedCta: { fontSize: 13, fontWeight: '700', color: theme.error },
   // Intention teaser
   intentionTeaser: {
     marginTop: 10, padding: 14, borderRadius: theme.radius.md,
@@ -1019,10 +1019,10 @@ const msStyles = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(201,168,76,0.15)',
   },
   intentionTeaserLabel: {
-    fontSize: 9, fontWeight: '700', color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 5,
+    fontSize: 11, fontWeight: '700', color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 5,
   },
   intentionTeaserText: {
-    fontSize: 14, color: '#F5D5E0', fontStyle: 'italic', lineHeight: 20,
+    fontSize: 15, color: '#F5D5E0', fontStyle: 'italic', lineHeight: 22,
     fontFamily: theme.fonts.serif,
   },
   // Footer
@@ -1031,10 +1031,10 @@ const msStyles = StyleSheet.create({
     marginTop: 16, paddingTop: 14, borderTopWidth: 1, borderTopColor: theme.border,
   },
   footerItem: { alignItems: 'center', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 8 },
-  footerValue: { fontSize: 18, fontWeight: '700' },
+  footerValue: { fontSize: 19, fontWeight: '700' },
 
   footerLabel: {
-    fontSize: 9, fontWeight: '600', color: theme.textMuted,
+    fontSize: 11, fontWeight: '600', color: theme.textMuted,
     textTransform: 'uppercase', marginTop: 2, letterSpacing: 0.3,
   },
   footerDivider: { width: 1, height: 24, backgroundColor: theme.border },
@@ -1045,9 +1045,9 @@ const styles = StyleSheet.create({
 
   // Header
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 8, marginBottom: 16 },
-  dateText: { fontSize: 13, color: theme.textSecondary, fontWeight: '500' },
+  dateText: { fontSize: 15, color: theme.textSecondary, fontWeight: '500' },
   greeting: {
-    fontSize: 24, fontWeight: '700', color: theme.textPrimary, marginTop: 2,
+    fontSize: 32, fontFamily: theme.fonts.serif, color: theme.textPrimary, marginTop: 2,
     textShadowColor: 'rgba(245,213,224,0.3)',
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 20,
@@ -1073,15 +1073,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14, paddingVertical: 12, marginBottom: 16,
   },
   astroDaysTitle: {
-    fontSize: 10, fontWeight: '700', color: theme.textMuted, letterSpacing: 1.4, marginBottom: 8,
+    fontSize: 12, fontWeight: '700', color: theme.textMuted, letterSpacing: 1.4, marginBottom: 8,
   },
   astroDayRow: {
     flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 7,
   },
-  astroDayGlyph: { fontSize: 18 },
-  astroDayName: { fontSize: 13, fontWeight: '600', color: theme.textPrimary },
-  astroDayEnergy: { fontSize: 11, color: theme.textMuted, marginTop: 1 },
-  astroDayDate: { fontSize: 12, fontWeight: '700', color: '#E8C88A' },
+  astroDayGlyph: { fontSize: 19 },
+  astroDayName: { fontSize: 15, fontWeight: '600', color: theme.textPrimary },
+  astroDayEnergy: { fontSize: 13, color: theme.textMuted, marginTop: 1 },
+  astroDayDate: { fontSize: 14, fontWeight: '700', color: '#E8C88A' },
 
   // ═══ Harvest banner ═══
   harvestBanner: {
@@ -1092,9 +1092,9 @@ const styles = StyleSheet.create({
   },
   harvestBannerGlyph: { fontSize: 24 },
   harvestBannerTitle: {
-    fontSize: 15, fontWeight: '700', color: '#E8C88A', fontFamily: theme.fonts.serif,
+    fontSize: 16, fontWeight: '700', color: '#E8C88A', fontFamily: theme.fonts.serif,
   },
-  harvestBannerSub: { fontSize: 12, color: theme.textSecondary, marginTop: 2 },
+  harvestBannerSub: { fontSize: 14, color: theme.textSecondary, marginTop: 2 },
   darkMoonBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
     backgroundColor: 'rgba(60,40,100,0.35)', borderRadius: theme.radius.lg,
@@ -1102,7 +1102,7 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(201,160,220,0.3)',
   },
   darkMoonBannerTitle: {
-    fontSize: 15, fontWeight: '700', color: '#DFC4EB', fontFamily: theme.fonts.serif,
+    fontSize: 16, fontWeight: '700', color: '#DFC4EB', fontFamily: theme.fonts.serif,
   },
 
   // ═══ The Essence ═══
@@ -1114,15 +1114,15 @@ const styles = StyleSheet.create({
   },
   essenceInviteGlyph: { fontSize: 26 },
   essenceInviteTitle: {
-    fontSize: 16, fontWeight: '700', color: '#F5D5E0', fontFamily: theme.fonts.serif,
+    fontSize: 17, fontWeight: '700', color: '#F5D5E0', fontFamily: theme.fonts.serif,
   },
-  essenceInviteSub: { fontSize: 12, color: theme.textMuted, marginTop: 2, lineHeight: 17 },
+  essenceInviteSub: { fontSize: 14, color: theme.textMuted, marginTop: 2, lineHeight: 19 },
   essenceInviteBtn: {
     backgroundColor: theme.primary + '28', borderRadius: 10,
     paddingHorizontal: 12, paddingVertical: 8,
     borderWidth: 1, borderColor: theme.primary + '55',
   },
-  essenceInviteBtnText: { fontSize: 12, fontWeight: '700', color: theme.primary },
+  essenceInviteBtnText: { fontSize: 14, fontWeight: '700', color: theme.primary },
   essenceHero: {
     backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 18,
     marginBottom: 16, overflow: 'hidden',
@@ -1140,7 +1140,7 @@ const styles = StyleSheet.create({
   },
   essenceOrbGlyph: { fontSize: 26, color: '#3A1F65' },
   essenceHeroLabel: {
-    fontSize: 10, fontWeight: '600', color: '#8878A8', letterSpacing: 1.6, marginBottom: 4,
+    fontSize: 12, fontWeight: '600', color: '#8878A8', letterSpacing: 1.6, marginBottom: 4,
   },
   essenceHeroTitle: {
     fontSize: 27, color: '#F5D5E0', fontFamily: theme.fonts.serif, lineHeight: 33,
@@ -1152,7 +1152,7 @@ const styles = StyleSheet.create({
   essenceStatCell: { flex: 1, alignItems: 'center' },
   essenceStatValue: { fontSize: 22, fontFamily: theme.fonts.serif },
   essenceStatLabel: {
-    fontSize: 9, fontWeight: '600', color: '#8878A8', letterSpacing: 1.2, marginTop: 2,
+    fontSize: 11, fontWeight: '600', color: '#8878A8', letterSpacing: 1.2, marginTop: 2,
   },
   celestialStrip: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
@@ -1161,10 +1161,10 @@ const styles = StyleSheet.create({
     borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)',
   },
   celestialCell: {
-    fontSize: 12, color: '#C4B0D8', fontFamily: theme.fonts.serif, flexShrink: 1,
+    fontSize: 14, color: '#C4B0D8', fontFamily: theme.fonts.serif, flexShrink: 1,
   },
   celestialDivider: { width: 1, height: 14, backgroundColor: 'rgba(255,255,255,0.12)' },
-  celestialArrow: { marginLeft: 'auto', fontSize: 14, color: '#8878A8' },
+  celestialArrow: { marginLeft: 'auto', fontSize: 15, color: '#8878A8' },
 
   // ═══ Cosmic Grid — Square Cards ═══
   cosmicGrid: {
@@ -1182,20 +1182,20 @@ const styles = StyleSheet.create({
   planetDayBadge: {
     paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10,
   },
-  planetDayBadgeText: { fontSize: 10, fontWeight: '700' },
-  planetCardTitle: { fontSize: 15, fontWeight: '700', marginBottom: 8 },
+  planetDayBadgeText: { fontSize: 12, fontWeight: '700' },
+  planetCardTitle: { fontSize: 16, fontWeight: '700', marginBottom: 8 },
   planetWorkingsWrap: {
     flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginBottom: 8,
   },
   planetWorkingChip: {
     paddingHorizontal: 7, paddingVertical: 3, borderRadius: 8,
   },
-  planetWorkingText: { fontSize: 10, fontWeight: '600' },
+  planetWorkingText: { fontSize: 12, fontWeight: '600' },
   planetHourRow: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
     paddingTop: 6, borderTopWidth: 1, borderTopColor: theme.border,
   },
-  planetHourText: { fontSize: 11, fontWeight: '500', color: theme.textSecondary },
+  planetHourText: { fontSize: 13, fontWeight: '500', color: theme.textSecondary },
 
   moonCard: {
     flex: 1, backgroundColor: theme.surface, borderRadius: theme.radius.lg,
@@ -1206,13 +1206,13 @@ const styles = StyleSheet.create({
   moonVisualWrap: {
     marginBottom: 6, height: 90, alignItems: 'center', justifyContent: 'center',
   },
-  moonPhaseName: { fontSize: 13, fontWeight: '700', color: theme.textPrimary, textAlign: 'center', marginBottom: 4 },
-  moonEnergy: { fontSize: 10, fontWeight: '500', color: theme.textSecondary, textAlign: 'center', lineHeight: 14 },
+  moonPhaseName: { fontSize: 15, fontWeight: '700', color: theme.textPrimary, textAlign: 'center', marginBottom: 4 },
+  moonEnergy: { fontSize: 12, fontWeight: '500', color: theme.textSecondary, textAlign: 'center', lineHeight: 16 },
 
   // ═══ Alerts — overdue only ═══
   alertsSection: { marginBottom: 16 },
   alertsHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
-  alertsTitle: { flex: 1, fontSize: 14, fontWeight: '700', color: theme.error },
+  alertsTitle: { flex: 1, fontSize: 15, fontWeight: '700', color: theme.error },
   alertBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
     backgroundColor: theme.error + '08', borderRadius: theme.radius.md,
@@ -1220,21 +1220,21 @@ const styles = StyleSheet.create({
     borderLeftWidth: 3, borderLeftColor: theme.error,
   },
   alertIcon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  alertName: { fontSize: 13, fontWeight: '700', color: theme.error, marginBottom: 1 },
-  alertIntention: { fontSize: 11, color: theme.textSecondary, fontStyle: 'italic' },
+  alertName: { fontSize: 15, fontWeight: '700', color: theme.error, marginBottom: 1 },
+  alertIntention: { fontSize: 13, color: theme.textSecondary, fontStyle: 'italic' },
   alertDatePill: {
     backgroundColor: theme.error + '18', paddingHorizontal: 8, paddingVertical: 4,
     borderRadius: 10, marginLeft: 4,
   },
-  alertDateText: { fontSize: 10, fontWeight: '700', color: theme.error },
+  alertDateText: { fontSize: 12, fontWeight: '700', color: theme.error },
 
 
 
   // ═══ Sections ═══
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
-  sectionTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary },
+  sectionTitle: { fontSize: 19, fontWeight: '700', color: theme.textPrimary },
 
-  seeAll: { fontSize: 14, fontWeight: '600', color: theme.primary },
+  seeAll: { fontSize: 15, fontWeight: '600', color: theme.primary },
 
   // ═══ Activity ═══
   activityCard: {
@@ -1243,12 +1243,12 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   activityDot: { width: 8, height: 8, borderRadius: 4, marginTop: 6 },
-  activityRitual: { fontSize: 15, fontWeight: '600', color: theme.textPrimary, marginBottom: 3 },
-  activityNotes: { fontSize: 13, color: theme.textSecondary, lineHeight: 18, marginBottom: 6, fontFamily: theme.fonts.serif, fontStyle: 'italic' as const },
+  activityRitual: { fontSize: 16, fontWeight: '600', color: theme.textPrimary, marginBottom: 3 },
+  activityNotes: { fontSize: 15, color: theme.textSecondary, lineHeight: 20, marginBottom: 6, fontFamily: theme.fonts.serif, fontStyle: 'italic' as const },
   activityMeta: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  activityDate: { fontSize: 12, color: theme.textMuted },
+  activityDate: { fontSize: 14, color: theme.textMuted },
   activityMoodBadge: { backgroundColor: 'rgba(255,255,255,0.10)', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 },
-  activityMood: { fontSize: 11, color: theme.textSecondary, fontWeight: '500' },
+  activityMood: { fontSize: 13, color: theme.textSecondary, fontWeight: '500' },
 
   // ═══ Today's Rituals ═══
   todaySection: { marginBottom: 16 },
@@ -1260,25 +1260,25 @@ const styles = StyleSheet.create({
   },
   todayCatBar: { width: 4, alignSelf: 'stretch', borderRadius: 2, marginRight: 2 },
   todayIcon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  todayName: { fontSize: 14, fontWeight: '700', color: theme.textPrimary },
-  todayIntention: { fontSize: 11, color: theme.textMuted, fontStyle: 'italic', marginTop: 1 },
+  todayName: { fontSize: 15, fontWeight: '700', color: theme.textPrimary },
+  todayIntention: { fontSize: 13, color: theme.textMuted, fontStyle: 'italic', marginTop: 1 },
   todayCompleteBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
     paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20,
     borderWidth: 1, backgroundColor: 'transparent',
   },
-  todayCompleteBtnText: { fontSize: 11, fontWeight: '700' },
+  todayCompleteBtnText: { fontSize: 13, fontWeight: '700' },
   todayCountBadge: {
     backgroundColor: theme.primary + '30', paddingHorizontal: 8, paddingVertical: 3,
     borderRadius: 10,
   },
-  todayCountText: { fontSize: 11, fontWeight: '700', color: theme.primary },
+  todayCountText: { fontSize: 13, fontWeight: '700', color: theme.primary },
 
   // ═══ Activity standalone pill ═══
   activityStandalonePill: {
     backgroundColor: 'rgba(255,255,255,0.10)', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8,
   },
-  activityStandalonePillText: { fontSize: 9, fontWeight: '600', color: theme.textMuted, letterSpacing: 0.3 },
+  activityStandalonePillText: { fontSize: 11, fontWeight: '600', color: theme.textMuted, letterSpacing: 0.3 },
 
   // ═══ New Month Card ═══
   newMonthCard: {
@@ -1286,9 +1286,9 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: theme.primary + '40',
     overflow: 'hidden', flexDirection: 'row', alignItems: 'center', gap: 12,
   },
-  newMonthEyebrow: { fontSize: 9, fontWeight: '700', color: theme.primary, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 4 },
-  newMonthTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, fontFamily: theme.fonts.serif, marginBottom: 3 },
-  newMonthSub: { fontSize: 12, color: theme.textSecondary },
+  newMonthEyebrow: { fontSize: 11, fontWeight: '700', color: theme.primary, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 4 },
+  newMonthTitle: { fontSize: 19, fontWeight: '700', color: theme.textPrimary, fontFamily: theme.fonts.serif, marginBottom: 3 },
+  newMonthSub: { fontSize: 14, color: theme.textSecondary },
   newMonthArrow: { width: 36, height: 36, borderRadius: 18, backgroundColor: theme.primary + '20', alignItems: 'center', justifyContent: 'center' },
   newMonthClose: { position: 'absolute', top: 8, right: 8, width: 18, height: 18, borderRadius: 9, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
 
@@ -1301,8 +1301,8 @@ const styles = StyleSheet.create({
     borderLeftWidth: 3, borderLeftColor: '#C9A84C',
   },
   reviewBannerIcon: { fontSize: 20 },
-  reviewBannerTitle: { fontSize: 14, fontWeight: '700', color: '#C9A84C' },
-  reviewBannerSub: { fontSize: 12, color: theme.textSecondary, marginTop: 2 },
+  reviewBannerTitle: { fontSize: 15, fontWeight: '700', color: '#C9A84C' },
+  reviewBannerSub: { fontSize: 14, color: theme.textSecondary, marginTop: 2 },
 
   // Monthly Intention Banner
   intentionBanner: {
@@ -1326,11 +1326,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   intentionBannerIcon: {
-    fontSize: 16,
+    fontSize: 17,
     color: '#C9A84C',
   },
   intentionBannerText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
     color: '#C9A84C',
     flex: 1,

@@ -152,7 +152,7 @@ export default function WriteJournalScreen() {
                   onLongPress={() => handleLongPressType(et.id)}
                   delayLongPress={500}
                 >
-                  <Text style={{ fontSize: 14 }}>{et.icon}</Text>
+                  <Text style={{ fontSize: 15 }}>{et.icon}</Text>
                   <Text style={[styles.typeChipText, type === et.id && styles.typeChipTextActive]}>{et.label}</Text>
                 </Pressable>
               ))}
@@ -313,17 +313,17 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: theme.border,
   },
   headerBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, letterSpacing: 0.3 },
+  headerTitle: { fontSize: 19, fontWeight: '700', color: theme.textPrimary, letterSpacing: 0.3 },
   saveBtn: { paddingHorizontal: 18, paddingVertical: 8, backgroundColor: theme.primary, borderRadius: theme.radius.sm },
   saveBtnDisabled: { backgroundColor: theme.surfaceLight },
-  saveBtnText: { fontSize: 15, fontWeight: '600', color: theme.background },
+  saveBtnText: { fontSize: 16, fontWeight: '600', color: theme.background },
 
   cosmicPill: {
     backgroundColor: theme.primary + '25', borderWidth: 1.5, borderColor: theme.primary + '50',
     borderRadius: 24, paddingHorizontal: 18, paddingVertical: 12, marginTop: 20, marginBottom: 24,
     alignSelf: 'center', ...theme.shadows.card,
   },
-  cosmicPillText: { fontSize: 13, color: theme.textSecondary, fontWeight: '600', letterSpacing: 0.3 },
+  cosmicPillText: { fontSize: 15, color: theme.textSecondary, fontWeight: '600', letterSpacing: 0.3 },
 
   typeSection: { marginTop: 20, marginBottom: 8 },
   typeRow: { gap: 10, paddingVertical: 6 },
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   typeChipActive: { backgroundColor: theme.primary + '20', borderColor: theme.primary, borderWidth: 2 },
-  typeChipText: { fontSize: 12, fontWeight: '600', color: theme.textMuted },
+  typeChipText: { fontSize: 14, fontWeight: '600', color: theme.textMuted },
   typeChipTextActive: { color: theme.primary, fontWeight: '700' },
   newTypeBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
     borderWidth: 2, borderColor: theme.accent + '50', borderStyle: 'dashed',
     backgroundColor: theme.accent + '12',
   },
-  newTypeBtnText: { fontSize: 12, fontWeight: '700', color: theme.accent },
+  newTypeBtnText: { fontSize: 14, fontWeight: '700', color: theme.accent },
 
   titleInput: {
     fontSize: 28, fontWeight: '700', color: theme.textPrimary,
@@ -357,7 +357,7 @@ const styles = StyleSheet.create({
     textShadowRadius: 4,
   },
   notesInput: {
-    fontSize: 16, color: theme.textPrimary, lineHeight: 28,
+    fontSize: 17, color: theme.textPrimary, lineHeight: 28,
     fontFamily: theme.fonts.serif, minHeight: 240,
     backgroundColor: theme.surface, borderRadius: 20,
     padding: 20, borderWidth: 1.5, borderColor: theme.primary + '30',
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
   },
 
   fieldLabel: {
-    fontSize: 11, fontWeight: '700', color: theme.primary + '70',
+    fontSize: 13, fontWeight: '700', color: theme.primary + '70',
     letterSpacing: 1.5, marginBottom: 12, marginTop: 4,
     textTransform: 'uppercase',
   },
@@ -384,13 +384,13 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   moodChipActive: { backgroundColor: theme.primary + '22', borderColor: theme.primary, borderWidth: 2 },
-  moodChipText: { fontSize: 12, fontWeight: '500', color: theme.textMuted },
+  moodChipText: { fontSize: 14, fontWeight: '500', color: theme.textMuted },
   moodChipTextActive: { color: theme.primary, fontWeight: '700' },
   moodCheckmark: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   moodAddChip: {
     flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, borderWidth: 2, borderColor: theme.accent + '50', borderStyle: 'dashed', backgroundColor: theme.accent + '12',
   },
-  moodAddChipText: { fontSize: 12, fontWeight: '600', color: theme.accent },
+  moodAddChipText: { fontSize: 14, fontWeight: '600', color: theme.accent },
   moodAddInline: {
     flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 18, backgroundColor: theme.surface, borderWidth: 1.5, borderColor: theme.primary + '50',
     shadowColor: theme.primary,
@@ -399,11 +399,11 @@ const styles = StyleSheet.create({
     shadowRadius: 3,
     elevation: 1,
   },
-  moodAddInput: { fontSize: 12, color: theme.textPrimary, minWidth: 80, padding: 0 },
+  moodAddInput: { fontSize: 14, color: theme.textPrimary, minWidth: 80, padding: 0 },
 
   tagsInput: {
     backgroundColor: theme.surface, borderRadius: 16,
-    padding: 16, fontSize: 14, color: theme.textPrimary,
+    padding: 16, fontSize: 15, color: theme.textPrimary,
     borderWidth: 1.5, borderColor: theme.primary + '25',
     shadowColor: theme.primary,
     shadowOffset: { width: 0, height: 2 },
@@ -414,15 +414,15 @@ const styles = StyleSheet.create({
 
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', alignItems: 'center', padding: 24 },
   modalContent: { backgroundColor: '#231248', borderRadius: theme.radius.lg, padding: 24, width: '100%', maxWidth: 380, ...theme.shadows.elevated },
-  modalTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, marginBottom: 16 },
-  modalLabel: { fontSize: 10, fontWeight: '700', color: theme.textMuted, letterSpacing: 1, marginBottom: 8, textTransform: 'uppercase' as const },
-  modalInput: { backgroundColor: theme.background, borderRadius: theme.radius.sm, padding: 12, fontSize: 15, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border, marginBottom: 16 },
+  modalTitle: { fontSize: 19, fontWeight: '700', color: theme.textPrimary, marginBottom: 16 },
+  modalLabel: { fontSize: 12, fontWeight: '700', color: theme.textMuted, letterSpacing: 1, marginBottom: 8, textTransform: 'uppercase' as const },
+  modalInput: { backgroundColor: theme.background, borderRadius: theme.radius.sm, padding: 12, fontSize: 16, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border, marginBottom: 16 },
   emojiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 20 },
   emojiBtn: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.surfaceLight, borderWidth: 1.5, borderColor: 'transparent' },
   emojiBtnActive: { backgroundColor: theme.primary + '18', borderColor: theme.primary },
   modalBtnRow: { flexDirection: 'row', gap: 10 },
   modalCancelBtn: { flex: 1, paddingVertical: 13, borderRadius: theme.radius.md, backgroundColor: theme.surfaceLight, alignItems: 'center', borderWidth: 1, borderColor: theme.border },
-  modalCancelBtnText: { fontSize: 14, fontWeight: '600', color: theme.textSecondary },
+  modalCancelBtnText: { fontSize: 15, fontWeight: '600', color: theme.textSecondary },
   modalCreateBtn: { flex: 1, paddingVertical: 13, borderRadius: theme.radius.md, backgroundColor: theme.primary, alignItems: 'center' },
-  modalCreateBtnText: { fontSize: 14, fontWeight: '600', color: theme.background },
+  modalCreateBtnText: { fontSize: 15, fontWeight: '600', color: theme.background },
 });

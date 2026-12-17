@@ -556,7 +556,7 @@ export default function AddRitualScreen() {
           <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center' }}>
             <View style={{ backgroundColor: theme.backgroundSecondary, borderRadius: theme.radius.lg, padding: 32, alignItems: 'center', borderWidth: 1, borderColor: theme.border }}>
               <LoadingSpinner size={52} color={theme.primary} />
-              <Text style={{ marginTop: 20, fontSize: 16, fontWeight: '600', color: theme.textPrimary }}>Creating ritual...</Text>
+              <Text style={{ marginTop: 20, fontSize: 17, fontWeight: '600', color: theme.textPrimary }}>Creating ritual...</Text>
             </View>
           </View>
         </Modal>
@@ -568,30 +568,30 @@ export default function AddRitualScreen() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.border },
   closeBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 17, fontWeight: '600', color: theme.textPrimary },
+  headerTitle: { fontSize: 18, fontWeight: '600', color: theme.textPrimary },
   saveBtn: { paddingHorizontal: 18, paddingVertical: 8, backgroundColor: theme.primary, borderRadius: theme.radius.sm },
   saveBtnDisabled: { backgroundColor: theme.surfaceLight },
-  saveBtnText: { fontSize: 15, fontWeight: '600', color: theme.background },
+  saveBtnText: { fontSize: 16, fontWeight: '600', color: theme.background },
   saveBtnTextDisabled: { color: theme.textMuted },
-  label: { fontSize: 13, fontWeight: '700', color: theme.textPrimary, marginTop: 20, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 },
-  input: { backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 14, fontSize: 15, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border },
+  label: { fontSize: 15, fontWeight: '700', color: theme.textPrimary, marginTop: 20, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 },
+  input: { backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 14, fontSize: 16, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border },
   textArea: { minHeight: 100, paddingTop: 14 },
-  hint: { fontSize: 12, color: theme.textMuted, marginTop: 4, marginLeft: 4, fontStyle: 'italic' },
-  errorText: { fontSize: 12, color: theme.error, marginTop: 4, marginLeft: 4, fontWeight: '500' },
+  hint: { fontSize: 14, color: theme.textMuted, marginTop: 4, marginLeft: 4, fontStyle: 'italic' },
+  errorText: { fontSize: 14, color: theme.error, marginTop: 4, marginLeft: 4, fontWeight: '500' },
   categoryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   categoryOption: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 10, borderRadius: theme.radius.md, backgroundColor: theme.surface, borderWidth: 1.5, borderColor: theme.border },
-  categoryOptionText: { fontSize: 13, fontWeight: '600', color: theme.textMuted },
+  categoryOptionText: { fontSize: 15, fontWeight: '600', color: theme.textMuted },
   newCategoryOption: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 10, borderRadius: theme.radius.md, backgroundColor: 'transparent', borderWidth: 1.5, borderColor: theme.textMuted + '40', borderStyle: 'dashed' },
-  newCategoryOptionText: { fontSize: 13, fontWeight: '600', color: theme.textMuted },
+  newCategoryOptionText: { fontSize: 15, fontWeight: '600', color: theme.textMuted },
   deityGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   deityOption: { flexDirection: 'column', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 10, borderRadius: theme.radius.md, backgroundColor: theme.surface, borderWidth: 1.5, borderColor: theme.border, width: '31%' },
-  deityOptionText: { fontSize: 11, fontWeight: '600', color: theme.textMuted, textAlign: 'center' },
+  deityOptionText: { fontSize: 13, fontWeight: '600', color: theme.textMuted, textAlign: 'center' },
   newDeityOption: { flexDirection: 'column', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 10, borderRadius: theme.radius.md, backgroundColor: 'transparent', borderWidth: 1.5, borderColor: theme.textMuted + '40', borderStyle: 'dashed', width: '31%' },
-  newDeityOptionText: { fontSize: 11, fontWeight: '600', color: theme.textMuted },
+  newDeityOptionText: { fontSize: 13, fontWeight: '600', color: theme.textMuted },
   scheduleGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   scheduleOption: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 10, borderRadius: theme.radius.md, backgroundColor: theme.surface, borderWidth: 1.5, borderColor: theme.border },
   scheduleOptionActive: { backgroundColor: theme.primary + '15', borderColor: theme.primary },
-  scheduleOptionText: { fontSize: 13, fontWeight: '600', color: theme.textMuted },
+  scheduleOptionText: { fontSize: 15, fontWeight: '600', color: theme.textMuted },
   scheduleOptionTextActive: { color: theme.primary },
   moonPhaseGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   moonPhaseOption: {
@@ -603,15 +603,15 @@ const styles = StyleSheet.create({
     backgroundColor: theme.primary + '18', borderColor: theme.primary,
   },
   moonPhaseEmoji: { fontSize: 28 },
-  moonPhaseName: { fontSize: 13, fontWeight: '700', color: theme.textPrimary, textAlign: 'center' },
+  moonPhaseName: { fontSize: 15, fontWeight: '700', color: theme.textPrimary, textAlign: 'center' },
   moonPhaseNameActive: { color: theme.primary },
-  moonPhaseEnergy: { fontSize: 10, color: theme.textMuted, textAlign: 'center', fontStyle: 'italic' },
+  moonPhaseEnergy: { fontSize: 12, color: theme.textMuted, textAlign: 'center', fontStyle: 'italic' },
   consecutiveRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   consecutiveBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, alignItems: 'center', justifyContent: 'center' },
   consecutiveValue: { fontSize: 22, fontWeight: '700', color: theme.textPrimary, minWidth: 32, textAlign: 'center' },
-  consecutiveLabel: { fontSize: 14, color: theme.textSecondary },
+  consecutiveLabel: { fontSize: 15, color: theme.textSecondary },
   categoryHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  categoryCounter: { fontSize: 12, fontWeight: '600', color: theme.textMuted },
+  categoryCounter: { fontSize: 14, fontWeight: '600', color: theme.textMuted },
   categoryCheckmark: { position: 'relative', alignItems: 'center', justifyContent: 'center' },
   checkIcon: { position: 'absolute', bottom: -4, right: -4, width: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
 });

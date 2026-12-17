@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
   mainText: {
     ...theme.typography.cardBody,
     color: theme.textPrimary,
-    lineHeight: 24,
+    lineHeight: 25,
   },
   sectionTitle: {
     ...theme.typography.cardTitle,
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   bodyText: {
     ...theme.typography.body,
     color: theme.textSecondary,
-    lineHeight: 22,
+    lineHeight: 23,
   },
   bulletList: {
     gap: 10,
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   bulletText: {
     ...theme.typography.body,
     color: theme.textSecondary,
-    lineHeight: 22,
+    lineHeight: 23,
     flex: 1,
   },
   bulletLabel: {

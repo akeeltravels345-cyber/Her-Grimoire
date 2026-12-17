@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.primary + '08',
   },
   dateOptionText: {
-    fontSize: 15,
+    fontSize: 16,
     color: theme.textPrimary,
     fontWeight: '500',
   },

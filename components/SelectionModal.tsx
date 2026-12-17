@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   itemLabel: {
-    fontSize: 15,
+    fontSize: 16,
     color: theme.textPrimary,
     fontWeight: '500',
   },
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     color: theme.primary,
   },
   itemDescription: {
-    fontSize: 12,
+    fontSize: 14,
     color: theme.textMuted,
     marginTop: 2,
     fontStyle: 'italic',

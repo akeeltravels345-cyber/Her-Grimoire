@@ -135,7 +135,7 @@ export default function CircleEditProfileScreen() {
                   disabled={!customPath.trim()}
                   onPress={() => { togglePath(customPath.trim()); setCustomPath(''); setShowCustom(false); }}
                 >
-                  <Text style={{ fontSize: 14, fontWeight: '700', color: '#2A1F0A' }}>Add</Text>
+                  <Text style={{ fontSize: 15, fontWeight: '700', color: '#2A1F0A' }}>Add</Text>
                 </Pressable>
               </View>
             ) : null}
@@ -183,22 +183,22 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.07)',
     alignItems: 'center', justifyContent: 'center',
   },
-  topTitle: { fontSize: 16, fontWeight: '700', color: '#F5D5E0', fontFamily: theme.fonts.serif },
+  topTitle: { fontSize: 17, fontWeight: '700', color: '#F5D5E0', fontFamily: theme.fonts.serif },
   saveBtn: { backgroundColor: '#E8C88A', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 9 },
-  saveBtnText: { fontSize: 14, fontWeight: '700', color: '#2A1F0A' },
+  saveBtnText: { fontSize: 15, fontWeight: '700', color: '#2A1F0A' },
   avatarEditBadge: {
     position: 'absolute', bottom: -2, right: -2,
     width: 26, height: 26, borderRadius: 13, backgroundColor: '#E8C88A',
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 2, borderColor: '#1C0E3A',
   },
-  photoHint: { fontSize: 11, color: '#8878A8', marginTop: 8 },
-  fieldLabel: { fontSize: 9, fontWeight: '600', color: '#8878A8', letterSpacing: 1.2, marginBottom: 6, marginTop: 6 },
+  photoHint: { fontSize: 13, color: '#8878A8', marginTop: 8 },
+  fieldLabel: { fontSize: 11, fontWeight: '600', color: '#8878A8', letterSpacing: 1.2, marginBottom: 6, marginTop: 6 },
   input: {
     backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12,
     borderWidth: 1, borderColor: 'rgba(201,160,220,0.28)',
     paddingHorizontal: 12, paddingVertical: 10, marginBottom: 12,
-    fontSize: 14, color: '#F5D5E0',
+    fontSize: 15, color: '#F5D5E0',
   },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
   chip: {
@@ -208,9 +208,9 @@ const styles = StyleSheet.create({
   chipOn: { backgroundColor: 'rgba(232,200,138,0.16)', borderColor: 'rgba(232,200,138,0.45)' },
   genderOn: { backgroundColor: 'rgba(201,160,220,0.18)', borderColor: 'rgba(201,160,220,0.55)' },
   chipAdd: { borderColor: 'rgba(232,200,138,0.45)', backgroundColor: 'rgba(232,200,138,0.08)' },
-  chipText: { fontSize: 12, fontWeight: '600', color: '#8878A8' },
+  chipText: { fontSize: 14, fontWeight: '600', color: '#8878A8' },
   addBtn: { backgroundColor: '#E8C88A', borderRadius: 12, paddingHorizontal: 16, justifyContent: 'center' },
   swatch: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   swatchOn: { borderWidth: 2, borderColor: '#F5D5E0' },
-  note: { fontSize: 12, color: '#F09595', textAlign: 'center', marginTop: 8 },
+  note: { fontSize: 14, color: '#F09595', textAlign: 'center', marginTop: 8 },
 });

@@ -54,11 +54,11 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   message: {
-    fontSize: 16,
+    fontSize: 17,
     color: '#CCCCCC',
     textAlign: 'center',
     marginBottom: 40,
-    lineHeight: 22,
+    lineHeight: 23,
   },
   homeButton: {
     backgroundColor: '#FFD700',
@@ -69,6 +69,6 @@ const styles = StyleSheet.create({
   homeButtonText: {
     color: '#0a0a0a',
     fontWeight: 'bold',
-    fontSize: 16,
+    fontSize: 17,
   },
 });

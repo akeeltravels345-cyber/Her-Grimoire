@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   loadingText: {
-    fontSize: 12,
+    fontSize: 14,
     color: theme.textSecondary,
     fontWeight: '500',
   },
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.primary + '08',
   },
   buttonText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '600',
     color: theme.primary,
   },
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     borderBottomColor: theme.error + '30',
   },
   errorText: {
-    fontSize: 13,
+    fontSize: 15,
     color: theme.error,
     fontWeight: '500',
     flex: 1,
@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
     borderBottomColor: theme.border,
   },
   optionText: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '500',
     color: theme.textPrimary,
   },

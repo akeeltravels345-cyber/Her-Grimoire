@@ -366,7 +366,7 @@ const styles = StyleSheet.create({
   stepWrap: { alignItems: 'center', paddingHorizontal: 24, paddingTop: 12, paddingBottom: 48 },
   moonGlyph: { fontSize: 44, marginBottom: 10 },
   ceremonyLabel: {
-    fontSize: 10, fontWeight: '600', color: '#8878A8',
+    fontSize: 12, fontWeight: '600', color: '#8878A8',
     letterSpacing: 1.6, marginBottom: 14,
   },
   openingCopy: {
@@ -374,12 +374,12 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.serif, marginBottom: 6,
   },
   openingSub: {
-    fontSize: 14, color: '#C4B0D8', textAlign: 'center',
-    lineHeight: 21, marginBottom: 22, paddingHorizontal: 8,
+    fontSize: 15, color: '#C4B0D8', textAlign: 'center',
+    lineHeight: 22, marginBottom: 22, paddingHorizontal: 8,
   },
   essenceInline: { color: theme.primary, fontStyle: 'italic', fontWeight: '700' },
   essenceLine: {
-    fontSize: 14, color: '#C4B0D8', fontFamily: theme.fonts.serif,
+    fontSize: 15, color: '#C4B0D8', fontFamily: theme.fonts.serif,
     textAlign: 'center', marginBottom: 20,
   },
 
@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
     fontSize: 28, color: '#F5D5E0', fontFamily: theme.fonts.serif,
   },
   statLabel: {
-    fontSize: 9, fontWeight: '600', color: '#8878A8', letterSpacing: 1.2, marginTop: 4,
+    fontSize: 11, fontWeight: '600', color: '#8878A8', letterSpacing: 1.2, marginTop: 4,
   },
 
   gateNotice: {
@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(232,200,138,0.25)',
   },
   gateNoticeText: {
-    fontSize: 14, color: '#E8C88A', fontFamily: theme.fonts.serif,
+    fontSize: 15, color: '#E8C88A', fontFamily: theme.fonts.serif,
     fontStyle: 'italic', textAlign: 'center',
   },
 
@@ -413,13 +413,13 @@ const styles = StyleSheet.create({
     borderRadius: 16, padding: 20,
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)',
   },
-  askRitual: { fontSize: 11, fontWeight: '600', color: '#8878A8', letterSpacing: 0.6, textTransform: 'uppercase', marginBottom: 6 },
+  askRitual: { fontSize: 13, fontWeight: '600', color: '#8878A8', letterSpacing: 0.6, textTransform: 'uppercase', marginBottom: 6 },
   askText: {
     fontSize: 22, color: '#F5D5E0',
     fontFamily: theme.fonts.serif, fontStyle: 'italic', lineHeight: 30, marginBottom: 6,
   },
-  askQuestion: { fontSize: 14, color: '#C4B0D8', marginBottom: 16 },
-  deckProgress: { fontSize: 12, color: '#8878A8', marginTop: 14, fontWeight: '600' },
+  askQuestion: { fontSize: 15, color: '#C4B0D8', marginBottom: 16 },
+  deckProgress: { fontSize: 14, color: '#8878A8', marginTop: 14, fontWeight: '600' },
 
   moveBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
@@ -430,15 +430,15 @@ const styles = StyleSheet.create({
   moveBtnPassed: { borderColor: 'rgba(232,200,138,0.4)', backgroundColor: 'rgba(232,200,138,0.07)' },
   moveBtnCarry: { borderColor: 'rgba(126,212,168,0.35)', backgroundColor: 'rgba(126,212,168,0.07)' },
   moveBtnRelease: { borderColor: 'rgba(201,160,220,0.35)', backgroundColor: 'rgba(201,160,220,0.07)' },
-  moveBtnLabel: { fontSize: 15, fontWeight: '600', color: theme.textPrimary },
-  moveBtnSub: { fontSize: 12, color: '#8878A8', marginTop: 1 },
+  moveBtnLabel: { fontSize: 16, fontWeight: '600', color: theme.textPrimary },
+  moveBtnSub: { fontSize: 14, color: '#8878A8', marginTop: 1 },
 
   releasedLine: {
-    fontSize: 14, color: theme.primary, fontFamily: theme.fonts.serif,
+    fontSize: 15, color: theme.primary, fontFamily: theme.fonts.serif,
     fontStyle: 'italic', textAlign: 'center', marginBottom: 8,
   },
   passedLine: {
-    fontSize: 14, color: '#E8C88A', fontFamily: theme.fonts.serif,
+    fontSize: 15, color: '#E8C88A', fontFamily: theme.fonts.serif,
     fontStyle: 'italic', textAlign: 'center', marginBottom: 8,
   },
   reflectionTitle: {
@@ -450,7 +450,7 @@ const styles = StyleSheet.create({
     borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.04)', marginBottom: 20,
   },
   reflectionInput: {
-    fontSize: 16, color: '#F5D5E0', fontFamily: theme.fonts.serif,
+    fontSize: 17, color: '#F5D5E0', fontFamily: theme.fonts.serif,
     padding: 16, minHeight: 90, textAlignVertical: 'top',
   },
 
@@ -461,9 +461,9 @@ const styles = StyleSheet.create({
   btn: { width: '100%', borderRadius: 14, overflow: 'hidden' },
   btnGrad: { paddingVertical: 16, alignItems: 'center', borderRadius: 14 },
   btnText: {
-    fontSize: 16, fontWeight: '700', color: '#F5D5E0',
+    fontSize: 17, fontWeight: '700', color: '#F5D5E0',
     fontFamily: theme.fonts.serif, letterSpacing: 0.3,
   },
   skipLink: { paddingVertical: 14 },
-  skipLinkText: { fontSize: 13, color: '#8878A8', textDecorationLine: 'underline' },
+  skipLinkText: { fontSize: 15, color: '#8878A8', textDecorationLine: 'underline' },
 });

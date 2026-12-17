@@ -472,7 +472,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10,
   },
   title: { fontSize: 26, fontWeight: '700', color: theme.textPrimary },
-  subtitle: { fontSize: 13, color: theme.textSecondary, fontWeight: '500', marginTop: 2 },
+  subtitle: { fontSize: 15, color: theme.textSecondary, fontWeight: '500', marginTop: 2 },
   addBtn: {
     width: 40, height: 40, borderRadius: 20,
     backgroundColor: theme.primary, alignItems: 'center', justifyContent: 'center',
@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
     ...theme.shadows.card,
   },
   statusCount: { fontSize: 22, fontWeight: '700' },
-  statusLabel: { fontSize: 9, fontWeight: '600', color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 },
+  statusLabel: { fontSize: 11, fontWeight: '600', color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 },
 
   // Overdue Banner
   overdueBanner: {
@@ -496,7 +496,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10, paddingHorizontal: 14, marginHorizontal: 16, marginBottom: 8,
     borderWidth: 1, borderColor: theme.error + '30',
   },
-  overdueText: { flex: 1, fontSize: 12, fontWeight: '600', color: theme.error },
+  overdueText: { flex: 1, fontSize: 14, fontWeight: '600', color: theme.error },
 
   // Date Strip
   dateStripContainer: {
@@ -519,10 +519,10 @@ const styles = StyleSheet.create({
     borderColor: theme.primary,
     backgroundColor: theme.primary + '20',
   },
-  dayAbbr: { fontSize: 10, fontWeight: '600', color: theme.textMuted, marginBottom: 2 },
+  dayAbbr: { fontSize: 12, fontWeight: '600', color: theme.textMuted, marginBottom: 2 },
   dayAbbrToday: { color: theme.primary },
   dayAbbrSelected: { color: theme.primary },
-  dayNum: { fontSize: 16, fontWeight: '700', color: theme.textSecondary },
+  dayNum: { fontSize: 17, fontWeight: '700', color: theme.textSecondary },
   dayNumToday: { color: theme.primary },
   dayNumSelected: { color: theme.primary },
   dotRow: { flexDirection: 'row', gap: 3, marginTop: 4, minHeight: 6 },
@@ -533,8 +533,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     paddingHorizontal: 16, paddingVertical: 8,
   },
-  filterText: { fontSize: 12, fontWeight: '500', color: theme.textSecondary, textTransform: 'capitalize' },
-  filterClear: { fontSize: 12, fontWeight: '600', color: theme.primary },
+  filterText: { fontSize: 14, fontWeight: '500', color: theme.textSecondary, textTransform: 'capitalize' },
+  filterClear: { fontSize: 14, fontWeight: '600', color: theme.primary },
 
   // Section headers (grouped mode)
   sectionDivider: { height: 1, backgroundColor: theme.border, marginVertical: 12, marginHorizontal: 4 },
@@ -543,15 +543,15 @@ const styles = StyleSheet.create({
     marginBottom: 10, paddingHorizontal: 4,
   },
   sectionDot: { width: 4, height: 18, borderRadius: 2 },
-  sectionLabel: { fontSize: 14, fontWeight: '700', flex: 1 },
-  sectionCount: { fontSize: 12, fontWeight: '600', color: theme.textMuted,
+  sectionLabel: { fontSize: 15, fontWeight: '700', flex: 1 },
+  sectionCount: { fontSize: 14, fontWeight: '600', color: theme.textMuted,
     backgroundColor: theme.surfaceLight, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10,
   },
 
   // Empty
   emptyState: { alignItems: 'center', paddingVertical: 60 },
-  emptyTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, marginTop: 16, marginBottom: 6 },
-  emptyText: { fontSize: 14, color: theme.textSecondary, textAlign: 'center', lineHeight: 20, paddingHorizontal: 20 },
+  emptyTitle: { fontSize: 19, fontWeight: '700', color: theme.textPrimary, marginTop: 16, marginBottom: 6 },
+  emptyText: { fontSize: 15, color: theme.textSecondary, textAlign: 'center', lineHeight: 22, paddingHorizontal: 20 },
 
   // Ritual Row
   ritualRow: {
@@ -564,19 +564,19 @@ const styles = StyleSheet.create({
   ritualTopRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   catIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   ritualInfo: { flex: 1 },
-  ritualName: { fontSize: 14, fontWeight: '600', color: theme.textPrimary, marginBottom: 1 },
-  ritualIntention: { fontSize: 12, color: theme.textSecondary, fontStyle: 'italic' },
+  ritualName: { fontSize: 15, fontWeight: '600', color: theme.textPrimary, marginBottom: 1 },
+  ritualIntention: { fontSize: 14, color: theme.textSecondary, fontStyle: 'italic' },
   completeBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
     paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10,
     borderWidth: 1, borderColor: theme.success + '40', backgroundColor: theme.success + '08',
   },
-  completeBtnText: { fontSize: 11, fontWeight: '700', color: theme.success },
+  completeBtnText: { fontSize: 13, fontWeight: '700', color: theme.success },
   badgeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginLeft: 50 },
   badge: {
     flexDirection: 'row', alignItems: 'center', gap: 3,
     paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8,
     backgroundColor: theme.surfaceLight,
   },
-  badgeText: { fontSize: 10, fontWeight: '600', color: theme.textMuted },
+  badgeText: { fontSize: 12, fontWeight: '600', color: theme.textMuted },
 });

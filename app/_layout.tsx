@@ -8,6 +8,13 @@ import InstallPrompt from '../components/InstallPrompt';
 import { useEffect } from 'react';
 import { useCircle } from '../services/communityStore';
 import { Platform } from 'react-native';
+import {
+  useFonts,
+  CormorantGaramond_500Medium,
+  CormorantGaramond_600SemiBold,
+  CormorantGaramond_600SemiBold_Italic,
+  CormorantGaramond_700Bold,
+} from '@expo-google-fonts/cormorant-garamond';
 import { routeForNotificationData } from '../services/circlePush';
 
 /** Boot the Circle auth/session globally so deep links hydrate without visiting the feed first. */
@@ -45,6 +52,14 @@ function OnboardingGate() {
 }
 
 export default function RootLayout() {
+  // Load the display serif; the app renders immediately and the type swaps in
+  // when the file is ready (Georgia-class fallback in the meantime).
+  useFonts({
+    CormorantGaramond_500Medium,
+    CormorantGaramond_600SemiBold,
+    CormorantGaramond_600SemiBold_Italic,
+    CormorantGaramond_700Bold,
+  });
   return (
     <ErrorBoundary>
       <AlertProvider>

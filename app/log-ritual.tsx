@@ -125,7 +125,7 @@ export default function LogRitualScreen() {
     return (
       <View style={{ flex: 1, backgroundColor: theme.background }}>
         <SafeAreaView edges={['top']} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: theme.textSecondary, fontSize: 16 }}>Ritual not found</Text>
+          <Text style={{ color: theme.textSecondary, fontSize: 17 }}>Ritual not found</Text>
           <Pressable onPress={() => router.back()} style={{ marginTop: 16 }}>
             <Text style={{ color: theme.primary, fontWeight: '600' }}>Go back</Text>
           </Pressable>
@@ -296,7 +296,7 @@ export default function LogRitualScreen() {
           <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center' }}>
             <View style={{ backgroundColor: theme.backgroundSecondary, borderRadius: theme.radius.lg, padding: 32, alignItems: 'center', borderWidth: 1, borderColor: theme.border }}>
               <LoadingSpinner size={52} color={theme.primary} />
-              <Text style={{ marginTop: 20, fontSize: 16, fontWeight: '600', color: theme.textPrimary }}>Logging ritual...</Text>
+              <Text style={{ marginTop: 20, fontSize: 17, fontWeight: '600', color: theme.textPrimary }}>Logging ritual...</Text>
             </View>
           </View>
         </Modal>
@@ -308,7 +308,7 @@ export default function LogRitualScreen() {
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' }}>
           <View style={{ backgroundColor: theme.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingBottom: 32, paddingTop: 20, paddingHorizontal: 16 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-              <Text style={{ fontSize: 18, fontWeight: '700', color: theme.textPrimary }}>Select Date</Text>
+              <Text style={{ fontSize: 19, fontWeight: '700', color: theme.textPrimary }}>Select Date</Text>
               <Pressable onPress={() => setShowCompletedDatePicker(false)}>
                 <MaterialIcons name="close" size={24} color={theme.textPrimary} />
               </Pressable>
@@ -330,46 +330,46 @@ export default function LogRitualScreen() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.border },
   closeBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 17, fontWeight: '600', color: theme.textPrimary },
+  headerTitle: { fontSize: 18, fontWeight: '600', color: theme.textPrimary },
   saveBtn: { paddingHorizontal: 18, paddingVertical: 8, backgroundColor: theme.primary, borderRadius: theme.radius.sm },
   saveBtnDisabled: { backgroundColor: theme.surfaceLight },
-  saveBtnText: { fontSize: 15, fontWeight: '600', color: theme.background },
+  saveBtnText: { fontSize: 16, fontWeight: '600', color: theme.background },
   saveBtnTextDisabled: { color: theme.textMuted },
   ritualInfo: { alignItems: 'center', paddingTop: 24, paddingBottom: 8 },
   ritualImage: { width: 80, height: 80, marginBottom: 16 },
   ritualName: { fontSize: 20, fontWeight: '700', color: theme.textPrimary, textAlign: 'center', marginBottom: 4 },
-  ritualDate: { fontSize: 14, color: theme.textSecondary },
+  ritualDate: { fontSize: 15, color: theme.textSecondary },
   completedDateField: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
     backgroundColor: theme.surface, borderRadius: theme.radius.md,
     padding: 14, borderWidth: 1, borderColor: theme.primary + '30',
   },
-  completedDateText: { flex: 1, fontSize: 15, color: theme.textPrimary, fontWeight: '600' },
-  completedDateHint: { fontSize: 12, color: theme.textSecondary, marginTop: 6, marginLeft: 4, fontStyle: 'italic' },
+  completedDateText: { flex: 1, fontSize: 16, color: theme.textPrimary, fontWeight: '600' },
+  completedDateHint: { fontSize: 14, color: theme.textSecondary, marginTop: 6, marginLeft: 4, fontStyle: 'italic' },
 
   // Cosmic Context
   cosmicCard: { backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 14, marginTop: 16, borderWidth: 1, borderColor: theme.primary + '20', ...theme.shadows.card },
   cosmicRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
   cosmicEmoji: { fontSize: 20 },
-  cosmicLabel: { fontSize: 13, fontWeight: '600', color: theme.textPrimary },
-  cosmicSub: { fontSize: 11, color: theme.textSecondary },
+  cosmicLabel: { fontSize: 15, fontWeight: '600', color: theme.textPrimary },
+  cosmicSub: { fontSize: 13, color: theme.textSecondary },
   cosmicDivider: { height: 1, backgroundColor: theme.border + '60', marginVertical: 6 },
 
-  label: { fontSize: 13, fontWeight: '700', color: theme.textPrimary, marginTop: 24, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.5 },
-  errorText: { fontSize: 12, color: theme.error, marginTop: -6, marginBottom: 8, marginLeft: 4, fontWeight: '500' },
+  label: { fontSize: 15, fontWeight: '700', color: theme.textPrimary, marginTop: 24, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.5 },
+  errorText: { fontSize: 14, color: theme.error, marginTop: -6, marginBottom: 8, marginLeft: 4, fontWeight: '500' },
   moodGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   moodChip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: theme.surface, borderWidth: 1.5, borderColor: theme.border },
   moodChipActive: { backgroundColor: theme.primary + '20', borderColor: theme.primary },
-  moodChipText: { fontSize: 13, fontWeight: '500', color: theme.textMuted },
+  moodChipText: { fontSize: 15, fontWeight: '500', color: theme.textMuted },
   moodChipTextActive: { color: theme.primary, fontWeight: '600' },
   moodAddChip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, borderWidth: 1.5, borderColor: theme.accent + '40', borderStyle: 'dashed', backgroundColor: theme.accent + '08' },
-  moodAddChipText: { fontSize: 13, fontWeight: '600', color: theme.accent },
+  moodAddChipText: { fontSize: 15, fontWeight: '600', color: theme.accent },
   moodAddInline: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20, backgroundColor: theme.surface, borderWidth: 1.5, borderColor: theme.primary + '40' },
-  moodAddInput: { fontSize: 13, color: theme.textPrimary, minWidth: 80, padding: 0 },
+  moodAddInput: { fontSize: 15, color: theme.textPrimary, minWidth: 80, padding: 0 },
 
-  input: { backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 14, fontSize: 15, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border },
-  textArea: { minHeight: 120, paddingTop: 14, lineHeight: 22 },
+  input: { backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 14, fontSize: 16, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border },
+  textArea: { minHeight: 120, paddingTop: 14, lineHeight: 23 },
 
-  hint: { fontSize: 12, color: theme.textMuted, marginTop: 4, marginLeft: 4, fontStyle: 'italic', marginBottom: 8 },
+  hint: { fontSize: 14, color: theme.textMuted, marginTop: 4, marginLeft: 4, fontStyle: 'italic', marginBottom: 8 },
   moodCheckmark: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 });

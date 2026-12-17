@@ -441,7 +441,7 @@ export default function MonthlyIntentionScreen() {
                           >
                             <MaterialIcons name="add" size={18} color={theme.textPrimary} />
                           </Pressable>
-                          <Text style={{ fontSize: 13, color: theme.textMuted, flex: 1 }}>
+                          <Text style={{ fontSize: 15, color: theme.textMuted, flex: 1 }}>
                             {quickConsecutive === 1 ? 'Single cast' : `${quickConsecutive}-day sequence`}
                           </Text>
                         </View>
@@ -516,14 +516,14 @@ export default function MonthlyIntentionScreen() {
                         style={{ flex: 1, paddingVertical: 14, alignItems: 'center', borderRadius: 12, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border }}
                         onPress={() => { setAddingRitual(false); resetQuickForm(); }}
                       >
-                        <Text style={{ fontSize: 14, fontWeight: '600', color: theme.textMuted }}>Cancel</Text>
+                        <Text style={{ fontSize: 15, fontWeight: '600', color: theme.textMuted }}>Cancel</Text>
                       </Pressable>
                       <Pressable
                         style={[{ flex: 2, paddingVertical: 14, alignItems: 'center', borderRadius: 12, backgroundColor: theme.primary }, !canAddQuick && { backgroundColor: theme.surfaceLight }]}
                         onPress={handleAddQuick}
                         disabled={!canAddQuick}
                       >
-                        <Text style={{ fontSize: 14, fontWeight: '700', color: canAddQuick ? theme.background : theme.textMuted }}>
+                        <Text style={{ fontSize: 15, fontWeight: '700', color: canAddQuick ? theme.background : theme.textMuted }}>
                           Add Ritual
                         </Text>
                       </Pressable>
@@ -573,58 +573,58 @@ const styles = StyleSheet.create({
   closeBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
 
   monthNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16, marginBottom: 16 },
-  monthNavLabel: { fontSize: 13, fontWeight: '600', color: theme.textSecondary, textAlign: 'center', minWidth: 120 },
+  monthNavLabel: { fontSize: 15, fontWeight: '600', color: theme.textSecondary, textAlign: 'center', minWidth: 120 },
 
   progressRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   progressDot: { width: 16, height: 16, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1.5, borderColor: 'rgba(201,160,220,0.3)', alignItems: 'center', justifyContent: 'center' },
   progressDotActive: { backgroundColor: theme.primary, borderColor: theme.primary },
   progressBar: { width: 40, height: 2, backgroundColor: 'rgba(255,255,255,0.10)', marginHorizontal: 4 },
   progressBarActive: { backgroundColor: theme.primary },
-  stepLabel: { fontSize: 11, fontWeight: '600', color: theme.textMuted, textAlign: 'center', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 24 },
+  stepLabel: { fontSize: 13, fontWeight: '600', color: theme.textMuted, textAlign: 'center', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 24 },
 
   monthTitle: { fontSize: 28, fontWeight: '700', color: '#F5D5E0', textAlign: 'center', fontFamily: serifFont, textShadowColor: 'rgba(245,213,224,0.35)', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 20, marginBottom: 6 },
-  subtitle: { fontSize: 14, color: theme.textSecondary, textAlign: 'center', fontStyle: 'italic', fontFamily: serifFont, marginBottom: 20 },
+  subtitle: { fontSize: 15, color: theme.textSecondary, textAlign: 'center', fontStyle: 'italic', fontFamily: serifFont, marginBottom: 20 },
   divider: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 28, paddingHorizontal: 20 },
   dividerLine: { flex: 1, height: 1, backgroundColor: 'rgba(201,160,220,0.25)' },
-  dividerStar: { fontSize: 14, color: theme.primary },
+  dividerStar: { fontSize: 15, color: theme.primary },
 
   question: { fontSize: 20, color: '#F5D5E0', fontFamily: serifFont, fontStyle: 'italic', lineHeight: 30, textAlign: 'center', marginBottom: 24, paddingHorizontal: 8 },
   inputWrapper: { borderColor: 'rgba(201,160,220,0.2)', borderWidth: 1, borderRadius: 12, padding: 16, backgroundColor: 'rgba(255,255,255,0.03)', minHeight: 160 },
-  diaryInput: { fontSize: 16, color: '#F5D5E0', fontFamily: serifFont, lineHeight: 26, minHeight: 140, padding: 0 },
+  diaryInput: { fontSize: 17, color: '#F5D5E0', fontFamily: serifFont, lineHeight: 27, minHeight: 140, padding: 0 },
 
   nextBtn: { backgroundColor: theme.primary, borderRadius: 14, paddingVertical: 18, alignItems: 'center', marginTop: 20 },
   nextBtnDisabled: { backgroundColor: theme.surfaceLight },
-  nextBtnText: { fontSize: 15, fontWeight: '700', color: theme.background, fontFamily: serifFont },
+  nextBtnText: { fontSize: 16, fontWeight: '700', color: theme.background, fontFamily: serifFont },
   nextBtnTextDisabled: { color: theme.textMuted },
 
   // Step 4 — queued rituals
   queuedCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.surface, borderRadius: 12, marginBottom: 8, padding: 12, gap: 10, borderWidth: 1, borderColor: theme.border, overflow: 'hidden' },
   queuedCatBar: { width: 3, alignSelf: 'stretch', borderRadius: 2 },
-  queuedName: { fontSize: 14, fontWeight: '600', color: theme.textPrimary },
-  queuedMeta: { fontSize: 11, color: theme.textMuted, marginTop: 2 },
+  queuedName: { fontSize: 15, fontWeight: '600', color: theme.textPrimary },
+  queuedMeta: { fontSize: 13, color: theme.textMuted, marginTop: 2 },
 
   addRitualBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 16, borderRadius: 14, borderWidth: 1.5, borderColor: theme.primary + '50', borderStyle: 'dashed', marginBottom: 12 },
-  addRitualBtnText: { fontSize: 15, fontWeight: '600', color: theme.primary },
+  addRitualBtnText: { fontSize: 16, fontWeight: '600', color: theme.primary },
 
   // Quick add form
   quickAddCard: { backgroundColor: theme.surface, borderRadius: 14, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: theme.border },
-  quickAddLabel: { fontSize: 10, fontWeight: '700', color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8 },
-  quickAddInput: { backgroundColor: theme.background, borderRadius: 10, padding: 12, fontSize: 15, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border, marginBottom: 14 },
+  quickAddLabel: { fontSize: 12, fontWeight: '700', color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8 },
+  quickAddInput: { backgroundColor: theme.background, borderRadius: 10, padding: 12, fontSize: 16, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border, marginBottom: 14 },
   quickChip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20, backgroundColor: theme.surface, borderWidth: 1.5, borderColor: theme.border },
   quickChipActive: { backgroundColor: theme.primary + '15', borderColor: theme.primary },
-  quickChipText: { fontSize: 12, fontWeight: '600', color: theme.textMuted },
+  quickChipText: { fontSize: 14, fontWeight: '600', color: theme.textMuted },
 
   // Date pills
   datePill: { alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, backgroundColor: theme.background, borderWidth: 1.5, borderColor: theme.border, minWidth: 54 },
   datePillActive: { backgroundColor: theme.primary, borderColor: theme.primary },
-  datePillDay: { fontSize: 10, fontWeight: '600', color: theme.textMuted, marginBottom: 2 },
-  datePillNum: { fontSize: 18, fontWeight: '700', color: theme.textPrimary },
-  datePillMonth: { fontSize: 10, color: theme.textMuted, marginTop: 2 },
+  datePillDay: { fontSize: 12, fontWeight: '600', color: theme.textMuted, marginBottom: 2 },
+  datePillNum: { fontSize: 19, fontWeight: '700', color: theme.textPrimary },
+  datePillMonth: { fontSize: 12, color: theme.textMuted, marginTop: 2 },
   datePillTextActive: { color: theme.background },
 
-  scheduledHint: { fontSize: 13, color: theme.primary, textAlign: 'center', fontStyle: 'italic', marginBottom: 12 },
+  scheduledHint: { fontSize: 15, color: theme.primary, textAlign: 'center', fontStyle: 'italic', marginBottom: 12 },
 
   finishBtn: { borderRadius: 14, overflow: 'hidden', marginTop: 8 },
   finishBtnGradient: { paddingVertical: 18, alignItems: 'center', borderRadius: 14 },
-  finishBtnText: { fontSize: 16, fontWeight: '700', color: '#1C0E3A', fontFamily: serifFont, letterSpacing: 0.3 },
+  finishBtnText: { fontSize: 17, fontWeight: '700', color: '#1C0E3A', fontFamily: serifFont, letterSpacing: 0.3 },
 });

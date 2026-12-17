@@ -97,7 +97,7 @@ export default function CircleProfileScreen() {
                 <Text style={styles.editSaveText}>{saving ? 'Saving...' : 'Save'}</Text>
               </Pressable>
               <Pressable style={{ alignItems: 'center', paddingVertical: 12 }} onPress={() => setEditOpen(false)}>
-                <Text style={{ fontSize: 13, color: '#8878A8', textDecorationLine: 'underline' }}>Close</Text>
+                <Text style={{ fontSize: 15, color: '#8878A8', textDecorationLine: 'underline' }}>Close</Text>
               </Pressable>
             </View>
           </KeyboardAvoidingView>
@@ -174,7 +174,7 @@ export default function CircleProfileScreen() {
                   const meta = BADGE_META[b] || { label: b, glyph: '✧' };
                   return (
                     <View key={b} style={styles.badge}>
-                      <Text style={{ fontSize: 12 }}>{meta.glyph}</Text>
+                      <Text style={{ fontSize: 14 }}>{meta.glyph}</Text>
                       <Text style={styles.badgeText}>{meta.label}</Text>
                     </View>
                   );
@@ -256,36 +256,36 @@ const styles = StyleSheet.create({
   statCell: { flex: 1, alignItems: 'center' },
   statDivider: { width: 1, height: 26, backgroundColor: 'rgba(255,255,255,0.1)' },
   statValue: { fontSize: 20, color: '#F5D5E0', fontFamily: theme.fonts.serif },
-  statLabel: { fontSize: 9, fontWeight: '600', color: '#8878A8', letterSpacing: 1.2, marginTop: 2 },
+  statLabel: { fontSize: 11, fontWeight: '600', color: '#8878A8', letterSpacing: 1.2, marginTop: 2 },
   name: {
     fontSize: 24, fontWeight: '700', color: '#F5D5E0',
     fontFamily: theme.fonts.serif, marginTop: 12,
   },
   bio: {
-    fontSize: 14, color: '#C4B0D8', fontFamily: theme.fonts.serif, fontStyle: 'italic',
-    textAlign: 'center', marginTop: 6, lineHeight: 20, paddingHorizontal: 24,
+    fontSize: 15, color: '#C4B0D8', fontFamily: theme.fonts.serif, fontStyle: 'italic',
+    textAlign: 'center', marginTop: 6, lineHeight: 22, paddingHorizontal: 24,
   },
-  joined: { fontSize: 12, color: '#8878A8', marginTop: 8 },
+  joined: { fontSize: 14, color: '#8878A8', marginTop: 8 },
   intentionPill: {
     marginTop: 10, backgroundColor: 'rgba(232,200,138,0.1)', borderRadius: 14,
     borderWidth: 1, borderColor: 'rgba(232,200,138,0.3)',
     paddingHorizontal: 13, paddingVertical: 7,
   },
-  intentionPillText: { fontSize: 12, fontStyle: 'italic', fontFamily: theme.fonts.serif, color: '#E8C88A' },
+  intentionPillText: { fontSize: 14, fontStyle: 'italic', fontFamily: theme.fonts.serif, color: '#E8C88A' },
   pathRow: { flexDirection: 'row', gap: 8, marginTop: 10 },
   pathChip: {
     backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 12,
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)',
     paddingHorizontal: 12, paddingVertical: 6,
   },
-  pathChipText: { fontSize: 11, fontWeight: '600', color: '#C4B0D8' },
+  pathChipText: { fontSize: 13, fontWeight: '600', color: '#C4B0D8' },
   friendBtn: {
     marginTop: 12, backgroundColor: 'rgba(232,200,138,0.14)', borderRadius: 14,
     borderWidth: 1, borderColor: 'rgba(232,200,138,0.4)',
     paddingHorizontal: 20, paddingVertical: 10,
   },
   friendBtnOn: { backgroundColor: 'rgba(126,212,168,0.12)', borderColor: 'rgba(126,212,168,0.4)' },
-  friendBtnText: { fontSize: 13, fontWeight: '700', color: '#E8C88A' },
+  friendBtnText: { fontSize: 15, fontWeight: '700', color: '#E8C88A' },
 
   badgeRow: { flexDirection: 'row', gap: 8, marginTop: 14, flexWrap: 'wrap', justifyContent: 'center' },
   badge: {
@@ -294,10 +294,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11, paddingVertical: 6,
     borderWidth: 1, borderColor: 'rgba(232,200,138,0.28)',
   },
-  badgeText: { fontSize: 11, fontWeight: '600', color: '#E8C88A' },
+  badgeText: { fontSize: 13, fontWeight: '600', color: '#E8C88A' },
 
   sectionLabel: {
-    fontSize: 10, fontWeight: '600', color: '#8878A8', letterSpacing: 1.4,
+    fontSize: 12, fontWeight: '600', color: '#8878A8', letterSpacing: 1.4,
     marginTop: 10, marginBottom: 10,
   },
 
@@ -305,18 +305,18 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(232,200,138,0.1)', borderRadius: 16,
     borderWidth: 1, borderColor: 'rgba(232,200,138,0.28)', padding: 16,
   },
-  firstPostTitle: { fontSize: 16, color: '#E8C88A', fontFamily: theme.fonts.serif, fontWeight: '700' },
-  firstPostSub: { fontSize: 13, color: '#C4B0D8', marginTop: 4, lineHeight: 19 },
+  firstPostTitle: { fontSize: 17, color: '#E8C88A', fontFamily: theme.fonts.serif, fontWeight: '700' },
+  firstPostSub: { fontSize: 15, color: '#C4B0D8', marginTop: 4, lineHeight: 21 },
 
   postRow: {
     backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 14,
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
     padding: 14, marginBottom: 10,
   },
-  postRowText: { fontSize: 14, color: '#E9DCF2', fontFamily: theme.fonts.serif, lineHeight: 20 },
+  postRowText: { fontSize: 15, color: '#E9DCF2', fontFamily: theme.fonts.serif, lineHeight: 22 },
   postRowMeta: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 },
-  postRowTag: { fontSize: 11, fontWeight: '700', color: '#7EC4E8' },
-  postRowMetaText: { fontSize: 11, color: '#8878A8' },
+  postRowTag: { fontSize: 13, fontWeight: '700', color: '#7EC4E8' },
+  postRowMetaText: { fontSize: 13, color: '#8878A8' },
   signOutBtn: { alignItems: 'center', paddingVertical: 22 },
   editBackdrop: { flex: 1, backgroundColor: 'rgba(10,5,25,0.75)', justifyContent: 'center', paddingHorizontal: 24 },
   editSheet: {
@@ -324,15 +324,15 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)',
   },
   editTitle: { fontSize: 20, color: '#F5D5E0', fontFamily: theme.fonts.serif, textAlign: 'center', marginBottom: 16 },
-  editLabel: { fontSize: 9, fontWeight: '600', color: '#8878A8', letterSpacing: 1.2, marginBottom: 6 },
+  editLabel: { fontSize: 11, fontWeight: '600', color: '#8878A8', letterSpacing: 1.2, marginBottom: 6 },
   editInput: {
     backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 12,
     borderWidth: 1, borderColor: 'rgba(201,160,220,0.3)',
     paddingHorizontal: 12, paddingVertical: 10, marginBottom: 12,
-    fontSize: 14, color: '#F5D5E0',
+    fontSize: 15, color: '#F5D5E0',
   },
-  editNote: { fontSize: 12, color: '#F09595', textAlign: 'center', marginBottom: 8 },
+  editNote: { fontSize: 14, color: '#F09595', textAlign: 'center', marginBottom: 8 },
   editSave: { backgroundColor: '#E8C88A', borderRadius: 12, paddingVertical: 13, alignItems: 'center', marginTop: 4 },
-  editSaveText: { fontSize: 14, fontWeight: '700', color: '#2A1F0A' },
-  signOutText: { fontSize: 12, color: '#8878A8', textDecorationLine: 'underline' },
+  editSaveText: { fontSize: 15, fontWeight: '700', color: '#2A1F0A' },
+  signOutText: { fontSize: 14, color: '#8878A8', textDecorationLine: 'underline' },
 });

@@ -50,7 +50,7 @@ export default function CircleNotificationsScreen() {
                 style={[styles.row, !n.readAt && styles.rowUnread]}
                 onPress={() => n.subjectId ? router.push({ pathname: '/circle-post/[id]', params: { id: n.subjectId } } as any) : null}
               >
-                <Text style={{ fontSize: 18 }}>{meta.glyph}</Text>
+                <Text style={{ fontSize: 19 }}>{meta.glyph}</Text>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.rowText}>{meta.text(actor)}</Text>
                   <Text style={styles.rowTime}>{timeAgo(n.createdAt)}</Text>
@@ -74,10 +74,10 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.07)',
     alignItems: 'center', justifyContent: 'center',
   },
-  topTitle: { fontSize: 16, fontWeight: '700', color: '#F5D5E0', fontFamily: theme.fonts.serif },
+  topTitle: { fontSize: 17, fontWeight: '700', color: '#F5D5E0', fontFamily: theme.fonts.serif },
   empty: { alignItems: 'center', paddingVertical: 60, paddingHorizontal: 24 },
-  emptyTitle: { fontSize: 17, color: '#F5D5E0', fontFamily: theme.fonts.serif, marginBottom: 6 },
-  emptySub: { fontSize: 13, color: '#8878A8', textAlign: 'center', lineHeight: 19 },
+  emptyTitle: { fontSize: 18, color: '#F5D5E0', fontFamily: theme.fonts.serif, marginBottom: 6 },
+  emptySub: { fontSize: 15, color: '#8878A8', textAlign: 'center', lineHeight: 21 },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
     backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 14,
@@ -85,6 +85,6 @@ const styles = StyleSheet.create({
     padding: 14, marginBottom: 8,
   },
   rowUnread: { backgroundColor: 'rgba(232,200,138,0.07)', borderColor: 'rgba(232,200,138,0.25)' },
-  rowText: { fontSize: 13, color: '#E9DCF2', lineHeight: 19 },
-  rowTime: { fontSize: 11, color: '#8878A8', marginTop: 2 },
+  rowText: { fontSize: 15, color: '#E9DCF2', lineHeight: 21 },
+  rowTime: { fontSize: 13, color: '#8878A8', marginTop: 2 },
 });

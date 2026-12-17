@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   title: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '700',
     color: theme.textPrimary,
   },
@@ -197,12 +197,12 @@ const styles = StyleSheet.create({
     fontSize: 24,
   },
   signCount: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: '700',
     color: theme.primary,
   },
   signLabel: {
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: '600',
     color: theme.textMuted,
     textAlign: 'center',
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   modalTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
     color: theme.textPrimary,
   },
@@ -255,12 +255,12 @@ const styles = StyleSheet.create({
     fontSize: 20,
   },
   statName: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: theme.textPrimary,
   },
   statSubtext: {
-    fontSize: 11,
+    fontSize: 13,
     color: theme.textMuted,
     marginTop: 2,
   },
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   percentage: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
   },
 
@@ -296,9 +296,9 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   insightText: {
-    fontSize: 12,
+    fontSize: 14,
     color: theme.textSecondary,
     flex: 1,
-    lineHeight: 18,
+    lineHeight: 20,
   },
 });

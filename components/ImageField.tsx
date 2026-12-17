@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     marginVertical: 8,
   },
   label: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '600',
     color: theme.textSecondary,
     marginBottom: 8,
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   hint: {
-    fontSize: 12,
+    fontSize: 14,
     color: theme.textMuted,
     marginBottom: 8,
     fontStyle: 'italic',
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     borderColor: theme.error + '30',
   },
   removeText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '600',
     color: theme.error,
   },

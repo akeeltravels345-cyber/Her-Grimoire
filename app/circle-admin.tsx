@@ -294,17 +294,17 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.07)',
     alignItems: 'center', justifyContent: 'center',
   },
-  topTitle: { fontSize: 15, fontWeight: '600', color: '#E8C88A', fontFamily: theme.fonts.serif },
+  topTitle: { fontSize: 16, fontWeight: '600', color: '#E8C88A', fontFamily: theme.fonts.serif },
 
   flash: {
-    fontSize: 13, color: '#7ED4A8', textAlign: 'center', marginBottom: 12,
+    fontSize: 15, color: '#7ED4A8', textAlign: 'center', marginBottom: 12,
     fontStyle: 'italic',
   },
   sectionLabel: {
-    fontSize: 10, fontWeight: '600', color: '#8878A8', letterSpacing: 1.4,
+    fontSize: 12, fontWeight: '600', color: '#8878A8', letterSpacing: 1.4,
     marginTop: 18, marginBottom: 10,
   },
-  quietText: { fontSize: 13, color: '#8878A8', fontStyle: 'italic' },
+  quietText: { fontSize: 15, color: '#8878A8', fontStyle: 'italic' },
 
   card: {
     backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 16,
@@ -316,27 +316,27 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12,
     borderWidth: 1, borderColor: 'rgba(201,160,220,0.28)',
     paddingHorizontal: 12, paddingVertical: 10, marginBottom: 10,
-    fontSize: 14, color: '#F5D5E0',
+    fontSize: 15, color: '#F5D5E0',
   },
   multiline: { minHeight: 64, textAlignVertical: 'top' },
-  tinyLabel: { fontSize: 9, fontWeight: '600', color: '#8878A8', letterSpacing: 1.2, marginBottom: 6 },
+  tinyLabel: { fontSize: 11, fontWeight: '600', color: '#8878A8', letterSpacing: 1.2, marginBottom: 6 },
 
   goldBtn: {
     backgroundColor: '#E8C88A', borderRadius: 12, paddingVertical: 12,
     alignItems: 'center', marginTop: 2,
   },
-  goldBtnText: { fontSize: 14, fontWeight: '700', color: '#2A1F0A' },
+  goldBtnText: { fontSize: 15, fontWeight: '700', color: '#2A1F0A' },
 
-  reportKind: { fontSize: 10, fontWeight: '700', color: '#F09595', letterSpacing: 1, marginBottom: 6 },
-  reportPreview: { fontSize: 13, color: '#E9DCF2', fontFamily: theme.fonts.serif, lineHeight: 19, marginBottom: 10 },
+  reportKind: { fontSize: 12, fontWeight: '700', color: '#F09595', letterSpacing: 1, marginBottom: 6 },
+  reportPreview: { fontSize: 15, color: '#E9DCF2', fontFamily: theme.fonts.serif, lineHeight: 21, marginBottom: 10 },
   reportActions: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   smallBtn: {
     borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8,
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)',
   },
   dangerBtn: { borderColor: 'rgba(240,149,149,0.4)', backgroundColor: 'rgba(240,149,149,0.08)' },
-  smallBtnText: { fontSize: 12, fontWeight: '600', color: '#C4B0D8' },
-  hint: { fontSize: 11, color: '#8878A8', fontStyle: 'italic', textAlign: 'center', marginTop: 8 },
+  smallBtnText: { fontSize: 14, fontWeight: '600', color: '#C4B0D8' },
+  hint: { fontSize: 13, color: '#8878A8', fontStyle: 'italic', textAlign: 'center', marginTop: 8 },
   pulseRow: { flexDirection: 'row', gap: 10, marginTop: 14 },
   pulseCard: {
     flex: 1, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 14,
@@ -344,17 +344,17 @@ const styles = StyleSheet.create({
     paddingVertical: 13, alignItems: 'center',
   },
   pulseValue: { fontSize: 20, color: '#F5D5E0', fontFamily: theme.fonts.serif },
-  pulseLabel: { fontSize: 7.5, fontWeight: '600', color: '#8878A8', letterSpacing: 0.8, marginTop: 3 },
+  pulseLabel: { fontSize: 9.5, fontWeight: '600', color: '#8878A8', letterSpacing: 0.8, marginTop: 3 },
   instrChip: {
     flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 11,
     backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
   },
   instrChipOn: { backgroundColor: 'rgba(232,200,138,0.16)', borderColor: 'rgba(232,200,138,0.45)' },
-  instrChipText: { fontSize: 12, fontWeight: '700', color: '#8878A8' },
+  instrChipText: { fontSize: 14, fontWeight: '700', color: '#8878A8' },
   mediaPick: {
     borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(232,200,138,0.4)',
     paddingVertical: 14, alignItems: 'center', marginBottom: 10,
     backgroundColor: 'rgba(232,200,138,0.05)',
   },
-  mediaPickText: { fontSize: 12, fontWeight: '600', color: '#E8C88A' },
+  mediaPickText: { fontSize: 14, fontWeight: '600', color: '#E8C88A' },
 });

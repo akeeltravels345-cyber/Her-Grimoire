@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   progressText: {
-    fontSize: 12,
+    fontSize: 14,
     color: theme.colors.textSecondary,
     fontWeight: '600',
   },
@@ -324,7 +324,7 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.primary,
   },
   filterButtonText: {
-    fontSize: 13,
+    fontSize: 15,
     color: theme.colors.textSecondary,
     fontWeight: '500',
   },
@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
     minHeight: 300,
   },
   emptyText: {
-    fontSize: 14,
+    fontSize: 15,
     color: theme.colors.textSecondary,
     marginTop: 16,
     textAlign: 'center',
@@ -401,11 +401,11 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   modalDescription: {
-    fontSize: 14,
+    fontSize: 15,
     color: theme.colors.textSecondary,
     textAlign: 'center',
     marginBottom: 20,
-    lineHeight: 20,
+    lineHeight: 22,
   },
   statusContainer: {
     gap: 12,
@@ -420,11 +420,11 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   statusText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '600',
   },
   unlockedDate: {
-    fontSize: 12,
+    fontSize: 14,
     color: theme.colors.textSecondary,
     textAlign: 'center',
   },
@@ -442,15 +442,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tipsTitle: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '600',
     color: theme.colors.text,
     marginBottom: 4,
   },
   tipsText: {
-    fontSize: 12,
+    fontSize: 14,
     color: theme.colors.textSecondary,
-    lineHeight: 18,
+    lineHeight: 20,
   },
 });
 

@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   message: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '500',
     color: '#fff',
     flex: 1,

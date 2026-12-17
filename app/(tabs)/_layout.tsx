@@ -30,7 +30,7 @@ export default function TabLayout() {
         tabBarActiveTintColor: '#F5D5E0',
         tabBarInactiveTintColor: 'rgba(200,180,220,0.5)',
         tabBarLabelStyle: {
-          fontSize: 10,
+          fontSize: 12,
           fontWeight: '600',
           textShadowColor: 'rgba(245,213,224,0.6)',
           textShadowOffset: { width: 0, height: 0 },

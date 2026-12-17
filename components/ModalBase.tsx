@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     borderBottomColor: theme.border,
   },
   title: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '600',
     color: theme.textPrimary,
     flex: 1,
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.error,
   },
   actionButtonText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
     color: theme.textSecondary,
   },

@@ -496,19 +496,19 @@ const s = StyleSheet.create({
     textShadowRadius: 20,
   },
   healthScoreMax: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '500',
     color: theme.textMuted,
   },
   healthLabel: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: theme.textPrimary,
     marginTop: 2,
     letterSpacing: 0.5,
   },
   healthSub: {
-    fontSize: 10,
+    fontSize: 12,
     color: theme.textMuted,
     fontWeight: '500',
     marginTop: 1,
@@ -536,7 +536,7 @@ const s = StyleSheet.create({
     backgroundColor: theme.border,
   },
   dividerText: {
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: '700',
     color: theme.textMuted,
     textTransform: 'uppercase',
@@ -572,7 +572,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   catRowName: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '600',
     color: theme.textPrimary,
     flex: 1,
@@ -583,15 +583,15 @@ const s = StyleSheet.create({
     gap: 10,
   },
   catRowCount: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
   },
   catRowEmptyText: {
-    fontSize: 12,
+    fontSize: 14,
     color: theme.textMuted,
   },
   catRowLast: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '500',
     color: theme.textMuted,
     minWidth: 42,
@@ -624,7 +624,7 @@ const s = StyleSheet.create({
     borderTopColor: theme.warning + '15',
   },
   scheduleText: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '600',
     color: theme.warning,
   },
@@ -641,11 +641,11 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   footerValue: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
   },
   footerLabel: {
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: '600',
     color: theme.textMuted,
     textTransform: 'uppercase',
