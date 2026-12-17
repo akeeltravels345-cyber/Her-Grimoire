@@ -11,6 +11,13 @@ import { Platform } from 'react-native';
 import { routeForNotificationData } from '../services/circlePush';
 import { CIRCLE_ENABLED } from '../constants/launch';
 import { usePathname } from 'expo-router';
+import { useFonts } from 'expo-font';
+import {
+  CormorantGaramond_500Medium, CormorantGaramond_500Medium_Italic,
+  CormorantGaramond_600SemiBold, CormorantGaramond_600SemiBold_Italic,
+} from '@expo-google-fonts/cormorant-garamond';
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
+import MoonLoader from '../components/rd/MoonLoader';
 
 /** Boot the Circle auth/session globally so deep links hydrate without visiting the feed first. */
 function CircleBoot() {
@@ -72,6 +79,15 @@ function OnboardingGate() {
 }
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    CormorantGaramond_500Medium, CormorantGaramond_500Medium_Italic,
+    CormorantGaramond_600SemiBold, CormorantGaramond_600SemiBold_Italic,
+    Inter_400Regular, Inter_500Medium, Inter_600SemiBold,
+  });
+  // Loading A: the moon cycles while the fonts arrive. On a font error the
+  // app still opens (falling back to system type) rather than hanging.
+  if (!fontsLoaded && !fontError) return <MoonLoader />;
+
   return (
     <ErrorBoundary>
       <AlertProvider>

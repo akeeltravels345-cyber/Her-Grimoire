@@ -24,7 +24,7 @@
       "package": "com.akeel.grimoire",
       "versionCode": 1,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/circle-icon-fg.png",
+        "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#1C0E3A"
       },
       "edgeToEdgeEnabled": true,
@@ -44,8 +44,8 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/circle-icon-fg.png",
-          "imageWidth": 180,
+          "image": "./assets/images/splash-moon.png",
+          "imageWidth": 220,
           "resizeMode": "contain",
           "backgroundColor": "#1C0E3A"
         }

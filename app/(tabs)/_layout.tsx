@@ -28,14 +28,12 @@ export default function TabLayout() {
           borderTopWidth: 1,
           borderTopColor: 'rgba(255,255,255,0.10)',
         },
-        tabBarActiveTintColor: '#F5D5E0',
-        tabBarInactiveTintColor: 'rgba(200,180,220,0.5)',
+        tabBarActiveTintColor: '#F3E6F7',
+        tabBarInactiveTintColor: '#8E80A8',
         tabBarLabelStyle: {
           fontSize: 10,
-          fontWeight: '600',
-          textShadowColor: 'rgba(245,213,224,0.6)',
-          textShadowOffset: { width: 0, height: 0 },
-          textShadowRadius: 8,
+          fontFamily: 'Inter_500Medium',
+          letterSpacing: 0.3,
         },
       }}
     >
