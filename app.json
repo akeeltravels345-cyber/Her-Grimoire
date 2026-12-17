@@ -1,19 +1,19 @@
 {
   "expo": {
-    "name": "The Circle",
-    "slug": "the-circle",
+    "name": "Grimoire",
+    "slug": "grimoire",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/circle-icon.png",
-    "scheme": "thecircle",
+    "icon": "./assets/images/icon.png",
+    "scheme": "grimoire",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.akeel.thecircle",
+      "bundleIdentifier": "com.akeel.grimoire",
       "buildNumber": "1",
       "infoPlist": {
-        "NSUserNotificationsUsageDescription": "The Circle lets you know when a sister lights a candle, replies, or adds you as a friend.",
+        "NSUserNotificationsUsageDescription": "Grimoire reminds you of upcoming rituals and lets you know when the circle replies or lights a candle.",
         "NSCalendarsUsageDescription": "Grimoire uses the calendar to help schedule your rituals.",
         "ITSAppUsesNonExemptEncryption": false,
         "NSPhotoLibraryUsageDescription": "Choose a photo for your profile or a post.",
@@ -21,7 +21,7 @@
       }
     },
     "android": {
-      "package": "com.akeel.thecircle",
+      "package": "com.akeel.grimoire",
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/circle-icon-fg.png",
