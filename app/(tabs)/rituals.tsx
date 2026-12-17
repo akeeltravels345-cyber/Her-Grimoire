@@ -1069,7 +1069,7 @@ export default function RitualsScreen() {
                         style={[styles.manifActionBtn, { backgroundColor: theme.success + '18', borderColor: theme.success + '40', flex: 1 }]}
                         onPress={(e) => {
                           e.stopPropagation?.();
-                          addManifestationResult(m.ritualId, 'Granted', new Date().toISOString(), 'manifested');
+                          addManifestationResult(m.ritualId, 'Granted', new Date().toISOString(), 'manifested', undefined, undefined, m.id);
                           Haptics.selectionAsync();
                         }}
                       >
@@ -1082,7 +1082,7 @@ export default function RitualsScreen() {
                         style={[styles.manifActionBtn, { backgroundColor: theme.success + '18', borderColor: theme.success + '40', flex: 1 }]}
                         onPress={(e) => {
                           e.stopPropagation?.();
-                          addManifestationResult(m.ritualId, 'Granted', new Date().toISOString(), 'manifested');
+                          addManifestationResult(m.ritualId, 'Granted', new Date().toISOString(), 'manifested', undefined, undefined, m.id);
                           Haptics.selectionAsync();
                         }}
                       >

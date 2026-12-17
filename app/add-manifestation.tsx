@@ -59,9 +59,13 @@ export default function AddManifestationScreen() {
     }
 
     try {
+      if (!manif) {
+        showToast('No manifestation record found for this ritual', 'error', { duration: 4000 });
+        return;
+      }
       const type = isSpilling ? 'manifested' : 'sign';
       const signType = isSpilling ? undefined : (selectedSign ?? undefined);
-      addManifestationResult(ritualId, description.trim(), new Date().toISOString(), type, signType, imageUrl);
+      addManifestationResult(ritualId, description.trim(), new Date().toISOString(), type, signType, imageUrl, manif.id);
 
       if (isSpilling) {
         // Show celebration modal instead of immediately going back

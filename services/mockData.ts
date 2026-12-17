@@ -87,6 +87,7 @@ export interface ManifestationRecord {
   cameToPassAt?: string;     // set when marked "It came to pass" (status → spilled)
   releasedAt?: string;       // set when released with honour — closed, never a failure state
   seasonDecision?: SeasonDecision; // last answer given at a season's turning
+  ritualDeleted?: boolean;   // ritual removed with "Keep History": record survives orphan cleanup
 }
 
 export interface JournalEntry {

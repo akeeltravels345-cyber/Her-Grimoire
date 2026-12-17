@@ -93,7 +93,7 @@ interface AppContextType {
   updateJournalEntry: (ritualId: string, entryId: string, updates: Partial<JournalEntry>) => void;
   deleteJournalEntry: (ritualId: string, entryId: string) => void;
   updateStandaloneEntry: (id: string, updates: Partial<StandaloneJournalEntry>) => void;
-  addManifestationResult: (ritualId: string, note: string, date: string, type: 'sign' | 'manifested', signType?: import('../services/mockData').SignType, imageUrl?: string) => void;
+  addManifestationResult: (ritualId: string, note: string, date: string, type: 'sign' | 'manifested', signType?: import('../services/mockData').SignType, imageUrl?: string, manifestationId?: string) => void;
   deleteManifestationResult: (manifestationId: string, resultId: string) => void;
   deleteManifestationRecord: (manifestationId: string) => void;
   updateManifestation: (manifestationId: string, updates: { intention?: string; category?: string }) => void;
@@ -559,8 +559,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [monthlyIntentions, setMonthlyIntentions] = useState<Record<string, { intention: string; release: string; ritualIntention: string; intentionSet: boolean; month: string }>>({});
   const [viewingMonth, setViewingMonth] = useState<string>(getCurrentMonthStr());
   const [currentMonthIntention, setCurrentMonthIntention] = useState({ intention: '', release: '', ritualIntention: '', intentionSet: false, month: '' });
-  // DEVELOPMENT: Set to true to skip onboarding during development
-  const [isOnboarded, setIsOnboarded] = useState(true);
+  // Starts false; the stored flag flips it. New installs see onboarding.
+  const [isOnboarded, setIsOnboarded] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const hasRequestedPermissions = useRef(false);
 
@@ -578,18 +578,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const storedVersion = await AsyncStorage.getItem(DATA_VERSION_KEY);
 
         if (storedVersion !== CURRENT_DATA_VERSION) {
-          await AsyncStorage.multiRemove([
-            STORAGE_KEY, MANIFESTATIONS_KEY, STANDALONE_KEY, NOTIF_IDS_KEY,
-          ]);
+          // Never delete user data on a version change. The per-field
+          // migrations in the normal load path below normalize old shapes;
+          // stamping the new version here just records that they ran.
           await AsyncStorage.setItem(DATA_VERSION_KEY, CURRENT_DATA_VERSION);
-          const [catData, colorData] = await Promise.all([
-            AsyncStorage.getItem(CATEGORIES_KEY),
-            AsyncStorage.getItem(COLORS_KEY),
-          ]);
-          if (catData) { try { setCategories(JSON.parse(catData)); } catch {} }
-          if (colorData) { try { setCategoryColors(JSON.parse(colorData)); } catch {} }
-          setIsLoaded(true);
-          return;
         }
 
         const [ritualData, catData, colorData, deityData, deityColorData, manifData, standaloneData, libraryData] = await Promise.all([
@@ -703,15 +695,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const viewingMonthData = await AsyncStorage.getItem(VIEWING_MONTH_KEY);
         if (viewingMonthData) { try { setViewingMonth(viewingMonthData); } catch {} }
 
-        // Onboarding flag - default to true (skip onboarding during development)
+        // Onboarding flag: only the stored flag marks a device as onboarded.
+        // A fresh install (flag missing) goes through onboarding.
         const onboardedFlag = await AsyncStorage.getItem(ONBOARDED_KEY);
-        if (onboardedFlag === 'true') {
-          setIsOnboarded(true);
-        } else if (onboardedFlag === null) {
-          // First load - set to true to skip onboarding during development
-          setIsOnboarded(true);
-          await AsyncStorage.setItem(ONBOARDED_KEY, 'true');
-        }
+        setIsOnboarded(onboardedFlag === 'true');
       } catch {}
       setIsLoaded(true);
     })();
@@ -994,6 +981,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const groupIds = new Set(rituals.map(r => r.groupId).filter(Boolean));
 
       return prev.filter(m => {
+        // Records kept through "Keep History" survive even without a ritual
+        if (m.ritualDeleted) return true;
         // Keep new-format series manifestations (mf_series_...)
         if (m.id.startsWith('mf_series_')) {
           const seriesId = m.id.replace('mf_series_', '');
@@ -1165,18 +1154,38 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const deleteRitual = (id: string, deleteHistory: boolean = true) => {
     const ritual = rituals.find(r => r.id === id);
     cancelNotificationsForRitual(id);
+    if (!deleteHistory && ritual) {
+      // "Keep History": journal entries live ON the ritual object, so move
+      // them into standalone journal entries before the ritual goes.
+      if (ritual.journal && ritual.journal.length > 0) {
+        const preserved: StandaloneJournalEntry[] = ritual.journal.map(j => ({
+          id: 'kept_' + ritual.id + '_' + j.id,
+          date: j.date,
+          title: ritual.name,
+          notes: j.notes,
+          moods: j.moods,
+          tags: [],
+          type: 'reflection',
+          imageUrl: j.imageUrl,
+        }));
+        setStandaloneEntries(prev => [...preserved, ...prev]);
+      }
+      // Mark this ritual's manifestations so the orphan cleanup keeps them.
+      setManifestations(prev => prev.map(m => {
+        const belongs = m.ritualId === id
+          || (ritual.seriesId && m.id === 'mf_series_' + ritual.seriesId)
+          || (ritual.groupId && m.id === 'mf_group_' + ritual.groupId);
+        return belongs ? { ...m, ritualDeleted: true } : m;
+      }));
+    }
     setRituals(prev => prev.filter(r => r.id !== id));
     if (deleteHistory) {
       // For series/group rituals, don't delete the shared manifestation here
       // (they should be deleted via deleteEntireSeries or when all group members are gone)
-      // For non-series/group rituals, delete the manifestation by ritualId
       if (!ritual?.seriesId && !ritual?.groupId) {
-        // For non-series/group rituals, delete by ritualId
         setManifestations(prev => prev.filter(m => m.ritualId !== id));
       }
     }
-    // If deleteHistory is false, manifestations and journal entries are preserved
-    // (journal entries are on the ritual object but history is kept)
   };
 
   // Delete all future (unperformed) rituals in a series from a given date onward
@@ -1290,7 +1299,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setStandaloneEntries(prev => prev.map(e => e.id === id ? { ...e, ...updates } : e));
   };
 
-  const addManifestationResult = (ritualId: string, note: string, date: string, type: 'sign' | 'manifested', signType?: import('../services/mockData').SignType, imageUrl?: string) => {
+  const addManifestationResult = (ritualId: string, note: string, date: string, type: 'sign' | 'manifested', signType?: import('../services/mockData').SignType, imageUrl?: string, manifestationId?: string) => {
     const newResult: ManifestationResult = {
       id: 'mr_' + Date.now().toString(),
       note,
@@ -1300,7 +1309,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       imageUrl,
     };
     setManifestations(prev => prev.map(m => {
-      if (m.ritualId !== ritualId) return m;
+      // Series/group manifestations carry the FIRST instance's ritualId, so
+      // callers that know the record pass its id; ritualId is the fallback.
+      const matches = manifestationId ? m.id === manifestationId : m.ritualId === ritualId;
+      if (!matches) return m;
       const newStatus = type === 'manifested' ? 'spilled' : m.status === 'spilled' ? 'spilled' : 'stirring';
       return {
         ...m,
