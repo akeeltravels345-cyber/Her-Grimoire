@@ -2,6 +2,7 @@
 // Same shape the screens were built against in the mock phase; actions are
 // optimistic locally and write through to Supabase.
 import { create } from 'zustand';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabaseClient';
 import { registerCirclePush, clearCirclePush } from './circlePush';
 
@@ -228,6 +229,8 @@ interface CircleState {
 }
 
 let authInitialised = false;
+let anonAttempted = false;
+let profileAttempted = false;
 let realtimeSubscribed = false;
 let refreshTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -256,16 +259,48 @@ export const useCircle = create<CircleState>((set, get) => ({
     if (authInitialised) return;
     authInitialised = true;
 
+    // The Circle is a component of Grimoire, not a destination with a door:
+    // members are recognised from the app itself. No session means we mint an
+    // anonymous one; no community profile means we build one from the
+    // practitioner's own Grimoire profile. The old welcome forms remain only
+    // as a fallback when either silent step fails.
+    const grimoireFirstName = async (): Promise<string> => {
+      try {
+        const raw = await AsyncStorage.getItem('grimoire_profile');
+        const p = raw ? JSON.parse(raw) : null;
+        const name = typeof p?.firstName === 'string' ? p.firstName.trim() : '';
+        if (name) return name;
+      } catch {}
+      return 'Practitioner';
+    };
+
     const onSession = async (session: { user: { id: string } } | null) => {
       if (!session) {
-        set({ authPhase: 'signedOut', meId: null, myProfile: null });
+        if (anonAttempted) {
+          set({ authPhase: 'signedOut', meId: null, myProfile: null });
+          return;
+        }
+        anonAttempted = true;
+        set({ authPhase: 'loading', meId: null, myProfile: null });
+        const { error } = await supabase.auth.signInAnonymously();
+        if (error) set({ authPhase: 'signedOut', meId: null, myProfile: null });
+        // On success onAuthStateChange fires again with the new session.
         return;
       }
       const uid = session.user.id;
       set({ meId: uid });
       const { data: profile } = await supabase.from('profiles').select('*').eq('id', uid).maybeSingle();
       if (!profile) {
-        set({ authPhase: 'needsProfile' });
+        if (profileAttempted) {
+          set({ authPhase: 'needsProfile' });
+          return;
+        }
+        profileAttempted = true;
+        const name = await grimoireFirstName();
+        const err = await get().createProfile({
+          firstName: name, nickname: name, bio: '', practices: [], experience: '',
+        });
+        if (err) set({ authPhase: 'needsProfile' });
         return;
       }
       set({ myProfile: mapProfile(profile), authPhase: 'ready' });
