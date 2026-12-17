@@ -9,7 +9,7 @@ import { getTodayPlanet, PLANETS, DAY_RULERS, getPlanetByKey, PlanetData } from 
 import { getPlanetaryHours, getCurrentPlanetaryHour, formatHourTime, getUserTimezone, PlanetaryHourInfo } from '../../services/planetaryHours';
 import GradientScreen from '../../components/GradientScreen';
 import PlanetVisual from '../../components/PlanetVisual';
-import MoonVisual from '../../components/MoonVisual';
+import { F, C, Cap, Spark, Ornament, Moon } from '../../components/rd';
 import { formatFullDate, formatDateWithLongDay, formatWeekdayNarrow } from '../../utils/dateHelpers';
 
 // ═══ MOON PHASE CALCULATIONS ═══
@@ -153,188 +153,210 @@ export default function PlanetaryScreen() {
     return days;
   }, [now]);
 
+  // ─── Redesign (phase 3) ────────────────────────────────────────────────────
+  const [openHour, setOpenHour] = useState<string | null>(null); // null = current hour open by default
+  useEffect(() => { setOpenHour(null); }, [selectedDay, hourTab]);
+
   const renderPlanetsTab = () => (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 16 }} showsVerticalScrollIndicator={false}>
-      <View style={styles.weekGrid}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 90 }} showsVerticalScrollIndicator={false}>
+      <View style={st.weekGrid}>
         {dayAbbrevs.map((abbr, i) => {
           const planet = getPlanetByKey(DAY_RULERS[i]);
-          const isSelected = i === selectedDay;
-          const isTodayCell = i === todayDow;
+          const sel = i === selectedDay;
+          const todayCell = i === todayDow;
           return (
-            <Pressable key={abbr} style={[styles.weekCell, isSelected && { borderColor: planet.color, backgroundColor: planet.color + '15' }, !isSelected && isTodayCell && { borderColor: theme.primary + '40' }]} onPress={() => handleWeekDayTap(i)}>
-              <View style={{ width: 28, height: 28, alignItems: 'center', justifyContent: 'center' }}>
-                <PlanetVisual planetKey={planet.key} size={isSelected ? 22 : 18} showGlow={false} />
+            <Pressable key={abbr} style={[st.weekCell, sel ? { borderColor: planet.color + 'AA', backgroundColor: planet.color + '1F' } : null]} onPress={() => handleWeekDayTap(i)}>
+              <View style={{ width: 30, height: 30, alignItems: 'center', justifyContent: 'center' }}>
+                <PlanetVisual planetKey={planet.key} size={sel ? 24 : 20} showGlow={false} />
               </View>
-              <Text style={[styles.weekAbbr, isSelected && { color: planet.color, fontWeight: '700' }]}>{abbr}</Text>
-              <Text style={[styles.weekSymbol, { color: isSelected ? planet.color : theme.textMuted }]}>{planet.symbol}</Text>
-              {isTodayCell ? <View style={[styles.todayDot, { backgroundColor: isSelected ? planet.color : theme.primary }]} /> : null}
+              <Text style={[st.weekAbbr, sel ? { color: C.textStrong, fontFamily: F.sansSemi } : null]}>{abbr}</Text>
+              <Text style={[st.weekSymbol, { color: sel ? planet.color : C.textMuted }]}>{glyph(planet.symbol)}</Text>
+              {todayCell ? <View style={[st.todayDot, { backgroundColor: sel ? planet.color : C.gold }]} /> : <View style={st.todayDotSpace} />}
             </Pressable>
           );
         })}
       </View>
-      {!isToday ? <View style={styles.dateIndicator}><MaterialIcons name="calendar-today" size={14} color={theme.textMuted} /><Text style={styles.dateIndicatorText}>{selectedDateStr}</Text><Pressable onPress={() => { setSelectedDay(todayDow); Haptics.selectionAsync(); }}><Text style={styles.todayLink}>Go to Today</Text></Pressable></View> : null}
-      <View style={[styles.dayCard, { borderColor: selectedPlanet.color + '40' }]}>
-        <View style={styles.dayCardHeader}><View style={styles.dayPlanetVisual}><PlanetVisual planetKey={selectedPlanet.key} size={48} showGlow={true} /></View><View style={{ flex: 1 }}><Text style={styles.dayLabel}>{isToday ? "TODAY'S RULING PLANET" : `${selectedPlanet.day.toUpperCase()} RULER`}</Text><View style={styles.dayNameRow}><Text style={[styles.daySymbol, { color: selectedPlanet.color }]}>{selectedPlanet.symbol}</Text><Text style={styles.dayName}>{selectedPlanet.name}</Text></View></View></View>
-        <Text style={styles.dayEnergy}>{selectedPlanet.energy}</Text>
-        <Text style={styles.detailLabel}>BEST WORKINGS</Text><View style={styles.chipRow}>{selectedPlanet.bestWorkings.map(w => <View key={w} style={[styles.detailChip, { backgroundColor: selectedPlanet.color + '18' }]}><Text style={[styles.detailChipText, { color: selectedPlanet.color }]}>{w}</Text></View>)}</View>
-        <Text style={styles.detailLabel}>HERBS</Text><View style={styles.chipRow}>{selectedPlanet.herbs.map(h => <View key={h} style={styles.subtleChip}><Text style={styles.subtleChipText}>{h}</Text></View>)}</View>
-        <Text style={styles.detailLabel}>CRYSTALS</Text><View style={styles.chipRow}>{selectedPlanet.crystals.map(c => <View key={c} style={styles.subtleChip}><Text style={styles.subtleChipText}>{c}</Text></View>)}</View>
-        <Text style={styles.detailLabel}>COLORS</Text><View style={styles.chipRow}>{selectedPlanet.colors.map(c => <View key={c} style={[styles.detailChip, { backgroundColor: selectedPlanet.color + '18' }]}><Text style={[styles.detailChipText, { color: selectedPlanet.color }]}>{c}</Text></View>)}</View>
-      </View>
-      <View style={styles.sectionHead}><Text style={styles.sectionTitle}>{isToday ? 'Planetary Hours' : `${selectedPlanet.day} Hours`}</Text><Text style={styles.timezoneText}>{timezone}</Text></View>
-      <View style={styles.phTabs}><Pressable style={[styles.phTab, hourTab === 'day' && styles.phTabActive]} onPress={() => setHourTab('day')}><Text style={[styles.phTabText, hourTab === 'day' && styles.phTabTextActive]}>☀️ Day Hours</Text></Pressable><Pressable style={[styles.phTab, hourTab === 'night' && styles.phTabActive]} onPress={() => setHourTab('night')}><Text style={[styles.phTabText, hourTab === 'night' && styles.phTabTextActive]}>🌙 Night Hours</Text></Pressable></View>
-      <View style={styles.hoursCard}>
-        <View style={styles.tableHeaderRow}><Text style={[styles.tableHeaderCell, { width: 32 }]}>#</Text><Text style={[styles.tableHeaderCell, { width: 36 }]}></Text><Text style={[styles.tableHeaderCell, { flex: 1 }]}>Planet</Text><Text style={[styles.tableHeaderCell, { flex: 1.2 }]}>Energy</Text><Text style={[styles.tableHeaderCell, { width: 68, textAlign: 'right' }]}>Start</Text></View>
-        {filteredHours.map((h) => { const isActive = h.isCurrent; return (
-          <View key={`${h.type}-${h.hourNumber}`} style={[styles.tableRow, isActive && styles.tableRowActive]}>
-            <View style={[styles.hourNumBox, isActive ? { backgroundColor: h.planet.color + '25' } : null]}><Text style={[styles.hourNum, isActive ? { color: h.planet.color } : null]}>{h.hourNumber}</Text></View>
-            <View style={styles.hourPlanetIcon}><PlanetVisual planetKey={h.planet.key} size={18} showGlow={false} /></View>
-            <View style={{ flex: 1 }}><Text style={[styles.hourPlanetName, isActive ? { color: h.planet.color, fontWeight: '700' } : null]}>{h.planet.name}</Text></View>
-            <Text style={[styles.hourEnergySummary, isActive ? { color: h.planet.color } : null]} numberOfLines={1}>{h.planet.bestWorkings[0]}</Text>
-            <View style={{ width: 68, alignItems: 'flex-end' }}>{isActive ? <View style={[styles.nowBadge, { backgroundColor: h.planet.color + '25' }]}><Text style={[styles.nowBadgeText, { color: h.planet.color }]}>NOW</Text></View> : <Text style={styles.hourTime}>{formatHourTime(h.startTime)}</Text>}</View>
+
+      {!isToday ? (
+        <View style={st.dateNote}>
+          <Text style={st.dateNoteText}>{selectedDateStr}</Text>
+          <Pressable hitSlop={8} onPress={() => { setSelectedDay(todayDow); Haptics.selectionAsync(); }}><Text style={st.dateNoteLink}>Back to today</Text></Pressable>
+        </View>
+      ) : null}
+
+      <View style={[st.card, { borderColor: selectedPlanet.color + '40' }]}>
+        <View style={st.dayHead}>
+          <View style={st.dayVisual}><PlanetVisual planetKey={selectedPlanet.key} size={56} showGlow /></View>
+          <View style={{ flex: 1 }}>
+            <Cap>{isToday ? "Today's ruling planet" : `${selectedPlanet.day} ruler`}</Cap>
+            <View style={st.dayNameRow}>
+              <Text style={st.dayName}>{selectedPlanet.name}</Text>
+              <Text style={[st.daySymbol, { color: selectedPlanet.color }]}>{glyph(selectedPlanet.symbol)}</Text>
+            </View>
           </View>
-        ); })}
+        </View>
+        <Text style={st.dayEnergy}>{selectedPlanet.energy}</Text>
+
+        <Ornament label="Best workings" style={{ marginTop: 22, marginBottom: 10 }} />
+        <View style={st.chipRow}>{selectedPlanet.bestWorkings.map(w => <View key={w} style={[st.chip, { borderColor: selectedPlanet.color + '66', backgroundColor: selectedPlanet.color + '14' }]}><Text style={[st.chipText, { color: lighten(selectedPlanet.color) }]}>{w}</Text></View>)}</View>
+        <Cap style={st.sub}>Herbs</Cap>
+        <View style={st.chipRow}>{selectedPlanet.herbs.map(h => <View key={h} style={st.chip}><Text style={st.chipText}>{h}</Text></View>)}</View>
+        <Cap style={st.sub}>Crystals</Cap>
+        <View style={st.chipRow}>{selectedPlanet.crystals.map(c => <View key={c} style={st.chip}><Text style={st.chipText}>{c}</Text></View>)}</View>
+        <Cap style={st.sub}>Colors</Cap>
+        <View style={st.chipRow}>{selectedPlanet.colors.map(c => (
+          <View key={c} style={[st.chip, st.colorChip]}>
+            <View style={[st.swatch, { backgroundColor: swatch(c, selectedPlanet.color) }]} />
+            <Text style={st.chipText}>{c}</Text>
+          </View>
+        ))}</View>
+      </View>
+
+      <View style={st.sectionHead}>
+        <Text style={st.sectionTitle}>{isToday ? 'Planetary Hours' : `${selectedPlanet.day} Hours`}</Text>
+        <Text style={st.sectionMeta}>{timezone}</Text>
+      </View>
+      <View style={st.seg}>
+        {(['day', 'night'] as const).map(k => (
+          <Pressable key={k} style={[st.segBtn, hourTab === k ? st.segBtnOn : null]} onPress={() => { setHourTab(k); Haptics.selectionAsync(); }}>
+            <PlanetVisual planetKey={k === 'day' ? 'sun' : 'moon'} size={13} showGlow={false} />
+            <Text style={[st.segText, hourTab === k ? st.segTextOn : null]}>{k === 'day' ? 'Day hours' : 'Night hours'}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      <View style={st.hoursCard}>
+        <View style={st.hoursHeadRow}>
+          <Text style={[st.hoursHead, { width: 24 }]}>#</Text>
+          <Text style={[st.hoursHead, { flex: 1, marginLeft: 34 }]}>PLANET & WORKINGS</Text>
+          <Text style={[st.hoursHead, { width: 84, textAlign: 'right' }]}>START</Text>
+        </View>
+        {filteredHours.map((h, i) => {
+          const key = `${h.type}-${h.hourNumber}`;
+          const open = openHour === key || (openHour === null && h.isCurrent);
+          const works = h.planet.bestWorkings;
+          const tint = lighten(h.planet.color);
+          return (
+            <Pressable
+              key={key}
+              style={[st.hourRow, i === filteredHours.length - 1 ? { borderBottomWidth: 0 } : null, h.isCurrent ? [st.hourRowNow, { borderColor: h.planet.color + '66' }] : null]}
+              onPress={() => { setOpenHour(open ? '' : key); Haptics.selectionAsync(); }}
+            >
+              <View style={st.hourTop}>
+                <Text style={[st.hourNum, h.isCurrent ? { color: tint } : null]}>{h.hourNumber}</Text>
+                <View style={st.hourIcon}><PlanetVisual planetKey={h.planet.key} size={h.isCurrent ? 20 : 17} showGlow={false} /></View>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={[st.hourName, h.isCurrent ? { color: tint } : null]}>{h.planet.name}</Text>
+                  {!open ? <Text style={st.hourWorks} numberOfLines={2}>{works.slice(0, 3).join(' · ')}{works.length > 3 ? ` +${works.length - 3}` : ''}</Text> : null}
+                </View>
+                {h.isCurrent ? (
+                  <View style={[st.nowPill, { borderColor: tint + '88' }]}><Text style={[st.nowText, { color: tint }]}>NOW · UNTIL {formatHourTime(h.endTime).replace(/\s?[AP]M$/i, '')}</Text></View>
+                ) : (
+                  <Text style={st.hourTime}>{formatHourTime(h.startTime)}</Text>
+                )}
+                <MaterialIcons name={open ? 'expand-less' : 'expand-more'} size={18} color={C.textMuted} style={{ marginLeft: 4 }} />
+              </View>
+              {open ? (
+                <View style={[st.chipRow, { marginTop: 10, marginLeft: 58 }]}>
+                  {works.map(w => <View key={w} style={[st.chip, { borderColor: h.planet.color + '66', backgroundColor: h.planet.color + '14' }]}><Text style={[st.chipText, { color: tint }]}>{w}</Text></View>)}
+                </View>
+              ) : null}
+            </Pressable>
+          );
+        })}
       </View>
     </ScrollView>
   );
 
+  const upcoming = [
+    { name: 'Full Moon', date: nextFullMoon, idx: 4 },
+    { name: 'New Moon', date: nextNewMoon, idx: 0 },
+    { name: 'First Quarter', date: nextFirstQuarter, idx: 2 },
+    { name: 'Last Quarter', date: nextLastQuarter, idx: 6 },
+  ].sort((a, b) => a.date.getTime() - b.date.getTime());
+
   const renderMoonTab = () => (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 16 }} showsVerticalScrollIndicator={false}>
-      {/* ═══ Current Moon Phase Hero ═══ */}
-      <View style={styles.moonHero}>
-        <View style={styles.moonHeroVisual}>
-          <MoonVisual phaseIndex={currentMoonPhase.index} size={110} />
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 90 }} showsVerticalScrollIndicator={false}>
+      <View style={[st.card, st.heroCard]}>
+        <Moon size={170} hero date={now} style={{ marginTop: 6, marginBottom: 18 }} />
+        <Text style={st.heroName}>{currentMoonPhase.name}</Text>
+        <View style={st.heroStats}>
+          <View style={st.heroStat}><Text style={st.heroStatVal}>{illumination}%</Text><Cap style={st.heroStatLbl}>Illuminated</Cap></View>
+          <View style={st.heroDivider} />
+          <View style={st.heroStat}><Text style={st.heroStatVal}>{Math.round(moonAge)}</Text><Cap style={st.heroStatLbl}>Days old</Cap></View>
         </View>
-        <Text style={styles.moonHeroName}>{currentMoonPhase.name}</Text>
-        <View style={styles.moonHeroStats}>
-          <View style={styles.moonHeroStat}>
-            <Text style={styles.moonHeroStatValue}>{illumination}%</Text>
-            <Text style={styles.moonHeroStatLabel}>Illuminated</Text>
-          </View>
-          <View style={styles.moonHeroStatDivider} />
-          <View style={styles.moonHeroStat}>
-            <Text style={styles.moonHeroStatValue}>{Math.round(moonAge)}</Text>
-            <Text style={styles.moonHeroStatLabel}>Days Old</Text>
-          </View>
-        </View>
-        <Text style={styles.moonHeroEnergy}>{moonEnergyDesc}</Text>
-        <View style={styles.moonHeroNextRow}>
-          <View style={styles.moonHeroNextItem}>
-            <Text style={styles.moonHeroNextIcon}>🌕</Text>
-            <View>
-              <Text style={styles.moonHeroNextLabel}>Next Full Moon</Text>
-              <Text style={styles.moonHeroNextDate}>{formatLunarDate(nextFullMoon)}</Text>
-            </View>
-          </View>
-          <View style={styles.moonHeroNextItem}>
-            <Text style={styles.moonHeroNextIcon}>🌑</Text>
-            <View>
-              <Text style={styles.moonHeroNextLabel}>Next New Moon</Text>
-              <Text style={styles.moonHeroNextDate}>{formatLunarDate(nextNewMoon)}</Text>
-            </View>
-          </View>
-        </View>
-      </View>
-
-      {/* ═══ 30-Day Moon Calendar Strip ═══ */}
-      <View style={styles.sectionHead}>
-        <Text style={styles.sectionTitle}>Moon Calendar</Text>
-        <Text style={styles.timezoneText}>Next 30 days</Text>
-      </View>
-      <View style={styles.moonStripContainer}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.moonStripContent}>
-          {next30Days.map((day, i) => {
-            const isToday2 = i === 0;
-            const isKeyPhase = day.phase.index === 0 || day.phase.index === 4;
-            return (
-              <View key={i} style={[styles.moonStripDay, isToday2 && styles.moonStripDayToday, isKeyPhase && styles.moonStripDayKey]}>
-                <Text style={[styles.moonStripDayAbbr, isToday2 && { color: theme.primary }]}>
-                  {formatWeekdayNarrow(day.date)}
-                </Text>
-                <Text style={[styles.moonStripDayNum, isToday2 && { color: theme.primary }]}>
-                  {day.date.getDate()}
-                </Text>
-                <Text style={styles.moonStripIcon}>{day.phase.icon}</Text>
-                <Text style={[styles.moonStripPhase, isKeyPhase && { color: '#F5D5E0', fontWeight: '700' }]} numberOfLines={1}>
-                  {day.phase.name.split(' ').pop()}
-                </Text>
-                <View style={[styles.moonStripIllumBar]}>
-                  <View style={[styles.moonStripIllumFill, { width: `${Math.max(day.illumination, 4)}%` }]} />
-                </View>
-              </View>
-            );
-          })}
-        </ScrollView>
-      </View>
-
-      {/* ═══ Upcoming Lunar Events ═══ */}
-      <View style={styles.sectionHead}>
-        <Text style={styles.sectionTitle}>Upcoming Phases</Text>
-      </View>
-      <View style={styles.lunarEventsCard}>
-        {[
-          { icon: '🌕', name: 'Full Moon', date: nextFullMoon, color: '#F5D5E0' },
-          { icon: '🌑', name: 'New Moon', date: nextNewMoon, color: '#9B8EC4' },
-          { icon: '🌓', name: 'First Quarter', date: nextFirstQuarter, color: '#7ED4A8' },
-          { icon: '🌗', name: 'Last Quarter', date: nextLastQuarter, color: '#E8A87C' },
-        ].sort((a, b) => a.date.getTime() - b.date.getTime()).map((event, i, arr) => (
-          <View key={event.name}>
-            <View style={styles.lunarEventRow}>
-              <View style={[styles.lunarEventIconBox, { backgroundColor: event.color + '15' }]}>
-                <Text style={styles.lunarEventIcon}>{event.icon}</Text>
-              </View>
+        <Text style={st.heroEnergy}>{moonEnergyDesc}</Text>
+        <View style={st.heroNextRow}>
+          {[{ l: 'Next full moon', d: nextFullMoon, i: 4 }, { l: 'Next new moon', d: nextNewMoon, i: 0 }].map(x => (
+            <View key={x.l} style={st.heroNext}>
+              <Moon size={20} phaseIndex={x.i} />
               <View style={{ flex: 1 }}>
-                <Text style={[styles.lunarEventName, { color: event.color }]}>{event.name}</Text>
-                <Text style={styles.lunarEventDate}>{formatLunarDate(event.date)}</Text>
+                <Text style={st.heroNextLbl} numberOfLines={1}>{x.l.toUpperCase()}</Text>
+                <Text style={st.heroNextDate} numberOfLines={1}>{shortFull(x.d)}</Text>
               </View>
-              <Text style={styles.lunarEventDays}>
-                {Math.max(1, Math.round((event.date.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)))}d
-              </Text>
             </View>
-            {i < arr.length - 1 ? <View style={styles.lunarEventDivider} /> : null}
+          ))}
+        </View>
+      </View>
+
+      <View style={st.sectionHead}>
+        <Text style={st.sectionTitle}>Moon Calendar</Text>
+        <Text style={st.sectionMeta}>Next 30 days</Text>
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 4 }} style={{ marginHorizontal: -16, paddingHorizontal: 16, marginBottom: 28, flexGrow: 0 }}>
+        {next30Days.map((day, i) => {
+          const key = day.phase.index === 0 || day.phase.index === 4;
+          return (
+            <View key={i} style={[st.stripDay, i === 0 ? st.stripToday : key ? st.stripKey : null]}>
+              <Text style={[st.stripAbbr, i === 0 ? { color: C.gold } : null]}>{formatWeekdayNarrow(day.date)}</Text>
+              <Text style={[st.stripNum, i === 0 ? { color: C.gold } : null]}>{day.date.getDate()}</Text>
+              <Moon size={20} date={new Date(day.date.getFullYear(), day.date.getMonth(), day.date.getDate(), 21)} style={{ marginVertical: 4 }} />
+              <Text style={[st.stripPhase, key ? { color: C.goldPale } : null]} numberOfLines={1}>{day.phase.name.split(' ').pop()}</Text>
+              <View style={st.stripBar}><View style={[st.stripFill, { width: `${Math.max(day.illumination, 4)}%` }]} /></View>
+            </View>
+          );
+        })}
+      </ScrollView>
+
+      <Text style={[st.sectionTitle, { marginBottom: 12 }]}>Upcoming Phases</Text>
+      <View style={[st.card, st.listCard]}>
+        {upcoming.map((e, i) => (
+          <View key={e.name} style={[st.listRow, i < upcoming.length - 1 ? st.listRowRule : null]}>
+            <Moon size={24} phaseIndex={e.idx} />
+            <View style={{ flex: 1 }}>
+              <Text style={[st.listName, i === 0 ? { color: C.goldPale } : null]}>{e.name}</Text>
+              <Text style={st.listDate}>{formatLunarDate(e.date)}</Text>
+            </View>
+            <Text style={st.listDays}>{Math.max(1, Math.round((e.date.getTime() - now.getTime()) / 86400000))}d</Text>
           </View>
         ))}
       </View>
 
-      {/* ═══ Eclipse Information ═══ */}
-      <View style={styles.sectionHead}>
-        <Text style={styles.sectionTitle}>Upcoming Eclipses</Text>
-      </View>
-      <View style={{ gap: 10, marginBottom: 20 }}>
-        {UPCOMING_ECLIPSES.map((eclipse, i) => (
-          <View key={i} style={styles.eclipseCard}>
-            <View style={styles.eclipseHeader}>
-              <Text style={styles.eclipseIcon}>{eclipse.icon}</Text>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.eclipseType}>{eclipse.type}</Text>
-                <Text style={styles.eclipseDate}>{eclipse.date}</Text>
-              </View>
+      <Text style={[st.sectionTitle, { marginBottom: 12 }]}>Eclipses Ahead</Text>
+      <View style={[st.card, st.listCard]}>
+        {UPCOMING_ECLIPSES.map((e, i) => (
+          <View key={i} style={[st.listRow, { alignItems: 'flex-start' }, i < UPCOMING_ECLIPSES.length - 1 ? st.listRowRule : null]}>
+            <View style={{ width: 24, alignItems: 'center', marginTop: 3 }}>
+              {/Solar/.test(e.type) && /Annular/.test(e.type) ? <Spark size={16} /> : <Moon size={22} phaseIndex={/Lunar/.test(e.type) ? 4 : 0} />}
             </View>
-            <View style={styles.eclipseVisRow}>
-              <MaterialIcons name="public" size={13} color={theme.textMuted} />
-              <Text style={styles.eclipseVisText}>{eclipse.visibility}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={st.listName}>{e.type}</Text>
+              <Text style={[st.listDate, { color: C.gold }]}>{e.date}</Text>
+              <Text style={st.eclipseVis}>{e.visibility}</Text>
             </View>
           </View>
         ))}
       </View>
 
-      {/* ═══ Moon Magic Timing Guide ═══ */}
-      <View style={styles.sectionHead}>
-        <Text style={styles.sectionTitle}>Moon Magic Timing</Text>
-      </View>
-      <View style={styles.magicGuideCard}>
-        {MOON_MAGIC.map((item, i) => (
-          <View key={item.phase}>
-            <View style={styles.magicRow}>
-              <View style={[styles.magicIconBox, { backgroundColor: item.color + '18' }]}>
-                <Text style={styles.magicIcon}>{item.icon}</Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.magicPhase, { color: item.color }]}>{item.phase}</Text>
-                <Text style={styles.magicWorks}>{item.works}</Text>
-              </View>
+      <Text style={[st.sectionTitle, { marginBottom: 12 }]}>Moon Magic Timing</Text>
+      <View style={[st.card, st.listCard]}>
+        {MOON_MAGIC.map((m, i) => (
+          <View key={m.phase} style={[st.listRow, { alignItems: 'flex-start' }, i < MOON_MAGIC.length - 1 ? st.listRowRule : null]}>
+            <Moon size={24} phaseIndex={MAGIC_PHASE[i]} style={{ marginTop: 2, opacity: i === 4 ? 0.55 : 1 }} />
+            <View style={{ flex: 1 }}>
+              <Text style={st.listName}>{m.phase}</Text>
+              <Text style={st.magicWorks}>{m.works}</Text>
             </View>
-            {i < MOON_MAGIC.length - 1 ? <View style={styles.magicDivider} /> : null}
           </View>
         ))}
       </View>
@@ -343,285 +365,124 @@ export default function PlanetaryScreen() {
 
   return (
     <GradientScreen>
-      <View style={styles.topbar}>
-        <View>
-          <Text style={styles.topbarTitle}>{screenTab === 'planets' ? 'Planetary Magic' : 'Moon Phases'}</Text>
-          <Text style={styles.topbarSub}>
-            {screenTab === 'planets'
-              ? `${selectedPlanet.day} — Day of ${selectedPlanet.name}`
-              : `${currentMoonPhase.name} · ${illumination}% illuminated`}
-          </Text>
-        </View>
+      <View style={st.top}>
+        <Cap>{screenTab === 'planets' ? `${selectedPlanet.day} · Day of ${selectedPlanet.name}` : `${currentMoonPhase.name} · ${illumination}% illuminated`}</Cap>
+        <Text style={st.title}>{screenTab === 'planets' ? 'Planetary Magic' : 'Moon Phases'}</Text>
       </View>
-
-      {/* Screen-level segment control */}
-      <View style={styles.screenSegWrap}>
-        <View style={styles.screenSegPill}>
-          <Pressable
-            style={[styles.screenSegBtn, screenTab === 'planets' && styles.screenSegBtnActive]}
-            onPress={() => { setScreenTab('planets'); Haptics.selectionAsync(); }}
-          >
-            <MaterialIcons name="brightness-7" size={16} color={screenTab === 'planets' ? theme.textPrimary : theme.textMuted} />
-            <Text style={[styles.screenSegText, screenTab === 'planets' && styles.screenSegTextActive]}>Planets</Text>
+      <View style={[st.seg, { marginHorizontal: 16, marginBottom: 14 }]}>
+        {(['planets', 'moon'] as ScreenTab[]).map(k => (
+          <Pressable key={k} style={[st.segBtn, screenTab === k ? st.segBtnOn : null]} onPress={() => { setScreenTab(k); Haptics.selectionAsync(); }}>
+            <MaterialIcons name={k === 'planets' ? 'brightness-7' : 'nightlight-round'} size={14} color={screenTab === k ? C.textStrong : C.textMuted} />
+            <Text style={[st.segText, screenTab === k ? st.segTextOn : null]}>{k === 'planets' ? 'Planets' : 'Moon'}</Text>
           </Pressable>
-          <Pressable
-            style={[styles.screenSegBtn, screenTab === 'moon' && styles.screenSegBtnActive]}
-            onPress={() => { setScreenTab('moon'); Haptics.selectionAsync(); }}
-          >
-            <MaterialIcons name="nightlight-round" size={16} color={screenTab === 'moon' ? theme.textPrimary : theme.textMuted} />
-            <Text style={[styles.screenSegText, screenTab === 'moon' && styles.screenSegTextActive]}>Moon</Text>
-          </Pressable>
-        </View>
+        ))}
       </View>
-
       {screenTab === 'planets' ? renderPlanetsTab() : renderMoonTab()}
     </GradientScreen>
   );
 }
 
-const styles = StyleSheet.create({
-  topbar: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4 },
-  topbarTitle: { fontSize: 24, fontWeight: '700', color: theme.textPrimary },
-  topbarSub: { fontSize: 13, color: theme.textSecondary, marginTop: 2, fontWeight: '500' },
+// ─── helpers ──────────────────────────────────────────────────────────────────
+const MAGIC_PHASE = [0, 2, 4, 5, 7]; // New, Waxing, Full, Waning, Dark → moon images
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const shortFull = (d: Date) => `${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+/** Force text (not emoji) presentation for astrological glyphs. */
+const glyph = (s: string) => (s ? s + '\uFE0E' : s);
+function lighten(hex: string, amt = 0.45): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  const ch = (v: number) => Math.round(v + (255 - v) * amt).toString(16).padStart(2, '0');
+  return `#${ch((n >> 16) & 255)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
+}
+const SWATCHES: Record<string, string> = {
+  gold: '#E3C98A', yellow: '#F2D45C', orange: '#E8974A', amber: '#E0A040', silver: '#C9CCD6', white: '#F4F1EA',
+  'pale blue': '#A9C7EA', lavender: '#C8B4E8', red: '#D9534F', crimson: '#B0283A', scarlet: '#E0402E', black: '#2A2230',
+  blue: '#4E7CD9', 'royal blue': '#3D5FC4', purple: '#8A55C8', 'royal purple': '#7A3FB8', indigo: '#5B4BC4', 'deep violet': '#5A2E8C',
+  violet: '#9061C9', green: '#4FAE6A', 'emerald green': '#2E9E6A', emerald: '#2E9E6A', pink: '#E8A0BC', rose: '#E8A0AC', copper: '#C27A4A',
+  brown: '#8A5A3A', grey: '#8E8A98', gray: '#8E8A98', 'dark blue': '#26346E', 'navy': '#22305E', turquoise: '#3FC0B8', teal: '#2E9C9C',
+};
+const swatch = (name: string, fallback: string) => SWATCHES[name.toLowerCase()] || fallback;
 
-  // Screen-level segment
-  screenSegWrap: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 },
-  screenSegPill: { flexDirection: 'row', backgroundColor: theme.surfaceLight, borderRadius: 14, padding: 3 },
-  screenSegBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: 12 },
-  screenSegBtnActive: { backgroundColor: theme.surface },
-  screenSegText: { fontSize: 13, fontWeight: '600', color: theme.textMuted },
-  screenSegTextActive: { color: theme.textPrimary, fontWeight: '700' },
+const st = StyleSheet.create({
+  top: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 },
+  title: { fontFamily: F.display, fontSize: 40, lineHeight: 46, color: C.textStrong, marginTop: 4 },
+  seg: { flexDirection: 'row', borderRadius: 999, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: C.cardBg, padding: 4 },
+  segBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingVertical: 10, borderRadius: 999 },
+  segBtnOn: { backgroundColor: 'rgba(239,228,242,0.13)' },
+  segText: { fontFamily: F.sans, fontSize: 13, color: C.textMuted },
+  segTextOn: { fontFamily: F.sansSemi, color: C.textStrong },
 
-  // Planets tab
-  weekGrid: { flexDirection: 'row', gap: 6, marginBottom: 16, marginTop: 4 },
-  weekCell: { flex: 1, backgroundColor: theme.surface, borderRadius: theme.radius.md, paddingVertical: 14, alignItems: 'center', gap: 4, borderWidth: 1.5, borderColor: theme.border },
-  weekAbbr: { fontSize: 10, fontWeight: '600', color: theme.textSecondary },
-  weekSymbol: { fontSize: 14, fontWeight: '700', color: theme.textMuted },
-  todayDot: { width: 5, height: 5, borderRadius: 3, marginTop: 2 },
-  dateIndicator: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 14, backgroundColor: theme.surfaceLight, borderRadius: theme.radius.sm, marginBottom: 14 },
-  dateIndicatorText: { flex: 1, fontSize: 13, fontWeight: '500', color: theme.textSecondary },
-  todayLink: { fontSize: 13, fontWeight: '600', color: theme.primary },
-  dayCard: { backgroundColor: theme.surface, borderRadius: theme.radius.lg, padding: 20, marginBottom: 20, borderWidth: 1 },
-  dayCardHeader: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 14 },
-  dayPlanetVisual: { width: 68, height: 68, alignItems: 'center', justifyContent: 'center', marginRight: 4 },
-  dayLabel: { fontSize: 10, fontWeight: '700', color: theme.textSecondary, letterSpacing: 1, marginBottom: 4 },
-  dayNameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  daySymbol: { fontSize: 22, fontWeight: '700' },
-  dayName: { fontSize: 20, fontWeight: '700', color: theme.textPrimary },
-  dayEnergy: { fontSize: 14, color: theme.textSecondary, lineHeight: 21, marginBottom: 18 },
-  detailLabel: { fontSize: 10, fontWeight: '700', color: theme.textMuted, letterSpacing: 1, marginTop: 14, marginBottom: 8 },
+  weekGrid: { flexDirection: 'row', gap: 5, marginBottom: 16, marginTop: 2 },
+  weekCell: { flex: 1, borderRadius: 16, paddingTop: 10, paddingBottom: 8, alignItems: 'center', gap: 3, borderWidth: 1, borderColor: 'transparent' },
+  weekAbbr: { fontFamily: F.sans, fontSize: 11, color: C.textSoft },
+  weekSymbol: { fontSize: 13 },
+  todayDot: { width: 4, height: 4, borderRadius: 2, marginTop: 2 },
+  todayDotSpace: { height: 4, marginTop: 2 },
+  dateNote: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, paddingHorizontal: 4 },
+  dateNoteText: { fontFamily: F.displayItalic, fontSize: 16, color: C.textSoft },
+  dateNoteLink: { fontFamily: F.sansMedium, fontSize: 12.5, color: C.gold },
+
+  card: { backgroundColor: C.cardSolid, borderWidth: 1, borderColor: C.cardBorder, borderRadius: 22, padding: 20, marginBottom: 28 },
+  dayHead: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 14 },
+  dayVisual: { width: 70, height: 70, alignItems: 'center', justifyContent: 'center' },
+  dayNameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 },
+  dayName: { fontFamily: F.display, fontSize: 34, lineHeight: 40, color: C.textStrong },
+  daySymbol: { fontSize: 24 },
+  dayEnergy: { fontFamily: F.displayItalic, fontSize: 18, lineHeight: 25, color: C.text },
+  sub: { marginTop: 18, marginBottom: 9 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  detailChip: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
-  detailChipText: { fontSize: 12, fontWeight: '600' },
-  subtleChip: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: theme.surfaceLight },
-  subtleChipText: { fontSize: 12, fontWeight: '500', color: theme.textSecondary },
-  sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
-  sectionTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary },
-  timezoneText: { fontSize: 12, color: theme.textMuted, fontWeight: '500' },
-  phTabs: { flexDirection: 'row', backgroundColor: theme.surfaceLight, borderRadius: theme.radius.md, padding: 3, marginBottom: 14 },
-  phTab: { flex: 1, paddingVertical: 8, borderRadius: 10, alignItems: 'center' },
-  phTabActive: { backgroundColor: theme.surface },
-  phTabText: { fontSize: 13, fontWeight: '500', color: theme.textMuted },
-  phTabTextActive: { color: theme.textPrimary, fontWeight: '600' },
-  hoursCard: { backgroundColor: theme.surface, borderRadius: theme.radius.lg, padding: 10, marginBottom: 20 },
-  tableHeaderRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.border },
-  tableHeaderCell: { fontSize: 10, fontWeight: '700', color: theme.textMuted, letterSpacing: 0.5 },
-  tableRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.border + '60' },
-  tableRowActive: { backgroundColor: theme.primary + '10', borderRadius: theme.radius.sm },
-  hourNumBox: { width: 28, height: 28, borderRadius: 8, backgroundColor: theme.surfaceLight, alignItems: 'center', justifyContent: 'center', marginRight: 4 },
-  hourNum: { fontSize: 12, fontWeight: '700', color: theme.textMuted },
-  hourPlanetIcon: { width: 32, height: 24, alignItems: 'center', justifyContent: 'center' },
-  hourPlanetName: { fontSize: 13, fontWeight: '600', color: theme.textPrimary },
-  hourEnergySummary: { flex: 1.2, fontSize: 11, color: theme.textSecondary },
-  hourTime: { fontSize: 12, color: theme.textMuted },
-  nowBadge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 8 },
-  nowBadgeText: { fontSize: 10, fontWeight: '800', letterSpacing: 1 },
+  chip: { borderRadius: 999, borderWidth: 1, borderColor: C.cardBorder, paddingHorizontal: 11, paddingVertical: 5 },
+  chipText: { fontFamily: F.sans, fontSize: 12.5, color: C.textSoft },
+  colorChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 8 },
+  swatch: { width: 9, height: 9, borderRadius: 5, borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.3)' },
 
-  // ═══ Moon Tab Styles ═══
+  sectionHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 12 },
+  sectionTitle: { fontFamily: F.display, fontSize: 28, color: C.textStrong },
+  sectionMeta: { fontFamily: F.sans, fontSize: 12, color: C.textMuted },
 
-  // Moon Hero
-  moonHero: {
-    backgroundColor: theme.surface,
-    borderRadius: theme.radius.lg,
-    padding: 24,
-    alignItems: 'center',
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(245,213,224,0.15)',
-    borderTopColor: 'rgba(255,255,255,0.12)',
-    overflow: 'hidden',
-  },
-  moonHeroVisual: {
-    marginBottom: 16,
-    height: 130,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  moonHeroName: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#F5D5E0',
-    fontFamily: theme.fonts.serif,
-    marginBottom: 14,
-    textShadowColor: 'rgba(245,213,224,0.4)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 16,
-  },
-  moonHeroStats: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 24,
-    marginBottom: 16,
-  },
-  moonHeroStat: { alignItems: 'center' },
-  moonHeroStatValue: { fontSize: 22, fontWeight: '700', color: theme.textPrimary },
+  hoursCard: { marginTop: 14, backgroundColor: C.cardSolid, borderWidth: 1, borderColor: C.cardBorder, borderRadius: 22, paddingHorizontal: 12, paddingVertical: 6, marginBottom: 20 },
+  hoursHeadRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, paddingTop: 10, paddingBottom: 8 },
+  hoursHead: { fontFamily: F.sansMedium, fontSize: 9.5, letterSpacing: 1.4, color: C.cap },
+  hourRow: { paddingHorizontal: 6, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.hair },
+  hourRowNow: { borderWidth: 1, borderRadius: 16, backgroundColor: 'rgba(239,228,242,0.06)', marginVertical: 4, paddingHorizontal: 10 },
+  hourTop: { flexDirection: 'row', alignItems: 'center' },
+  hourNum: { width: 24, fontFamily: F.sans, fontSize: 12, color: C.textMuted },
+  hourIcon: { width: 34, alignItems: 'center' },
+  hourName: { fontFamily: F.display, fontSize: 19, color: C.textStrong },
+  hourWorks: { fontFamily: F.displayItalic, fontSize: 14, color: C.textSoft, marginTop: 1 },
+  hourTime: { fontFamily: F.sans, fontSize: 12.5, color: C.textSoft, width: 66, textAlign: 'right' },
+  nowPill: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
+  nowText: { fontFamily: F.sansSemi, fontSize: 9.5, letterSpacing: 1.1 },
 
-  moonHeroStatLabel: { fontSize: 10, fontWeight: '600', color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 2 },
-  moonHeroStatDivider: { width: 1, height: 28, backgroundColor: theme.border },
-  moonHeroEnergy: {
-    fontSize: 14,
-    color: theme.textSecondary,
-    lineHeight: 21,
-    textAlign: 'center',
-    fontStyle: 'italic',
-    fontFamily: theme.fonts.serif,
-    marginBottom: 18,
-    paddingHorizontal: 8,
-  },
-  moonHeroNextRow: {
-    flexDirection: 'row',
-    gap: 12,
-    width: '100%',
-  },
-  moonHeroNextItem: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    backgroundColor: 'rgba(245,213,224,0.06)',
-    borderRadius: theme.radius.md,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(245,213,224,0.10)',
-  },
-  moonHeroNextIcon: { fontSize: 22 },
-  moonHeroNextLabel: { fontSize: 10, fontWeight: '600', color: theme.textMuted, letterSpacing: 0.3 },
-  moonHeroNextDate: { fontSize: 12, fontWeight: '600', color: theme.textPrimary, marginTop: 1 },
+  heroCard: { alignItems: 'center', paddingTop: 24 },
+  heroName: { fontFamily: F.display, fontSize: 34, color: C.textStrong },
+  heroStats: { flexDirection: 'row', alignItems: 'center', gap: 28, marginTop: 10, marginBottom: 14 },
+  heroStat: { alignItems: 'center' },
+  heroStatVal: { fontFamily: F.display, fontSize: 28, color: C.textStrong, fontVariant: ['lining-nums'] },
+  heroStatLbl: { fontSize: 9.5, marginTop: 2 },
+  heroDivider: { width: 1, height: 34, backgroundColor: C.hair },
+  heroEnergy: { fontFamily: F.displayItalic, fontSize: 17, lineHeight: 24, color: C.text, textAlign: 'center', paddingHorizontal: 10, marginBottom: 18 },
+  heroNextRow: { flexDirection: 'row', gap: 10, width: '100%' },
+  heroNext: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: C.cardBg, paddingHorizontal: 12, paddingVertical: 10 },
+  heroNextLbl: { fontFamily: F.sansMedium, fontSize: 8.5, letterSpacing: 1.2, color: C.cap },
+  heroNextDate: { fontFamily: F.display, fontSize: 16, color: C.textStrong, marginTop: 1 },
 
-  // 30-Day Moon Strip
-  moonStripContainer: { marginBottom: 20 },
-  moonStripContent: { paddingHorizontal: 0, gap: 6 },
-  moonStripDay: {
-    width: 58,
-    backgroundColor: theme.surface,
-    borderRadius: 14,
-    paddingVertical: 10,
-    paddingHorizontal: 4,
-    alignItems: 'center',
-    gap: 3,
-    borderWidth: 1,
-    borderColor: theme.border,
-  },
-  moonStripDayToday: {
-    borderColor: theme.primary + '50',
-    backgroundColor: theme.primary + '10',
-  },
-  moonStripDayKey: {
-    borderColor: 'rgba(245,213,224,0.30)',
-    backgroundColor: 'rgba(245,213,224,0.06)',
-  },
-  moonStripDayAbbr: { fontSize: 9, fontWeight: '600', color: theme.textMuted },
-  moonStripDayNum: { fontSize: 14, fontWeight: '700', color: theme.textSecondary },
-  moonStripIcon: { fontSize: 18, marginVertical: 2 },
-  moonStripPhase: { fontSize: 8, fontWeight: '500', color: theme.textMuted, textAlign: 'center' },
-  moonStripIllumBar: {
-    width: 32,
-    height: 3,
-    backgroundColor: theme.surfaceLight,
-    borderRadius: 2,
-    overflow: 'hidden',
-    marginTop: 2,
-  },
-  moonStripIllumFill: {
-    height: 3,
-    backgroundColor: '#F5D5E0',
-    borderRadius: 2,
-  },
+  stripDay: { width: 58, borderRadius: 18, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: C.cardBg, paddingVertical: 10, alignItems: 'center' },
+  stripToday: { borderColor: 'rgba(227,201,138,0.7)', backgroundColor: 'rgba(227,201,138,0.08)' },
+  stripKey: { borderColor: 'rgba(244,228,190,0.35)' },
+  stripAbbr: { fontFamily: F.sansMedium, fontSize: 10, color: C.cap },
+  stripNum: { fontFamily: F.display, fontSize: 20, color: C.textStrong, fontVariant: ['lining-nums'] },
+  stripPhase: { fontFamily: F.displayItalic, fontSize: 12, color: C.textMuted },
+  stripBar: { width: 30, height: 2, borderRadius: 1, backgroundColor: 'rgba(239,228,242,0.1)', overflow: 'hidden', marginTop: 5 },
+  stripFill: { height: 2, backgroundColor: C.goldPale },
 
-  // Lunar Events
-  lunarEventsCard: {
-    backgroundColor: theme.surface,
-    borderRadius: theme.radius.lg,
-    padding: 16,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: theme.border,
-  },
-  lunarEventRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 10,
-  },
-  lunarEventIconBox: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  lunarEventIcon: { fontSize: 22 },
-  lunarEventName: { fontSize: 15, fontWeight: '700' },
-  lunarEventDate: { fontSize: 12, color: theme.textSecondary, marginTop: 1, fontWeight: '500' },
-  lunarEventDays: { fontSize: 13, fontWeight: '700', color: theme.textMuted },
-  lunarEventDivider: { height: 1, backgroundColor: theme.border + '60', marginLeft: 54 },
-
-  // Eclipse Cards
-  eclipseCard: {
-    backgroundColor: theme.surface,
-    borderRadius: theme.radius.md,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: theme.border,
-    borderLeftWidth: 3,
-    borderLeftColor: '#E8A87C',
-  },
-  eclipseHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginBottom: 8,
-  },
-  eclipseIcon: { fontSize: 24 },
-  eclipseType: { fontSize: 15, fontWeight: '700', color: theme.textPrimary },
-  eclipseDate: { fontSize: 13, fontWeight: '600', color: theme.accent, marginTop: 2 },
-  eclipseVisRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginLeft: 36 },
-  eclipseVisText: { fontSize: 12, color: theme.textMuted },
-
-  // Moon Magic Guide
-  magicGuideCard: {
-    backgroundColor: theme.surface,
-    borderRadius: theme.radius.lg,
-    padding: 16,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(245,213,224,0.15)',
-  },
-  magicRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-    paddingVertical: 12,
-  },
-  magicIconBox: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  magicIcon: { fontSize: 20 },
-  magicPhase: { fontSize: 15, fontWeight: '700', marginBottom: 3 },
-  magicWorks: { fontSize: 13, color: theme.textSecondary, lineHeight: 19, fontFamily: theme.fonts.serif },
-  magicDivider: { height: 1, backgroundColor: theme.border + '60', marginLeft: 52 },
+  listCard: { paddingVertical: 6, paddingHorizontal: 16 },
+  listRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13 },
+  listRowRule: { borderBottomWidth: 1, borderBottomColor: C.hair },
+  listName: { fontFamily: F.display, fontSize: 19, color: C.textStrong },
+  listDate: { fontFamily: F.sans, fontSize: 12, color: C.textMuted, marginTop: 1 },
+  listDays: { fontFamily: F.sansMedium, fontSize: 12.5, color: C.gold },
+  eclipseVis: { fontFamily: F.displayItalic, fontSize: 14, color: C.textSoft, marginTop: 2 },
+  magicWorks: { fontFamily: F.displayItalic, fontSize: 15, lineHeight: 20, color: C.textSoft, marginTop: 2 },
 });
