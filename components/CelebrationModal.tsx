@@ -9,7 +9,7 @@ import { theme } from '../constants/theme';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const REFLECTION_PROMPTS = [
-  'What surprised you about how this manifested?',
+  'What surprised you about how this was granted?',
   'Which sign did you trust the most?',
   'What will you call in next?',
   'What did you learn about yourself?',
@@ -192,15 +192,15 @@ export default function CelebrationModal({
             <Text style={styles.celebrationEmoji}>✨</Text>
 
             {/* Title - BOLDER, LARGER */}
-            <Text style={styles.title}>Your Wish Manifested!</Text>
-            <Text style={styles.subtitle}>into Reality</Text>
+            <Text style={styles.title}>It Was Granted!</Text>
+            <Text style={styles.subtitle}>What you asked for has arrived</Text>
 
             {/* Stats - BETTER SPACING */}
             <View style={styles.statsContainer}>
               <View style={styles.statBlock}>
                 <Text style={styles.statValue}>{daysActive}</Text>
                 <Text style={styles.statLabel}>Days</Text>
-                <Text style={styles.statDesc}>from intention to magic</Text>
+                <Text style={styles.statDesc}>from ask to answer</Text>
               </View>
 
               <View style={styles.statDivider} />

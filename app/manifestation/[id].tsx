@@ -33,9 +33,9 @@ const SIGN_TYPE_LABELS: Record<string, string> = {
 };
 
 const STATUS_LABELS: Record<string, { label: string; emoji: string; color: string }> = {
-  brewing: { label: 'Brewing', emoji: '🫖', color: '#8878A8' },
-  stirring: { label: 'Stirring', emoji: '🌀', color: '#F5A962' },
-  spilled: { label: 'Manifested', emoji: '✨', color: '#7ED4A8' },
+  brewing: { label: 'Asked', emoji: '🙏', color: '#8878A8' },
+  stirring: { label: 'Asked', emoji: '🙏', color: '#8878A8' },
+  spilled: { label: 'Granted', emoji: '⭐', color: '#7ED4A8' },
 };
 
 export default function ManifestationDetailScreen() {
@@ -169,9 +169,9 @@ export default function ManifestationDetailScreen() {
               <View style={styles.spilledHelpContent}>
                 <Text style={styles.spilledHelpEmoji}>✨</Text>
                 <View style={styles.spilledHelpText}>
-                  <Text style={styles.spilledHelpTitle}>Your intention has manifested!</Text>
+                  <Text style={styles.spilledHelpTitle}>What you asked for was granted!</Text>
                   <Text style={styles.spilledHelpDescription}>
-                    The universe has delivered your desired outcome. Celebrate this magical moment and acknowledge the power of your intention-setting.
+                    What you asked for in your ritual work has arrived. Take a moment to acknowledge it and give thanks.
                   </Text>
                 </View>
               </View>

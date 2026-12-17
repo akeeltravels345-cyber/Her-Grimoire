@@ -22,7 +22,7 @@ export default function SpilledExplanationModal({
   return (
     <ModalBase
       visible={visible}
-      title="What Does 'Spilled' Mean?"
+      title="What Does 'Granted' Mean?"
       showClose={true}
       onClose={onClose}
       position="center"
@@ -39,7 +39,7 @@ export default function SpilledExplanationModal({
         <View style={styles.section}>
           <Text style={styles.emoji}>✨</Text>
           <Text style={styles.mainText}>
-            When a manifestation has &ldquo;spilled,&rdquo; it means your intention has come to life in the physical world.
+            When an ask is &ldquo;granted,&rdquo; it means the thing you asked for in your ritual work has come to life in the physical world.
           </Text>
         </View>
 
@@ -47,7 +47,7 @@ export default function SpilledExplanationModal({
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>What This Means</Text>
           <Text style={styles.bodyText}>
-            Your intention has manifested — the desired outcome has occurred or the goal has been achieved.
+            What you asked for has arrived: the outcome has occurred or the goal has been achieved.
           </Text>
         </View>
 
@@ -58,13 +58,13 @@ export default function SpilledExplanationModal({
             <View style={styles.bulletItem}>
               <Text style={styles.bulletPoint}>•</Text>
               <Text style={styles.bulletText}>
-                <Text style={styles.bulletLabel}>On your timeline:</Text> The manifestation occurs exactly when you set it to
+                <Text style={styles.bulletLabel}>On your timeline:</Text> It arrives exactly when you set it to
               </Text>
             </View>
             <View style={styles.bulletItem}>
               <Text style={styles.bulletPoint}>•</Text>
               <Text style={styles.bulletText}>
-                <Text style={styles.bulletLabel}>Before or differently:</Text> The universe delivers your intention in an unexpected or unplanned way
+                <Text style={styles.bulletLabel}>Before or differently:</Text> It is granted in an unexpected or unplanned way
               </Text>
             </View>
           </View>
@@ -74,7 +74,7 @@ export default function SpilledExplanationModal({
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Why It Matters</Text>
           <Text style={styles.bodyText}>
-            Recording spilled manifestations celebrates your magical work and helps you recognize patterns in how your intentions come to fruition. It&apos;s a powerful reminder of your connection to intention-setting.
+            Recording what gets granted celebrates your magical work and helps you recognize patterns in how your asks come to fruition. It&apos;s a powerful record of what your practice delivers.
           </Text>
         </View>
 
@@ -82,7 +82,7 @@ export default function SpilledExplanationModal({
         <View style={[styles.section, styles.noteSection]}>
           <MaterialIcons name="info" size={16} color={theme.primary} />
           <Text style={styles.noteText}>
-            You can mark a manifestation as spilled by logging the manifestation result when it comes true.
+            Mark an ask as granted when it comes true, from the Results tab or the ritual itself.
           </Text>
         </View>
       </View>

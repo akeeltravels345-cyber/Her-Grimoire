@@ -401,9 +401,9 @@ export default function RitualDetailScreen() {
 
   function getStatusStyle(status: string) {
     switch (status) {
-      case 'brewing':  return { bg: theme.primary + '18', border: theme.primary, color: theme.primary, label: '\ud83e\ude84 Brewing', icon: 'hourglass-top' as const };
-      case 'stirring': return { bg: '#4EA8DE22', border: '#4EA8DE', color: '#4EA8DE', label: '\ud83c\udf0a Stirring', icon: 'eco' as const };
-      case 'spilled':  return { bg: theme.success + '18', border: theme.success, color: theme.success, label: '\u2b50 Spilled', icon: 'star' as const };
+      case 'brewing':  return { bg: theme.primary + '18', border: theme.primary, color: theme.primary, label: '🙏 Asked', icon: 'hourglass-top' as const };
+      case 'stirring': return { bg: theme.primary + '18', border: theme.primary, color: theme.primary, label: '🙏 Asked', icon: 'eco' as const };
+      case 'spilled':  return { bg: theme.success + '18', border: theme.success, color: theme.success, label: '\u2b50 Granted', icon: 'star' as const };
       default: return { bg: theme.surfaceLight, border: theme.border, color: theme.textMuted, label: 'Unknown', icon: 'help' as const };
     }
   }
@@ -844,7 +844,7 @@ export default function RitualDetailScreen() {
                   <View key={r.id} style={[styles.manifResult, { borderLeftColor: r.type === 'manifested' ? theme.success : '#4EA8DE' }]}>
                     <View style={styles.manifResultHeader}>
                       <Text style={[styles.manifResultType, { color: r.type === 'manifested' ? theme.success : '#4EA8DE' }]}>
-                        {r.type === 'manifested' ? '⭐ Spilled' : `${r.signType ? { dream: '🌙', omen: '🦅', encounter: '👁️', symbol: '✦', number: '🔢', synchronicity: '✨' }[r.signType] ?? '✦' : '✦'} Sign`}
+                        {r.type === 'manifested' ? '⭐ Granted' : `${r.signType ? { dream: '🌙', omen: '🦅', encounter: '👁️', symbol: '✦', number: '🔢', synchronicity: '✨' }[r.signType] ?? '✦' : '✦'} Sign`}
                       </Text>
                       <Text style={styles.manifResultDate}>
                         {formatShortDate(r.date)}

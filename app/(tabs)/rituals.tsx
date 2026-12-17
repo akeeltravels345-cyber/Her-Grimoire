@@ -129,9 +129,9 @@ type RitualWithComputed = Ritual & { computedStatus: 'scheduled' | 'approaching'
 
 function getStatusStyle(status: string) {
   switch (status) {
-    case 'brewing':  return { bg: theme.primary + '18', border: theme.primary, color: theme.primary, label: '\ud83e\ude84 Brewing' };
-    case 'stirring': return { bg: '#4EA8DE22', border: '#4EA8DE', color: '#4EA8DE', label: '🌊 Stirring' };
-    case 'spilled':  return { bg: theme.success + '18', border: theme.success, color: theme.success, label: '⭐ Spilled' };
+    case 'brewing':  return { bg: theme.primary + '18', border: theme.primary, color: theme.primary, label: '🙏 Asked' };
+    case 'stirring': return { bg: theme.primary + '18', border: theme.primary, color: theme.primary, label: '🙏 Asked' };
+    case 'spilled':  return { bg: theme.success + '18', border: theme.success, color: theme.success, label: '⭐ Granted' };
     default: return { bg: theme.surfaceLight, border: theme.border, color: theme.textMuted, label: status };
   }
 }
@@ -350,7 +350,7 @@ export default function RitualsScreen() {
     return diffDays;
   };
 
-  const filteredManifestations = manifestations.filter(m => { if (manifFilter === 'all') return true; if (manifFilter === 'brewing') return m.status === 'brewing'; if (manifFilter === 'stirring') return m.status === 'stirring'; if (manifFilter === 'spilled') return m.status === 'spilled'; return true; });
+  const filteredManifestations = manifestations.filter(m => { if (manifFilter === 'all') return true; if (manifFilter === 'brewing') return m.status === 'brewing' || m.status === 'stirring'; if (manifFilter === 'stirring') return m.status === 'stirring'; if (manifFilter === 'spilled') return m.status === 'spilled'; return true; });
   const pendingCount = manifestations.filter(m => m.status === 'brewing' || m.status === 'stirring').length;
   const manifestedCount = manifestations.filter(m => m.status === 'spilled').length;
 
@@ -931,7 +931,7 @@ export default function RitualsScreen() {
   </View>
 </View>
 
-      <View style={styles.segmentWrap}><View style={styles.segmentPill}>{([{ key: 'library' as TabMode, label: 'Book of Shadows' }, { key: 'practice' as TabMode, label: 'Practice' }, { key: 'manifestations' as TabMode, label: 'Cauldron' }]).map(tab => <Pressable key={tab.key} style={[styles.segmentBtn, tabMode === tab.key && styles.segmentBtnActive]} onPress={() => { setTabMode(tab.key); if (tab.key === 'practice') setSelectedDay(new Date()); Haptics.selectionAsync(); }}><Text style={[styles.segmentText, tabMode === tab.key && styles.segmentTextActive]}>{tab.label}</Text></Pressable>)}</View></View>
+      <View style={styles.segmentWrap}><View style={styles.segmentPill}>{([{ key: 'library' as TabMode, label: 'Library' }, { key: 'practice' as TabMode, label: 'Schedule' }, { key: 'manifestations' as TabMode, label: 'Results' }]).map(tab => <Pressable key={tab.key} style={[styles.segmentBtn, tabMode === tab.key && styles.segmentBtnActive]} onPress={() => { setTabMode(tab.key); if (tab.key === 'practice') setSelectedDay(new Date()); Haptics.selectionAsync(); }}><Text style={[styles.segmentText, tabMode === tab.key && styles.segmentTextActive]}>{tab.label}</Text></Pressable>)}</View></View>
 
       {tabMode === 'library' ? renderLibraryTab() : tabMode === 'practice' ? (
         <>
@@ -960,24 +960,24 @@ export default function RitualsScreen() {
         </>
       ) : (
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 16 }} showsVerticalScrollIndicator={false}>
-          <View style={styles.manifSummaryRow}><View style={styles.manifSummaryCard}><Text style={[styles.manifSummaryValue, { color: theme.primary }]}>{pendingCount}</Text><Text style={styles.manifSummaryLabel}>BREWING</Text></View><View style={styles.manifSummaryCard}><Text style={[styles.manifSummaryValue, { color: theme.success }]}>{manifestedCount}</Text><Text style={styles.manifSummaryLabel}>SPILLED</Text></View><View style={styles.manifSummaryCard}><Text style={[styles.manifSummaryValue, { color: '#4EA8DE' }]}>{manifestations.length > 0 ? Math.round((manifestedCount / manifestations.length) * 100) : 0}%</Text><Text style={styles.manifSummaryLabel}>SUCCESS</Text></View></View>
-          <View style={styles.manifFilterTabs}>{([{ key: 'all' as const, label: 'All' }, { key: 'brewing' as const, label: '\ud83e\ude84 Brewing' }, { key: 'stirring' as const, label: '🌊 Stirring' }, { key: 'spilled' as const, label: '⭐ Spilled' }]).map(f => <Pressable key={f.key} style={[styles.manifFilterTab, manifFilter === f.key && styles.manifFilterTabActive]} onPress={() => setManifFilter(f.key)}><Text style={[styles.manifFilterText, manifFilter === f.key && styles.manifFilterTextActive]}>{f.label}</Text></Pressable>)}</View>
+          <View style={styles.manifSummaryRow}><View style={styles.manifSummaryCard}><Text style={[styles.manifSummaryValue, { color: theme.primary }]}>{pendingCount}</Text><Text style={styles.manifSummaryLabel}>OPEN ASKS</Text></View><View style={styles.manifSummaryCard}><Text style={[styles.manifSummaryValue, { color: theme.success }]}>{manifestedCount}</Text><Text style={styles.manifSummaryLabel}>GRANTED</Text></View><View style={styles.manifSummaryCard}><Text style={[styles.manifSummaryValue, { color: '#4EA8DE' }]}>{manifestations.length > 0 ? Math.round((manifestedCount / manifestations.length) * 100) : 0}%</Text><Text style={styles.manifSummaryLabel}>GRANTED %</Text></View></View>
+          <View style={styles.manifFilterTabs}>{([{ key: 'all' as const, label: 'All' }, { key: 'brewing' as const, label: '🙏 Asked' }, { key: 'spilled' as const, label: '⭐ Granted' }]).map(f => <Pressable key={f.key} style={[styles.manifFilterTab, manifFilter === f.key && styles.manifFilterTabActive]} onPress={() => setManifFilter(f.key)}><Text style={[styles.manifFilterText, manifFilter === f.key && styles.manifFilterTextActive]}>{f.label}</Text></Pressable>)}</View>
           {filteredManifestations.length === 0 ? (
             <View style={styles.emptyState}>
               <MaterialIcons name="auto-awesome" size={48} color={theme.textMuted} />
               <Text style={styles.emptyTitle}>
                 {manifFilter === 'spilled'
-                  ? '✨ Nothing Spilled Yet'
+                  ? '✨ Nothing Granted Yet'
                   : manifFilter === 'brewing'
-                  ? '\ud83e\ude84 Nothing Brewing'
-                  : '\ud83d\udd2e No Intentions Cast'}
+                  ? '🙏 No Open Asks'
+                  : '\ud83d\udd2e Nothing Asked Yet'}
               </Text>
               <Text style={styles.emptyText}>
                 {manifFilter === 'spilled'
-                  ? 'When your magic manifests into reality, it appears here. Keep tending your other intentions!'
+                  ? 'When something you asked for is granted, it appears here. Keep tending your open asks!'
                   : manifFilter === 'brewing'
-                  ? 'Start casting intentions with tangible outcomes in your rituals to begin brewing'
-                  : 'Add a tangible outcome when creating rituals to track what you call in'}
+                  ? 'Name what you are asking for in your ritual work and it will be tracked here'
+                  : 'Add what you are asking for when creating rituals to track what gets granted'}
               </Text>
             </View>
           ) : filteredManifestations.map(m => {
@@ -995,7 +995,7 @@ export default function RitualsScreen() {
                 onDelete={() => {
                   showAlert(
                     'Archive Manifestation?',
-                    `Archive "${m.ritualName}" from your active cauldron? You can still view it in your records.`,
+                    `Archive "${m.ritualName}" from your results? You can still view it in your records.`,
                     [
                       { text: 'Cancel', style: 'cancel' },
                       {
@@ -1030,7 +1030,7 @@ export default function RitualsScreen() {
                         </Text>
                         {m.status !== 'spilled' && (
                           <Text style={{ fontSize: 10, fontWeight: '600', color: theme.textMuted }}>
-                            • Brewing {daysBrewing}d
+                            • Asked {daysBrewing}d ago
                           </Text>
                         )}
                       </View>
@@ -1050,7 +1050,7 @@ export default function RitualsScreen() {
                         <View key={r.id} style={[styles.manifResultEntry, { borderLeftColor: r.type === 'manifested' ? theme.success : '#4EA8DE' }]}>
                           <View style={styles.manifResultHeader}>
                             <Text style={[styles.manifResultType, { color: r.type === 'manifested' ? theme.success : '#4EA8DE' }]}>
-                              {r.type === 'manifested' ? '⭐ Spilled' : '✨ Sign'}
+                              {r.type === 'manifested' ? '⭐ Granted' : '✨ Sign'}
                             </Text>
                             <Text style={styles.manifResultDate}>
                               {formatShortDate(r.date)}
@@ -1066,24 +1066,14 @@ export default function RitualsScreen() {
                   {m.status === 'brewing' ? (
                     <View style={styles.manifActionButtons}>
                       <Pressable
-                        style={[styles.manifActionBtn, { backgroundColor: '#4EA8DE' + '18', borderColor: '#4EA8DE' + '40' }]}
+                        style={[styles.manifActionBtn, { backgroundColor: theme.success + '18', borderColor: theme.success + '40', flex: 1 }]}
                         onPress={(e) => {
                           e.stopPropagation?.();
-                          addManifestationResult(m.ritualId, 'Moved to stirring', new Date().toISOString(), 'sign');
+                          addManifestationResult(m.ritualId, 'Granted', new Date().toISOString(), 'manifested');
                           Haptics.selectionAsync();
                         }}
                       >
-                        <Text style={[styles.manifActionBtnText, { color: '#4EA8DE' }]}>🌊 Move to Stirring</Text>
-                      </Pressable>
-                      <Pressable
-                        style={[styles.manifActionBtn, { backgroundColor: theme.success + '18', borderColor: theme.success + '40' }]}
-                        onPress={(e) => {
-                          e.stopPropagation?.();
-                          addManifestationResult(m.ritualId, 'Manifestation logged', new Date().toISOString(), 'manifested');
-                          Haptics.selectionAsync();
-                        }}
-                      >
-                        <Text style={[styles.manifActionBtnText, { color: theme.success }]}>⭐ Mark Spilled</Text>
+                        <Text style={[styles.manifActionBtnText, { color: theme.success }]}>⭐ Mark Granted</Text>
                       </Pressable>
                     </View>
                   ) : m.status === 'stirring' ? (
@@ -1092,11 +1082,11 @@ export default function RitualsScreen() {
                         style={[styles.manifActionBtn, { backgroundColor: theme.success + '18', borderColor: theme.success + '40', flex: 1 }]}
                         onPress={(e) => {
                           e.stopPropagation?.();
-                          addManifestationResult(m.ritualId, 'Manifestation logged', new Date().toISOString(), 'manifested');
+                          addManifestationResult(m.ritualId, 'Granted', new Date().toISOString(), 'manifested');
                           Haptics.selectionAsync();
                         }}
                       >
-                        <Text style={[styles.manifActionBtnText, { color: theme.success }]}>⭐ Mark Spilled</Text>
+                        <Text style={[styles.manifActionBtnText, { color: theme.success }]}>⭐ Mark Granted</Text>
                       </Pressable>
                       <Pressable
                         style={[styles.manifActionBtn, { backgroundColor: theme.textMuted + '15', borderColor: theme.textMuted + '30' }]}
@@ -1119,7 +1109,7 @@ export default function RitualsScreen() {
                           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
                         }}
                       >
-                        <Text style={[styles.manifActionBtnText, { color: theme.warning }]}>↶ Undo Spill</Text>
+                        <Text style={[styles.manifActionBtnText, { color: theme.warning }]}>↶ Undo</Text>
                       </Pressable>
                     </View>
                   ) : null}

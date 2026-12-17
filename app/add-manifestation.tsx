@@ -126,7 +126,7 @@ export default function AddManifestationScreen() {
           <MaterialIcons name="close" size={24} color={theme.textPrimary} />
         </Pressable>
         <Text style={styles.headerTitle}>
-          {isSpilling ? '⭐ It Spilled' : 'Log a Sign'}
+          {isSpilling ? '⭐ It Was Granted' : 'Log a Sign'}
         </Text>
         <Pressable
           onPress={handleSave}
@@ -170,7 +170,7 @@ export default function AddManifestationScreen() {
               style={[styles.modeToggle, isSpilling && styles.modeToggleSpillActive]}
               onPress={() => { setIsSpilling(true); setSelectedSign(null); Haptics.selectionAsync(); }}
             >
-              <Text style={[styles.modeToggleText, isSpilling && styles.modeToggleSpillText]}>⭐ It Spilled</Text>
+              <Text style={[styles.modeToggleText, isSpilling && styles.modeToggleSpillText]}>⭐ Granted</Text>
             </Pressable>
           </View>
 
@@ -201,16 +201,16 @@ export default function AddManifestationScreen() {
           {isSpilling && (
             <View style={styles.spillInfo}>
               <Text style={styles.spillInfoEmoji}>⭐</Text>
-              <Text style={styles.spillInfoTitle}>Mark as Spilled</Text>
+              <Text style={styles.spillInfoTitle}>Mark as Granted</Text>
               <Text style={styles.spillInfoDesc}>
-                The intention has crossed from the unseen into reality. Describe what manifested.
+                What you asked for has been granted. Describe how it arrived.
               </Text>
             </View>
           )}
 
           {/* Description input */}
           <Text style={styles.sectionLabel}>
-            {isSpilling ? 'What manifested?' : 'Describe what you witnessed'}
+            {isSpilling ? 'What was granted?' : 'Describe what you witnessed'}
           </Text>
           <TextInput
             style={[styles.textArea, activeSignColor ? { borderColor: activeSignColor + '60' } : {}]}
@@ -218,7 +218,7 @@ export default function AddManifestationScreen() {
             onChangeText={setDescription}
             placeholder={
               isSpilling
-                ? 'Describe what came into reality — be specific about what happened and when...'
+                ? 'Describe what came into reality. Be specific about what happened and when...'
                 : 'What did you notice? When did it happen? Why does it feel connected to your intention...'
             }
             placeholderTextColor={theme.textMuted}
@@ -248,7 +248,7 @@ export default function AddManifestationScreen() {
                   <View key={r.id} style={[styles.prevEntry, { borderLeftColor: entryColor }]}>
                     <View style={styles.prevEntryHeader}>
                       <Text style={[styles.prevEntryType, { color: entryColor }]}>
-                        {isFinal ? '⭐ Spilled' : `${signCfg?.emoji ?? '✦'} ${signCfg?.label ?? 'Sign'}`}
+                        {isFinal ? '⭐ Granted' : `${signCfg?.emoji ?? '✦'} ${signCfg?.label ?? 'Sign'}`}
                       </Text>
                       <Text style={styles.prevEntryDate}>
                         {formatShortDate(r.date)}
