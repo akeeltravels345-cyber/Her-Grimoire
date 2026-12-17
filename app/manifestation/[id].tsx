@@ -207,7 +207,7 @@ export default function ManifestationDetailScreen() {
                         { color: categoryColorList[idx] },
                       ]}
                     >
-                      {cat}
+                      {categories.find(c => c.id === cat)?.name || cat}
                     </Text>
                   </View>
                 ))}
@@ -264,7 +264,7 @@ export default function ManifestationDetailScreen() {
                         <Text style={styles.resultTypeEmoji}>
                           {result.type === 'manifested'
                             ? '✨'
-                            : SIGN_TYPE_LABELS[result.signType || 'symbol']?.charAt(0) || '🌙'}
+                            : (SIGN_TYPE_LABELS[result.signType || 'symbol'] || '🌙').split(' ')[0]}
                         </Text>
                         <View style={styles.resultMetadata}>
                           <Text style={styles.resultType}>

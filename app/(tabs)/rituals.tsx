@@ -232,17 +232,30 @@ export default function RitualsScreen() {
   const loggedCompleteCount = useMemo(() => rituals.filter(r => r.status === 'completed' && r.timesPerformed > 0).length, [rituals]);
 
   const dayRitualMap = useMemo(() => {
+    // Week and month views render from this map, so the category filter and
+    // search apply here — otherwise the filter chips change nothing.
+    const q = practSearch.toLowerCase().trim();
     const map = new Map<string, RitualWithComputed[]>();
     ritualsWithComputed.forEach(r => {
-      if (r.scheduledDate) {
-        const d = new Date(r.scheduledDate);
-        const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-        if (!map.has(key)) map.set(key, []);
-        map.get(key)!.push(r);
+      // Undated "as needed" rituals surface under today, else they show nowhere.
+      const asNeededToday = !r.scheduledDate && r.schedule === 'as_needed' && r.status !== 'completed';
+      if (!r.scheduledDate && !asNeededToday) return;
+      const categoryIds = r.categories && r.categories.length > 0 ? r.categories : (r.category ? [r.category] : []);
+      if (activeCategory !== 'all' && !categoryIds.includes(activeCategory)) return;
+      if (q) {
+        const cat = categories.find(c => c.id === categoryIds[0]);
+        const hit = r.name.toLowerCase().includes(q) ||
+          r.intention?.toLowerCase().includes(q) ||
+          cat?.name.toLowerCase().includes(q);
+        if (!hit) return;
       }
+      const d = r.scheduledDate ? new Date(r.scheduledDate) : new Date();
+      const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(r);
     });
     return map;
-  }, [ritualsWithComputed]);
+  }, [ritualsWithComputed, activeCategory, practSearch, categories]);
 
   const filteredLibrary = useMemo(() => {
     let list = libraryRituals;
@@ -994,12 +1007,12 @@ export default function RitualsScreen() {
                 key={m.id}
                 onDelete={() => {
                   showAlert(
-                    'Archive Manifestation?',
-                    `Archive "${m.ritualName}" from your results? You can still view it in your records.`,
+                    'Delete Manifestation?',
+                    `Delete "${m.ritualName}" and its recorded signs? This cannot be undone.`,
                     [
                       { text: 'Cancel', style: 'cancel' },
                       {
-                        text: 'Archive',
+                        text: 'Delete',
                         style: 'destructive',
                         onPress: () => {
                           deleteManifestationRecord(m.id);
@@ -1013,7 +1026,7 @@ export default function RitualsScreen() {
                 <Pressable
                   key={m.id}
                   style={[styles.manifCard, { borderLeftColor: ss.border }]}
-                  onPress={() => router.push(`/ritual/${m.ritualId}`)}
+                  onPress={() => router.push(`/manifestation/${m.id}`)}
                 >
                   {/* Header with name, date, and status */}
                   <View style={styles.manifCardHeader}>

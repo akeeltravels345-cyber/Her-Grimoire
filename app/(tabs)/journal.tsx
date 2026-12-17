@@ -276,8 +276,8 @@ export default function JournalScreen() {
     return <View key={item.id}>{card}</View>;
   };
 
-  // ── Empty state ────────────────────────────────────────────────────────────
-  if (allItems.length === 0) {
+  // ── Empty state (only when the whole journal is empty, not just a tab) ────
+  if (ritualEntries.length === 0 && standaloneEntries.length === 0) {
     return (
       <GradientScreen>
         <View style={styles.header}>
@@ -412,11 +412,13 @@ export default function JournalScreen() {
           </ScrollView>
         )}
 
-        {/* Search empty state */}
-        {searchQuery.trim().length > 0 && displayItems.length === 0 && (
+        {/* Empty results (search, tab or type filter) */}
+        {displayItems.length === 0 && (
           <View style={styles.searchEmpty}>
             <MaterialIcons name="search-off" size={40} color={theme.textMuted} />
-            <Text style={styles.searchEmptyText}>No entries match "{searchQuery}"</Text>
+            <Text style={styles.searchEmptyText}>
+              {searchQuery.trim().length > 0 ? `No entries match "${searchQuery}"` : 'Nothing here yet. Switch tabs or write an entry.'}
+            </Text>
           </View>
         )}
 

@@ -84,7 +84,7 @@ function StatRing({ value, max, size = 64, color = theme.primary, label }: {
 export default function ProfileScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { rituals, categories, manifestations, coreCategories, clearAllData } = useApp();
+  const { rituals, categories, manifestations, coreCategories, clearAllData, rescheduleReminders } = useApp();
   const { showAlert } = useAlert();
 
   const [profile, setProfile] = useState<ProfileData>(DEFAULT_PROFILE);
@@ -303,7 +303,7 @@ export default function ProfileScreen() {
             <>
               <Text style={styles.craftName}>{profile.firstName || 'Unnamed Practitioner'}</Text>
               {profile.tradition ? <Text style={styles.tradition}>{profile.tradition}</Text> : null}
-              {profile.experienceLevel ? <Text style={styles.practicing}>{profile.experienceLevel}</Text> : null}
+              {profile.experienceLevel ? <Text style={styles.practicing}>{({ new: 'Just beginning', exploring: 'Still exploring', established: 'Established practice', seasoned: 'Seasoned practitioner', elder: 'Elder / Teacher' } as Record<string, string>)[profile.experienceLevel] || profile.experienceLevel}</Text> : null}
               {profile.practiceSince ? <Text style={styles.practicing}>Practicing since {profile.practiceSince}</Text> : null}
               {profile.bio ? <Text style={styles.bio}>{profile.bio}</Text> : null}
               <Pressable style={styles.editBtn} onPress={() => { setIsEditing(true); setEditProfile(profile); }}>
@@ -405,24 +405,6 @@ export default function ProfileScreen() {
         <View style={styles.settingsCard}>
           <View style={styles.settingRow}>
             <View style={styles.settingInfo}>
-              <MaterialIcons name="notifications" size={20} color={theme.primary} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.settingLabel}>Daily Practice Reminder</Text>
-                <Text style={styles.settingDesc}>Get reminded to log your rituals</Text>
-              </View>
-            </View>
-            <Switch
-              value={settings.dailyReminder}
-              onValueChange={v => updateSetting('dailyReminder', v)}
-              trackColor={{ false: theme.surfaceLight, true: theme.primary + '50' }}
-              thumbColor={settings.dailyReminder ? theme.primary : theme.textMuted}
-            />
-          </View>
-
-          <View style={styles.settingDivider} />
-
-          <View style={styles.settingRow}>
-            <View style={styles.settingInfo}>
               <MaterialIcons name="event-available" size={20} color={theme.success} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.settingLabel}>Ritual Reminders</Text>
@@ -448,65 +430,11 @@ export default function ProfileScreen() {
                 if (isMountedRef.current) {
                   updateSetting('ritualReminders', v);
                 }
+                // Apply immediately: cancel or rebuild the scheduled alerts
+                setTimeout(() => { rescheduleReminders().catch(() => {}); }, 300);
               }}
               trackColor={{ false: theme.surfaceLight, true: theme.success + '50' }}
               thumbColor={settings.ritualReminders ? theme.success : theme.textMuted}
-            />
-          </View>
-
-          <View style={styles.settingDivider} />
-
-          <View style={styles.settingRow}>
-            <View style={styles.settingInfo}>
-              <MaterialIcons name="nightlight-round" size={20} color={theme.accent} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.settingLabel}>Moon Phase Alerts</Text>
-                <Text style={styles.settingDesc}>Notify on significant moon phases</Text>
-              </View>
-            </View>
-            <Switch
-              value={settings.moonAlerts}
-              onValueChange={v => updateSetting('moonAlerts', v)}
-              trackColor={{ false: theme.surfaceLight, true: theme.accent + '50' }}
-              thumbColor={settings.moonAlerts ? theme.accent : theme.textMuted}
-            />
-          </View>
-
-          <View style={styles.settingDivider} />
-
-          <View style={styles.settingRow}>
-            <View style={styles.settingInfo}>
-              <MaterialIcons name="brightness-7" size={20} color={'#F59E0B'} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.settingLabel}>Planetary Hour Alerts</Text>
-                <Text style={styles.settingDesc}>Alert when a favorable hour begins</Text>
-              </View>
-            </View>
-            <Switch
-              value={settings.planetaryHourAlerts}
-              onValueChange={v => updateSetting('planetaryHourAlerts', v)}
-              trackColor={{ false: theme.surfaceLight, true: '#F59E0B50' }}
-              thumbColor={settings.planetaryHourAlerts ? '#F59E0B' : theme.textMuted}
-            />
-          </View>
-        </View>
-
-        {/* App Preferences */}
-        <Text style={styles.sectionTitle}>Preferences</Text>
-        <View style={styles.settingsCard}>
-          <View style={styles.settingRow}>
-            <View style={styles.settingInfo}>
-              <MaterialIcons name="vibration" size={20} color={theme.textSecondary} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.settingLabel}>Haptic Feedback</Text>
-                <Text style={styles.settingDesc}>Vibration on actions</Text>
-              </View>
-            </View>
-            <Switch
-              value={settings.hapticFeedback}
-              onValueChange={v => updateSetting('hapticFeedback', v)}
-              trackColor={{ false: theme.surfaceLight, true: theme.primary + '50' }}
-              thumbColor={settings.hapticFeedback ? theme.primary : theme.textMuted}
             />
           </View>
 

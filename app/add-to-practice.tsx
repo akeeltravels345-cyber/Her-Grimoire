@@ -209,7 +209,9 @@ export default function AddToPracticeScreen() {
                 style={[styles.scheduleOption, schedule === opt.id && styles.scheduleOptionActive]}
                 onPress={() => {
                   setSchedule(opt.id);
-                  setScheduledDate(null);
+                  // Keep a date so the calendar stays on screen; moon phase
+                  // computes its own date from the chosen phase.
+                  setScheduledDate(opt.id === 'moon_phase' ? null : new Date());
                   setMoonPhaseSelection(null);
                   Haptics.selectionAsync();
                 }}
@@ -292,9 +294,9 @@ export default function AddToPracticeScreen() {
           {!isMoonPhase && (
             <>
               <Text style={styles.label}>Start Date *</Text>
-              {scheduledDate && (
+              {(
                 <SimpleCalendarPicker
-                  selectedDate={scheduledDate}
+                  selectedDate={scheduledDate ?? new Date()}
                   onSelectDate={(d) => {
                     setScheduledDate(d);
                     Haptics.selectionAsync();

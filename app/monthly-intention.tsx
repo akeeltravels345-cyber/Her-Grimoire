@@ -153,7 +153,8 @@ export default function MonthlyIntentionScreen() {
     queuedRituals.forEach(r => {
       addRitual({
         name: r.name,
-        category: r.category,
+        categories: r.category ? [r.category] : [],
+        deities: [],
         description: '',
         tangibleOutcome: '',
         schedule: r.schedule,

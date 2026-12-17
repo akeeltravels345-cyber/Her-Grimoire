@@ -62,18 +62,19 @@ export default function JournalEntryDetailScreen() {
   }
 
   const catColor = ritual
-    ? resolveCategoryColor(ritual.category, categoryColors, categories)
+    ? resolveCategoryColor((ritual.categories && ritual.categories[0]) || ritual.category, categoryColors, categories)
     : entry && 'type' in entry
     ? (TYPE_COLORS[(entry as any).type] || theme.accent)
     : theme.accent;
 
-  const moodColor = MOOD_COLORS[entry.mood || ''] || theme.accent;
+  const entryMood = (entry.moods && entry.moods[0]) || entry.mood || '';
+  const moodColor = MOOD_COLORS[entryMood] || theme.accent;
 
   const formattedDate = formatFullDateWithDay(entry.date);
 
   const startEditing = () => {
     setEditNotes(entry.notes);
-    setEditMood(entry.mood || '');
+    setEditMood(entryMood);
     if (!isRitual && standaloneEntry) {
       setEditTitle(standaloneEntry.title);
       setEditTags(standaloneEntry.tags?.join(', ') || '');
@@ -87,13 +88,13 @@ export default function JournalEntryDetailScreen() {
       if (isRitual && ritualId) {
         updateJournalEntry(ritualId, id, {
           notes: editNotes.trim(),
-          mood: editMood || entry.mood,
+          moods: editMood ? [editMood] : entry.moods,
         });
       } else if (standaloneEntry) {
         updateStandaloneEntry(standaloneEntry.id, {
           title: editTitle.trim() || standaloneEntry.title,
           notes: editNotes.trim(),
-          mood: editMood || undefined,
+          moods: editMood ? [editMood] : standaloneEntry.moods,
           tags: editTags.trim() ? editTags.split(',').map(t => t.trim()).filter(Boolean) : [],
         });
       }
@@ -226,9 +227,9 @@ export default function JournalEntryDetailScreen() {
                 </Pressable>
               ))}
             </View>
-          ) : entry.mood ? (
+          ) : entryMood ? (
             <View style={[styles.moodBadge, { backgroundColor: moodColor + '20', borderColor: moodColor + '40' }]}>
-              <Text style={[styles.moodText, { color: moodColor }]}>{entry.mood}</Text>
+              <Text style={[styles.moodText, { color: moodColor }]}>{entryMood}</Text>
             </View>
           ) : null}
         </View>

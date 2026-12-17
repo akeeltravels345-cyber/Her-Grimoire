@@ -235,7 +235,7 @@ export default function MonthReviewScreen() {
               </>
             ) : (
               <View style={styles.noSnapshotCard}>
-                <Text style={styles.noSnapshotText}>No data recorded for last month yet.</Text>
+                <Text style={styles.noSnapshotText}>No data recorded for {reviewMonthLabel} yet. Your numbers appear once you save this review or the month closes.</Text>
               </View>
             )}
 

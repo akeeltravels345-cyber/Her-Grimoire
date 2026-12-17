@@ -82,7 +82,7 @@ export default function LibraryRitualDetailScreen() {
     setEditIntention(libRitual.intention);
     setEditOutcome(libRitual.tangibleOutcome);
     setEditIngredients(libRitual.ingredients?.join(',') || '');
-    setEditCategory(libRitual.category);
+    setEditCategory((libRitual.categories && libRitual.categories[0]) || libRitual.category || '');
     setEditDeities(libRitual.deities || []);
     setEditSchedule(libRitual.schedule);
     setEditScheduleDetail(libRitual.scheduleDetail);
@@ -106,6 +106,7 @@ export default function LibraryRitualDetailScreen() {
       description: editDescription.trim(),
       intention: editIntention.trim(),
       category: editCategory,
+      categories: editCategory ? [editCategory] : [],
       deities: editDeities.length > 0 ? editDeities : undefined,
       tangibleOutcome: editOutcome.trim(),
       ingredients: editIngredients.trim()
@@ -163,8 +164,9 @@ export default function LibraryRitualDetailScreen() {
     );
   }
 
-  const catObj = resolveCategory(libRitual.category, categories);
-  const catColor = resolveCategoryColor(libRitual.category, categoryColors, categories);
+  const libCatId = (libRitual.categories && libRitual.categories[0]) || libRitual.category || '';
+  const catObj = resolveCategory(libCatId, categories);
+  const catColor = resolveCategoryColor(libCatId, categoryColors, categories);
   const ingredients = libRitual.ingredients?.filter(Boolean) || [];
 
   return (
@@ -329,7 +331,7 @@ export default function LibraryRitualDetailScreen() {
               </View>
               <View style={styles.tagRow}>
                 <View style={[styles.tag, { backgroundColor: catColor + '20' }]}>
-                  <Text style={[styles.tagText, { color: catColor }]}>{catObj?.name || libRitual.category}</Text>
+                  <Text style={[styles.tagText, { color: catColor }]}>{catObj?.name || libCatId}</Text>
                 </View>
                 {/* Display deities if any */}
                 {libRitual.deities && libRitual.deities.length > 0 && libRitual.deities.map(deityId => {

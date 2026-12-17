@@ -132,6 +132,7 @@ interface AppContextType {
   saveReflection: (month: string, reflection: string) => void;
   isOnboarded: boolean;
   markOnboarded: () => void;
+  rescheduleReminders: () => Promise<void>;
   clearAllData: () => void;
   // ── Lunar cycle engine (docs/LUNAR-CYCLE-spec.md) ──
   essences: Essence[];
@@ -705,6 +706,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const scheduleAllReminders = useCallback(async () => {
+    // The profile's Ritual Reminders switch governs scheduling.
+    let remindersOn = true;
+    try {
+      const raw = await AsyncStorage.getItem('grimoire_settings');
+      if (raw && JSON.parse(raw).ritualReminders === false) remindersOn = false;
+    } catch {}
+    if (!remindersOn) {
+      for (const r of rituals) await cancelNotificationsForRitual(r.id);
+      return;
+    }
     for (const r of rituals) {
       await scheduleRemindersForRitual(r);
     }
@@ -1513,11 +1524,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setIntentionForMonth(month, intention, release, ritualIntention);
   };
 
-  const createMonthlySnapshot = useCallback((year: number, month: number) => {
+  const buildMonthlySnapshot = useCallback((year: number, month: number): MonthlySnapshot => {
     const monthStr = `${year}-${String(month + 1).padStart(2, '0')}`;
-    const alreadyArchived = monthlySnapshots.some(s => s.month === monthStr);
-    if (alreadyArchived) return;
-
     const monthStart = new Date(year, month, 1);
     const monthEnd = new Date(year, month + 1, 0, 23, 59, 59);
 
@@ -1532,7 +1540,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
     const coreCategoryResults = coreCategories.map(catId => {
       const cat = categories.find(c => c.id === catId);
-      const catRituals = monthRituals.filter(r => r.category === catId);
+      const catRituals = monthRituals.filter(r => {
+        const ids = r.categories && r.categories.length > 0 ? r.categories : (r.category ? [r.category] : []);
+        return ids.includes(catId);
+      });
       const catCompleted = catRituals.filter(r => r.status === 'completed');
       return {
         categoryId: catId,
@@ -1574,22 +1585,52 @@ export function AppProvider({ children }: { children: ReactNode }) {
       monthlyStreakCount: streak,
       createdAt: new Date().toISOString(),
     };
-
-    setMonthlySnapshots(prev => [snapshot, ...prev]);
+    return snapshot;
   }, [rituals, categories, coreCategories, monthlySnapshots, monthlyIntentions]);
 
+  const createMonthlySnapshot = useCallback((year: number, month: number) => {
+    const monthStr = `${year}-${String(month + 1).padStart(2, '0')}`;
+    if (monthlySnapshots.some(s => s.month === monthStr)) return;
+    const snapshot = buildMonthlySnapshot(year, month);
+    setMonthlySnapshots(prev => prev.some(s => s.month === monthStr) ? prev : [snapshot, ...prev]);
+  }, [monthlySnapshots, buildMonthlySnapshot]);
+
   useEffect(() => {
-    if (!isLoaded) return;
+    if (!isLoaded || rituals.length === 0) return;
+    // Archive every finished month that has scheduled rituals and no
+    // snapshot yet, so months skipped while the app was closed still land
+    // in the chronicle.
     const now = new Date();
-    const currentMonth = now.getMonth();
-    const currentYear = now.getFullYear();
-    const prevMonth = currentMonth === 0 ? 11 : currentMonth - 1;
-    const prevYear = currentMonth === 0 ? currentYear - 1 : currentYear;
-    const prevMonthStr = `${prevYear}-${String(prevMonth + 1).padStart(2, '0')}`;
-    const alreadyArchived = monthlySnapshots.some(s => s.month === prevMonthStr);
-    if (!alreadyArchived && rituals.length > 0) {
-      createMonthlySnapshot(prevYear, prevMonth);
-    }
+    const currentMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const monthsWithRituals = new Set<string>();
+    rituals.forEach(r => {
+      if (!r.scheduledDate) return;
+      const d = new Date(r.scheduledDate);
+      const m = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      if (m < currentMonthStr) monthsWithRituals.add(m);
+    });
+    const missing = [...monthsWithRituals]
+      .filter(m => !monthlySnapshots.some(s => s.month === m))
+      .sort();
+    // A snapshot written mid-month (a reflection saved before the month
+    // ended) has stale stats: rebuild it with the final numbers, keeping
+    // the reflection.
+    const monthEndOf = (m: string) => new Date(parseInt(m.slice(0, 4)), parseInt(m.slice(5)), 0, 23, 59, 59);
+    const staleMonths = monthlySnapshots
+      .filter(sn => sn.month < currentMonthStr && sn.createdAt && new Date(sn.createdAt) < monthEndOf(sn.month))
+      .map(sn => sn.month);
+    if (missing.length === 0 && staleMonths.length === 0) return;
+    setMonthlySnapshots(prev => {
+      const additions = missing
+        .filter(m => !prev.some(s => s.month === m))
+        .map(m => buildMonthlySnapshot(parseInt(m.slice(0, 4)), parseInt(m.slice(5)) - 1));
+      const refreshed = prev.map(sn => {
+        if (!staleMonths.includes(sn.month)) return sn;
+        const rebuilt = buildMonthlySnapshot(parseInt(sn.month.slice(0, 4)), parseInt(sn.month.slice(5)) - 1);
+        return { ...rebuilt, reflection: sn.reflection };
+      });
+      return additions.length ? [...additions, ...refreshed] : refreshed;
+    });
   }, [isLoaded]);
 
   const monthlyStreak = monthlySnapshots.filter(s =>
@@ -1635,32 +1676,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
         // Update existing snapshot
         return prev.map(s => s.month === month ? { ...s, reflection } : s);
       } else {
-        // Create new snapshot if it doesn't exist
+        // Build the snapshot with the month's REAL stats; an all-zero stub
+        // here used to block the month from ever being archived properly.
         const [year, monthNum] = month.split('-');
-        const monthIndex = parseInt(monthNum) - 1;
-        const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-        const newSnapshot: MonthlySnapshot = {
-          month,
-          label: `${monthNames[monthIndex]} ${year}`,
-          intention: monthlyIntentions[month]?.intention || '',
-          release: monthlyIntentions[month]?.release || '',
-          ritualIntention: monthlyIntentions[month]?.ritualIntention || '',
-          reflection,
-          intentionSet: monthlyIntentions[month]?.intentionSet || false,
-          coreCategoryResults: [],
-          totalScheduled: 0,
-          totalCompleted: 0,
-          totalMissed: 0,
-          completionRate: 0,
-          missedRituals: [],
-          completedRituals: [],
-          monthlyStreakCount: 0,
-          createdAt: new Date().toISOString(),
-        };
+        const newSnapshot = { ...buildMonthlySnapshot(parseInt(year), parseInt(monthNum) - 1), reflection };
         return [newSnapshot, ...prev];
       }
     });
-  }, [monthlyIntentions]);
+  }, [monthlyIntentions, buildMonthlySnapshot]);
 
   const markOnboarded = useCallback(() => {
     setIsOnboarded(true);
@@ -1700,7 +1723,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       coreCategories, setCoreCategories: updateCoreCategories,
       monthlySnapshots, monthlyIntentions, viewingMonth, setIntentionForMonth, getIntentionForMonth, goToMonth, setViewingMonthDirect, currentMonthIntention, setMonthlyIntention, monthlyStreak,
       saveReflection,
-      isOnboarded, markOnboarded,
+      isOnboarded, markOnboarded, rescheduleReminders: scheduleAllReminders,
       clearAllData,
       essences, activeEssence, cycles, currentCycle, cyclesClosedStreak,
       setEssence: setEssenceFn, carryEssence, planCycleRituals,
