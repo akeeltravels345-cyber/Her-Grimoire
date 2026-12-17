@@ -159,7 +159,7 @@ export default function ManifestationDetailScreen() {
             <Text style={styles.cardLabel}>INTENTION</Text>
             <Text style={styles.intentionText}>&ldquo;{manifestation.intention}&rdquo;</Text>
             {ritual && (
-              <Text style={styles.ritualName}>— {ritual.name}</Text>
+              <Text style={styles.ritualName}>from {ritual.name}</Text>
             )}
           </View>
 

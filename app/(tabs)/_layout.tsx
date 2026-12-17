@@ -85,10 +85,6 @@ export default function TabLayout() {
           ),
         }}
       />
-      <Tabs.Screen
-        name="tracker"
-        options={{ href: null }}
-      />
     </Tabs>
   );
 }

@@ -52,10 +52,10 @@ function formatLunarDate(date: Date): string {
 }
 
 // ═══ ECLIPSE DATA ═══
-const ECLIPSES_2026 = [
-  { type: 'Annular Solar Eclipse', date: 'February 17, 2026', visibility: 'Antarctica, South America', icon: '💫' },
-  { type: 'Penumbral Lunar Eclipse', date: 'March 3, 2026', visibility: 'Americas, Europe, Africa', icon: '🌕' },
-  { type: 'Total Solar Eclipse', date: 'August 12, 2026', visibility: 'Europe, North Africa, Arctic', icon: '🌑' },
+const UPCOMING_ECLIPSES = [
+  { type: 'Annular Solar Eclipse', date: 'February 6, 2027', visibility: 'South America, Atlantic, Africa', icon: '💫' },
+  { type: 'Penumbral Lunar Eclipse', date: 'February 20, 2027', visibility: 'Americas, Europe, Africa, Asia', icon: '🌕' },
+  { type: 'Total Solar Eclipse', date: 'August 2, 2027', visibility: 'North Africa, Middle East, Spain', icon: '🌑' },
 ];
 
 // ═══ MOON MAGIC GUIDE ═══
@@ -298,10 +298,10 @@ export default function PlanetaryScreen() {
 
       {/* ═══ Eclipse Information ═══ */}
       <View style={styles.sectionHead}>
-        <Text style={styles.sectionTitle}>Upcoming Eclipses 2026</Text>
+        <Text style={styles.sectionTitle}>Upcoming Eclipses</Text>
       </View>
       <View style={{ gap: 10, marginBottom: 20 }}>
-        {ECLIPSES_2026.map((eclipse, i) => (
+        {UPCOMING_ECLIPSES.map((eclipse, i) => (
           <View key={i} style={styles.eclipseCard}>
             <View style={styles.eclipseHeader}>
               <Text style={styles.eclipseIcon}>{eclipse.icon}</Text>
