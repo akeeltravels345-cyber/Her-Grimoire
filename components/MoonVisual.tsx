@@ -67,8 +67,8 @@ export default function MoonVisual({ phaseIndex, size }: MoonVisualProps) {
   const glowColor = isNewMoon
     ? 'rgba(160,150,180,0.08)'
     : isFullMoon
-      ? 'rgba(245,230,200,0.35)'
-      : 'rgba(230,220,190,0.2)';
+      ? 'rgba(248,216,90,0.32)'
+      : 'rgba(245,210,90,0.18)';
 
   const shadow = shadowPath(phaseIndex);
   const showOrnament = size >= 36;
@@ -91,13 +91,13 @@ export default function MoonVisual({ phaseIndex, size }: MoonVisualProps) {
       <Svg width={svgSize} height={svgSize} viewBox="0 0 130 130">
         <Defs>
           <RadialGradient id={`surf-${uid}`} cx="38%" cy="32%" r="80%">
-            <Stop offset="0%" stopColor="#FFF8E7" />
-            <Stop offset="55%" stopColor="#EFE3C4" />
-            <Stop offset="100%" stopColor="#C9B890" />
+            <Stop offset="0%" stopColor="#FCE988" />
+            <Stop offset="55%" stopColor="#F5CF52" />
+            <Stop offset="100%" stopColor="#D09F2E" />
           </RadialGradient>
           <RadialGradient id={`dark-${uid}`} cx="40%" cy="35%" r="80%">
-            <Stop offset="0%" stopColor="#453C58" />
-            <Stop offset="100%" stopColor="#2B2338" />
+            <Stop offset="0%" stopColor="#4A5070" />
+            <Stop offset="100%" stopColor="#32374E" />
           </RadialGradient>
           <ClipPath id={`disc-${uid}`}>
             <Circle cx={CX} cy={CY} r={R} />
@@ -123,9 +123,9 @@ export default function MoonVisual({ phaseIndex, size }: MoonVisualProps) {
           <G>
             <Circle cx={CX} cy={CY} r={R} fill={`url(#dark-${uid})`} />
             <G clipPath={`url(#disc-${uid})`}>
-              <Circle cx={CX - 10} cy={CY - 14} r={8} fill="#38304A" opacity={0.9} />
-              <Circle cx={CX + 12} cy={CY + 8} r={6} fill="#38304A" opacity={0.8} />
-              <Circle cx={CX + 4} cy={CY + 24} r={4} fill="#3E3650" opacity={0.8} />
+              <Circle cx={CX - 10} cy={CY - 14} r={8} fill="#404663" opacity={0.9} />
+              <Circle cx={CX + 12} cy={CY + 8} r={6} fill="#404663" opacity={0.8} />
+              <Circle cx={CX + 4} cy={CY + 24} r={4} fill="#444A68" opacity={0.8} />
             </G>
             <Circle cx={CX} cy={CY} r={R} fill="none" stroke="#C8BED2" strokeOpacity={0.25} strokeWidth={1} />
           </G>
@@ -133,21 +133,21 @@ export default function MoonVisual({ phaseIndex, size }: MoonVisualProps) {
           <G>
             <Circle cx={CX} cy={CY} r={R} fill={`url(#surf-${uid})`} />
             <G clipPath={`url(#disc-${uid})`}>
-              <Circle cx={CX - 8} cy={CY - 12} r={8} fill="#D8CBA8" opacity={0.9} />
-              <Circle cx={CX - 6} cy={CY - 10} r={5} fill="#CBBD97" opacity={0.95} />
-              <Circle cx={CX + 12} cy={CY + 8} r={6} fill="#D8CBA8" opacity={0.8} />
-              <Circle cx={CX + 4} cy={CY + 24} r={4} fill="#D2C49E" opacity={0.8} />
-              <Circle cx={CX + 20} cy={CY - 18} r={3} fill="#D2C49E" opacity={0.7} />
-              <Circle cx={CX - 18} cy={CY + 14} r={3.5} fill="#D8CBA8" opacity={0.6} />
-              <Circle cx={CX - 26} cy={CY - 2} r={2.5} fill="#D2C49E" opacity={0.55} />
+              <Circle cx={CX - 8} cy={CY - 12} r={8} fill="#E3B43E" opacity={0.9} />
+              <Circle cx={CX - 6} cy={CY - 10} r={5} fill="#D2A435" opacity={0.95} />
+              <Circle cx={CX + 12} cy={CY + 8} r={6} fill="#E3B43E" opacity={0.8} />
+              <Circle cx={CX + 4} cy={CY + 24} r={4} fill="#DCAC38" opacity={0.8} />
+              <Circle cx={CX + 20} cy={CY - 18} r={3} fill="#DCAC38" opacity={0.7} />
+              <Circle cx={CX - 18} cy={CY + 14} r={3.5} fill="#E3B43E" opacity={0.6} />
+              <Circle cx={CX - 26} cy={CY - 2} r={2.5} fill="#DCAC38" opacity={0.55} />
               {shadow ? (
                 <G>
-                  <Path d={shadow} fill="#17121F" opacity={0.93} />
-                  <Path d={shadow} fill="none" stroke="#2A2238" strokeOpacity={0.6} strokeWidth={2.5} />
+                  <Path d={shadow} fill="#3A3F58" opacity={0.97} />
+                  <Path d={shadow} fill="none" stroke="#4A5070" strokeOpacity={0.6} strokeWidth={2.5} />
                 </G>
               ) : null}
             </G>
-            <Circle cx={CX} cy={CY} r={R} fill="none" stroke="#F5E6C8" strokeOpacity={0.3} strokeWidth={1} />
+            <Circle cx={CX} cy={CY} r={R} fill="none" stroke="#F8DC6E" strokeOpacity={0.35} strokeWidth={1} />
           </G>
         )}
       </Svg>
