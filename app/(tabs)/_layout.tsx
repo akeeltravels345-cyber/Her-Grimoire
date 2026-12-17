@@ -77,6 +77,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="community"
         options={{
+          href: null, // Circle hidden until after launch; tab returns post-launch
           title: 'Circle',
           tabBarIcon: ({ color, size }) => (
             <MaterialCommunityIcons name="account-group-outline" size={size} color={color} />
