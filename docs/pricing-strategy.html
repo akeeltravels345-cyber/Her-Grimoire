@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grimoire: Pricing &amp; Competitor Strategy</title>
+<meta name="claude:search" content="A strategy brief for pricing the Grimoire witchcraft practice app. It profiles four competitors (Moonly, Chani, Spells8, Labyrinthos), their business models and revenue, draws out the market pattern, and recommends launch pricing with a subscription and a founding lifetime offer. Dark mystical report page with competitor cards and a pricing table.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#140A2E; --bg2:#1C0E3A; --card:#241347; --card2:#2B1856;
+    --gold:#E8C88A; --gold-dim:#C9A84C; --text:#F2EBFA; --sub:#B9A8D6; --muted:#8878A8;
+    --green:#8BD6A8; --rose:#E89AB0; --blue:#9AB8E8; --border:rgba(232,200,138,.18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:linear-gradient(170deg,var(--bg) 0%,var(--bg2) 60%,#180C34 100%);color:var(--text);font-family:'Inter',sans-serif;line-height:1.65;min-height:100vh}
+  .wrap{max-width:880px;margin:0 auto;padding:56px 24px 90px}
+  h1,h2,h3{font-family:'Cormorant Garamond',serif}
+  .eyebrow{letter-spacing:.3em;text-transform:uppercase;font-size:11px;color:var(--gold-dim);font-weight:600;text-align:center}
+  h1{font-size:46px;font-weight:700;text-align:center;margin:10px 0 6px;color:var(--gold)}
+  .subtitle{text-align:center;color:var(--sub);font-size:15px;max-width:560px;margin:0 auto 10px}
+  .date{text-align:center;color:var(--muted);font-size:12px;margin-bottom:48px}
+  h2{font-size:30px;color:var(--gold);margin:52px 0 6px;font-weight:700}
+  h2 .glyph{color:var(--gold-dim);margin-right:10px}
+  .lede{color:var(--sub);margin-bottom:22px;font-size:15px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:26px 28px;margin:18px 0}
+  .card h3{font-size:24px;color:var(--text);font-weight:700}
+  .tagline{font-size:13px;color:var(--gold-dim);text-transform:uppercase;letter-spacing:.14em;font-weight:600;margin-bottom:12px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 16px}
+  .chip{background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:5px 14px;font-size:12.5px;color:var(--sub)}
+  .chip b{color:var(--gold)}
+  .card p{font-size:14.5px;color:var(--text);margin-bottom:10px}
+  .card p:last-child{margin-bottom:0}
+  .lesson{border-left:3px solid var(--gold-dim);background:rgba(232,200,138,.06);border-radius:0 10px 10px 0;padding:12px 16px;margin-top:14px;font-size:14px;color:var(--sub)}
+  .lesson b{color:var(--gold)}
+  table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px}
+  th{font-family:'Inter';font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-dim);text-align:left;padding:10px 14px;border-bottom:1px solid var(--border)}
+  td{padding:12px 14px;border-bottom:1px solid rgba(185,168,214,.12);color:var(--text);vertical-align:top}
+  td.k{color:var(--sub);white-space:nowrap}
+  .pattern{counter-reset:p;list-style:none;margin:10px 0}
+  .pattern li{position:relative;padding:14px 18px 14px 56px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:12px;font-size:14.5px}
+  .pattern li::before{counter-increment:p;content:counter(p);position:absolute;left:18px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:var(--gold);color:#140A2E;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+  .pattern b{color:var(--gold)}
+  .price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:20px 0}
+  .price{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;text-align:center;position:relative}
+  .price.hero{border-color:var(--gold);background:linear-gradient(180deg,rgba(232,200,138,.1),var(--card))}
+  .badge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--gold);color:#140A2E;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 12px;border-radius:999px}
+  .price .name{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--sub);font-weight:600}
+  .price .amt{font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:700;color:var(--gold);margin:8px 0 2px}
+  .price .per{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+  .price ul{list-style:none;text-align:left;font-size:13px;color:var(--sub)}
+  .price li{padding:5px 0 5px 20px;position:relative}
+  .price li::before{content:"\2726";position:absolute;left:0;color:var(--gold-dim);font-size:11px}
+  .note{background:rgba(154,184,232,.08);border:1px solid rgba(154,184,232,.25);border-radius:12px;padding:14px 18px;font-size:13.5px;color:var(--sub);margin:16px 0}
+  .note b{color:var(--blue)}
+  .footer{text-align:center;color:var(--muted);font-size:12px;margin-top:70px}
+  .footer .moon{font-size:20px;color:var(--gold-dim);display:block;margin-bottom:8px}
+  a{color:var(--blue)}
+  @media (max-width:600px){h1{font-size:34px}.wrap{padding:40px 16px 70px}.card{padding:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Grimoire &middot; Strategy Brief</p>
+  <h1>Pricing &amp; the Competition</h1>
+  <p class="subtitle">How the spiritual app market makes money, what each rival is really running, and where Grimoire should price at launch.</p>
+  <p class="date">December 2026</p>
+
+  <h2><span class="glyph">&#9789;</span>The Market</h2>
+  <p class="lede">Spiritual wellness apps are a $2.5&ndash;3B market growing 10&ndash;15% a year, with astrology apps estimated even larger. The category monetizes almost entirely through subscriptions, one-time unlocks, and merch. Nobody runs ads, and nobody owns the position Grimoire sits in: a practice tracker, not a content feed.</p>
+
+  <h2><span class="glyph">&#10022;</span>The Four Rivals</h2>
+
+  <div class="card">
+    <h3>Moonly</h3>
+    <p class="tagline">The bootstrapped paywall machine</p>
+    <div class="meta-row">
+      <span class="chip">Price: <b>~$3.99/mo &middot; $30&ndash;40/yr</b></span>
+      <span class="chip">Est. revenue: <b>$100&ndash;250K/mo</b></span>
+      <span class="chip">Built for <b>$10K</b>, bootstrapped</span>
+    </div>
+    <p>A two-person founder team grew Moonly to roughly $2.45M ARR on conversion engineering alone. A hard paywall lands right after onboarding, with weekly, annual and lifetime plans and deliberately no free trial: they sell at the moment of peak emotional intent. Constant A/B testing (one experiment lifted revenue per 100 installs by 47% by steering users to annual plans). A thin free layer keeps the app installed; everything ritual-shaped is locked. One-time purchases such as birth charts monetize users who refuse subscriptions.</p>
+    <div class="lesson"><b>Lesson:</b> moon and ritual seekers convert on the spot, and annual plans are where the money is. But Moonly gates content; its users accumulate nothing, so it has no natural retention. Grimoire does.</div>
+  </div>
+
+  <div class="card">
+    <h3>Chani</h3>
+    <p class="tagline">The brand and values flywheel</p>
+    <div class="meta-row">
+      <span class="chip">Price: <b>$11.99/mo &middot; $107.99/yr</b></span>
+      <span class="chip">Est. revenue: <b>~$14M/yr</b></span>
+      <span class="chip"><b>2M+</b> downloads, no outside funding</span>
+    </div>
+    <p>Built on Chani Nicholas's personal audience, which began as horoscopes emailed to friends. Free content is the funnel: horoscopes, newsletters, a free annual planner. The team says organic content beats paid ads on ROI. Values are the moat: 5% of revenue goes to survivors of gender-based violence, and famously generous employee benefits are part of the brand story. The premium price is justified by a personal, daily-use product rather than a generic feed.</p>
+    <div class="lesson"><b>Lesson:</b> in this market, trust and authorship let you charge triple. Grimoire's equivalent asset is the practitioner behind it, plus a no-ads, your-data-stays-yours stance worth marketing, not just stating in the policy.</div>
+  </div>
+
+  <div class="card">
+    <h3>Spells8</h3>
+    <p class="tagline">The membership coven</p>
+    <div class="meta-row">
+      <span class="chip">Price: <b>$29/mo &middot; $19/mo billed yearly</b></span>
+      <span class="chip">Model: <b>courses + community</b></span>
+    </div>
+    <p>Not really an app business: a course-plus-community membership site (the "Infinite Roots Coven"). Everything is structured like a school: Wicca Level 1 and 2 video courses, lessons with comment threads, daily devotionals, and the community gated inside the paywall. The app is a window into the membership.</p>
+    <div class="lesson"><b>Lesson:</b> this is the ceiling price in witchcraft, earned by belonging plus a learning path. That is exactly what the Circle plus the ritual library can grow into after V1. It also argues for launching the Circle inside the paid product, not beside it for free.</div>
+  </div>
+
+  <div class="card">
+    <h3>Labyrinthos</h3>
+    <p class="tagline">The indie craft brand</p>
+    <div class="meta-row">
+      <span class="chip">Price: <b>free + optional credits</b></span>
+      <span class="chip"><b>2M+</b> users (self-reported)</span>
+      <span class="chip">Revenue from <b>physical decks</b></span>
+    </div>
+    <p>Tina Gong's one-woman operation (plus spouse on the backend). The app began as a free companion to her illustrated tarot decks: the app taught tarot, the decks made the money. It has since shifted to gentle freemium with optional AI-reading credits and a small premium tier, still ad-free, still pushing physical deck sales.</p>
+    <div class="lesson"><b>Lesson:</b> free-forever builds a huge audience but monetizes weakly without merch. If Grimoire ever does physical grimoires, candles or deck collaborations, this is the playbook. It is not a V1 revenue strategy.</div>
+  </div>
+
+  <h2><span class="glyph">&#9737;</span>The Pattern</h2>
+  <ol class="pattern">
+    <li><b>Nobody runs ads.</b> The whole category monetizes on subscriptions, one-time unlocks or merch. Ads would poison trust here.</li>
+    <li><b>Two winning positions:</b> cheap-and-wide (Moonly, $30&ndash;40/yr, conversion-optimized) or premium-and-deep (Chani and Spells8, $100&ndash;350/yr, brand plus community). The dead zone is the middle with neither.</li>
+    <li><b>They are content businesses; Grimoire is a tool.</b> Grimoire users accumulate rituals, journals, streaks and manifestation records. That switching cost is a retention advantage none of the four enjoy, and it argues for pushing annual plans hard.</li>
+    <li><b>The path:</b> launch in the Moonly bracket with Chani's values posture, then climb toward Spells8 economics once the Circle and the lunar engine give Grimoire a membership story.</li>
+  </ol>
+
+  <h2><span class="glyph">&#9790;</span>Recommended Launch Pricing</h2>
+  <div class="price-grid">
+    <div class="price">
+      <p class="name">Monthly</p>
+      <p class="amt">$4.99</p>
+      <p class="per">per month</p>
+      <ul>
+        <li>Full app access</li>
+        <li>14-day free trial</li>
+        <li>Cancel anytime</li>
+      </ul>
+    </div>
+    <div class="price hero">
+      <span class="badge">Push this one</span>
+      <p class="name">Annual</p>
+      <p class="amt">$39.99</p>
+      <p class="per">per year &middot; $3.33/mo</p>
+      <ul>
+        <li>Full app access</li>
+        <li>14-day free trial</li>
+        <li>Your practice compounds over the year</li>
+      </ul>
+    </div>
+    <div class="price">
+      <p class="name">Founding Practitioner</p>
+      <p class="amt">$79</p>
+      <p class="per">once, launch window only</p>
+      <ul>
+        <li>Lifetime access</li>
+        <li>Founder badge in the Circle</li>
+        <li>Retire the offer when V2 ships</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note"><b>Why web-first matters:</b> selling through Dodo on the web keeps roughly 96% of each payment versus Apple's 70&ndash;85%. When the App Store launch comes, keep the same sticker price and still net more from web signups.</div>
+  <div class="note"><b>Trial, not free tier, for V1:</b> a free tier is a second product to design and maintain. A 14-day full-access trial keeps V1 simple. Revisit freemium at App Store launch, where stores reward free downloads.</div>
+  <div class="note"><b>The ceiling move comes later:</b> avoid anything over $10/mo now. Chani and Spells8 earn that with daily content and community. When the Circle and the lunar cycle engine are live, raise prices for new members and grandfather the founders.</div>
+
+  <p class="footer"><span class="moon">&#9789;</span>Grimoire &middot; pricing strategy brief &middot; sources: App Store listings, Adapty case studies, Sensor Tower estimates, Mailchimp and Inc. coverage, Spells8 and Labyrinthos sites</p>
+</div>
+</body>
+</html>
