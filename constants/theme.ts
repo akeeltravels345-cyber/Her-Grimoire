@@ -5,34 +5,34 @@ import { Platform } from 'react-native';
 
 export const theme = {
   // Primary - Moon Lavender
-  primary: '#C9A0DC',
-  primaryLight: '#DFC4EB',
-  primaryDark: '#9B6DB5',
+  primary: '#D9C2E8',
+  primaryLight: '#EADCF2',
+  primaryDark: '#B39BC8',
 
   // Accent - Soft Lavender
-  accent: '#B8B0E8',
-  accentLight: '#D0C9F2',
-  accentDark: '#8878A8',
+  accent: '#E3C98A',
+  accentLight: '#F4E4BE',
+  accentDark: '#CBB27A',
 
   // Backgrounds — Deep celestial purples
   background: '#1C0E3A',
   backgroundSecondary: '#231248',
-  surface: 'rgba(255,255,255,0.10)',
-  surfaceLight: 'rgba(255,255,255,0.07)',
+  surface: 'rgba(239,228,242,0.07)',
+  surfaceLight: 'rgba(239,228,242,0.05)',
 
   // Text — Blush & lavender
-  textPrimary: '#F5D5E0',
-  textSecondary: '#C4B0D8',
-  textMuted: '#8878A8',
+  textPrimary: '#F7EEF9',
+  textSecondary: '#D6CAE3',
+  textMuted: '#A898BE',
 
   // Semantic
-  success: '#7ED4A8',
-  error: '#E88898',
-  warning: '#E8C87A',
+  success: '#9FDDB9',
+  error: '#E8A0AC',
+  warning: '#E3C98A',
 
   // Borders
-  border: 'rgba(255,255,255,0.10)',
-  borderLight: 'rgba(255,255,255,0.15)',
+  border: 'rgba(239,228,242,0.10)',
+  borderLight: 'rgba(239,228,242,0.16)',
 
   // Default category colors (fallback)
   categories: {
@@ -55,8 +55,8 @@ export const theme = {
   // Border radius
   radius: {
     sm: 8,
-    md: 12,
-    lg: 16,
+    md: 14,
+    lg: 20,
     xl: 24,
     full: 9999,
   },
@@ -65,41 +65,41 @@ export const theme = {
   // Serif: Georgia (iOS) / serif (Android) — for ritual names, intentions, journal notes
   // System: default — for UI labels, badges, controls
   fonts: {
-    serif: Platform.OS === 'ios' ? 'Georgia' : 'serif',
+    serif: 'CormorantGaramond_500Medium', // redesign: Cormorant Garamond everywhere the old serif was
     system: undefined as string | undefined,  // default system font
   },
   typography: {
     // Page-level
-    pageTitle: { fontSize: 24, fontWeight: '700' as const },            // e.g. "Rituals", "Journal"
-    pageSubtitle: { fontSize: 13, fontWeight: '500' as const },         // e.g. date, entry count
+    pageTitle: { fontSize: 28, fontFamily: 'CormorantGaramond_500Medium' as const },            // e.g. "Rituals", "Journal"
+    pageSubtitle: { fontSize: 13, fontFamily: 'Inter_500Medium' as const },         // e.g. date, entry count
     // Sections
-    sectionHeader: { fontSize: 18, fontWeight: '700' as const },        // e.g. "Recent Activity"
-    sectionLabel: { fontSize: 10, fontWeight: '700' as const, textTransform: 'uppercase' as const, letterSpacing: 1.2 }, // e.g. "CORE PRACTICE"
+    sectionHeader: { fontSize: 21, fontFamily: 'CormorantGaramond_500Medium' as const },        // e.g. "Recent Activity"
+    sectionLabel: { fontSize: 10, fontFamily: 'Inter_600SemiBold' as const, textTransform: 'uppercase' as const, letterSpacing: 1.2 }, // e.g. "CORE PRACTICE"
     // Cards
-    cardTitle: { fontSize: 15, fontWeight: '600' as const },            // card heading
-    cardBody: { fontSize: 14, fontWeight: '400' as const, lineHeight: 20 }, // card description
+    cardTitle: { fontSize: 15, fontFamily: 'Inter_600SemiBold' as const },            // card heading
+    cardBody: { fontSize: 14, fontFamily: 'Inter_400Regular' as const, lineHeight: 20 }, // card description
     // Content
-    body: { fontSize: 15, fontWeight: '400' as const, lineHeight: 22 }, // main readable text
-    bodySmall: { fontSize: 13, fontWeight: '400' as const, lineHeight: 18 }, // secondary text
+    body: { fontSize: 15, fontFamily: 'Inter_400Regular' as const, lineHeight: 22 }, // main readable text
+    bodySmall: { fontSize: 13, fontFamily: 'Inter_400Regular' as const, lineHeight: 18 }, // secondary text
     // Emphasis
-    heroData: { fontSize: 48, fontWeight: '700' as const },             // large stat numbers
-    dataLarge: { fontSize: 22, fontWeight: '700' as const },            // stat ring values, summary counts
-    dataMedium: { fontSize: 18, fontWeight: '700' as const },           // medium stat values
+    heroData: { fontSize: 57, fontFamily: 'CormorantGaramond_500Medium' as const },             // large stat numbers
+    dataLarge: { fontSize: 26, fontFamily: 'CormorantGaramond_500Medium' as const },            // stat ring values, summary counts
+    dataMedium: { fontSize: 21, fontFamily: 'CormorantGaramond_500Medium' as const },           // medium stat values
     // UI controls
-    button: { fontSize: 15, fontWeight: '600' as const },               // primary CTA text
-    buttonSmall: { fontSize: 13, fontWeight: '600' as const },          // small buttons/links
-    badge: { fontSize: 11, fontWeight: '600' as const },                // chips, tags, badges
-    badgeSmall: { fontSize: 10, fontWeight: '600' as const },           // tiny status labels
+    button: { fontSize: 15, fontFamily: 'Inter_600SemiBold' as const },               // primary CTA text
+    buttonSmall: { fontSize: 13, fontFamily: 'Inter_600SemiBold' as const },          // small buttons/links
+    badge: { fontSize: 11, fontFamily: 'Inter_600SemiBold' as const },                // chips, tags, badges
+    badgeSmall: { fontSize: 10, fontFamily: 'Inter_600SemiBold' as const },           // tiny status labels
     // Form
-    formLabel: { fontSize: 12, fontWeight: '600' as const, textTransform: 'uppercase' as const, letterSpacing: 0.5 },
-    formInput: { fontSize: 15, fontWeight: '400' as const },
-    formHint: { fontSize: 12, fontWeight: '400' as const },
+    formLabel: { fontSize: 12, fontFamily: 'Inter_600SemiBold' as const, textTransform: 'uppercase' as const, letterSpacing: 0.5 },
+    formInput: { fontSize: 15, fontFamily: 'Inter_400Regular' as const },
+    formHint: { fontSize: 12, fontFamily: 'Inter_400Regular' as const },
     // Navigation
-    tabLabel: { fontSize: 13, fontWeight: '600' as const },
-    headerTitle: { fontSize: 17, fontWeight: '600' as const },
+    tabLabel: { fontSize: 13, fontFamily: 'Inter_600SemiBold' as const },
+    headerTitle: { fontSize: 17, fontFamily: 'Inter_600SemiBold' as const },
     // Captions
-    caption: { fontSize: 12, fontWeight: '500' as const },
-    tiny: { fontSize: 10, fontWeight: '600' as const },
+    caption: { fontSize: 12, fontFamily: 'Inter_500Medium' as const },
+    tiny: { fontSize: 10, fontFamily: 'Inter_600SemiBold' as const },
   },
 
   shadows: {

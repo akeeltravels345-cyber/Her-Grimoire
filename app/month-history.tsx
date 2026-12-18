@@ -12,6 +12,7 @@ import { theme } from '../constants/theme';
 import { useApp } from '../contexts/AppContext';
 import { MonthlySnapshot } from '../contexts/AppContext';
 import StarField from '../components/StarField';
+import { F } from '../components/rd';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -293,11 +294,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headerTitle: {
-    fontSize: 17,
-    fontWeight: '700',
+    fontFamily: F.display,
+    fontSize: 20,
     color: '#C9A84C',
     letterSpacing: 0.5,
-    fontFamily: theme.fonts.serif,
   },
 
   summaryRow: {
@@ -312,13 +312,13 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(201,168,76,0.2)',
   },
   summaryItem: { alignItems: 'center', flex: 1 },
-  summaryVal: { fontSize: 22, fontWeight: '700' },
-  summaryLbl: { fontSize: 10, fontWeight: '600', color: theme.textMuted, textTransform: 'uppercase', marginTop: 2, letterSpacing: 0.3 },
+  summaryVal: { fontFamily: F.display, fontSize: 26 },
+  summaryLbl: { fontFamily: F.sansSemi, fontSize: 10, color: theme.textMuted, textTransform: 'uppercase', marginTop: 2, letterSpacing: 0.3 },
   summaryDiv: { width: 1, height: 28, backgroundColor: theme.border },
 
   divider: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 20, paddingHorizontal: 8 },
   dividerLine: { flex: 1, height: 1, backgroundColor: 'rgba(201,168,76,0.2)' },
-  dividerGlyph: { fontSize: 13, color: '#C9A84C' },
+  dividerGlyph: { fontFamily: F.sans, fontSize: 13, color: '#C9A84C' },
 
   // Snapshot card
   card: {
@@ -336,39 +336,39 @@ const styles = StyleSheet.create({
   cardHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 10 },
   cardHeaderLeft: { flex: 1 },
   cardHeaderRight: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  cardMonthLabel: { fontSize: 16, fontWeight: '700', color: theme.textPrimary, fontFamily: theme.fonts.serif },
-  cardStatusLabel: { fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.8, marginTop: 2 },
-  cardRate: { fontSize: 20, fontWeight: '700' },
+  cardMonthLabel: { fontFamily: F.display, fontSize: 18, color: theme.textPrimary },
+  cardStatusLabel: { fontFamily: F.sansSemi, fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.8, marginTop: 2 },
+  cardRate: { fontFamily: F.display, fontSize: 24 },
 
   barBg: { height: 4, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 2, overflow: 'hidden', marginBottom: 10 },
   barFill: { height: 4, borderRadius: 2 },
 
   quickStats: { flexDirection: 'row', alignItems: 'center' },
   quickStat: { alignItems: 'center', flex: 1 },
-  quickStatVal: { fontSize: 16, fontWeight: '700' },
-  quickStatLbl: { fontSize: 9, fontWeight: '600', color: theme.textMuted, textTransform: 'uppercase', marginTop: 1, letterSpacing: 0.3 },
+  quickStatVal: { fontFamily: F.sansSemi, fontSize: 16 },
+  quickStatLbl: { fontFamily: F.sansSemi, fontSize: 9, color: theme.textMuted, textTransform: 'uppercase', marginTop: 1, letterSpacing: 0.3 },
   quickStatDiv: { width: 1, height: 24, backgroundColor: theme.border },
 
   // Expanded
   expandedSection: { marginTop: 14, borderTopWidth: 1, borderTopColor: theme.border, paddingTop: 14, gap: 12 },
   expandedBlock: { gap: 4 },
-  expandedBlockTitle: { fontSize: 10, fontWeight: '700', color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 6 },
+  expandedBlockTitle: { fontFamily: F.sansSemi, fontSize: 10, color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 6 },
 
   intentionBox: { backgroundColor: 'rgba(201,168,76,0.07)', borderRadius: 10, padding: 12, borderWidth: 1, borderColor: 'rgba(201,168,76,0.18)' },
-  intentionBoxLabel: { fontSize: 9, fontWeight: '700', color: '#C9A84C', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 5 },
-  intentionBoxText: { fontSize: 14, color: '#F5D5E0', fontFamily: theme.fonts.serif, fontStyle: 'italic', lineHeight: 20 },
+  intentionBoxLabel: { fontFamily: F.sansSemi, fontSize: 9, color: '#C9A84C', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 5 },
+  intentionBoxText: { fontFamily: F.displayItalic, fontSize: 16, color: '#F5D5E0', lineHeight: 22 },
 
   catRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: theme.border },
-  catName: { flex: 1, fontSize: 13, fontWeight: '500', color: theme.textSecondary },
-  catCount: { fontSize: 11, fontWeight: '600', color: theme.textMuted },
+  catName: { fontFamily: F.sansMedium, flex: 1, fontSize: 13, color: theme.textSecondary },
+  catCount: { fontFamily: F.sansSemi, fontSize: 11, color: theme.textMuted },
 
-  missedItem: { fontSize: 12, color: theme.textMuted, paddingVertical: 2, fontStyle: 'italic' },
-  missedMore: { fontSize: 11, color: theme.textMuted, marginTop: 2 },
-  completedItem: { fontSize: 12, color: theme.success, paddingVertical: 2 },
+  missedItem: { fontFamily: F.displayItalic, fontSize: 14, color: theme.textMuted, paddingVertical: 2 },
+  missedMore: { fontFamily: F.sans, fontSize: 11, color: theme.textMuted, marginTop: 2 },
+  completedItem: { fontFamily: F.sans, fontSize: 12, color: theme.success, paddingVertical: 2 },
 
   // Empty state
   emptyCard: { backgroundColor: theme.surface, borderRadius: 14, padding: 32, alignItems: 'center', borderWidth: 1, borderColor: theme.border },
-  emptyGlyph: { fontSize: 36, marginBottom: 12 },
-  emptyTitle: { fontSize: 17, fontWeight: '700', color: theme.textPrimary, fontFamily: theme.fonts.serif, marginBottom: 8 },
-  emptyBody: { fontSize: 14, color: theme.textMuted, textAlign: 'center', lineHeight: 20, fontStyle: 'italic' },
+  emptyGlyph: { fontFamily: F.sans, fontSize: 36, marginBottom: 12 },
+  emptyTitle: { fontFamily: F.display, fontSize: 20, color: theme.textPrimary, marginBottom: 8 },
+  emptyBody: { fontFamily: F.displayItalic, fontSize: 16, color: theme.textMuted, textAlign: 'center', lineHeight: 22 },
 });

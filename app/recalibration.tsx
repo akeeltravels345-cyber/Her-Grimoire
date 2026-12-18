@@ -13,6 +13,7 @@ import { useApp } from '../contexts/AppContext';
 import StarField from '../components/StarField';
 import { ManifestationRecord } from '../services/mockData';
 import { getCyclePosition, getMoonName, getSeasonGateInWindow } from '../services/lunarCycles';
+import { F } from '../components/rd';
 
 type Movement = 'nothing' | 'stirring' | 'cameToPass';
 type Phase = 'report' | 'harvestFoldIn' | 'turning' | 'reflection' | 'closed';
@@ -364,22 +365,25 @@ const styles = StyleSheet.create({
   },
 
   stepWrap: { alignItems: 'center', paddingHorizontal: 24, paddingTop: 12, paddingBottom: 48 },
-  moonGlyph: { fontSize: 44, marginBottom: 10 },
+  moonGlyph: { fontFamily: F.sans, fontSize: 44, marginBottom: 10 },
   ceremonyLabel: {
-    fontSize: 10, fontWeight: '600', color: '#8878A8',
+    fontFamily: F.sansSemi,
+    fontSize: 10, color: '#8878A8',
     letterSpacing: 1.6, marginBottom: 14,
   },
   openingCopy: {
-    fontSize: 26, color: '#F5D5E0', textAlign: 'center',
-    fontFamily: theme.fonts.serif, marginBottom: 6,
+    fontFamily: F.display,
+    fontSize: 30, color: '#F5D5E0', textAlign: 'center', marginBottom: 6,
   },
   openingSub: {
+    fontFamily: F.sans,
     fontSize: 14, color: '#C4B0D8', textAlign: 'center',
     lineHeight: 21, marginBottom: 22, paddingHorizontal: 8,
   },
-  essenceInline: { color: theme.primary, fontStyle: 'italic', fontWeight: '700' },
+  essenceInline: { fontFamily: F.displayItalic, color: theme.primary },
   essenceLine: {
-    fontSize: 14, color: '#C4B0D8', fontFamily: theme.fonts.serif,
+    fontFamily: F.display,
+    fontSize: 16, color: '#C4B0D8',
     textAlign: 'center', marginBottom: 20,
   },
 
@@ -392,10 +396,12 @@ const styles = StyleSheet.create({
   statCell: { flex: 1, alignItems: 'center' },
   statDivider: { width: 1, height: 34, backgroundColor: 'rgba(255,255,255,0.1)' },
   statValue: {
-    fontSize: 28, color: '#F5D5E0', fontFamily: theme.fonts.serif,
+    fontFamily: F.display,
+    fontSize: 32, color: '#F5D5E0',
   },
   statLabel: {
-    fontSize: 9, fontWeight: '600', color: '#8878A8', letterSpacing: 1.2, marginTop: 4,
+    fontFamily: F.sansSemi,
+    fontSize: 9, color: '#8878A8', letterSpacing: 1.2, marginTop: 4,
   },
 
   gateNotice: {
@@ -404,8 +410,8 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(232,200,138,0.25)',
   },
   gateNoticeText: {
-    fontSize: 14, color: '#E8C88A', fontFamily: theme.fonts.serif,
-    fontStyle: 'italic', textAlign: 'center',
+    fontFamily: F.displayItalic,
+    fontSize: 16, color: '#E8C88A', textAlign: 'center',
   },
 
   askCard: {
@@ -413,13 +419,13 @@ const styles = StyleSheet.create({
     borderRadius: 16, padding: 20,
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)',
   },
-  askRitual: { fontSize: 11, fontWeight: '600', color: '#8878A8', letterSpacing: 0.6, textTransform: 'uppercase', marginBottom: 6 },
+  askRitual: { fontFamily: F.sansSemi, fontSize: 11, color: '#8878A8', letterSpacing: 0.6, textTransform: 'uppercase', marginBottom: 6 },
   askText: {
-    fontSize: 22, color: '#F5D5E0',
-    fontFamily: theme.fonts.serif, fontStyle: 'italic', lineHeight: 30, marginBottom: 6,
+    fontFamily: F.displayItalic,
+    fontSize: 25, color: '#F5D5E0', lineHeight: 33, marginBottom: 6,
   },
-  askQuestion: { fontSize: 14, color: '#C4B0D8', marginBottom: 16 },
-  deckProgress: { fontSize: 12, color: '#8878A8', marginTop: 14, fontWeight: '600' },
+  askQuestion: { fontFamily: F.sans, fontSize: 14, color: '#C4B0D8', marginBottom: 16 },
+  deckProgress: { fontFamily: F.sansSemi, fontSize: 12, color: '#8878A8', marginTop: 14 },
 
   moveBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
@@ -430,19 +436,20 @@ const styles = StyleSheet.create({
   moveBtnPassed: { borderColor: 'rgba(232,200,138,0.4)', backgroundColor: 'rgba(232,200,138,0.07)' },
   moveBtnCarry: { borderColor: 'rgba(126,212,168,0.35)', backgroundColor: 'rgba(126,212,168,0.07)' },
   moveBtnRelease: { borderColor: 'rgba(201,160,220,0.35)', backgroundColor: 'rgba(201,160,220,0.07)' },
-  moveBtnLabel: { fontSize: 15, fontWeight: '600', color: theme.textPrimary },
-  moveBtnSub: { fontSize: 12, color: '#8878A8', marginTop: 1 },
+  moveBtnLabel: { fontFamily: F.sansSemi, fontSize: 15, color: theme.textPrimary },
+  moveBtnSub: { fontFamily: F.sans, fontSize: 12, color: '#8878A8', marginTop: 1 },
 
   releasedLine: {
-    fontSize: 14, color: theme.primary, fontFamily: theme.fonts.serif,
-    fontStyle: 'italic', textAlign: 'center', marginBottom: 8,
+    fontFamily: F.displayItalic,
+    fontSize: 16, color: theme.primary, textAlign: 'center', marginBottom: 8,
   },
   passedLine: {
-    fontSize: 14, color: '#E8C88A', fontFamily: theme.fonts.serif,
-    fontStyle: 'italic', textAlign: 'center', marginBottom: 8,
+    fontFamily: F.displayItalic,
+    fontSize: 16, color: '#E8C88A', textAlign: 'center', marginBottom: 8,
   },
   reflectionTitle: {
-    fontSize: 22, color: '#F5D5E0', fontFamily: theme.fonts.serif,
+    fontFamily: F.display,
+    fontSize: 25, color: '#F5D5E0',
     textAlign: 'center', marginTop: 10, marginBottom: 4,
   },
   inputBox: {
@@ -450,20 +457,22 @@ const styles = StyleSheet.create({
     borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.04)', marginBottom: 20,
   },
   reflectionInput: {
-    fontSize: 16, color: '#F5D5E0', fontFamily: theme.fonts.serif,
+    fontFamily: F.display,
+    fontSize: 18, color: '#F5D5E0',
     padding: 16, minHeight: 90, textAlignVertical: 'top',
   },
 
   closedTitle: {
-    fontSize: 28, color: '#F5D5E0', fontFamily: theme.fonts.serif, marginBottom: 6,
+    fontFamily: F.display,
+    fontSize: 32, color: '#F5D5E0', marginBottom: 6,
   },
 
   btn: { width: '100%', borderRadius: 14, overflow: 'hidden' },
   btnGrad: { paddingVertical: 16, alignItems: 'center', borderRadius: 14 },
   btnText: {
-    fontSize: 16, fontWeight: '700', color: '#F5D5E0',
-    fontFamily: theme.fonts.serif, letterSpacing: 0.3,
+    fontFamily: F.display,
+    fontSize: 18, color: '#F5D5E0', letterSpacing: 0.3,
   },
   skipLink: { paddingVertical: 14 },
-  skipLinkText: { fontSize: 13, color: '#8878A8', textDecorationLine: 'underline' },
+  skipLinkText: { fontFamily: F.sans, fontSize: 13, color: '#8878A8', textDecorationLine: 'underline' },
 });

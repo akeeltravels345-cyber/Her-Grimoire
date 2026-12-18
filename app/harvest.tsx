@@ -10,6 +10,7 @@ import { useApp } from '../contexts/AppContext';
 import StarField from '../components/StarField';
 import { ManifestationRecord } from '../services/mockData';
 import { getCyclePosition, getMoonName, moonsBetween } from '../services/lunarCycles';
+import { F } from '../components/rd';
 
 const MOON_WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 
@@ -230,32 +231,33 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.07)',
     alignItems: 'center', justifyContent: 'center',
   },
-  progressText: { fontSize: 12, color: theme.textMuted, fontWeight: '600' },
+  progressText: { fontFamily: F.sansSemi, fontSize: 12, color: theme.textMuted },
 
   centerWrap: { flex: 1, alignItems: 'center', paddingHorizontal: 24, paddingTop: 16 },
   recapWrap: { alignItems: 'center', paddingHorizontal: 24, paddingTop: 16, paddingBottom: 48 },
-  moonGlyph: { fontSize: 44, marginBottom: 10 },
+  moonGlyph: { fontFamily: F.sans, fontSize: 44, marginBottom: 10 },
   ceremonyLabel: {
-    fontSize: 10, fontWeight: '700', color: theme.textMuted,
+    fontFamily: F.sansSemi,
+    fontSize: 10, color: theme.textMuted,
     letterSpacing: 1.6, marginBottom: 14,
   },
   openingCopy: {
-    fontSize: 17, color: theme.textSecondary, textAlign: 'center',
-    fontFamily: theme.fonts.serif, lineHeight: 26, marginBottom: 22, paddingHorizontal: 8,
+    fontFamily: F.display,
+    fontSize: 20, color: theme.textSecondary, textAlign: 'center', lineHeight: 29, marginBottom: 22, paddingHorizontal: 8,
   },
-  essenceInline: { color: theme.primary, fontStyle: 'italic', fontWeight: '700' },
+  essenceInline: { fontFamily: F.displayItalic, color: theme.primary },
 
   askCard: {
     width: '100%', backgroundColor: 'rgba(255,255,255,0.05)',
     borderRadius: 16, padding: 20,
     borderWidth: 1, borderColor: 'rgba(232,200,138,0.22)',
   },
-  askRitual: { fontSize: 11, fontWeight: '700', color: theme.textMuted, letterSpacing: 0.6, textTransform: 'uppercase', marginBottom: 6 },
+  askRitual: { fontFamily: F.sansSemi, fontSize: 11, color: theme.textMuted, letterSpacing: 0.6, textTransform: 'uppercase', marginBottom: 6 },
   askText: {
-    fontSize: 22, fontWeight: '700', color: '#F5D5E0',
-    fontFamily: theme.fonts.serif, fontStyle: 'italic', lineHeight: 30, marginBottom: 6,
+    fontFamily: F.displayItalic,
+    fontSize: 25, color: '#F5D5E0', lineHeight: 33, marginBottom: 6,
   },
-  askQuestion: { fontSize: 14, color: theme.textSecondary, marginBottom: 16 },
+  askQuestion: { fontFamily: F.sans, fontSize: 14, color: theme.textSecondary, marginBottom: 16 },
 
   moveBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
@@ -264,42 +266,44 @@ const styles = StyleSheet.create({
   },
   moveBtnStirring: { borderColor: 'rgba(78,168,222,0.35)', backgroundColor: 'rgba(78,168,222,0.07)' },
   moveBtnPassed: { borderColor: 'rgba(232,200,138,0.4)', backgroundColor: 'rgba(232,200,138,0.07)' },
-  moveBtnLabel: { fontSize: 15, fontWeight: '600', color: theme.textPrimary },
-  moveBtnSub: { fontSize: 12, color: theme.textMuted, marginTop: 1 },
+  moveBtnLabel: { fontFamily: F.sansSemi, fontSize: 15, color: theme.textPrimary },
+  moveBtnSub: { fontFamily: F.sans, fontSize: 12, color: theme.textMuted, marginTop: 1 },
 
-  celebrateGlyph: { fontSize: 56, marginTop: 40, marginBottom: 18 },
+  celebrateGlyph: { fontFamily: F.sans, fontSize: 56, marginTop: 40, marginBottom: 18 },
   celebrateTitle: {
     fontSize: 30, fontWeight: '700', color: '#E8C88A',
     fontFamily: theme.fonts.serif, marginBottom: 14,
     textShadowColor: 'rgba(232,200,138,0.4)', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 24,
   },
   celebrateAsk: {
-    fontSize: 19, color: '#F5D5E0', fontFamily: theme.fonts.serif, fontStyle: 'italic',
-    textAlign: 'center', lineHeight: 27, marginBottom: 10, paddingHorizontal: 12,
+    fontFamily: F.displayItalic,
+    fontSize: 22, color: '#F5D5E0',
+    textAlign: 'center', lineHeight: 30, marginBottom: 10, paddingHorizontal: 12,
   },
-  celebrateMoons: { fontSize: 14, color: theme.textSecondary, marginBottom: 32 },
+  celebrateMoons: { fontFamily: F.sans, fontSize: 14, color: theme.textSecondary, marginBottom: 32 },
 
   recapSummary: {
-    fontSize: 17, color: theme.textSecondary, textAlign: 'center',
-    fontFamily: theme.fonts.serif, lineHeight: 25, marginBottom: 20,
+    fontFamily: F.display,
+    fontSize: 20, color: theme.textSecondary, textAlign: 'center', lineHeight: 28, marginBottom: 20,
   },
   signsCard: {
     width: '100%', backgroundColor: 'rgba(255,255,255,0.04)',
     borderRadius: 14, padding: 16, marginBottom: 24,
     borderWidth: 1, borderColor: theme.border,
   },
-  signsTitle: { fontSize: 13, fontWeight: '600', color: theme.textSecondary, marginBottom: 10 },
+  signsTitle: { fontFamily: F.sansSemi, fontSize: 13, color: theme.textSecondary, marginBottom: 10 },
   signRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginBottom: 8 },
-  signText: { flex: 1, fontSize: 13, color: theme.textPrimary, lineHeight: 18 },
+  signText: { fontFamily: F.sans, flex: 1, fontSize: 13, color: theme.textPrimary, lineHeight: 18 },
   closingCopy: {
-    fontSize: 14, color: theme.textSecondary, textAlign: 'center', lineHeight: 21,
-    marginBottom: 24, paddingHorizontal: 8, fontStyle: 'italic',
+    fontFamily: F.displayItalic,
+    fontSize: 16, color: theme.textSecondary, textAlign: 'center', lineHeight: 23,
+    marginBottom: 24, paddingHorizontal: 8,
   },
 
   btn: { width: '100%', borderRadius: 14, overflow: 'hidden' },
   btnGrad: { paddingVertical: 16, alignItems: 'center', borderRadius: 14 },
   btnText: {
-    fontSize: 16, fontWeight: '700', color: '#F5D5E0',
-    fontFamily: theme.fonts.serif, letterSpacing: 0.3,
+    fontFamily: F.display,
+    fontSize: 18, color: '#F5D5E0', letterSpacing: 0.3,
   },
 });

@@ -13,6 +13,7 @@ import { resolveCategoryColor } from '../../utils/categoryHelpers';
 import StarField from '../../components/StarField';
 import ImageDisplay from '../../components/ImageDisplay';
 import { formatFullDateWithDay } from '../../utils/dateHelpers';
+import { F } from '../../components/rd';
 
 const MOOD_COLORS: Record<string, string> = {
   Empowered: '#7B337E', Aligned: '#5EBDAA', Renewed: '#6667AB',
@@ -53,9 +54,9 @@ export default function JournalEntryDetailScreen() {
   if (!entry) {
     return (
       <View style={{ flex: 1, backgroundColor: theme.background, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ color: theme.textSecondary, fontSize: 16 }}>Entry not found</Text>
+        <Text style={{ fontFamily: F.sans, color: theme.textSecondary, fontSize: 16 }}>Entry not found</Text>
         <Pressable onPress={() => router.back()} style={{ marginTop: 16 }}>
-          <Text style={{ color: theme.primary, fontWeight: '600' }}>Go back</Text>
+          <Text style={{ fontFamily: F.sansSemi, color: theme.primary }}>Go back</Text>
         </Pressable>
       </View>
     );
@@ -192,7 +193,7 @@ export default function JournalEntryDetailScreen() {
             </Pressable>
           ) : typeInfo ? (
             <View style={[styles.sourcePill, { backgroundColor: catColor + '15', borderColor: catColor + '30' }]}>
-              <Text style={{ fontSize: 14 }}>{typeInfo.icon}</Text>
+              <Text style={{ fontFamily: F.sans, fontSize: 14 }}>{typeInfo.icon}</Text>
               <Text style={[styles.sourceText, { color: catColor }]}>{typeInfo.label}</Text>
             </View>
           ) : null}
@@ -223,7 +224,7 @@ export default function JournalEntryDetailScreen() {
                   style={[styles.moodChip, editMood === m && { backgroundColor: (MOOD_COLORS[m] || theme.primary) + '25', borderColor: MOOD_COLORS[m] || theme.primary }]}
                   onPress={() => { setEditMood(editMood === m ? '' : m); Haptics.selectionAsync(); }}
                 >
-                  <Text style={[styles.moodChipText, editMood === m && { color: MOOD_COLORS[m] || theme.primary, fontWeight: '600' }]}>{m}</Text>
+                  <Text style={[styles.moodChipText, editMood === m && { fontFamily: F.sansSemi, color: MOOD_COLORS[m] || theme.primary }]}>{m}</Text>
                 </Pressable>
               ))}
             </View>
@@ -304,7 +305,7 @@ export default function JournalEntryDetailScreen() {
           <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center' }}>
             <View style={{ backgroundColor: theme.backgroundSecondary, borderRadius: theme.radius.lg, padding: 32, alignItems: 'center', borderWidth: 1, borderColor: theme.border }}>
               <LoadingSpinner size={52} color={theme.primary} />
-              <Text style={{ marginTop: 20, fontSize: 16, fontWeight: '600', color: theme.textPrimary }}>Saving...</Text>
+              <Text style={{ fontFamily: F.sansSemi, marginTop: 20, fontSize: 16, color: theme.textPrimary }}>Saving...</Text>
             </View>
           </View>
         </Modal>
@@ -329,30 +330,30 @@ const styles = StyleSheet.create({
     borderColor: theme.border, marginBottom: 14,
   },
   sourceDot: { width: 8, height: 8, borderRadius: 4 },
-  sourceText: { fontSize: 12, fontWeight: '600' },
+  sourceText: { fontFamily: F.sansSemi, fontSize: 12 },
 
   titleInput: {
-    fontSize: 22, fontWeight: '700', color: theme.textPrimary,
-    fontFamily: theme.fonts.serif, borderBottomWidth: 1,
+    fontFamily: F.display,
+    fontSize: 25, color: theme.textPrimary, borderBottomWidth: 1,
     borderBottomColor: theme.border, paddingBottom: 8, marginBottom: 8,
   },
   entryTitle: {
-    fontSize: 24, fontWeight: '700', color: theme.textPrimary,
-    fontFamily: theme.fonts.serif, lineHeight: 32, marginBottom: 6,
+    fontFamily: F.display,
+    fontSize: 28, color: theme.textPrimary, lineHeight: 35, marginBottom: 6,
   },
-  entryDate: { fontSize: 13, color: theme.textSecondary, marginBottom: 12 },
+  entryDate: { fontFamily: F.sans, fontSize: 13, color: theme.textSecondary, marginBottom: 12 },
 
   moodBadge: {
     alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 5,
     borderRadius: 20, borderWidth: 1,
   },
-  moodText: { fontSize: 12, fontWeight: '600' },
+  moodText: { fontFamily: F.sansSemi, fontSize: 12 },
   moodEditRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   moodChip: {
     paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16,
     backgroundColor: theme.surface, borderWidth: 1.5, borderColor: theme.border,
   },
-  moodChipText: { fontSize: 12, fontWeight: '500', color: theme.textMuted },
+  moodChipText: { fontFamily: F.sansMedium, fontSize: 12, color: theme.textMuted },
 
   cosmicCard: {
     flexDirection: 'row', alignItems: 'center',
@@ -361,35 +362,37 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: theme.primary + '20',
     marginBottom: 20,
   },
-  cosmicText: { flex: 1, fontSize: 12, color: theme.textSecondary, fontStyle: 'italic', lineHeight: 18 },
+  cosmicText: { fontFamily: F.displayItalic, flex: 1, fontSize: 14, color: theme.textSecondary, lineHeight: 20 },
 
   separator: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
   separatorLine: { flex: 1, height: 1 },
 
   notesText: {
-    fontSize: 16, color: theme.textPrimary, lineHeight: 28,
-    fontFamily: theme.fonts.serif,
+    fontFamily: F.display,
+    fontSize: 18, color: theme.textPrimary, lineHeight: 31,
   },
   notesEditInput: {
-    fontSize: 16, color: theme.textPrimary, lineHeight: 28,
-    fontFamily: theme.fonts.serif, minHeight: 200,
+    fontFamily: F.display,
+    fontSize: 18, color: theme.textPrimary, lineHeight: 31, minHeight: 200,
     backgroundColor: theme.surface, borderRadius: theme.radius.md,
     padding: 16, borderWidth: 1, borderColor: theme.border,
   },
 
   fieldLabel: {
-    fontSize: 10, fontWeight: '700', color: theme.textMuted,
+    fontFamily: F.sansSemi,
+    fontSize: 10, color: theme.textMuted,
     letterSpacing: 1.2, marginBottom: 8, textTransform: 'uppercase' as const,
   },
   tagsInput: {
+    fontFamily: F.sans,
     backgroundColor: theme.surface, borderRadius: theme.radius.md,
     padding: 12, fontSize: 14, color: theme.textPrimary,
     borderWidth: 1, borderColor: theme.border,
   },
   tagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 24 },
   tagChip: { backgroundColor: theme.surfaceLight, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  tagText: { fontSize: 12, color: theme.accent, fontWeight: '500' },
+  tagText: { fontFamily: F.sansMedium, fontSize: 12, color: theme.accent },
 
   imageSection: { alignItems: 'center', marginTop: 24, marginBottom: 24 },
-  imageLabel: { fontSize: 10, fontWeight: '700', color: theme.textMuted, letterSpacing: 1, marginBottom: 12, textTransform: 'uppercase' as const },
+  imageLabel: { fontFamily: F.sansSemi, fontSize: 10, color: theme.textMuted, letterSpacing: 1, marginBottom: 12, textTransform: 'uppercase' as const },
 });

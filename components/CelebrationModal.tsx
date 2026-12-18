@@ -7,6 +7,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { theme } from '../constants/theme';
 import { LinearGradient } from 'expo-linear-gradient';
+import { F } from './rd';
 
 const REFLECTION_PROMPTS = [
   'What surprised you about how this was granted?',
@@ -89,7 +90,7 @@ function AnimatedConfetti({ index, visible }: { index: number; visible: boolean 
         },
       ]}
     >
-      <Text style={{ fontSize: 32 }}>
+      <Text style={{ fontFamily: F.sans, fontSize: 32 }}>
         {CONFETTI_EMOJIS[index % CONFETTI_EMOJIS.length]}
       </Text>
     </Animated.View>
@@ -365,23 +366,22 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   celebrationEmoji: {
+    fontFamily: F.sans,
     fontSize: 64,
     marginBottom: 8,
   },
   title: {
-    fontSize: 28,
-    fontWeight: '800',
+    fontFamily: F.display,
+    fontSize: 32,
     color: theme.primary,
     textAlign: 'center',
-    lineHeight: 36,
-    fontFamily: theme.fonts.serif,
+    lineHeight: 40,
   },
   subtitle: {
-    fontSize: 14,
+    fontFamily: F.displayItalic,
+    fontSize: 16,
     color: theme.textSecondary,
-    fontStyle: 'italic',
     marginTop: -4,
-    fontWeight: '500',
   },
   statsContainer: {
     width: '100%',
@@ -401,18 +401,19 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   statValue: {
-    fontSize: 26,
-    fontWeight: '800',
+    fontFamily: F.display,
+    fontSize: 31,
     color: theme.primary,
   },
   statLabel: {
+    fontFamily: F.sansSemi,
     fontSize: 9,
-    fontWeight: '700',
     color: theme.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
   },
   statDesc: {
+    fontFamily: F.sans,
     fontSize: 10,
     color: theme.textSecondary,
     textAlign: 'center',
@@ -435,15 +436,15 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   ritualLabel: {
+    fontFamily: F.sansSemi,
     fontSize: 9,
-    fontWeight: '800',
     color: theme.primary,
     letterSpacing: 1,
     textTransform: 'uppercase',
   },
   ritualName: {
+    fontFamily: F.sansSemi,
     fontSize: 15,
-    fontWeight: '700',
     color: theme.textPrimary,
     lineHeight: 22,
   },
@@ -460,18 +461,17 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   promptLabel: {
+    fontFamily: F.sansSemi,
     fontSize: 11,
-    fontWeight: '800',
     color: theme.primary,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   promptText: {
-    fontSize: 13,
+    fontFamily: F.displayItalic,
+    fontSize: 15,
     color: theme.textSecondary,
-    lineHeight: 19,
-    fontStyle: 'italic',
-    fontWeight: '500',
+    lineHeight: 21,
   },
   promptHint: {
     flexDirection: 'row',
@@ -480,9 +480,9 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   promptHintText: {
+    fontFamily: F.sansSemi,
     fontSize: 10,
     color: theme.primary,
-    fontWeight: '700',
   },
   reflectionInput: {
     width: '100%',
@@ -499,12 +499,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   reflectionLabel: {
+    fontFamily: F.sansSemi,
     fontSize: 11,
-    fontWeight: '800',
     color: theme.primary,
     textTransform: 'uppercase',
   },
   reflectionTextInput: {
+    fontFamily: F.sans,
     backgroundColor: theme.background,
     borderRadius: 10,
     padding: 12,
@@ -532,8 +533,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   nextPromptText: {
+    fontFamily: F.sansSemi,
     fontSize: 12,
-    fontWeight: '700',
     color: theme.primary,
   },
   doneBtn: {
@@ -547,8 +548,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   doneBtnText: {
+    fontFamily: F.sansSemi,
     fontSize: 12,
-    fontWeight: '700',
     color: theme.background,
   },
   undoBtn: {
@@ -567,8 +568,8 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   undoBtnText: {
+    fontFamily: F.sansSemi,
     fontSize: 13,
-    fontWeight: '700',
     color: theme.primary,
   },
   closeBtn: {
@@ -585,8 +586,8 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   closeBtnText: {
+    fontFamily: F.sansSemi,
     fontSize: 15,
-    fontWeight: '800',
     color: theme.background,
   },
 });

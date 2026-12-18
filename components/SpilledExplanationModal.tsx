@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { theme } from '../constants/theme';
 import ModalBase from './ModalBase';
+import { F } from './rd';
 
 interface SpilledExplanationModalProps {
   visible: boolean;
@@ -98,6 +99,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   emoji: {
+    fontFamily: F.sans,
     fontSize: 32,
     marginBottom: 4,
   },
@@ -135,7 +137,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   bulletLabel: {
-    fontWeight: '600',
+    fontFamily: F.sansSemi,
     color: theme.textPrimary,
   },
   noteSection: {

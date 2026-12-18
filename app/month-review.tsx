@@ -11,6 +11,7 @@ import * as Haptics from 'expo-haptics';
 import { theme } from '../constants/theme';
 import { useApp } from '../contexts/AppContext';
 import StarField from '../components/StarField';
+import { F } from '../components/rd';
 
 const MONTH_NAMES = [
   'January','February','March','April','May','June',
@@ -293,41 +294,41 @@ const styles = StyleSheet.create({
   closeBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
 
   monthNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16, marginBottom: 16 },
-  monthNavLabel: { fontSize: 13, fontWeight: '600', color: theme.textSecondary, textAlign: 'center', minWidth: 120 },
+  monthNavLabel: { fontFamily: F.sansSemi, fontSize: 13, color: theme.textSecondary, textAlign: 'center', minWidth: 120 },
 
-  eyebrow: { fontSize: 12, fontWeight: '700', color: '#C9A84C', textAlign: 'center', textTransform: 'uppercase', letterSpacing: 2, marginBottom: 8 },
+  eyebrow: { fontFamily: F.sansSemi, fontSize: 12, color: '#C9A84C', textAlign: 'center', textTransform: 'uppercase', letterSpacing: 2, marginBottom: 8 },
   monthTitle: { fontSize: 32, fontWeight: '700', color: '#F5D5E0', textAlign: 'center', fontFamily: serifFont, textShadowColor: 'rgba(201,168,76,0.3)', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 20, marginBottom: 20 },
   divider: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 24, paddingHorizontal: 20 },
   dividerLine: { flex: 1, height: 1, backgroundColor: 'rgba(201,168,76,0.25)' },
-  dividerGlyph: { fontSize: 14, color: '#C9A84C' },
+  dividerGlyph: { fontFamily: F.sans, fontSize: 14, color: '#C9A84C' },
 
   statsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', backgroundColor: theme.surface, borderRadius: 14, padding: 16, borderWidth: 1, borderColor: theme.border, marginBottom: 12 },
   statItem: { alignItems: 'center' },
-  statValue: { fontSize: 26, fontWeight: '700' },
-  statLabel: { fontSize: 10, fontWeight: '600', color: theme.textMuted, textTransform: 'uppercase', marginTop: 2, letterSpacing: 0.3 },
+  statValue: { fontFamily: F.display, fontSize: 31 },
+  statLabel: { fontFamily: F.sansSemi, fontSize: 10, color: theme.textMuted, textTransform: 'uppercase', marginTop: 2, letterSpacing: 0.3 },
   statDivider: { width: 1, height: 30, backgroundColor: theme.border },
 
   completionBarBg: { height: 6, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 3, overflow: 'hidden', marginBottom: 20 },
   completionBarFill: { height: 6, borderRadius: 3 },
 
   intentionRecap: { backgroundColor: 'rgba(201,168,76,0.08)', borderRadius: 12, padding: 14, marginBottom: 20, borderWidth: 1, borderColor: 'rgba(201,168,76,0.2)' },
-  intentionRecapLabel: { fontSize: 10, fontWeight: '700', color: '#C9A84C', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 },
+  intentionRecapLabel: { fontFamily: F.sansSemi, fontSize: 10, color: '#C9A84C', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 },
   intentionRecapText: { fontSize: 15, color: '#F5D5E0', fontFamily: serifFont, fontStyle: 'italic', lineHeight: 22 },
 
   section: { marginBottom: 20 },
-  sectionTitle: { fontSize: 11, fontWeight: '700', color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 10 },
+  sectionTitle: { fontFamily: F.sansSemi, fontSize: 11, color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 10 },
 
   catRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.border },
-  catName: { flex: 1, fontSize: 14, fontWeight: '600', color: theme.textPrimary },
-  catCount: { fontSize: 12, fontWeight: '600', color: theme.textMuted },
+  catName: { fontFamily: F.sansSemi, flex: 1, fontSize: 14, color: theme.textPrimary },
+  catCount: { fontFamily: F.sansSemi, fontSize: 12, color: theme.textMuted },
 
-  missedItem: { fontSize: 13, color: theme.textMuted, paddingVertical: 4, fontStyle: 'italic' },
-  missedMore: { fontSize: 12, color: theme.textMuted, marginTop: 4 },
+  missedItem: { fontFamily: F.displayItalic, fontSize: 15, color: theme.textMuted, paddingVertical: 4 },
+  missedMore: { fontFamily: F.sans, fontSize: 12, color: theme.textMuted, marginTop: 4 },
 
   noSnapshotCard: { backgroundColor: theme.surface, borderRadius: 12, padding: 20, alignItems: 'center', marginBottom: 20, borderWidth: 1, borderColor: theme.border },
-  noSnapshotText: { fontSize: 14, color: theme.textMuted, textAlign: 'center' },
+  noSnapshotText: { fontFamily: F.sans, fontSize: 14, color: theme.textMuted, textAlign: 'center' },
 
-  reflectionHint: { fontSize: 12, color: theme.textMuted, fontStyle: 'italic', marginBottom: 10 },
+  reflectionHint: { fontFamily: F.displayItalic, fontSize: 14, color: theme.textMuted, marginBottom: 10 },
   reflectionInputWrapper: { borderColor: 'rgba(201,160,220,0.2)', borderWidth: 1, borderRadius: 12, padding: 14, backgroundColor: 'rgba(255,255,255,0.03)', minHeight: 120 },
   reflectionInput: { fontSize: 15, color: '#F5D5E0', fontFamily: serifFont, lineHeight: 24, minHeight: 100, padding: 0 },
 
@@ -336,5 +337,5 @@ const styles = StyleSheet.create({
   nextMonthBtnText: { fontSize: 16, fontWeight: '700', color: '#F5D5E0', fontFamily: serifFont, letterSpacing: 0.3 },
 
   skipLink: { alignItems: 'center', paddingVertical: 12 },
-  skipLinkText: { fontSize: 13, color: theme.textMuted, fontWeight: '600' },
+  skipLinkText: { fontFamily: F.sansSemi, fontSize: 13, color: theme.textMuted },
 });

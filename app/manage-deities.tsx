@@ -13,6 +13,7 @@ import { resolveCategoryColor } from '../utils/categoryHelpers';
 import { useForm } from '../hooks/useForm';
 import { validateDeityName } from '../utils/validationHelpers';
 import { AVAILABLE_ICONS, AVAILABLE_COLORS } from '../constants/config';
+import { F } from '../components/rd';
 
 export default function ManageDeitiesScreen() {
   const router = useRouter();
@@ -147,22 +148,22 @@ export default function ManageDeitiesScreen() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.border },
   headerBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 17, fontWeight: '600', color: theme.textPrimary },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: theme.textPrimary, marginTop: 20, marginBottom: 16 },
+  headerTitle: { fontFamily: F.sansSemi, fontSize: 17, color: theme.textPrimary },
+  sectionTitle: { fontFamily: F.sansSemi, fontSize: 16, color: theme.textPrimary, marginTop: 20, marginBottom: 16 },
   deityItem: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 16, marginBottom: 10, gap: 14, ...theme.shadows.card },
   deityIconBox: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  deityName: { fontSize: 15, fontWeight: '600', color: theme.textPrimary },
-  deityDesc: { fontSize: 12, color: theme.textSecondary, marginTop: 2 },
+  deityName: { fontFamily: F.sansSemi, fontSize: 15, color: theme.textPrimary },
+  deityDesc: { fontFamily: F.sans, fontSize: 12, color: theme.textSecondary, marginTop: 2 },
   deleteBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: theme.error + '15', alignItems: 'center', justifyContent: 'center' },
   addDeityBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 16, borderWidth: 1.5, borderColor: theme.primary + '40', borderRadius: theme.radius.md, borderStyle: 'dashed', marginTop: 8 },
-  addDeityText: { fontSize: 15, fontWeight: '600', color: theme.primary },
+  addDeityText: { fontFamily: F.sansSemi, fontSize: 15, color: theme.primary },
   addForm: { backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 20, marginTop: 8, ...theme.shadows.card },
-  formLabel: { fontSize: 12, fontWeight: '600', color: theme.textSecondary, textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 16, marginBottom: 8 },
-  errorText: { fontSize: 12, color: theme.error, marginTop: -4, marginBottom: 8, fontWeight: '500' },
-  input: { backgroundColor: theme.backgroundSecondary, borderRadius: theme.radius.sm, padding: 12, fontSize: 15, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border },
+  formLabel: { fontFamily: F.sansSemi, fontSize: 12, color: theme.textSecondary, textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 16, marginBottom: 8 },
+  errorText: { fontFamily: F.sansMedium, fontSize: 12, color: theme.error, marginTop: -4, marginBottom: 8 },
+  input: { fontFamily: F.sans, backgroundColor: theme.backgroundSecondary, borderRadius: theme.radius.sm, padding: 12, fontSize: 15, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border },
   formActions: { flexDirection: 'row', gap: 12, marginTop: 24 },
   cancelBtn: { flex: 1, paddingVertical: 12, borderRadius: theme.radius.sm, backgroundColor: theme.surfaceLight, alignItems: 'center' },
-  cancelBtnText: { fontSize: 14, fontWeight: '600', color: theme.textSecondary },
+  cancelBtnText: { fontFamily: F.sansSemi, fontSize: 14, color: theme.textSecondary },
   confirmBtn: { flex: 1, paddingVertical: 12, borderRadius: theme.radius.sm, backgroundColor: theme.primary, alignItems: 'center' },
-  confirmBtnText: { fontSize: 14, fontWeight: '600', color: theme.background },
+  confirmBtnText: { fontFamily: F.sansSemi, fontSize: 14, color: theme.background },
 });

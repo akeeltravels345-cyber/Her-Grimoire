@@ -15,6 +15,7 @@ import { getComputedStatus } from '../services/mockData';
 import Svg, { Circle } from 'react-native-svg';
 import ImageUploadButton from '../components/ImageUploadButton';
 import ImageDisplay from '../components/ImageDisplay';
+import { F } from '../components/rd';
 
 const PROFILE_KEY = 'grimoire_profile';
 
@@ -74,9 +75,9 @@ function StatRing({ value, max, size = 64, color = theme.primary, label }: {
             strokeDasharray={`${circumference}`} strokeDashoffset={strokeDashoffset}
             strokeLinecap="round" fill="none" rotation="-90" origin={`${size / 2},${size / 2}`} />
         </Svg>
-        <Text style={{ fontSize: 16, fontWeight: '700', color }}>{value}</Text>
+        <Text style={{ fontFamily: F.sansSemi, fontSize: 16, color }}>{value}</Text>
       </View>
-      <Text style={{ fontSize: 10, fontWeight: '600', color: theme.textSecondary, textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</Text>
+      <Text style={{ fontFamily: F.sansSemi, fontSize: 10, color: theme.textSecondary, textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</Text>
     </View>
   );
 }
@@ -466,7 +467,7 @@ export default function ProfileScreen() {
                 <Text style={styles.settingDesc}>Your Witchcraft Practice Companion</Text>
               </View>
             </View>
-            <Text style={{ fontSize: 12, color: theme.textMuted, fontWeight: '500' }}>v1.0</Text>
+            <Text style={{ fontFamily: F.sansMedium, fontSize: 12, color: theme.textMuted }}>v1.0</Text>
           </View>
 
           <View style={styles.settingDivider} />
@@ -533,34 +534,34 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.border },
   headerBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 17, fontWeight: '600', color: theme.textPrimary },
+  headerTitle: { fontFamily: F.sansSemi, fontSize: 17, color: theme.textPrimary },
 
 
   // Profile Card
   profileCard: { backgroundColor: theme.surface, borderRadius: theme.radius.lg, padding: 24, marginTop: 16, alignItems: 'center', ...theme.shadows.card },
   avatarContainer: { marginBottom: 16 },
   avatar: { width: 80, height: 80, borderRadius: 40, backgroundColor: theme.primary + '20', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: theme.primary + '50' },
-  avatarText: { fontSize: 28, fontWeight: '700', color: theme.primary },
-  craftName: { fontSize: 22, fontWeight: '700', color: theme.textPrimary, marginBottom: 4, textAlign: 'center', fontFamily: theme.fonts.serif },
-  tradition: { fontSize: 13, fontWeight: '600', color: theme.accent, marginBottom: 4 },
-  practicing: { fontSize: 13, color: theme.textSecondary, marginBottom: 8, fontWeight: '500' },
-  bio: { fontSize: 14, color: theme.textSecondary, lineHeight: 20, textAlign: 'center', marginBottom: 12, paddingHorizontal: 8, fontFamily: theme.fonts.serif, fontStyle: 'italic' as const },
+  avatarText: { fontFamily: F.display, fontSize: 33, color: theme.primary },
+  craftName: { fontFamily: F.display, fontSize: 25, color: theme.textPrimary, marginBottom: 4, textAlign: 'center' },
+  tradition: { fontFamily: F.sansSemi, fontSize: 13, color: theme.accent, marginBottom: 4 },
+  practicing: { fontFamily: F.sansMedium, fontSize: 13, color: theme.textSecondary, marginBottom: 8 },
+  bio: { fontFamily: F.displayItalic, fontSize: 16, color: theme.textSecondary, lineHeight: 22, textAlign: 'center', marginBottom: 12, paddingHorizontal: 8 },
   editBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: theme.primary + '40', marginTop: 8 },
-  editBtnText: { fontSize: 13, fontWeight: '600', color: theme.primary },
+  editBtnText: { fontFamily: F.sansSemi, fontSize: 13, color: theme.primary },
 
   // Edit Section
   editSection: { width: '100%', gap: 4 },
   field: { marginBottom: 12 },
-  fieldLabel: { fontSize: 10, fontWeight: '700', color: theme.textMuted, letterSpacing: 1, marginBottom: 6 },
-  fieldInput: { backgroundColor: theme.surfaceLight, borderRadius: theme.radius.sm, padding: 12, fontSize: 15, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border },
+  fieldLabel: { fontFamily: F.sansSemi, fontSize: 10, color: theme.textMuted, letterSpacing: 1, marginBottom: 6 },
+  fieldInput: { fontFamily: F.sans, backgroundColor: theme.surfaceLight, borderRadius: theme.radius.sm, padding: 12, fontSize: 15, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border },
   editButtons: { flexDirection: 'row', gap: 12, marginTop: 8 },
   cancelBtn: { flex: 1, paddingVertical: 12, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.border, alignItems: 'center' },
-  cancelBtnText: { fontSize: 14, fontWeight: '600', color: theme.textSecondary },
+  cancelBtnText: { fontFamily: F.sansSemi, fontSize: 14, color: theme.textSecondary },
   saveProfileBtn: { flex: 1, paddingVertical: 12, borderRadius: theme.radius.md, backgroundColor: theme.primary, alignItems: 'center' },
-  saveProfileBtnText: { fontSize: 14, fontWeight: '600', color: theme.background },
+  saveProfileBtnText: { fontFamily: F.sansSemi, fontSize: 14, color: theme.background },
 
   // Section
-  sectionTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, marginTop: 28, marginBottom: 12 },
+  sectionTitle: { fontFamily: F.sansSemi, fontSize: 18, color: theme.textPrimary, marginTop: 28, marginBottom: 12 },
 
 
   // Stats Card
@@ -569,26 +570,26 @@ const styles = StyleSheet.create({
   statsDivider: { height: 1, backgroundColor: theme.border, marginVertical: 16 },
   statsDetailRow: { flexDirection: 'row', justifyContent: 'space-around' },
   statsDetailItem: { alignItems: 'center' },
-  statsDetailValue: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, marginBottom: 2 },
-  statsDetailLabel: { fontSize: 10, fontWeight: '600', color: theme.textMuted, textTransform: 'uppercase' as const, letterSpacing: 0.5 },
+  statsDetailValue: { fontFamily: F.sansSemi, fontSize: 18, color: theme.textPrimary, marginBottom: 2 },
+  statsDetailLabel: { fontFamily: F.sansSemi, fontSize: 10, color: theme.textMuted, textTransform: 'uppercase' as const, letterSpacing: 0.5 },
 
   // Settings Card
   settingsCard: { backgroundColor: theme.surface, borderRadius: theme.radius.lg, ...theme.shadows.card, overflow: 'hidden' },
   settingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 16 },
   settingInfo: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
-  settingLabel: { fontSize: 15, fontWeight: '600', color: theme.textPrimary },
-  settingDesc: { fontSize: 12, color: theme.textMuted, marginTop: 2, fontWeight: '500' },
+  settingLabel: { fontFamily: F.sansSemi, fontSize: 15, color: theme.textPrimary },
+  settingDesc: { fontFamily: F.sansMedium, fontSize: 12, color: theme.textMuted, marginTop: 2 },
   settingDivider: { height: 1, backgroundColor: theme.border, marginHorizontal: 16 },
 
   // Photo Preview Modal
   modalOverlay: { flex: 1, backgroundColor: theme.background + 'E6', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   modalContent: { backgroundColor: theme.surface, borderRadius: theme.radius.lg, overflow: 'hidden', ...theme.shadows.card, width: '100%', maxWidth: 320 },
-  modalTitle: { fontSize: 16, fontWeight: '700', color: theme.textPrimary, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8 },
+  modalTitle: { fontFamily: F.sansSemi, fontSize: 16, color: theme.textPrimary, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8 },
   previewImage: { width: '100%', height: 320, marginVertical: 8 },
   modalButtons: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 16 },
   modalButton: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, borderRadius: theme.radius.md },
   cancelButton: { backgroundColor: theme.surfaceLight, borderWidth: 1, borderColor: theme.border },
-  cancelButtonText: { fontSize: 13, fontWeight: '600', color: theme.textSecondary },
+  cancelButtonText: { fontFamily: F.sansSemi, fontSize: 13, color: theme.textSecondary },
   confirmButton: { backgroundColor: theme.primary },
-  confirmButtonText: { fontSize: 13, fontWeight: '600', color: theme.background },
+  confirmButtonText: { fontFamily: F.sansSemi, fontSize: 13, color: theme.background },
 });

@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { View, Text, Pressable, StyleSheet, Animated, PanResponder, Dimensions } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { theme } from '../constants/theme';
+import { F } from './rd';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -150,8 +151,8 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   message: {
+    fontFamily: F.sansMedium,
     fontSize: 14,
-    fontWeight: '500',
     color: '#fff',
     flex: 1,
   },

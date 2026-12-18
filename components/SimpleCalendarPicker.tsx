@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { theme } from '../constants/theme';
+import { F } from './rd';
 
 interface SimpleCalendarPickerProps {
   selectedDate: Date;
@@ -166,8 +167,8 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.sm,
   },
   monthText: {
+    fontFamily: F.sansSemi,
     fontSize: 18,
-    fontWeight: '700',
     color: theme.textPrimary,
   },
   dayLabelsRow: {
@@ -180,8 +181,8 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   dayLabel: {
+    fontFamily: F.sansSemi,
     fontSize: 12,
-    fontWeight: '600',
     color: theme.textSecondary,
     textAlign: 'center',
   },
@@ -205,15 +206,15 @@ const styles = StyleSheet.create({
     borderColor: theme.primary,
   },
   dayText: {
+    fontFamily: F.sansMedium,
     fontSize: 14,
-    fontWeight: '500',
     color: theme.textPrimary,
   },
   dayTextEmpty: {
     color: 'transparent',
   },
   dayTextSelected: {
+    fontFamily: F.sansSemi,
     color: '#fff',
-    fontWeight: '700',
   },
 });

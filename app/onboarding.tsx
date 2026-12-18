@@ -12,6 +12,7 @@ import * as Haptics from 'expo-haptics';
 import { theme } from '../constants/theme';
 import { useApp } from '../contexts/AppContext';
 import { DEFAULT_CATEGORIES, DEFAULT_CATEGORY_COLORS, DEFAULT_DEITY_COLORS, AVAILABLE_ICONS, AVAILABLE_COLORS } from '../constants/config';
+import { F } from '../components/rd';
 
 const { width: SCREEN_W } = Dimensions.get('window');
 const PROFILE_KEY = 'grimoire_profile';
@@ -519,7 +520,7 @@ export default function OnboardingScreen() {
                               gap: 6,
                             }}
                           >
-                            <Text style={{ color: theme.textPrimary, fontSize: 14, fontWeight: '500' }}>
+                            <Text style={{ fontFamily: F.sansMedium, color: theme.textPrimary, fontSize: 14 }}>
                               {deityName}
                             </Text>
                             <Pressable
@@ -664,10 +665,10 @@ const styles = StyleSheet.create({
     textShadowColor: 'rgba(201,160,220,0.3)', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 20,
   },
   tagline: {
-    fontSize: 18, color: theme.textSecondary, textAlign: 'center',
-    fontFamily: theme.fonts.serif, fontStyle: 'italic', lineHeight: 26, marginBottom: 20,
+    fontFamily: F.displayItalic,
+    fontSize: 21, color: theme.textSecondary, textAlign: 'center', lineHeight: 29, marginBottom: 20,
   },
-  body: { fontSize: 15, color: theme.textMuted, textAlign: 'center', lineHeight: 23, marginBottom: 28 },
+  body: { fontFamily: F.sans, fontSize: 15, color: theme.textMuted, textAlign: 'center', lineHeight: 23, marginBottom: 28 },
   featureList: { width: '100%', gap: 10, marginBottom: 36 },
   featureRow: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
@@ -675,19 +676,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14, paddingVertical: 10,
     borderWidth: 1, borderColor: theme.border,
   },
-  featureText: { fontSize: 14, fontWeight: '500', color: theme.textSecondary },
+  featureText: { fontFamily: F.sansMedium, fontSize: 14, color: theme.textSecondary },
 
   // Step header
-  stepGlyph: { fontSize: 40, color: theme.primary, marginBottom: 16, marginTop: 8 },
+  stepGlyph: { fontFamily: F.sans, fontSize: 40, color: theme.primary, marginBottom: 16, marginTop: 8 },
   readyGlyph: {
     fontSize: 52, color: '#C9A84C', marginBottom: 16, marginTop: 8,
     textShadowColor: 'rgba(201,168,76,0.4)', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 20,
   },
   stepTitle: {
-    fontSize: 26, fontWeight: '700', color: '#F5D5E0',
-    fontFamily: theme.fonts.serif, textAlign: 'center', marginBottom: 10,
+    fontFamily: F.display,
+    fontSize: 30, color: '#F5D5E0', textAlign: 'center', marginBottom: 10,
   },
   stepSub: {
+    fontFamily: F.sans,
     fontSize: 15, color: theme.textMuted, textAlign: 'center',
     lineHeight: 22, marginBottom: 28, paddingHorizontal: 4,
   },
@@ -699,21 +701,24 @@ const styles = StyleSheet.create({
     marginBottom: 28,
   },
   nameInput: {
-    fontSize: 20, color: '#F5D5E0', fontFamily: theme.fonts.serif,
+    fontFamily: F.display,
+    fontSize: 23, color: '#F5D5E0',
     padding: 16, textAlign: 'center',
   },
   inlineInput: {
-    fontSize: 15, color: '#F5D5E0', fontFamily: theme.fonts.serif,
+    fontFamily: F.display,
+    fontSize: 17, color: '#F5D5E0',
     padding: 14,
   },
 
   // Tradition chips
   fieldLabel: {
-    fontSize: 10, fontWeight: '700', color: theme.textMuted,
+    fontFamily: F.sansSemi,
+    fontSize: 10, color: theme.textMuted,
     textTransform: 'uppercase', letterSpacing: 1.2,
     alignSelf: 'flex-start', marginBottom: 12,
   },
-  optional: { fontSize: 10, fontWeight: '400', color: theme.textMuted, textTransform: 'none', letterSpacing: 0 },
+  optional: { fontFamily: F.sans, fontSize: 10, color: theme.textMuted, textTransform: 'none', letterSpacing: 0 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8, width: '100%' },
   chip: {
     paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20,
@@ -721,8 +726,8 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: theme.border,
   },
   chipActive: { backgroundColor: theme.primary + '22', borderColor: theme.primary },
-  chipText: { fontSize: 13, fontWeight: '500', color: theme.textSecondary },
-  chipTextActive: { color: theme.primaryLight, fontWeight: '700' },
+  chipText: { fontFamily: F.sansMedium, fontSize: 13, color: theme.textSecondary },
+  chipTextActive: { fontFamily: F.sansSemi, color: theme.primaryLight },
 
   // Experience level cards
   levelList: { width: '100%', gap: 8 },
@@ -732,8 +737,8 @@ const styles = StyleSheet.create({
     padding: 14, borderWidth: 1, borderColor: theme.border,
   },
   levelCardActive: { borderColor: theme.primary, backgroundColor: theme.primary + '12' },
-  levelLabel: { fontSize: 15, fontWeight: '600', color: theme.textPrimary, marginBottom: 2 },
-  levelSub: { fontSize: 12, color: theme.textMuted, lineHeight: 17 },
+  levelLabel: { fontFamily: F.sansSemi, fontSize: 15, color: theme.textPrimary, marginBottom: 2 },
+  levelSub: { fontFamily: F.sans, fontSize: 12, color: theme.textMuted, lineHeight: 17 },
 
   // Category cards
   catList: { width: '100%', gap: 10 },
@@ -743,8 +748,8 @@ const styles = StyleSheet.create({
     padding: 14, borderWidth: 1, borderColor: theme.border,
   },
   catIcon: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  catName: { fontSize: 15, fontWeight: '600', color: theme.textPrimary, marginBottom: 2 },
-  catDesc: { fontSize: 12, color: theme.textMuted },
+  catName: { fontFamily: F.sansSemi, fontSize: 15, color: theme.textPrimary, marginBottom: 2 },
+  catDesc: { fontFamily: F.sans, fontSize: 12, color: theme.textMuted },
   catUnchecked: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: theme.border },
 
   // Sticky footer
@@ -757,15 +762,15 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(201,160,220,0.18)', marginBottom: 36,
   },
   summaryRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  summaryText: { fontSize: 14, color: theme.textSecondary, flex: 1, fontWeight: '500' },
+  summaryText: { fontFamily: F.sansMedium, fontSize: 14, color: theme.textSecondary, flex: 1 },
 
   // Buttons
   btn: { width: '100%', borderRadius: 14, overflow: 'hidden' },
   btnDisabled: { opacity: 0.38 },
   btnGrad: { paddingVertical: 17, alignItems: 'center', borderRadius: 14 },
   btnText: {
-    fontSize: 16, fontWeight: '700', color: '#F5D5E0',
-    fontFamily: theme.fonts.serif, letterSpacing: 0.3,
+    fontFamily: F.display,
+    fontSize: 18, color: '#F5D5E0', letterSpacing: 0.3,
   },
   addDeityBtn: {
     width: 48, height: 48, borderRadius: 12,

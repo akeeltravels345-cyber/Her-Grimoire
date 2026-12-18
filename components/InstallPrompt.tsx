@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, Platform } from 'react-native';
 import { theme } from '../constants/theme';
+import { F } from './rd';
 
 /**
  * "Add Grimoire to your Home Screen" nudge (web only).
@@ -140,23 +141,25 @@ const styles = StyleSheet.create({
     shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 24, shadowOffset: { width: 0, height: 8 },
   },
   headerRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  glyph: { fontSize: 22, color: '#E8C88A', marginTop: 2 },
+  glyph: { fontFamily: F.sans, fontSize: 22, color: '#E8C88A', marginTop: 2 },
   title: {
-    fontSize: 17, color: '#F5D5E0', fontFamily: theme.fonts.serif, marginBottom: 3,
+    fontFamily: F.display,
+    fontSize: 20, color: '#F5D5E0', marginBottom: 3,
   },
-  sub: { fontSize: 13, color: '#C4B0D8', lineHeight: 18 },
+  sub: { fontFamily: F.sans, fontSize: 13, color: '#C4B0D8', lineHeight: 18 },
   closeBtn: {
     width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.08)',
   },
-  closeText: { fontSize: 12, color: '#8878A8' },
+  closeText: { fontFamily: F.sans, fontSize: 12, color: '#8878A8' },
 
   installBtn: {
     marginTop: 14, borderRadius: 12, paddingVertical: 13, alignItems: 'center',
     backgroundColor: '#E8C88A',
   },
   installBtnText: {
-    fontSize: 15, fontWeight: '700', color: '#2A1F0A', fontFamily: theme.fonts.serif,
+    fontFamily: F.display,
+    fontSize: 17, color: '#2A1F0A',
   },
 
   steps: { marginTop: 14, gap: 9 },
@@ -165,7 +168,7 @@ const styles = StyleSheet.create({
     width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center',
     backgroundColor: 'rgba(232,200,138,0.18)', borderWidth: 1, borderColor: 'rgba(232,200,138,0.4)',
   },
-  stepNumText: { fontSize: 12, fontWeight: '700', color: '#E8C88A' },
-  stepText: { flex: 1, fontSize: 14, color: '#DFC4EB', lineHeight: 20 },
-  stepStrong: { fontWeight: '700', color: '#F5D5E0' },
+  stepNumText: { fontFamily: F.sansSemi, fontSize: 12, color: '#E8C88A' },
+  stepText: { fontFamily: F.sans, flex: 1, fontSize: 14, color: '#DFC4EB', lineHeight: 20 },
+  stepStrong: { fontFamily: F.sansSemi, color: '#F5D5E0' },
 });

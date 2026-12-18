@@ -3,6 +3,7 @@ import { View, Pressable, Text, StyleSheet, ActivityIndicator } from 'react-nati
 import { MaterialIcons } from '@expo/vector-icons';
 import { theme } from '../constants/theme';
 import { useImageUpload } from '../hooks/useImageUpload';
+import { F } from './rd';
 
 interface ImageUploadButtonProps {
   onImageSelect: (imageUri: string) => void;
@@ -105,9 +106,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   loadingText: {
+    fontFamily: F.sansMedium,
     fontSize: 12,
     color: theme.textSecondary,
-    fontWeight: '500',
   },
   button: {
     flexDirection: 'row',
@@ -121,8 +122,8 @@ const styles = StyleSheet.create({
     backgroundColor: theme.primary + '08',
   },
   buttonText: {
+    fontFamily: F.sansSemi,
     fontSize: 13,
-    fontWeight: '600',
     color: theme.primary,
   },
   optionsContainer: {
@@ -142,9 +143,9 @@ const styles = StyleSheet.create({
     borderBottomColor: theme.error + '30',
   },
   errorText: {
+    fontFamily: F.sansMedium,
     fontSize: 13,
     color: theme.error,
-    fontWeight: '500',
     flex: 1,
   },
   optionButton: {
@@ -157,8 +158,8 @@ const styles = StyleSheet.create({
     borderBottomColor: theme.border,
   },
   optionText: {
+    fontFamily: F.sansMedium,
     fontSize: 15,
-    fontWeight: '500',
     color: theme.textPrimary,
   },
 });

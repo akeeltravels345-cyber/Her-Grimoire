@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Modal, ModalProps, Pressable, Text, StyleSheet } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { theme } from '../constants/theme';
+import { F } from './rd';
 
 export interface ModalAction {
   label: string;
@@ -179,8 +180,8 @@ const styles = StyleSheet.create({
     borderBottomColor: theme.border,
   },
   title: {
+    fontFamily: F.sansSemi,
     fontSize: 17,
-    fontWeight: '600',
     color: theme.textPrimary,
     flex: 1,
   },
@@ -217,8 +218,8 @@ const styles = StyleSheet.create({
     backgroundColor: theme.error,
   },
   actionButtonText: {
+    fontFamily: F.sansSemi,
     fontSize: 14,
-    fontWeight: '600',
     color: theme.textSecondary,
   },
   actionButtonTextPrimary: {

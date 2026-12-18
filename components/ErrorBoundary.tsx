@@ -1,6 +1,7 @@
 import React, { ReactNode } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { theme } from '../constants/theme';
+import { F } from './rd';
 
 interface Props {
   children: ReactNode;
@@ -72,17 +73,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emoji: {
+    fontFamily: F.sans,
     fontSize: 64,
     marginBottom: 16,
   },
   title: {
-    fontSize: 24,
-    fontWeight: '600',
+    fontFamily: F.display,
+    fontSize: 28,
     color: theme.textPrimary,
     marginBottom: 12,
     textAlign: 'center',
   },
   message: {
+    fontFamily: F.sans,
     fontSize: 16,
     color: theme.textSecondary,
     textAlign: 'center',
@@ -90,6 +93,7 @@ const styles = StyleSheet.create({
     lineHeight: 24,
   },
   errorText: {
+    fontFamily: F.sans,
     fontSize: 12,
     color: theme.warning,
     backgroundColor: theme.surface,
@@ -105,8 +109,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   buttonText: {
+    fontFamily: F.sansSemi,
     color: theme.background,
     fontSize: 16,
-    fontWeight: '600',
   },
 });

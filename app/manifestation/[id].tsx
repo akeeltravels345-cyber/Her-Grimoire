@@ -22,6 +22,7 @@ import { LoadingSpinner } from '../../components/LoadingSpinner';
 import { DetailPageSkeleton } from '../../components/LoadingSkeleton';
 import { formatFullDateWithDay } from '../../utils/dateHelpers';
 import { resolveCategoryColor } from '../../utils/categoryHelpers';
+import { F } from '../../components/rd';
 
 const SIGN_TYPE_LABELS: Record<string, string> = {
   dream: '🌙 Dream',
@@ -404,7 +405,7 @@ export default function ManifestationDetailScreen() {
           <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center' }}>
             <View style={{ backgroundColor: theme.backgroundSecondary, borderRadius: theme.radius.lg, padding: 32, alignItems: 'center', borderWidth: 1, borderColor: theme.border }}>
               <LoadingSpinner size={52} color={theme.primary} />
-              <Text style={{ marginTop: 20, fontSize: 16, fontWeight: '600', color: theme.textPrimary }}>Saving...</Text>
+              <Text style={{ fontFamily: F.sansSemi, marginTop: 20, fontSize: 16, color: theme.textPrimary }}>Saving...</Text>
             </View>
           </View>
         </Modal>
@@ -477,11 +478,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
   },
   statusEmoji: {
+    fontFamily: F.sans,
     fontSize: 18,
   },
   statusLabel: {
     ...theme.typography.badge,
-    fontWeight: '700',
   },
   intentionCard: {
     backgroundColor: theme.surface,
@@ -522,6 +523,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   spilledHelpEmoji: {
+    fontFamily: F.sans,
     fontSize: 28,
     marginTop: 2,
   },
@@ -547,7 +549,6 @@ const styles = StyleSheet.create({
   spilledHelpLinkText: {
     ...theme.typography.button,
     color: theme.primary,
-    fontWeight: '600',
   },
   categoriesContainer: {
     marginBottom: 24,
@@ -569,7 +570,6 @@ const styles = StyleSheet.create({
   },
   categoryBadgeText: {
     ...theme.typography.badge,
-    fontWeight: '600',
   },
   progressSection: {
     marginBottom: 32,
@@ -617,6 +617,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.lg,
   },
   emptyStateEmoji: {
+    fontFamily: F.sans,
     fontSize: 48,
     marginBottom: 12,
   },
@@ -652,6 +653,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   resultTypeEmoji: {
+    fontFamily: F.sans,
     fontSize: 24,
   },
   resultMetadata: {
@@ -705,7 +707,6 @@ const styles = StyleSheet.create({
   primaryButtonText: {
     ...theme.typography.button,
     color: theme.background,
-    fontWeight: '700',
   },
   secondaryButton: {
     backgroundColor: theme.surface,
@@ -715,7 +716,6 @@ const styles = StyleSheet.create({
   secondaryButtonText: {
     ...theme.typography.button,
     color: theme.primary,
-    fontWeight: '700',
   },
   buttonPressed: {
     opacity: 0.8,
@@ -772,6 +772,5 @@ const styles = StyleSheet.create({
   modalButtonDangerText: {
     ...theme.typography.button,
     color: theme.textPrimary,
-    fontWeight: '700',
   },
 });

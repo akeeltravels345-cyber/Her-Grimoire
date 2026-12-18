@@ -2,6 +2,7 @@ import React from 'react';
 import { Text, StyleSheet } from 'react-native';
 import ModalBase, { ModalAction } from './ModalBase';
 import { theme } from '../constants/theme';
+import { F } from './rd';
 
 interface ConfirmationModalProps {
   visible: boolean;
@@ -61,6 +62,7 @@ export default function ConfirmationModal({
 
 const styles = StyleSheet.create({
   message: {
+    fontFamily: F.sans,
     fontSize: 15,
     color: theme.textSecondary,
     lineHeight: 22,

@@ -5,6 +5,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { theme } from '../constants/theme';
 import GradientScreen from '../components/GradientScreen';
+import { F } from '../components/rd';
 
 const LAST_UPDATED = 'December 2026';
 
@@ -108,45 +109,44 @@ const styles = StyleSheet.create({
     borderBottomColor: theme.border,
   },
   headerBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 17, fontWeight: '600', color: theme.textPrimary },
+  headerTitle: { fontFamily: F.sansSemi, fontSize: 17, color: theme.textPrimary },
 
   updated: {
-    fontSize: 12,
+    fontFamily: F.displayItalic,
+    fontSize: 14,
     color: theme.textMuted,
     marginTop: 20,
     marginBottom: 12,
-    fontStyle: 'italic',
   },
   intro: {
-    fontSize: 15,
+    fontFamily: F.displayItalic,
+    fontSize: 17,
     color: theme.textSecondary,
-    lineHeight: 24,
+    lineHeight: 26,
     marginBottom: 28,
-    fontFamily: theme.fonts.serif,
-    fontStyle: 'italic',
   },
 
   section: { marginBottom: 28 },
   sectionTitle: {
+    fontFamily: F.sansSemi,
     fontSize: 13,
-    fontWeight: '700',
     color: theme.primary,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
     marginBottom: 10,
   },
   sectionBody: {
+    fontFamily: F.sans,
     fontSize: 14,
     color: theme.textSecondary,
     lineHeight: 22,
   },
 
   footer: { alignItems: 'center', paddingTop: 16, gap: 8 },
-  footerGlyph: { fontSize: 24, color: theme.primary },
+  footerGlyph: { fontFamily: F.sans, fontSize: 24, color: theme.primary },
   footerText: {
-    fontSize: 13,
+    fontFamily: F.displayItalic,
+    fontSize: 15,
     color: theme.textMuted,
-    fontStyle: 'italic',
-    fontFamily: theme.fonts.serif,
   },
 });

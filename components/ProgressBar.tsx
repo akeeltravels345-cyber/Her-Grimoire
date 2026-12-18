@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, Animated, Easing } from 'react-native';
 import { theme } from '../constants/theme';
+import { F } from './rd';
 
 interface ProgressBarProps {
   progress: number; // 0-1
@@ -119,11 +120,9 @@ const styles = StyleSheet.create({
   label: {
     ...theme.typography.bodySmall,
     color: theme.textSecondary,
-    fontWeight: '600',
   },
   percentage: {
     ...theme.typography.badge,
-    fontWeight: '700',
   },
   trackContainer: {
     width: '100%',
@@ -157,7 +156,6 @@ const styles = StyleSheet.create({
   compactPercentage: {
     ...theme.typography.badge,
     color: theme.textSecondary,
-    fontWeight: '700',
     minWidth: 40,
     textAlign: 'right',
   },

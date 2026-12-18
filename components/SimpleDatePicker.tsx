@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { theme } from '../constants/theme';
 import { formatDateWithDayAndYear } from '../utils/dateHelpers';
+import { F } from './rd';
 
 interface SimpleDatePickerProps {
   selectedDate: Date;
@@ -86,8 +87,8 @@ const styles = StyleSheet.create({
     marginVertical: 12,
   },
   label: {
+    fontFamily: F.sansSemi,
     fontSize: 13,
-    fontWeight: '700',
     color: theme.textPrimary,
     marginBottom: 12,
     textTransform: 'uppercase',
@@ -111,15 +112,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   dateText: {
+    fontFamily: F.sansSemi,
     fontSize: 16,
-    fontWeight: '700',
     color: theme.textPrimary,
     textAlign: 'center',
   },
   todayBadge: {
+    fontFamily: F.sansSemi,
     fontSize: 11,
     color: theme.primary,
-    fontWeight: '600',
     marginTop: 4,
   },
   buttonRow: {
@@ -140,8 +141,8 @@ const styles = StyleSheet.create({
     backgroundColor: theme.accent,
   },
   quickButtonText: {
+    fontFamily: F.sansSemi,
     fontSize: 12,
-    fontWeight: '600',
     color: '#fff',
   },
 });

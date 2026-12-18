@@ -10,6 +10,7 @@ import { theme } from '../constants/theme';
 import { useApp } from '../contexts/AppContext';
 import { resolveCategoryColor } from '../utils/categoryHelpers';
 import StarField from '../components/StarField';
+import { F } from '../components/rd';
 
 export default function CorePracticeSettingsScreen() {
   const router = useRouter();
@@ -174,7 +175,8 @@ const styles = StyleSheet.create({
     width: 44, height: 44, alignItems: 'center', justifyContent: 'center',
   },
   headerTitle: {
-    fontSize: 17, fontWeight: '600', color: theme.textPrimary,
+    fontFamily: F.sansSemi,
+    fontSize: 17, color: theme.textPrimary,
   },
   saveBtn: {
     paddingHorizontal: 18,
@@ -186,7 +188,8 @@ const styles = StyleSheet.create({
     backgroundColor: theme.surfaceLight,
   },
   saveBtnText: {
-    fontSize: 15, fontWeight: '600', color: theme.background,
+    fontFamily: F.sansSemi,
+    fontSize: 15, color: theme.background,
   },
   saveBtnTextDisabled: {
     color: theme.textMuted,
@@ -201,12 +204,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   subtitleText: {
+    fontFamily: F.displayItalic,
     flex: 1,
-    fontSize: 14,
+    fontSize: 16,
     color: theme.textSecondary,
-    lineHeight: 21,
-    fontFamily: theme.fonts.serif,
-    fontStyle: 'italic',
+    lineHeight: 23,
   },
 
   countRow: {
@@ -217,7 +219,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   countText: {
-    fontSize: 12, fontWeight: '600', color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 0.5,
+    fontFamily: F.sansSemi,
+    fontSize: 12, color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 0.5,
   },
   countBar: {
     flexDirection: 'row', gap: 5,
@@ -247,10 +250,12 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   catName: {
-    fontSize: 15, fontWeight: '600', color: theme.textPrimary,
+    fontFamily: F.sansSemi,
+    fontSize: 15, color: theme.textPrimary,
   },
   catBadge: {
-    fontSize: 10, fontWeight: '700', marginTop: 2, textTransform: 'uppercase', letterSpacing: 0.5,
+    fontFamily: F.sansSemi,
+    fontSize: 10, marginTop: 2, textTransform: 'uppercase', letterSpacing: 0.5,
   },
   catDivider: {
     height: 1, backgroundColor: theme.border, marginHorizontal: 16,
@@ -263,10 +268,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   infoText: {
+    fontFamily: F.displayItalic,
     flex: 1,
-    fontSize: 12,
+    fontSize: 14,
     color: theme.textMuted,
-    lineHeight: 18,
-    fontStyle: 'italic',
+    lineHeight: 20,
   },
 });

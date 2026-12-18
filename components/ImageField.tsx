@@ -4,6 +4,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { theme } from '../constants/theme';
 import ImageUploadButton from './ImageUploadButton';
 import ImageDisplay from './ImageDisplay';
+import { F } from './rd';
 
 interface ImageFieldProps {
   /** Current image URI */
@@ -78,18 +79,18 @@ const styles = StyleSheet.create({
     marginVertical: 8,
   },
   label: {
+    fontFamily: F.sansSemi,
     fontSize: 13,
-    fontWeight: '600',
     color: theme.textSecondary,
     marginBottom: 8,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   hint: {
-    fontSize: 12,
+    fontFamily: F.displayItalic,
+    fontSize: 14,
     color: theme.textMuted,
     marginBottom: 8,
-    fontStyle: 'italic',
   },
   previewSection: {
     alignItems: 'center',
@@ -108,8 +109,8 @@ const styles = StyleSheet.create({
     borderColor: theme.error + '30',
   },
   removeText: {
+    fontFamily: F.sansSemi,
     fontSize: 13,
-    fontWeight: '600',
     color: theme.error,
   },
 });

@@ -13,6 +13,7 @@ import { theme } from '../constants/theme';
 import { PracticeCategory } from '../constants/config';
 import { resolveCategoryColor, resolveCategory } from '../utils/categoryHelpers';
 import { Ritual } from '../services/mockData';
+import { F } from './rd';
 
 interface RitualHeaderProps {
   ritual: Ritual;
@@ -217,12 +218,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   ritualName: {
-    fontSize: 26,
-    fontWeight: '700',
+    fontFamily: F.display,
+    fontSize: 30,
     color: theme.textPrimary,
     textAlign: 'center',
     marginBottom: 12,
-    fontFamily: theme.fonts.serif,
   },
   nameSeparator: {
     flexDirection: 'row',
@@ -246,8 +246,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   tagText: {
+    fontFamily: F.sansSemi,
     fontSize: 11,
-    fontWeight: '600',
   },
   editCatHeader: {
     flexDirection: 'row',
@@ -256,15 +256,15 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   editFieldLabel: {
+    fontFamily: F.sansSemi,
     fontSize: 11,
-    fontWeight: '700',
     color: theme.textSecondary,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
   },
   editCatCounter: {
+    fontFamily: F.sansSemi,
     fontSize: 11,
-    fontWeight: '600',
     color: theme.textMuted,
   },
   editCatScroll: {
@@ -286,8 +286,8 @@ const styles = StyleSheet.create({
     borderColor: theme.border,
   },
   editCatChipText: {
+    fontFamily: F.sansSemi,
     fontSize: 13,
-    fontWeight: '600',
     color: theme.textMuted,
   },
   editCatIconWrapper: {
@@ -322,8 +322,8 @@ const styles = StyleSheet.create({
     backgroundColor: theme.surface,
   },
   categoryOptionText: {
+    fontFamily: F.sansSemi,
     fontSize: 13,
-    fontWeight: '600',
     color: theme.textMuted,
   },
   newCategoryOption: {
@@ -338,11 +338,12 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
   },
   newCategoryOptionText: {
+    fontFamily: F.sansSemi,
     fontSize: 13,
-    fontWeight: '600',
     color: theme.textMuted,
   },
   editInput: {
+    fontFamily: F.sans,
     width: '100%',
     backgroundColor: theme.surface,
     borderRadius: theme.radius.md,

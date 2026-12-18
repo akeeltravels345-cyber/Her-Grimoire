@@ -9,6 +9,7 @@ import { theme } from '../constants/theme';
 import GradientScreen from '../components/GradientScreen';
 import SwipeableRow from '../components/SwipeableRow';
 import { useApp } from '../contexts/AppContext';
+import { F } from '../components/rd';
 
 const STORAGE_KEY = 'grimoire_spell_research';
 
@@ -293,8 +294,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: theme.border,
   },
   headerBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 20, fontWeight: '700', color: theme.textPrimary },
-  headerSub: { fontSize: 12, color: theme.textSecondary, marginTop: 1 },
+  headerTitle: { fontFamily: F.display, fontSize: 24, color: theme.textPrimary },
+  headerSub: { fontFamily: F.sans, fontSize: 12, color: theme.textSecondary, marginTop: 1 },
   addBtn: {
     width: 40, height: 40, borderRadius: 20,
     backgroundColor: theme.primary, alignItems: 'center', justifyContent: 'center',
@@ -302,17 +303,17 @@ const styles = StyleSheet.create({
 
   // Empty
   emptyState: { alignItems: 'center', justifyContent: 'center', paddingTop: 80, gap: 12 },
-  emptyTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary },
-  emptyText: { fontSize: 14, color: theme.textSecondary, textAlign: 'center', lineHeight: 20, paddingHorizontal: 32 },
+  emptyTitle: { fontFamily: F.sansSemi, fontSize: 18, color: theme.textPrimary },
+  emptyText: { fontFamily: F.sans, fontSize: 14, color: theme.textSecondary, textAlign: 'center', lineHeight: 20, paddingHorizontal: 32 },
 
   // Sections
   section: { marginTop: 20 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: theme.textPrimary, flex: 1 },
+  sectionTitle: { fontFamily: F.sansSemi, fontSize: 15, color: theme.textPrimary, flex: 1 },
   countBadge: {
     backgroundColor: theme.primary + '18', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10,
   },
-  countText: { fontSize: 12, fontWeight: '700', color: theme.primary },
+  countText: { fontFamily: F.sansSemi, fontSize: 12, color: theme.primary },
 
   // Item Card
   itemCard: {
@@ -320,13 +321,13 @@ const styles = StyleSheet.create({
     backgroundColor: theme.surface, borderRadius: theme.radius.md,
     padding: 14, ...theme.shadows.card,
   },
-  itemName: { fontSize: 15, fontWeight: '600', color: theme.textPrimary, marginBottom: 2 },
-  itemNotes: { fontSize: 13, color: theme.textSecondary, fontStyle: 'italic', lineHeight: 18, marginBottom: 4 },
+  itemName: { fontFamily: F.sansSemi, fontSize: 15, color: theme.textPrimary, marginBottom: 2 },
+  itemNotes: { fontFamily: F.displayItalic, fontSize: 15, color: theme.textSecondary, lineHeight: 20, marginBottom: 4 },
   catBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
     alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, marginTop: 4,
   },
-  catBadgeText: { fontSize: 11, fontWeight: '600' },
+  catBadgeText: { fontFamily: F.sansSemi, fontSize: 11 },
   checkBtn: {
     width: 44, height: 44, alignItems: 'center', justifyContent: 'center',
   },
@@ -334,7 +335,7 @@ const styles = StyleSheet.create({
 
   // Swipe hint
   swipeHint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, marginTop: 20 },
-  swipeHintText: { fontSize: 10, color: theme.textMuted, fontStyle: 'italic' },
+  swipeHintText: { fontFamily: F.sans, fontSize: 10, color: theme.textMuted },
 
   // Modal
   modalOverlay: {
@@ -349,12 +350,14 @@ const styles = StyleSheet.create({
     width: 40, height: 4, borderRadius: 2, backgroundColor: theme.textMuted,
     alignSelf: 'center', marginBottom: 20,
   },
-  modalTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, marginBottom: 20 },
+  modalTitle: { fontFamily: F.sansSemi, fontSize: 18, color: theme.textPrimary, marginBottom: 20 },
   modalLabel: {
-    fontSize: 11, fontWeight: '600', color: theme.textMuted,
+    fontFamily: F.sansSemi,
+    fontSize: 11, color: theme.textMuted,
     textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8,
   },
   modalInput: {
+    fontFamily: F.sans,
     backgroundColor: theme.surface, borderRadius: theme.radius.sm,
     padding: 12, fontSize: 15, color: theme.textPrimary,
     borderWidth: 1, borderColor: theme.border, marginBottom: 16,
@@ -370,7 +373,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.surfaceLight, borderWidth: 1.5, borderColor: theme.border,
   },
   catChipActive: { backgroundColor: theme.primary + '15', borderColor: theme.primary },
-  catChipText: { fontSize: 12, fontWeight: '600', color: theme.textMuted },
+  catChipText: { fontFamily: F.sansSemi, fontSize: 12, color: theme.textMuted },
   catChipTextActive: { color: theme.primary },
 
   // Buttons
@@ -380,10 +383,10 @@ const styles = StyleSheet.create({
     backgroundColor: theme.surfaceLight, alignItems: 'center',
     borderWidth: 1, borderColor: theme.border,
   },
-  modalCancelText: { fontSize: 14, fontWeight: '600', color: theme.textSecondary },
+  modalCancelText: { fontFamily: F.sansSemi, fontSize: 14, color: theme.textSecondary },
   modalSaveBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
     paddingVertical: 14, borderRadius: theme.radius.md, backgroundColor: theme.primary,
   },
-  modalSaveText: { fontSize: 14, fontWeight: '600', color: theme.background },
+  modalSaveText: { fontFamily: F.sansSemi, fontSize: 14, color: theme.background },
 });

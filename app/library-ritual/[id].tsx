@@ -19,6 +19,7 @@ import ImageField from '../../components/ImageField';
 import ImageUploadButton from '../../components/ImageUploadButton';
 import { resolveCategoryColor, resolveCategory } from '../../utils/categoryHelpers';
 import { formatFullDate } from '../../utils/dateHelpers';
+import { F } from '../../components/rd';
 
 const scheduleLabels: Record<string, string> = {
   daily: 'Daily', weekly: 'Weekly', moon_phase: 'Moon Phase', as_needed: 'As Needed', monthly: 'Monthly',
@@ -237,7 +238,7 @@ export default function LibraryRitualDetailScreen() {
                       onPress={() => setEditCategory(cat.id)}
                     >
                       <MaterialIcons name={cat.icon as keyof typeof MaterialIcons.glyphMap} size={16} color={isActive ? cColor : theme.textMuted} />
-                      <Text style={{ fontSize: 13, fontWeight: '600', color: isActive ? cColor : theme.textMuted }}>{cat.name}</Text>
+                      <Text style={{ fontFamily: F.sansSemi, fontSize: 13, color: isActive ? cColor : theme.textMuted }}>{cat.name}</Text>
                     </Pressable>
                   );
                 })}
@@ -255,7 +256,7 @@ export default function LibraryRitualDetailScreen() {
                       style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: isActive ? theme.primary + '20' : theme.surface, borderWidth: 1.5, borderColor: isActive ? theme.primary : theme.border }}
                       onPress={() => { setEditSchedule(sched); setEditScheduleDetail(undefined); }}
                     >
-                      <Text style={{ fontSize: 13, fontWeight: '600', color: isActive ? theme.primary : theme.textMuted }}>{scheduleLabels[sched] || sched}</Text>
+                      <Text style={{ fontFamily: F.sansSemi, fontSize: 13, color: isActive ? theme.primary : theme.textMuted }}>{scheduleLabels[sched] || sched}</Text>
                     </Pressable>
                   );
                 })}
@@ -286,13 +287,13 @@ export default function LibraryRitualDetailScreen() {
                           </View>
                         )}
                       </View>
-                      <Text style={{ fontSize: 13, fontWeight: '600', color: isSelected ? dColor : theme.textMuted }}>{deity.name}</Text>
+                      <Text style={{ fontFamily: F.sansSemi, fontSize: 13, color: isSelected ? dColor : theme.textMuted }}>{deity.name}</Text>
                     </Pressable>
                   );
                 })}
                 <Pressable style={{ width: '47%', borderWidth: 1.5, borderRadius: 12, padding: 12, gap: 4, alignItems: 'center', borderColor: theme.border, backgroundColor: theme.surface, borderStyle: 'dashed' }} onPress={() => router.push('/manage-deities')}>
                   <MaterialIcons name="add" size={22} color={theme.textMuted} />
-                  <Text style={{ fontSize: 13, fontWeight: '600', color: theme.textMuted }}>New</Text>
+                  <Text style={{ fontFamily: F.sansSemi, fontSize: 13, color: theme.textMuted }}>New</Text>
                 </Pressable>
               </View>
 
@@ -308,7 +309,7 @@ export default function LibraryRitualDetailScreen() {
                           style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: isActive ? theme.primary + '20' : theme.surface, borderWidth: 1.5, borderColor: isActive ? theme.primary : theme.border }}
                           onPress={() => setEditScheduleDetail(idx.toString())}
                         >
-                          <Text style={{ fontSize: 16 }}>{emoji}</Text>
+                          <Text style={{ fontFamily: F.sans, fontSize: 16 }}>{emoji}</Text>
                         </Pressable>
                       );
                     })}
@@ -435,7 +436,7 @@ export default function LibraryRitualDetailScreen() {
               {editIngredients.split(',').map((ing, i) => (
                 <View key={i} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8, gap: 8 }}>
                   <TextInput
-                    style={{ flex: 1, backgroundColor: theme.surface, borderRadius: 8, padding: 10, fontSize: 14, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border }}
+                    style={{ fontFamily: F.sans, flex: 1, backgroundColor: theme.surface, borderRadius: 8, padding: 10, fontSize: 14, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border }}
                     value={ing.trim()}
                     onChangeText={(text) => {
                       const parts = editIngredients.split(',');
@@ -464,7 +465,7 @@ export default function LibraryRitualDetailScreen() {
                 }}
               >
                 <MaterialIcons name="add-circle-outline" size={22} color={theme.primary} />
-                <Text style={{ fontSize: 14, color: theme.primary, fontWeight: '600' }}>Add Ingredient</Text>
+                <Text style={{ fontFamily: F.sansSemi, fontSize: 14, color: theme.primary }}>Add Ingredient</Text>
               </Pressable>
             </View>
           ) : ingredients.length > 0 ? (
@@ -477,7 +478,7 @@ export default function LibraryRitualDetailScreen() {
               ))}
             </View>
           ) : (
-            <Text style={{ fontSize: 14, color: theme.textMuted, fontStyle: 'italic' }}>No ingredients added yet</Text>
+            <Text style={{ fontFamily: F.displayItalic, fontSize: 16, color: theme.textMuted }}>No ingredients added yet</Text>
           )}
         </View>
 
@@ -662,34 +663,35 @@ const styles = StyleSheet.create({
 
   // Not Found
   notFound: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
-  notFoundTitle: { fontSize: 17, fontWeight: '600', color: theme.textSecondary },
+  notFoundTitle: { fontFamily: F.sansSemi, fontSize: 17, color: theme.textSecondary },
   notFoundBtn: { paddingHorizontal: 20, paddingVertical: 10, backgroundColor: theme.primary, borderRadius: theme.radius.md },
-  notFoundBtnText: { fontSize: 14, fontWeight: '600', color: theme.background },
+  notFoundBtnText: { fontFamily: F.sansSemi, fontSize: 14, color: theme.background },
 
   // Hero
   ritualHeader: { alignItems: 'center', paddingBottom: 20, paddingTop: 8 },
   categoryRing: { width: 88, height: 88, borderRadius: 44, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
   categoryBadge: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
-  ritualName: { fontSize: 26, fontWeight: '700', color: theme.textPrimary, textAlign: 'center', marginBottom: 10, lineHeight: 34, fontFamily: theme.fonts.serif },
+  ritualName: { fontFamily: F.display, fontSize: 30, color: theme.textPrimary, textAlign: 'center', marginBottom: 10, lineHeight: 37 },
   nameSeparator: { flexDirection: 'row', alignItems: 'center', marginBottom: 14, width: '60%' },
   nameSeparatorLine: { flex: 1, height: 1 },
   tagRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
   tag: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 12, backgroundColor: theme.surfaceLight },
-  tagText: { fontSize: 12, fontWeight: '600', color: theme.textSecondary },
+  tagText: { fontFamily: F.sansSemi, fontSize: 12, color: theme.textSecondary },
 
   // Image
   imageSection: { alignItems: 'center', marginBottom: 24, paddingVertical: 12 },
-  imageSectionLabel: { fontSize: 10, fontWeight: '700', color: theme.textMuted, letterSpacing: 1, marginBottom: 12, textTransform: 'uppercase' as const },
+  imageSectionLabel: { fontFamily: F.sansSemi, fontSize: 10, color: theme.textMuted, letterSpacing: 1, marginBottom: 12, textTransform: 'uppercase' as const },
   referenceImagesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
 
   // Edit mode hero
-  editFieldLabel: { fontSize: 11, fontWeight: '700', color: theme.textMuted, textTransform: 'uppercase' as const, letterSpacing: 0.5, marginBottom: 8, marginTop: 4, alignSelf: 'flex-start' },
-  editNameInput: { width: '100%', backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 14, fontSize: 20, fontWeight: '700', color: theme.textPrimary, borderWidth: 1.5, borderColor: theme.primary + '30', fontFamily: theme.fonts.serif, textAlign: 'center', marginBottom: 8 },
+  editFieldLabel: { fontFamily: F.sansSemi, fontSize: 11, color: theme.textMuted, textTransform: 'uppercase' as const, letterSpacing: 0.5, marginBottom: 8, marginTop: 4, alignSelf: 'flex-start' },
+  editNameInput: { fontFamily: F.display, width: '100%', backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 14, fontSize: 23, color: theme.textPrimary, borderWidth: 1.5, borderColor: theme.primary + '30', textAlign: 'center', marginBottom: 8 },
 
   // Sections
   section: { marginBottom: 24 },
   sectionLabel: {
-    fontSize: 10, fontWeight: '700', color: theme.textMuted,
+    fontFamily: F.sansSemi,
+    fontSize: 10, color: theme.textMuted,
     letterSpacing: 1.2, marginBottom: 10,
     textTransform: 'uppercase' as const,
   },
@@ -701,9 +703,8 @@ const styles = StyleSheet.create({
     marginRight: 14,
   },
   intentionText: {
-    flex: 1, fontSize: 15, color: theme.textPrimary,
-    fontFamily: theme.fonts.serif,
-    fontStyle: 'italic', lineHeight: 24,
+    fontFamily: F.displayItalic,
+    flex: 1, fontSize: 17, color: theme.textPrimary, lineHeight: 26,
   },
 
   // Outcome
@@ -718,17 +719,18 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   outcomeText: {
+    fontFamily: F.sansMedium,
     flex: 1, fontSize: 15, color: theme.textPrimary, lineHeight: 22,
-    fontWeight: '500',
   },
 
   // Description
   descriptionText: {
+    fontFamily: F.sans,
     fontSize: 15, color: theme.textSecondary, lineHeight: 22,
   },
 
   // Image editing
-  imageLabelHint: { fontSize: 12, color: theme.textMuted, marginBottom: 12, fontStyle: 'italic' },
+  imageLabelHint: { fontFamily: F.displayItalic, fontSize: 14, color: theme.textMuted, marginBottom: 12 },
   referenceImageItem: { position: 'relative' },
   removeRefImageBtn: { position: 'absolute', top: -8, right: -8, backgroundColor: theme.error, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', shadowColor: theme.error, shadowOpacity: 0.3, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 4 },
 
@@ -739,16 +741,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10,
     backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border,
   },
-  ingredientText: { fontSize: 13, fontWeight: '500', color: theme.textPrimary },
+  ingredientText: { fontFamily: F.sansMedium, fontSize: 13, color: theme.textPrimary },
 
   // Practice Stats
   statsRow: { flexDirection: 'row', backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 18, ...theme.shadows.card },
   effectivenessCard: { marginTop: 10, backgroundColor: 'rgba(232,200,138,0.06)', borderWidth: 1, borderColor: 'rgba(232,200,138,0.2)', borderRadius: theme.radius.md, padding: 14 },
-  effectivenessTitle: { fontSize: 10, fontWeight: '700', color: '#E8C88A', letterSpacing: 1.2, marginBottom: 10 },
-  effectivenessSummary: { fontSize: 12, color: theme.textSecondary, lineHeight: 17, marginTop: 10, fontStyle: 'italic' },
+  effectivenessTitle: { fontFamily: F.sansSemi, fontSize: 10, color: '#E8C88A', letterSpacing: 1.2, marginBottom: 10 },
+  effectivenessSummary: { fontFamily: F.displayItalic, fontSize: 14, color: theme.textSecondary, lineHeight: 19, marginTop: 10 },
   statItem: { flex: 1, alignItems: 'center' },
-  statValue: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, marginBottom: 4 },
-  statLabel: { fontSize: 10, fontWeight: '600', color: theme.textMuted, textTransform: 'uppercase' as const, letterSpacing: 0.5 },
+  statValue: { fontFamily: F.sansSemi, fontSize: 18, color: theme.textPrimary, marginBottom: 4 },
+  statLabel: { fontFamily: F.sansSemi, fontSize: 10, color: theme.textMuted, textTransform: 'uppercase' as const, letterSpacing: 0.5 },
   statDivider: { width: 1, backgroundColor: theme.border, marginVertical: 4 },
 
   // Meta
@@ -756,7 +758,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     gap: 6, paddingTop: 8,
   },
-  metaText: { fontSize: 11, color: theme.textMuted },
+  metaText: { fontFamily: F.sans, fontSize: 11, color: theme.textMuted },
 
   // Floating Bar
   floatingBar: {
@@ -771,19 +773,19 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     ...theme.shadows.elevated,
   },
-  addPracticeBtnText: { fontSize: 16, fontWeight: '700', color: theme.background },
+  addPracticeBtnText: { fontFamily: F.sansSemi, fontSize: 16, color: theme.background },
   viewPracticeBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
     backgroundColor: theme.surface, borderRadius: theme.radius.md,
     paddingVertical: 16, borderWidth: 1.5, borderColor: theme.border, marginRight: 8,
   },
-  viewPracticeBtnText: { fontSize: 14, fontWeight: '700', color: theme.textPrimary },
+  viewPracticeBtnText: { fontFamily: F.sansSemi, fontSize: 14, color: theme.textPrimary },
   addAnotherBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
     backgroundColor: theme.success + '15', borderRadius: theme.radius.md,
     paddingVertical: 16, borderWidth: 1.5, borderColor: theme.success + '40',
   },
-  addAnotherBtnText: { fontSize: 14, fontWeight: '700', color: theme.success },
+  addAnotherBtnText: { fontFamily: F.sansSemi, fontSize: 14, color: theme.success },
 
   // Enlarged Image Modal
   enlargedImageModal: {

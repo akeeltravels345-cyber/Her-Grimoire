@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '../constants/theme';
+import { F } from '../components/rd';
 
 export default function NotFoundScreen() {
   return (
@@ -34,8 +35,8 @@ export default function NotFoundScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.background },
   content: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
-  title: { fontSize: 28, fontWeight: 'bold', color: theme.text, marginTop: 20, marginBottom: 10 },
-  message: { fontSize: 16, color: theme.textSecondary, textAlign: 'center', marginBottom: 40, lineHeight: 22 },
+  title: { fontFamily: F.display, fontSize: 33, color: theme.text, marginTop: 20, marginBottom: 10 },
+  message: { fontFamily: F.sans, fontSize: 16, color: theme.textSecondary, textAlign: 'center', marginBottom: 40, lineHeight: 22 },
   homeButton: { backgroundColor: theme.primary, paddingHorizontal: 30, paddingVertical: 15, borderRadius: 25 },
-  homeButtonText: { color: theme.background, fontWeight: 'bold', fontSize: 16 },
+  homeButtonText: { fontFamily: F.sansSemi, color: theme.background, fontSize: 16 },
 });
