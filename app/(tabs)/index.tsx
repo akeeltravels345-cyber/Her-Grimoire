@@ -311,9 +311,9 @@ export default function DashboardScreen() {
             </Pressable>
           </View>
 
-          {/* ═══ Astro days ahead ═══ */}
+          {/* ═══ Upcoming alignments ═══ */}
           <View style={[card, { marginTop: 14, paddingHorizontal: 18, paddingTop: 18, paddingBottom: 6 }]}>
-            <Ornament label="Astro days ahead" />
+            <Ornament label="Upcoming Alignments" />
             <View style={{ marginTop: 10 }}>
               {getUpcomingAstroDays().map((d, i) => {
                 const isFull = d.name.startsWith('Full Moon');
