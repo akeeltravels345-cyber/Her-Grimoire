@@ -14,7 +14,8 @@ import { useApp } from '../contexts/AppContext';
 import { useAlert } from '@/template';
 import GradientScreen from '../components/GradientScreen';
 import ImageField from '../components/ImageField';
-import { F } from '../components/rd';
+import { F, C, Moon, Ornament } from '../components/rd';
+import { TopBar, CircleBtn, Chip, Quill, nightOf, longDate, phaseName, dayPlanet } from '../components/rd/kit';
 
 const SPIRITUAL_EMOJIS = [
   '🌀', '✨', '🔮', '💫', '🌊', '🔥', '🌿', '⚡',
@@ -40,7 +41,7 @@ export default function WriteJournalScreen() {
   const [title, setTitle] = useState(editEntry?.title || '');
   const [notes, setNotes] = useState(editEntry?.notes || '');
   const [type, setType] = useState(editEntry?.type || 'reflection');
-  const [selectedMoods, setSelectedMoods] = useState<string[]>(editEntry?.moods || editEntry?.mood ? [editEntry.mood] : []);
+  const [selectedMoods, setSelectedMoods] = useState<string[]>(editEntry?.moods && editEntry.moods.length ? editEntry.moods : editEntry?.mood ? [editEntry.mood] : []);
   const [tags, setTags] = useState(editEntry?.tags?.join(', ') || '');
   const [imageUrl, setImageUrl] = useState<string | undefined>(editEntry?.imageUrl);
   const [isAddingMood, setIsAddingMood] = useState(false);
@@ -49,6 +50,7 @@ export default function WriteJournalScreen() {
   const [newTypeLabel, setNewTypeLabel] = useState('');
   const [newTypeEmoji, setNewTypeEmoji] = useState('✨');
 
+  const entryDate = editEntry ? new Date(editEntry.date) : new Date();
   const canSave = title.trim().length > 0 && notes.trim().length > 0 && selectedMoods.length > 0;
 
   const handleSave = () => {
@@ -110,159 +112,66 @@ export default function WriteJournalScreen() {
 
   return (
     <GradientScreen>
-      {/* Header */}
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} style={styles.headerBtn} hitSlop={8}>
-          <MaterialIcons name="close" size={24} color={theme.textPrimary} />
-        </Pressable>
-        <Text style={styles.headerTitle}>{editEntry ? 'Edit Entry' : 'New Entry'}</Text>
-        <Pressable
-          onPress={handleSave}
-          style={[styles.saveBtn, !canSave && styles.saveBtnDisabled]}
-          disabled={!canSave}
-        >
-          <Text style={[styles.saveBtnText, !canSave && { color: theme.textMuted }]}>
-            {editEntry ? 'Update' : 'Save'}
-          </Text>
-        </Pressable>
-      </View>
-
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}>
-        <ScrollView
-          style={{ flex: 1 }}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: Math.max(insets.bottom + 200, 300) }}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          scrollEnabled={true}
-        >
-          {/* Cosmic context pill */}
-          {!editEntry && (
-            <View style={styles.cosmicPill}>
-              <Text style={styles.cosmicPillText}>{cosmicStr}</Text>
+      <TopBar
+        left={<CircleBtn icon="close" onPress={() => router.back()} label="Close" />}
+        title={editEntry ? 'Edit entry' : 'New entry'}
+        right={<Pressable onPress={handleSave} disabled={!canSave} style={[wj.save, !canSave ? { opacity: 0.4 } : null]}><Text style={wj.saveText}>{editEntry ? 'Update' : 'Save'}</Text></Pressable>}
+      />
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: Math.max(insets.bottom + 200, 300) }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          <View style={wj.dateRow}>
+            <Moon size={38} date={nightOf(entryDate)} />
+            <View style={{ flex: 1 }}>
+              <Text style={wj.date}>{longDate(entryDate)}</Text>
+              <Text style={wj.sky}>{phaseName(nightOf(entryDate))} · {dayPlanet(entryDate).name}{!editEntry && currentHour ? ` · ${currentHour.planet.name} hour` : ''}{!editEntry ? ` · ${entryDate.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}</Text>
             </View>
-          )}
-
-          {/* Type selector */}
-          <View style={styles.typeSection}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.typeRow}>
-              {journalEntryTypes.map(et => (
-                <Pressable
-                  key={et.id}
-                  style={[styles.typeChip, type === et.id && styles.typeChipActive]}
-                  onPress={() => { setType(et.id); Haptics.selectionAsync(); }}
-                  onLongPress={() => handleLongPressType(et.id)}
-                  delayLongPress={500}
-                >
-                  <Text style={{ fontFamily: F.sans, fontSize: 14 }}>{et.icon}</Text>
-                  <Text style={[styles.typeChipText, type === et.id && styles.typeChipTextActive]}>{et.label}</Text>
-                </Pressable>
-              ))}
-              <Pressable style={styles.newTypeBtn} onPress={() => setShowNewTypeModal(true)}>
-                <MaterialIcons name="add" size={14} color={theme.accent} />
-                <Text style={styles.newTypeBtnText}>New Type</Text>
-              </Pressable>
-            </ScrollView>
           </View>
 
-          {/* Title */}
-          <TextInput
-            style={styles.titleInput}
-            value={title}
-            onChangeText={setTitle}
-            placeholder="Title..."
-            placeholderTextColor={theme.textMuted}
-            returnKeyType="next"
-          />
+          <View style={wj.wrap}>
+            {journalEntryTypes.map(et => (
+              <Chip key={et.id} label={et.label} on={type === et.id} color={C.gold}
+                icon={TYPE_ICON[et.id] ?? <Text style={{ fontSize: 14 }}>{et.icon}</Text>}
+                onPress={() => { setType(et.id); Haptics.selectionAsync(); }}
+                onLongPress={() => handleLongPressType(et.id)} />
+            ))}
+            <Chip dashed label="+ New type" onPress={() => setShowNewTypeModal(true)} />
+          </View>
 
-          {/* Notes — the main focus */}
-          <TextInput
-            style={styles.notesInput}
-            value={notes}
-            onChangeText={setNotes}
-            placeholder="Write your thoughts, dreams, observations, insights..."
-            placeholderTextColor={theme.textMuted}
-            multiline
-            textAlignVertical="top"
-          />
+          <TextInput style={wj.title} value={title} onChangeText={setTitle} placeholder="Give it a title…" placeholderTextColor={C.placeholder} returnKeyType="next" />
+          <View style={wj.lined}>
+            <TextInput style={wj.notes} value={notes} onChangeText={setNotes} placeholder="Write your thoughts, dreams, observations, insights…" placeholderTextColor={C.placeholder} multiline textAlignVertical="top" />
+            <View style={{ position: 'absolute', right: 4, bottom: 10 }} pointerEvents="none"><Quill size={26} color="rgba(227,201,138,0.55)" /></View>
+          </View>
 
-          {/* Mood */}
-          <Text style={styles.fieldLabel}>HOW DO YOU FEEL? * (select one or more)</Text>
-          <View style={styles.moodRow}>
+          <Ornament label="How do you feel?" style={wj.orn} />
+          <View style={wj.wrap}>
             {moods.map(m => {
-              const isSelected = selectedMoods.includes(m);
+              const on = selectedMoods.includes(m);
               return (
-                <Pressable
-                  key={m}
-                  style={[styles.moodChip, isSelected && styles.moodChipActive]}
-                  onPress={() => {
-                    if (isSelected) {
-                      setSelectedMoods(prev => prev.filter(mood => mood !== m));
-                    } else {
-                      setSelectedMoods(prev => [...prev, m]);
-                    }
-                    Haptics.selectionAsync();
-                  }}
-                  onLongPress={() => showAlert('Delete Mood?', `Remove "${m}"?`, [
+                <Chip key={m} label={m} on={on}
+                  onPress={() => { setSelectedMoods(on ? selectedMoods.filter(x => x !== m) : [...selectedMoods, m]); Haptics.selectionAsync(); }}
+                  onLongPress={() => showAlert('Remove this mood?', `"${m}" will no longer be offered.`, [
                     { text: 'Cancel', style: 'cancel' },
-                    { text: 'Delete', style: 'destructive', onPress: () => { deleteMood(m); if (isSelected) setSelectedMoods(prev => prev.filter(mood => mood !== m)); } },
-                  ])}
-                  delayLongPress={500}
-                >
-                  <View style={styles.moodCheckmark}>
-                    <Text style={[styles.moodChipText, isSelected && styles.moodChipTextActive]}>{m}</Text>
-                    {isSelected && (
-                      <MaterialIcons name="check" size={14} color={theme.primary} />
-                    )}
-                  </View>
-                </Pressable>
+                    { text: 'Remove', style: 'destructive', onPress: () => { deleteMood(m); setSelectedMoods(selectedMoods.filter(x => x !== m)); } },
+                  ])} />
               );
             })}
             {isAddingMood ? (
-              <View style={styles.moodAddInline}>
-                <TextInput
-                  style={styles.moodAddInput}
-                  value={newMoodText}
-                  onChangeText={setNewMoodText}
-                  placeholder="New mood..."
-                  placeholderTextColor={theme.textMuted}
-                  autoFocus
-                  returnKeyType="done"
-                  onSubmitEditing={() => { if (newMoodText.trim()) addMood(newMoodText.trim()); setNewMoodText(''); setIsAddingMood(false); }}
-                />
-                <Pressable onPress={() => { if (newMoodText.trim()) addMood(newMoodText.trim()); setNewMoodText(''); setIsAddingMood(false); }} hitSlop={8}>
-                  <MaterialIcons name="check" size={18} color={theme.success} />
-                </Pressable>
-                <Pressable onPress={() => { setIsAddingMood(false); setNewMoodText(''); }} hitSlop={8}>
-                  <MaterialIcons name="close" size={18} color={theme.textMuted} />
-                </Pressable>
+              <View style={wj.addMood}>
+                <TextInput style={wj.addMoodInput} value={newMoodText} onChangeText={setNewMoodText} placeholder="New mood…" placeholderTextColor={C.placeholder} autoFocus returnKeyType="done"
+                  onSubmitEditing={() => { if (newMoodText.trim()) { addMood(newMoodText.trim()); setNewMoodText(''); } setIsAddingMood(false); }} />
+                <Pressable onPress={() => { if (newMoodText.trim()) { addMood(newMoodText.trim()); setNewMoodText(''); } setIsAddingMood(false); }} hitSlop={8}><MaterialIcons name="check" size={18} color={C.done} /></Pressable>
+                <Pressable onPress={() => { setIsAddingMood(false); setNewMoodText(''); }} hitSlop={8}><MaterialIcons name="close" size={18} color={C.textMuted} /></Pressable>
               </View>
-            ) : (
-              <Pressable style={styles.moodAddChip} onPress={() => setIsAddingMood(true)}>
-                <MaterialIcons name="add" size={14} color={theme.accent} />
-                <Text style={styles.moodAddChipText}>Add</Text>
-              </Pressable>
-            )}
+            ) : <Chip dashed label="+ New mood" onPress={() => { setIsAddingMood(true); Haptics.selectionAsync(); }} />}
           </View>
 
-          {/* Tags */}
-          <Text style={styles.fieldLabel}>TAGS</Text>
-          <TextInput
-            style={styles.tagsInput}
-            value={tags}
-            onChangeText={setTags}
-            placeholder="dream, moon, breakthrough... (comma-separated)"
-            placeholderTextColor={theme.textMuted}
-          />
+          <Text style={wj.label}>TAGS</Text>
+          <TextInput style={wj.tags} value={tags} onChangeText={setTags} placeholder="moon, dream, breakthrough…" placeholderTextColor={C.placeholder} autoCapitalize="none" />
 
-          {/* Image Upload */}
-          <ImageField
-            imageUrl={imageUrl}
-            onImageChange={setImageUrl}
-            fieldLabel="Photo"
-            uploadLabel="Add Journal Photo"
-            showCameraOption={true}
-            previewSize={200}
-          />
+          <View style={{ marginTop: 22 }}>
+            <ImageField imageUrl={imageUrl} onImageChange={setImageUrl} fieldLabel="A photo" hint="Optional — a sketch, a sky, a sign" uploadLabel="+ Add a photo" showCameraOption={true} previewSize={200} />
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
 
@@ -427,4 +336,28 @@ const styles = StyleSheet.create({
   modalCancelBtnText: { fontFamily: F.sansSemi, fontSize: 14, color: theme.textSecondary },
   modalCreateBtn: { flex: 1, paddingVertical: 13, borderRadius: theme.radius.md, backgroundColor: theme.primary, alignItems: 'center' },
   modalCreateBtnText: { fontFamily: F.sansSemi, fontSize: 14, color: theme.background },
+});
+
+const TYPE_ICON: Record<string, React.ReactNode> = {
+  reflection: <Quill size={14} color={C.lavender} />,
+  dream: <MaterialIcons name="nightlight-round" size={14} color={C.lavender} />,
+  encounter: <MaterialIcons name="visibility" size={14} color={C.lavender} />,
+  insight: <MaterialIcons name="star-outline" size={15} color={C.lavender} />,
+};
+
+const wj = StyleSheet.create({
+  save: { backgroundColor: C.lavender, borderRadius: 999, paddingHorizontal: 20, height: 40, justifyContent: 'center' },
+  saveText: { fontFamily: F.sansSemi, fontSize: 14, color: C.ink },
+  dateRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 6, marginBottom: 20 },
+  date: { fontFamily: F.display, fontSize: 25, color: C.textStrong },
+  sky: { fontFamily: F.sans, fontSize: 12.5, color: C.textSoft, marginTop: 2 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  title: { fontFamily: F.display, fontSize: 34, color: C.textStrong, marginTop: 26, paddingVertical: 10, borderBottomWidth: 1, borderColor: C.hair },
+  lined: { minHeight: 260, marginTop: 4 },
+  notes: { fontFamily: F.displayItalic, fontSize: 19, lineHeight: 34, color: C.textStrong, minHeight: 260, paddingTop: 10 },
+  orn: { marginTop: 26, marginBottom: 14 },
+  addMood: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(217,194,232,0.5)', paddingHorizontal: 12, paddingVertical: 6 },
+  addMoodInput: { fontFamily: F.sans, fontSize: 14, color: C.textStrong, minWidth: 90, padding: 0 },
+  label: { fontFamily: F.sansMedium, fontSize: 11, letterSpacing: 1.8, color: C.cap, marginTop: 26, marginBottom: 10 },
+  tags: { fontFamily: F.displayItalic, fontSize: 17, color: C.textStrong, borderWidth: 1, borderColor: C.cardBorder, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 13, backgroundColor: 'rgba(30,15,60,0.45)' },
 });

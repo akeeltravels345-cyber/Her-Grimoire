@@ -23,7 +23,9 @@ import { useForm } from '../hooks/useForm';
 import { validateJournalForm } from '../utils/validationHelpers';
 import { formatFullDateWithDay, formatDateWithShortDay, formatDateWithDayAndYear } from '../utils/dateHelpers';
 import SimpleDatePicker from '../components/SimpleDatePicker';
-import { F } from '../components/rd';
+import { F, C, Moon, Ornament } from '../components/rd';
+import { kit, TopBar, CircleBtn, Chip, PrimaryBtn, DashedBtn, Candle, Quill, nightOf, shortDate, phaseName, dayPlanet, WEEKDAYS } from '../components/rd/kit';
+import PlanetVisual from '../components/PlanetVisual';
 
 export default function LogRitualScreen() {
   const { ritualId, mode, returnTo } = useLocalSearchParams<{ ritualId: string; mode?: string; returnTo?: string }>();
@@ -72,6 +74,10 @@ export default function LogRitualScreen() {
   const currentHour = getCurrentPlanetaryHour();
 
   const canSave = form.values.selectedMoods.length > 0 && !form.isSubmitting;
+  // The sky for the night being logged (the hour only when it is tonight).
+  const isSameDayAsToday = form.values.completedDate.toDateString() === todayDateString;
+  const stampPlanet = dayPlanet(form.values.completedDate);
+  const stampHour = isSameDayAsToday ? currentHour : null;
 
   const handleSaveEntry = async () => {
     // Validate form before attempting to save
@@ -90,12 +96,8 @@ export default function LogRitualScreen() {
 
     setIsSubmitting(true);
     try {
-      const cosmicParts: string[] = [
-        `${moonPhase.icon} ${moonPhase.name} · ${moonPhase.energy}`,
-        `${todayPlanet.emoji} Day of ${todayPlanet.name}`,
-      ];
-      if (currentHour) cosmicParts.push(`${currentHour.planet.emoji} Hour of ${currentHour.planet.name}`);
-
+      const cosmicParts: string[] = [phaseName(nightOf(form.values.completedDate)), `Day of ${stampPlanet.name}`];
+      if (stampHour) cosmicParts.push(`${stampHour.planet.name} hour`);
       addJournalEntry(
         ritualId,
         { date: form.values.completedDate.toISOString(), notes: form.values.notes.trim(), moods: form.values.selectedMoods, cosmicContext: cosmicParts.join(' · '), imageUrl: form.values.imageUrl },
@@ -147,150 +149,90 @@ export default function LogRitualScreen() {
       />
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
         <StarField starCount={40} showShootingStar={false} />
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} style={styles.closeBtn}>
-          <MaterialIcons name="close" size={24} color={theme.textPrimary} />
-        </Pressable>
-        <Text style={styles.headerTitle}>{isReflectMode ? 'Add Reflection' : 'Log Ritual'}</Text>
-        <Pressable onPress={handleSaveEntry} style={[styles.saveBtn, (!canSave || form.isSubmitting) && styles.saveBtnDisabled]} disabled={!canSave || form.isSubmitting}>
-          <Text style={[styles.saveBtnText, (!canSave || form.isSubmitting) && styles.saveBtnTextDisabled]}>Save</Text>
-        </Pressable>
-      </View>
-
+      <TopBar
+        left={<CircleBtn icon="close" onPress={() => router.back()} label="Close" />}
+        title={isReflectMode ? 'Add reflection' : 'Log ritual'}
+      />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}>
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 32 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-          <View style={styles.ritualInfo}>
-            <Image source={require('../assets/images/ritual-complete.png')} style={styles.ritualImage} contentFit="contain" />
-            <Text style={styles.ritualName}>{ritual.name}</Text>
-            <Text style={styles.ritualDate}>
-              {formatFullDateWithDay(form.values.completedDate)}
-            </Text>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 110 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          <View style={lg.hero}>
+            {isReflectMode ? <Quill size={34} color={C.gold} /> : <Candle size={44} />}
+            <Text style={lg.name}>{ritual.name.replace(/\s*— Day \d+ of \d+/, '')}</Text>
+            {ritual.intention ? <Text style={lg.intent}>{ritual.intention}</Text> : null}
           </View>
 
-          {/* Date */}
-          <Text style={styles.label}>{isReflectMode ? 'Date' : 'Date Completed'}</Text>
-          <Pressable style={styles.completedDateField} onPress={() => setShowCompletedDatePicker(true)}>
-            <MaterialIcons name="event-available" size={20} color={theme.primary} />
-            <Text style={styles.completedDateText}>
-              {formatDateWithDayAndYear(form.values.completedDate)}
-            </Text>
-            <MaterialIcons name="edit-calendar" size={18} color={theme.textMuted} />
+          <View style={lg.pills}>
+            <View style={lg.pill}><PlanetVisual planetKey={stampPlanet.key} size={15} showGlow={false} /><Text style={lg.pillText}>Day of {stampPlanet.name}</Text></View>
+            {stampHour ? <View style={lg.pill}><PlanetVisual planetKey={stampHour.planet.key} size={15} showGlow={false} /><Text style={lg.pillText}>{stampHour.planet.name} hour</Text></View> : null}
+            <View style={lg.pill}><Moon size={16} date={nightOf(form.values.completedDate)} /><Text style={lg.pillText}>{phaseName(nightOf(form.values.completedDate))}</Text></View>
+          </View>
+          <Pressable style={lg.dateRow} onPress={() => setShowCompletedDatePicker(true)}>
+            <Text style={lg.dateHint}>The sky is stamped onto this entry · </Text>
+            <Text style={[lg.dateHint, { color: C.gold }]}>{isSameDayAsToday ? 'Today' : WEEKDAYS[form.values.completedDate.getDay()].slice(0, 3)}, {shortDate(form.values.completedDate)} ▾</Text>
           </Pressable>
-          <Text style={styles.completedDateHint}>{isReflectMode ? 'Defaults to today — change if reflecting on a past moment' : 'Defaults to today — change if you are logging a past practice'}</Text>
 
-          {/* Cosmic Context Card */}
-          <View style={styles.cosmicCard}>
-            <View style={styles.cosmicRow}>
-              <Text style={styles.cosmicEmoji}>{moonPhase.icon}</Text>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.cosmicLabel}>{moonPhase.name}</Text>
-                <Text style={styles.cosmicSub}>{moonPhase.energy}</Text>
-              </View>
-            </View>
-            <View style={styles.cosmicDivider} />
-            <View style={styles.cosmicRow}>
-              <Text style={styles.cosmicEmoji}>{todayPlanet.emoji}</Text>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.cosmicLabel}>Day of {todayPlanet.name}</Text>
-                <Text style={styles.cosmicSub}>{todayPlanet.bestWorkings[0]}</Text>
-              </View>
-            </View>
-            {currentHour ? (
-              <>
-                <View style={styles.cosmicDivider} />
-                <View style={styles.cosmicRow}>
-                  <Text style={styles.cosmicEmoji}>{currentHour.planet.emoji}</Text>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.cosmicLabel}>Hour of {currentHour.planet.name}</Text>
-                    <Text style={styles.cosmicSub}>{currentHour.planet.bestWorkings[0]}</Text>
-                  </View>
-                </View>
-              </>
-            ) : null}
-          </View>
-
-          {/* How do you feel? - Multi-select */}
-          <Text style={styles.label}>How do you feel? * (select one or more)</Text>
-          {form.getFieldError('moods') && <Text style={styles.errorText}>{form.getFieldError('moods')}</Text>}
-          <View style={styles.moodGrid}>
+          <Ornament label="How did it feel?" style={lg.orn} />
+          {form.getFieldError('moods') ? <Text style={lg.err}>{form.getFieldError('moods')}</Text> : null}
+          <View style={lg.wrap}>
             {moods.map(m => {
-              const isSelected = form.values.selectedMoods.includes(m);
+              const on = form.values.selectedMoods.includes(m);
               return (
-                <Pressable
-                  key={m}
-                  style={[styles.moodChip, isSelected && styles.moodChipActive]}
+                <Chip key={m} label={m} on={on}
                   onPress={() => {
-                    if (isSelected) {
-                      // Don't allow deselecting if it's the only one
-                      if (form.values.selectedMoods.length > 1) {
-                        form.setFieldValue('selectedMoods', form.values.selectedMoods.filter(mood => mood !== m));
-                        Haptics.selectionAsync();
-                      }
-                    } else {
-                      // Allow adding multiple moods (no maximum)
-                      form.setFieldValue('selectedMoods', [...form.values.selectedMoods, m]);
-                      Haptics.selectionAsync();
-                    }
+                    if (on) form.setFieldValue('selectedMoods', form.values.selectedMoods.filter(x => x !== m));
+                    else form.setFieldValue('selectedMoods', [...form.values.selectedMoods, m]);
+                    Haptics.selectionAsync();
                   }}
-                  onLongPress={() => {
-                    showAlert('Delete Mood?', `Remove "${m}" from your mood options?`, [
-                      { text: 'Cancel', style: 'cancel' },
-                      {
-                        text: 'Delete',
-                        style: 'destructive',
-                        onPress: () => {
-                          deleteMood(m);
-                          if (isSelected) {
-                            form.setFieldValue('selectedMoods', form.values.selectedMoods.filter(mood => mood !== m));
-                          }
-                          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-                        }
-                      }
-                    ]);
-                  }}
-                  delayLongPress={500}
-                >
-                  <View style={styles.moodCheckmark}>
-                    <Text style={[styles.moodChipText, isSelected && styles.moodChipTextActive]}>{m}</Text>
-                    {isSelected && (
-                      <MaterialIcons name="check" size={14} color={theme.primary} />
-                    )}
-                  </View>
-                </Pressable>
+                  onLongPress={() => showAlert('Remove this mood?', `"${m}" will no longer be offered.`, [
+                    { text: 'Cancel', style: 'cancel' },
+                    { text: 'Remove', style: 'destructive', onPress: () => { deleteMood(m); if (on) form.setFieldValue('selectedMoods', form.values.selectedMoods.filter(x => x !== m)); } },
+                  ])}
+                />
               );
             })}
             {isAddingMood ? (
-              <View style={styles.moodAddInline}>
-                <TextInput style={styles.moodAddInput} value={newMoodText} onChangeText={setNewMoodText} placeholder="New mood..." placeholderTextColor={theme.textMuted} autoFocus onSubmitEditing={() => { if (newMoodText.trim()) { addMood(newMoodText.trim()); setNewMoodText(''); } setIsAddingMood(false); }} returnKeyType="done" />
-                <Pressable onPress={() => { if (newMoodText.trim()) { addMood(newMoodText.trim()); setNewMoodText(''); } setIsAddingMood(false); }} hitSlop={8}><MaterialIcons name="check" size={18} color={theme.success} /></Pressable>
-                <Pressable onPress={() => { setIsAddingMood(false); setNewMoodText(''); }} hitSlop={8}><MaterialIcons name="close" size={18} color={theme.textMuted} /></Pressable>
+              <View style={lg.addMood}>
+                <TextInput style={lg.addMoodInput} value={newMoodText} onChangeText={setNewMoodText} placeholder="New mood…" placeholderTextColor={C.placeholder} autoFocus returnKeyType="done"
+                  onSubmitEditing={() => { if (newMoodText.trim()) { addMood(newMoodText.trim()); setNewMoodText(''); } setIsAddingMood(false); }} />
+                <Pressable onPress={() => { if (newMoodText.trim()) { addMood(newMoodText.trim()); setNewMoodText(''); } setIsAddingMood(false); }} hitSlop={8}><MaterialIcons name="check" size={18} color={C.done} /></Pressable>
+                <Pressable onPress={() => { setIsAddingMood(false); setNewMoodText(''); }} hitSlop={8}><MaterialIcons name="close" size={18} color={C.textMuted} /></Pressable>
               </View>
             ) : (
-              <Pressable style={styles.moodAddChip} onPress={() => { setIsAddingMood(true); Haptics.selectionAsync(); }}>
-                <MaterialIcons name="add" size={14} color={theme.accent} />
-                <Text style={styles.moodAddChipText}>Add</Text>
-              </Pressable>
+              <Chip dashed label="+ New mood" onPress={() => { setIsAddingMood(true); Haptics.selectionAsync(); }} />
             )}
           </View>
 
-          {/* Notes */}
-          <Text style={styles.label}>Notes</Text>
-          <TextInput style={[styles.input, styles.textArea]} value={form.values.notes} onChangeText={form.handleChange('notes')} placeholder="Describe your experience... What happened? What did you notice? How did the energy feel?" placeholderTextColor={theme.textMuted} multiline textAlignVertical="top" />
+          <Ornament label="What happened?" style={lg.orn} />
+          <TextInput style={[kit.input, { minHeight: 170 }]} value={form.values.notes} onChangeText={form.handleChange('notes')}
+            placeholder="Describe your experience… what did you notice? How did the energy feel?" placeholderTextColor={C.placeholder} multiline textAlignVertical="top" />
 
-          {/* Image Upload */}
-          <ImageField
-            imageUrl={form.values.imageUrl}
-            onImageChange={(url) => form.setFieldValue('imageUrl', url)}
-            fieldLabel="Ritual Photo"
-            hint="Document your ritual setup or results"
-            uploadLabel="Add Ritual Photo"
-            showCameraOption={true}
-            previewSize={200}
-          />
+          <View style={{ marginTop: 18 }}>
+            <ImageField
+              imageUrl={form.values.imageUrl}
+              onImageChange={(url) => form.setFieldValue('imageUrl', url)}
+              fieldLabel="A photo"
+              hint="Your altar, the candle, what remained"
+              uploadLabel="+ Add a photo"
+              showCameraOption={true}
+              previewSize={200}
+            />
+          </View>
+          {ritual.tangibleOutcome ? (
+            <View style={{ flexDirection: 'row', marginTop: 12 }}>
+              <DashedBtn label="✦ Log a sign" color={C.goldPale} onPress={() => router.push({ pathname: '/add-manifestation', params: { ritualId: ritual.id } })} />
+            </View>
+          ) : null}
         </ScrollView>
-
+        <View style={[kit.footer, { paddingBottom: insets.bottom + 12 }]}>
+          <PrimaryBtn
+            label={form.isSubmitting || isSubmitting ? 'Sealing…' : isReflectMode ? 'Save reflection' : 'Seal this ritual'}
+            icon={<MaterialIcons name="star-outline" size={18} color={C.ink} />}
+            onPress={handleSaveEntry}
+            disabled={!canSave || form.isSubmitting}
+            style={{ flex: 1 }}
+          />
+        </View>
       </KeyboardAvoidingView>
-
       {/* Loading overlay */}
       {isSubmitting && (
         <Modal transparent={true} visible={isSubmitting} animationType="none">
@@ -307,7 +249,7 @@ export default function LogRitualScreen() {
       {/* Date Picker Modal */}
       <Modal transparent visible={showCompletedDatePicker} animationType="slide">
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' }}>
-          <View style={{ backgroundColor: theme.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingBottom: 32, paddingTop: 20, paddingHorizontal: 16 }}>
+          <View style={{ backgroundColor: '#24123F', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingBottom: 32, paddingTop: 20, paddingHorizontal: 16, borderWidth: 1, borderColor: 'rgba(239,228,242,0.10)' }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
               <Text style={{ fontFamily: F.sansSemi, fontSize: 18, color: theme.textPrimary }}>Select Date</Text>
               <Pressable onPress={() => setShowCompletedDatePicker(false)}>
@@ -373,4 +315,20 @@ const styles = StyleSheet.create({
 
   hint: { fontFamily: F.displayItalic, fontSize: 14, color: theme.textMuted, marginTop: 4, marginLeft: 4, marginBottom: 8 },
   moodCheckmark: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+});
+
+const lg = StyleSheet.create({
+  hero: { alignItems: 'center', marginTop: 8, gap: 8 },
+  name: { fontFamily: F.display, fontSize: 40, lineHeight: 46, color: C.textStrong, textAlign: 'center', marginTop: 10 },
+  intent: { fontFamily: F.displayItalic, fontSize: 20, color: C.textSoft, textAlign: 'center' },
+  pills: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 22 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 7, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(217,194,232,0.35)', backgroundColor: 'rgba(66,44,120,0.45)', paddingHorizontal: 13, paddingVertical: 7 },
+  pillText: { fontFamily: F.sans, fontSize: 13.5, color: C.textStrong },
+  dateRow: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', marginTop: 12 },
+  dateHint: { fontFamily: F.sans, fontSize: 12.5, color: C.textMuted },
+  orn: { marginTop: 30, marginBottom: 14 },
+  err: { fontFamily: F.sans, fontSize: 12.5, color: C.rose, marginBottom: 8 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  addMood: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(217,194,232,0.5)', paddingHorizontal: 12, paddingVertical: 6 },
+  addMoodInput: { fontFamily: F.sans, fontSize: 14, color: C.textStrong, minWidth: 90, padding: 0 },
 });

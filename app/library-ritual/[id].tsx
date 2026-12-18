@@ -19,7 +19,8 @@ import ImageField from '../../components/ImageField';
 import ImageUploadButton from '../../components/ImageUploadButton';
 import { resolveCategoryColor, resolveCategory } from '../../utils/categoryHelpers';
 import { formatFullDate } from '../../utils/dateHelpers';
-import { F } from '../../components/rd';
+import { F, C } from '../../components/rd';
+import { kit, TopBar, CircleBtn, PrimaryBtn, GhostBtn, Eyebrow, shortDate } from '../../components/rd/kit';
 
 const scheduleLabels: Record<string, string> = {
   daily: 'Daily', weekly: 'Weekly', moon_phase: 'Moon Phase', as_needed: 'As Needed', monthly: 'Monthly',
@@ -170,6 +171,96 @@ export default function LibraryRitualDetailScreen() {
   const catColor = resolveCategoryColor(libCatId, categoryColors, categories);
   const ingredients = libRitual.ingredients?.filter(Boolean) || [];
 
+  // ─── Redesign: view mode ───────────────────────────────────────────────────
+  const SCHED: Record<string, string> = { daily: 'Daily', weekly: 'Weekly', moon_phase: 'By the moon', as_needed: 'As needed', monthly: 'Monthly', per_cycle: 'Each cycle' };
+  const lastDone = practiceRituals.map(r => r.lastPerformed).filter(Boolean).sort().pop();
+  const nextUp = practiceRituals
+    .filter(r => r.scheduledDate && r.status !== 'completed' && (r.status as string) !== 'dismissed')
+    .map(r => r.scheduledDate!).sort()[0];
+  const openMenu = () => showAlert(libRitual.name, undefined, [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Add to practice', onPress: () => router.push({ pathname: '/add-to-practice', params: { libraryId: id } }) },
+    { text: 'Edit spell', onPress: startEditing },
+    { text: 'Delete', style: 'destructive', onPress: handleDelete },
+  ]);
+  const goToSchedule = () => {
+    const next = practiceRituals.find(r => r.scheduledDate && new Date(r.scheduledDate) >= new Date())
+      || [...practiceRituals].sort((a, b) => new Date(b.scheduledDate || 0).getTime() - new Date(a.scheduledDate || 0).getTime())[0];
+    if (next?.scheduledDate) router.push({ pathname: '/(tabs)/rituals', params: { focusDate: next.scheduledDate } });
+  };
+
+  const renderView = () => (
+    <View>
+      <Eyebrow dot={catColor} text={`${catObj?.name || 'Spell'} · ${SCHED[libRitual.schedule] || libRitual.schedule}`} />
+      <Text style={[kit.title, { fontSize: 46, lineHeight: 52, marginTop: 12 }]}>{libRitual.name}</Text>
+      {libRitual.intention ? <Text style={[kit.lede, { marginTop: 10 }]}>{libRitual.intention}</Text> : null}
+
+      <View style={sv.stats}>
+        <View style={sv.stat}><Text style={sv.statVal}>{totalPerformed}</Text><Text style={sv.statLbl}>PERFORMED</Text></View>
+        <View style={sv.stat}><Text style={sv.statVal}>{lastDone ? shortDate(lastDone) : '—'}</Text><Text style={sv.statLbl}>LAST</Text></View>
+        <View style={sv.stat}><Text style={sv.statVal}>{nextUp ? shortDate(nextUp) : '—'}</Text><Text style={sv.statLbl}>NEXT</Text></View>
+      </View>
+
+      {libRitual.imageUrl ? (
+        <Pressable style={{ alignItems: 'center', marginTop: 24 }} onPress={() => setEnlargedImageUrl(libRitual.imageUrl!)}>
+          <ImageDisplay imageUri={libRitual.imageUrl} size={220} />
+        </Pressable>
+      ) : null}
+
+      {libRitual.tangibleOutcome ? (
+        <>
+          <Text style={sv.label}>THE ASK</Text>
+          <Text style={sv.quote}>“{libRitual.tangibleOutcome}”</Text>
+        </>
+      ) : null}
+
+      {libRitual.description ? (
+        <>
+          <Text style={sv.label}>THE WORKING</Text>
+          <Text style={[kit.body, { fontSize: 20, lineHeight: 29 }]}>{libRitual.description}</Text>
+        </>
+      ) : null}
+
+      {ingredients.length > 0 ? (
+        <>
+          <Text style={sv.label}>YOU'LL NEED</Text>
+          {ingredients.map((it, i) => (
+            <View key={i} style={[sv.need, i === ingredients.length - 1 ? { borderBottomWidth: 0 } : null]}>
+              <Text style={sv.needText}>{it.charAt(0).toUpperCase() + it.slice(1)}</Text>
+            </View>
+          ))}
+        </>
+      ) : null}
+
+      {libRitual.referenceImages && libRitual.referenceImages.length > 0 ? (
+        <>
+          <Text style={sv.label}>REFERENCES</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+            {libRitual.referenceImages.map((u, i) => (
+              <Pressable key={i} onPress={() => setEnlargedImageUrl(u)}><ImageDisplay imageUri={u} size={104} /></Pressable>
+            ))}
+          </View>
+        </>
+      ) : null}
+
+      {EFFECTIVENESS_STATS_ENABLED && effectiveness.tracked > 0 ? (
+        <>
+          <Text style={sv.label}>FROM YOUR HISTORY</Text>
+          <Text style={kit.lede}>
+            {effectiveness.spilled > 0
+              ? `Came to pass ${effectiveness.spilled} of ${effectiveness.tracked} time${effectiveness.tracked === 1 ? '' : 's'} you cast it for something · ${effectiveness.signs} sign${effectiveness.signs === 1 ? '' : 's'} along the way.`
+              : `Cast toward ${effectiveness.tracked} ask${effectiveness.tracked === 1 ? '' : 's'} · ${effectiveness.signs} sign${effectiveness.signs === 1 ? '' : 's'} so far. Keep tending.`}
+          </Text>
+        </>
+      ) : null}
+
+      <Text style={sv.meta}>
+        Written {shortDate(libRitual.createdAt)}{inPractice ? ` · in your practice ${practiceRituals.length} time${practiceRituals.length === 1 ? '' : 's'} · ${completedCount} done` : ''}
+      </Text>
+    </View>
+  );
+
+
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
       {/* Category-tinted wash fading from top */}
@@ -183,45 +274,20 @@ export default function LibraryRitualDetailScreen() {
       />
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
         <StarField starCount={40} showShootingStar={false} />
-      {/* Header */}
-      <View style={styles.header}>
-        <Pressable onPress={editing ? cancelEditing : () => router.back()} style={styles.backBtn} hitSlop={12}>
-          <MaterialIcons name={editing ? "close" : "arrow-back"} size={24} color={theme.textPrimary} />
-        </Pressable>
-        <View style={{ flex: 1 }} />
-        {editing ? (
-  <>
-    <Pressable onPress={cancelEditing} style={styles.headerAction} hitSlop={8}>
-      <MaterialIcons name="close" size={20} color={theme.textSecondary} />
-    </Pressable>
-    <Pressable onPress={saveEdits} style={[styles.headerAction, { backgroundColor: theme.primary }]} hitSlop={8}>
-      <MaterialIcons name="check" size={20} color={theme.background} />
-    </Pressable>
-  </>
-) : (
-  <>
-    <Pressable
-      onPress={() => router.push({ pathname: '/add-to-practice', params: { libraryId: id } })}
-      style={[styles.headerAction, { backgroundColor: theme.success }]}
-      hitSlop={8}
-    >
-      <MaterialIcons name="add" size={20} color={theme.background} />
-    </Pressable>
-    <Pressable onPress={startEditing} style={styles.headerAction} hitSlop={8}>
-      <MaterialIcons name="edit" size={20} color={theme.textSecondary} />
-    </Pressable>
-    <Pressable onPress={handleDelete} style={styles.headerAction} hitSlop={8}>
-      <MaterialIcons name="delete-outline" size={20} color={theme.error} />
-    </Pressable>
-  </>
-)}
-      </View>
+      <TopBar
+        left={<CircleBtn icon={editing ? 'close' : 'chevron-left'} onPress={editing ? cancelEditing : () => router.back()} label={editing ? 'Cancel editing' : 'Back'} />}
+        title={editing ? 'Editing spell' : undefined}
+        right={editing
+          ? <Pressable onPress={saveEdits} style={sv.saveBtn}><Text style={sv.saveText}>Save</Text></Pressable>
+          : <CircleBtn icon="more-horiz" onPress={openMenu} label="More" />}
+      />
 
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 100 }}
+        contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 18, paddingBottom: insets.bottom + 110 }}
         showsVerticalScrollIndicator={false}
       >
+        {editing ? (<>
         {/* Hero */}
         <View style={styles.ritualHeader}>
           {editing ? (
@@ -580,6 +646,7 @@ export default function LibraryRitualDetailScreen() {
             Added {formatFullDate(libRitual.createdAt)}
           </Text>
         </View>
+        </>) : renderView()}
       </ScrollView>
 
       {/* Image Enlargement Modal */}
@@ -600,46 +667,18 @@ export default function LibraryRitualDetailScreen() {
         </Pressable>
       </Modal>
 
-      {/* Floating Bottom Button */}
-      <View style={[styles.floatingBar, { paddingBottom: insets.bottom + 16 }]}>
-        {inPractice ? (
-          <>
-            <Pressable
-              style={[styles.viewPracticeBtn, { flex: 1 }]}
-              onPress={() => {
-                // Find the next scheduled instance, or the first one if none are upcoming
-                const nextRitual = practiceRituals.find(r => r.scheduledDate && new Date(r.scheduledDate) >= new Date())
-                  || practiceRituals.sort((a, b) => new Date(b.scheduledDate || 0).getTime() - new Date(a.scheduledDate || 0).getTime())[0];
-                if (nextRitual?.scheduledDate) {
-                  // Navigate to rituals tab with the scheduled date
-                  router.push({
-                    pathname: '/(tabs)/rituals',
-                    params: { focusDate: nextRitual.scheduledDate }
-                  });
-                }
-              }}
-            >
-              <MaterialIcons name="visibility" size={18} color={theme.textPrimary} />
-              <Text style={styles.viewPracticeBtnText}>View</Text>
-            </Pressable>
-            <Pressable
-              style={[styles.addAnotherBtn, { flex: 1 }]}
-              onPress={() => router.push({ pathname: '/add-to-practice', params: { libraryId: id } })}
-            >
-              <MaterialIcons name="add-circle-outline" size={18} color={theme.success} />
-              <Text style={styles.addAnotherBtnText}>Add Another</Text>
-            </Pressable>
-          </>
-        ) : (
-          <Pressable
-            style={styles.addPracticeBtn}
-            onPress={() => router.push({ pathname: '/add-to-practice', params: { libraryId: id } })}
-          >
-            <MaterialIcons name="add" size={20} color={theme.background} />
-            <Text style={styles.addPracticeBtnText}>Add to Practice</Text>
-          </Pressable>
-        )}
-      </View>
+      {!editing ? (
+        <View style={[kit.footer, { position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 12 }]}>
+          {inPractice ? (
+            <>
+              <GhostBtn label="In your schedule" onPress={goToSchedule} style={{ flex: 1 }} />
+              <PrimaryBtn label="Add again" onPress={() => router.push({ pathname: '/add-to-practice', params: { libraryId: id } })} style={{ flex: 1 }} />
+            </>
+          ) : (
+            <GhostBtn label="Add to practice" onPress={() => router.push({ pathname: '/add-to-practice', params: { libraryId: id } })} style={{ flex: 1 }} />
+          )}
+        </View>
+      ) : null}
       </SafeAreaView>
     </View>
   );
@@ -811,4 +850,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+});
+
+const sv = StyleSheet.create({
+  saveBtn: { backgroundColor: C.lavender, borderRadius: 999, paddingHorizontal: 18, height: 40, justifyContent: 'center' },
+  saveText: { fontFamily: F.sansSemi, fontSize: 14, color: C.ink },
+  stats: { flexDirection: 'row', marginTop: 28, paddingVertical: 18, borderTopWidth: 1, borderBottomWidth: 1, borderColor: C.hair },
+  stat: { flex: 1 },
+  statVal: { fontFamily: F.sansMedium, fontSize: 24, color: C.textStrong },
+  statLbl: { fontFamily: F.sansMedium, fontSize: 10, letterSpacing: 1.8, color: C.cap, marginTop: 4 },
+  label: { fontFamily: F.sansMedium, fontSize: 11, letterSpacing: 2, color: C.cap, marginTop: 32, marginBottom: 12 },
+  quote: { fontFamily: F.displayItalic, fontSize: 23, lineHeight: 29, color: C.textStrong },
+  need: { paddingVertical: 14, borderBottomWidth: 1, borderColor: C.hair },
+  needText: { fontFamily: F.display, fontSize: 21, color: C.textStrong },
+  meta: { fontFamily: F.displayItalic, fontSize: 15, color: C.textMuted, marginTop: 30 },
 });

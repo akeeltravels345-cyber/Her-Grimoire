@@ -22,7 +22,10 @@ import { LoadingSpinner } from '../../components/LoadingSpinner';
 import { DetailPageSkeleton } from '../../components/LoadingSkeleton';
 import { formatFullDateWithDay } from '../../utils/dateHelpers';
 import { resolveCategoryColor } from '../../utils/categoryHelpers';
-import { F } from '../../components/rd';
+import { F, C, Moon, Spark, Ornament } from '../../components/rd';
+import { TopBar, CircleBtn, GhostBtn, GoldBtn, SignGlyph, SIGN_LABEL, SIGN_COLOR, nightOf, nightsBetween, shortDate, longDate, phaseName } from '../../components/rd/kit';
+import Svg, { Path } from 'react-native-svg';
+import { useAlert } from '@/template';
 
 const SIGN_TYPE_LABELS: Record<string, string> = {
   dream: '🌙 Dream',
@@ -58,6 +61,8 @@ export default function ManifestationDetailScreen() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showSpilledExplanation, setShowSpilledExplanation] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [arcW, setArcW] = useState(0);
+  const { showAlert } = useAlert();
   const [isSaving, setIsSaving] = useState(false);
 
   if (!manifestation) {
@@ -110,245 +115,110 @@ export default function ManifestationDetailScreen() {
     (cat) => resolveCategoryColor(cat, categoryColors, categories, theme.primary)
   );
 
+  // ─── Redesign helpers ──────────────────────────────────────────────────────
+  const granted = manifestation.status === 'spilled';
+  const passedAt = manifestation.cameToPassAt || [...manifestation.results].reverse().find(r => r.type === 'manifested')?.date;
+  const endAt = granted && passedAt ? new Date(passedAt) : new Date();
+  const nights = nightsBetween(manifestation.createdAt, endAt);
+  const signs = manifestation.results.filter(r => r.type === 'sign');
+  const catId = manifestation.categories?.[0] || manifestation.category || '';
+  const catName = categories.find(c => c.id === catId)?.name;
+  const catColor = resolveCategoryColor(catId, categoryColors, categories);
+  const nextTending = rituals
+    .filter(r => (r.id === manifestation.ritualId || (ritual?.libraryId && r.libraryId === ritual.libraryId) || r.name === manifestation.ritualName)
+      && r.scheduledDate && r.status !== 'completed' && new Date(r.scheduledDate) >= new Date(new Date().toDateString()))
+    .map(r => r.scheduledDate!).sort()[0];
+
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
         <StarField starCount={40} showShootingStar={false} />
 
+        <TopBar
+          left={<CircleBtn icon="chevron-left" onPress={() => router.back()} label="Back" />}
+          right={<CircleBtn icon="more-horiz" label="More" onPress={() => showAlert(manifestation.intention, undefined, [
+            { text: 'Cancel', style: 'cancel' },
+            ...(ritual ? [{ text: 'Open the ritual', onPress: () => router.push(`/ritual/${ritual.id}`) }] : []),
+            { text: 'What "came to pass" means', onPress: () => setShowSpilledExplanation(true) },
+          ])} />}
+        />
         <ScrollView
           style={{ flex: 1 }}
-          contentContainerStyle={{
-            paddingHorizontal: 16,
-            paddingTop: 16,
-            paddingBottom: insets.bottom + 32,
-          }}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 40 }}
           showsVerticalScrollIndicator={false}
         >
-          {/* Header */}
-          <View style={styles.headerContainer}>
-            <Pressable onPress={() => router.back()} style={styles.backButton}>
-              <MaterialIcons name="arrow-back" size={24} color={theme.textPrimary} />
-            </Pressable>
-            <Text style={styles.pageTitle} numberOfLines={1}>Manifestation</Text>
-            <View style={{ width: 40 }} />
+          {/* Arc: asked moon → signs → tonight (or the night it came to pass) */}
+          <View style={av.arc} onLayout={e => setArcW(e.nativeEvent.layout.width)}>
+            {arcW > 0 ? (() => {
+              const A = { x: 62, y: 150 }, B = { x: arcW - 82, y: 80 }, Cp = { x: arcW * 0.5, y: 0 };
+              const pt = (t: number) => ({ x: (1 - t) * (1 - t) * A.x + 2 * (1 - t) * t * Cp.x + t * t * B.x, y: (1 - t) * (1 - t) * A.y + 2 * (1 - t) * t * Cp.y + t * t * B.y });
+              const start = new Date(manifestation.createdAt).getTime();
+              const span = Math.max(1, endAt.getTime() - start);
+              return (
+                <>
+                  <Svg width={arcW} height={230} style={{ position: 'absolute' }}>
+                    <Path d={`M${A.x} ${A.y} Q${Cp.x} ${Cp.y} ${B.x} ${B.y}`} stroke={granted ? C.gold : 'rgba(239,228,242,0.45)'} strokeWidth={granted ? 1.6 : 1.2} strokeDasharray={granted ? undefined : '3 6'} fill="none" />
+                  </Svg>
+                  <View style={{ position: 'absolute', left: A.x - 50, top: A.y - 50 }}><Moon size={100} hero date={nightOf(manifestation.createdAt)} /></View>
+                  <Text style={[av.arcLbl, { left: A.x - 60, top: A.y + 58, width: 120 }]}>{shortDate(manifestation.createdAt)} · asked</Text>
+                  {granted ? (
+                    <View style={{ position: 'absolute', left: B.x - 28, top: B.y - 28 }}><Spark size={56} color={C.gold} /></View>
+                  ) : (
+                    <View style={{ position: 'absolute', left: B.x - 75, top: B.y - 75 }}><Moon size={150} hero date={nightOf(endAt)} /></View>
+                  )}
+                  {signs.map(r => {
+                    const t = Math.min(0.68, Math.max(0.22, (new Date(r.date).getTime() - start) / span));
+                    const p = pt(t);
+                    return <View key={r.id} style={{ position: 'absolute', left: p.x - 17, top: p.y - 17 }}><SignGlyph type={r.signType} size={34} /></View>;
+                  })}
+                  <Text style={[av.arcLbl, { left: B.x - 60, top: B.y + (granted ? 36 : 82), width: 120, color: granted ? C.gold : C.textSoft }]}>{granted ? `came to pass ${shortDate(endAt)}` : 'tonight'}</Text>
+                </>
+              );
+            })() : null}
           </View>
 
-          {/* Status badge */}
-          <View style={[styles.statusBadgeContainer, { backgroundColor: statusInfo.color + '20' }]}>
-            <View style={styles.statusBadge}>
-              <Text style={styles.statusEmoji}>{statusInfo.emoji}</Text>
-              <Text style={[styles.statusLabel, { color: statusInfo.color }]}>
-                {statusInfo.label}
-              </Text>
-            </View>
-            {manifestation.status === 'spilled' && (
-              <Pressable
-                onPress={() => {
-                  Haptics.selectionAsync();
-                  setShowSpilledExplanation(true);
-                }}
-                style={styles.infoButton}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              >
-                <MaterialIcons name="info" size={18} color={statusInfo.color} />
-              </Pressable>
-            )}
-          </View>
+          <Text style={av.caption}>{nights} NIGHT{nights === 1 ? '' : 'S'} · {phaseName(nightOf(manifestation.createdAt)).toUpperCase()} → {phaseName(nightOf(endAt)).toUpperCase()}</Text>
+          <Text style={av.quoteMark}>“</Text>
+          <Text style={av.intent}>{manifestation.intention}</Text>
+          <Text style={av.from}>
+            — {manifestation.ritualName}{catName ? <Text style={{ color: catColor }}> · {catName}</Text> : null}
+          </Text>
 
-          {/* Intention card */}
-          <View style={styles.intentionCard}>
-            <Text style={styles.cardLabel}>INTENTION</Text>
-            <Text style={styles.intentionText}>&ldquo;{manifestation.intention}&rdquo;</Text>
-            {ritual && (
-              <Text style={styles.ritualName}>from {ritual.name}</Text>
-            )}
-          </View>
-
-          {/* Spilled manifestation contextual help */}
-          {manifestation.status === 'spilled' && (
-            <View style={styles.spilledHelpSection}>
-              <View style={styles.spilledHelpContent}>
-                <Text style={styles.spilledHelpEmoji}>✨</Text>
-                <View style={styles.spilledHelpText}>
-                  <Text style={styles.spilledHelpTitle}>What you asked for was granted!</Text>
-                  <Text style={styles.spilledHelpDescription}>
-                    What you asked for in your ritual work has arrived. Take a moment to acknowledge it and give thanks.
-                  </Text>
+          <Ornament label="Signs & whispers" style={{ marginTop: 34, marginBottom: 14 }} />
+          {manifestation.results.length === 0 ? (
+            <Text style={av.empty}>The veil is still. When something stirs — a dream, a number, a stranger's words — log it here.</Text>
+          ) : [...manifestation.results].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).map(r => {
+            const passed = r.type === 'manifested';
+            const t = r.signType || 'symbol';
+            const col = passed ? C.gold : (SIGN_COLOR[t] || C.lavender);
+            return (
+              <Pressable key={r.id} onLongPress={() => handleDeleteResult(r.id)} delayLongPress={450}
+                style={[av.sign, { borderColor: col + '55' }, passed ? { backgroundColor: 'rgba(227,201,138,0.08)' } : null]}>
+                {passed ? <View style={av.passIcon}><Spark size={20} color={C.gold} /></View> : <SignGlyph type={t} size={42} />}
+                <View style={{ flex: 1 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <Text style={[av.signType, { color: col }]}>{passed ? 'CAME TO PASS' : (SIGN_LABEL[t] || 'Sign').toUpperCase()}</Text>
+                    <View style={{ flex: 1 }} />
+                    <View style={av.dateChip}><Moon size={12} date={nightOf(r.date)} /><Text style={av.dateChipText}>{shortDate(r.date)}</Text></View>
+                  </View>
+                  <Text style={av.signNote}>{r.note}</Text>
+                  {r.imageUrl ? <View style={{ marginTop: 10 }}><ImageDisplay imageUri={r.imageUrl} size={140} /></View> : null}
                 </View>
-              </View>
-              <Pressable
-                onPress={() => {
-                  Haptics.selectionAsync();
-                  setShowSpilledExplanation(true);
-                }}
-                style={styles.spilledHelpLink}
-              >
-                <Text style={styles.spilledHelpLinkText}>Learn more</Text>
-                <MaterialIcons name="chevron-right" size={16} color={theme.primary} />
               </Pressable>
-            </View>
-          )}
+            );
+          })}
+          {manifestation.results.length > 0 ? <Text style={av.hint}>Press and hold a sign to remove it.</Text> : null}
 
-          {/* Categories */}
-          {manifestation.categories.length > 0 && (
-            <View style={styles.categoriesContainer}>
-              <Text style={styles.sectionLabel}>CATEGORIES</Text>
-              <View style={styles.categoryBadges}>
-                {manifestation.categories.map((cat, idx) => (
-                  <View
-                    key={idx}
-                    style={[
-                      styles.categoryBadge,
-                      { backgroundColor: categoryColorList[idx] + '30' },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.categoryBadgeText,
-                        { color: categoryColorList[idx] },
-                      ]}
-                    >
-                      {categories.find(c => c.id === cat)?.name || cat}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            </View>
-          )}
-
-          {/* Progress indicator */}
-          <View style={styles.progressSection}>
-            <Text style={styles.sectionLabel}>MANIFESTATION PROGRESS</Text>
-            <ProgressBar
-              progress={progress}
-              label="Journey to Manifestation"
-              showPercentage={true}
-              height={14}
-              fillColor={statusInfo.color}
-              animated={true}
-            />
-            <View style={styles.progressExplainer}>
-              <MaterialIcons
-                name="info"
-                size={16}
-                color={theme.textMuted}
-              />
-              <Text style={styles.progressExplainerText}>
-                Track signs and record when your intention manifests
-              </Text>
-            </View>
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 22 }}>
+            <GhostBtn label="+ Log a sign" style={{ flex: granted ? 1 : 0.9 }} onPress={() => { Haptics.selectionAsync(); router.push({ pathname: '/add-manifestation', params: { ritualId: manifestation.ritualId } }); }} />
+            {!granted ? (
+              <GoldBtn label="It came to pass" style={{ flex: 1.1 }} icon={<MaterialIcons name="star-outline" size={18} color={C.goldPale} />}
+                onPress={() => { Haptics.selectionAsync(); router.push({ pathname: '/add-manifestation', params: { ritualId: manifestation.ritualId, mode: 'spill' } }); }} />
+            ) : null}
           </View>
-
-          {/* Results/Signs */}
-          <View style={styles.resultsSection}>
-            <View style={styles.resultsSectionHeader}>
-              <Text style={styles.sectionLabel}>SIGNS & RESULTS</Text>
-              <Text style={styles.resultCount}>
-                {manifestation.results.length}
-              </Text>
-            </View>
-
-            {manifestation.results.length === 0 ? (
-              <View style={styles.emptyState}>
-                <Text style={styles.emptyStateEmoji}>🔮</Text>
-                <Text style={styles.emptyStateText}>No signs logged yet</Text>
-                <Text style={styles.emptyStateSubtext}>
-                  Log signs and manifestation results to track your intention&rsquo;s journey
-                </Text>
-              </View>
-            ) : (
-              <View style={styles.resultsList}>
-                {manifestation.results.map((result, idx) => (
-                  <View key={result.id} style={styles.resultCard}>
-                    <View style={styles.resultHeader}>
-                      <View style={styles.resultTypeContainer}>
-                        <Text style={styles.resultTypeEmoji}>
-                          {result.type === 'manifested'
-                            ? '✨'
-                            : (SIGN_TYPE_LABELS[result.signType || 'symbol'] || '🌙').split(' ')[0]}
-                        </Text>
-                        <View style={styles.resultMetadata}>
-                          <Text style={styles.resultType}>
-                            {result.type === 'manifested'
-                              ? 'Manifestation'
-                              : SIGN_TYPE_LABELS[result.signType || 'symbol']}
-                          </Text>
-                          <Text style={styles.resultDate}>
-                            {formatFullDateWithDay(result.date)}
-                          </Text>
-                        </View>
-                      </View>
-                      <Pressable
-                        onPress={() => handleDeleteResult(result.id)}
-                        style={styles.deleteButton}
-                      >
-                        <MaterialIcons
-                          name="delete-outline"
-                          size={20}
-                          color={theme.error}
-                        />
-                      </Pressable>
-                    </View>
-
-                    {/* Result note */}
-                    <Text style={styles.resultNote}>{result.note}</Text>
-
-                    {/* Result image */}
-                    {result.imageUrl && (
-                      <View style={styles.resultImageContainer}>
-                        <ImageDisplay imageUri={result.imageUrl} size={200} />
-                      </View>
-                    )}
-
-                    {idx < manifestation.results.length - 1 && (
-                      <View style={styles.divider} />
-                    )}
-                  </View>
-                ))}
-              </View>
-            )}
-          </View>
-
-          {/* Action buttons */}
-          <View style={styles.actionsContainer}>
-            <Pressable
-              style={({ pressed }) => [
-                styles.actionButton,
-                styles.primaryButton,
-                pressed && styles.buttonPressed,
-              ]}
-              onPress={() => {
-                Haptics.selectionAsync();
-                router.push({
-                  pathname: '/add-manifestation',
-                  params: { ritualId: manifestation.ritualId },
-                });
-              }}
-            >
-              <MaterialIcons name="add" size={20} color={theme.background} />
-              <Text style={styles.primaryButtonText}>Log Sign or Manifestation</Text>
-            </Pressable>
-
-            {manifestation.status !== 'spilled' && (
-              <Pressable
-                style={({ pressed }) => [
-                  styles.actionButton,
-                  styles.secondaryButton,
-                  pressed && styles.buttonPressed,
-                ]}
-                onPress={() => {
-                  Haptics.selectionAsync();
-                  router.push({
-                    pathname: '/add-manifestation',
-                    params: { ritualId: manifestation.ritualId, mode: 'spill' },
-                  });
-                }}
-              >
-                <MaterialIcons name="star" size={20} color={theme.primary} />
-                <Text style={styles.secondaryButtonText}>Mark as Manifested</Text>
-              </Pressable>
-            )}
-          </View>
+          {nextTending ? (
+            <Text style={av.next}>Next tending · {longDate(nextTending)}, under a {phaseName(nightOf(nextTending)).toLowerCase()} moon</Text>
+          ) : null}
         </ScrollView>
       </SafeAreaView>
 
@@ -773,4 +643,22 @@ const styles = StyleSheet.create({
     ...theme.typography.button,
     color: theme.textPrimary,
   },
+});
+
+const av = StyleSheet.create({
+  arc: { height: 230, marginTop: 4 },
+  arcLbl: { position: 'absolute', textAlign: 'center', fontFamily: F.sans, fontSize: 12.5, color: C.textSoft },
+  caption: { textAlign: 'center', fontFamily: F.sansMedium, fontSize: 10.5, letterSpacing: 1.2, color: C.goldDeep, marginTop: 8 },
+  quoteMark: { textAlign: 'center', fontFamily: F.display, fontSize: 64, lineHeight: 56, color: 'rgba(227,201,138,0.55)', marginTop: 10 },
+  intent: { textAlign: 'center', fontFamily: F.displayItalic, fontSize: 38, lineHeight: 44, color: C.textStrong, paddingHorizontal: 10 },
+  from: { textAlign: 'center', fontFamily: F.display, fontSize: 17, color: C.textSoft, marginTop: 12 },
+  empty: { fontFamily: F.displayItalic, fontSize: 17, lineHeight: 24, color: C.textMuted },
+  sign: { flexDirection: 'row', gap: 14, alignItems: 'flex-start', padding: 16, borderRadius: 22, borderWidth: 1, backgroundColor: 'rgba(30,15,60,0.62)', marginBottom: 12 },
+  passIcon: { width: 42, height: 42, borderRadius: 21, borderWidth: 1, borderColor: 'rgba(227,201,138,0.6)', alignItems: 'center', justifyContent: 'center' },
+  signType: { fontFamily: F.sansMedium, fontSize: 10.5, letterSpacing: 1.6 },
+  dateChip: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(227,201,138,0.45)', borderRadius: 8, paddingHorizontal: 7, paddingVertical: 2 },
+  dateChipText: { fontFamily: F.sans, fontSize: 11.5, color: C.goldPale },
+  signNote: { fontFamily: F.displayItalic, fontSize: 19, lineHeight: 25, color: C.textStrong, marginTop: 8 },
+  hint: { fontFamily: F.displayItalic, fontSize: 13.5, color: C.textMuted, textAlign: 'center', marginTop: 2 },
+  next: { fontFamily: F.displayItalic, fontSize: 15.5, color: C.textMuted, textAlign: 'center', marginTop: 18 },
 });

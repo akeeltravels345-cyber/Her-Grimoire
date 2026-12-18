@@ -19,7 +19,9 @@ import { DetailPageSkeleton } from '../../components/LoadingSkeleton';
 import { resolveCategoryColor, resolveCategory } from '../../utils/categoryHelpers';
 import { formatFullDate, formatFullDateWithDay, getCountdownLabel, getDaysUntil, formatShortDate, formatDateWithShortDay, formatDateWithDayAndYear, formatDateWithLongDay, formatShortMonthYear } from '../../utils/dateHelpers';
 import SimpleDatePicker from '../../components/SimpleDatePicker';
-import { F } from '../../components/rd';
+import { F, C, Moon, Spark, Ornament } from '../../components/rd';
+import { kit, TopBar, CircleBtn, PrimaryBtn, GhostBtn, Eyebrow, Candle, nightOf, shortDate, longDate, phaseName, moonDrift, dayPlanet } from '../../components/rd/kit';
+import PlanetVisual from '../../components/PlanetVisual';
 
 const scheduleLabels: Record<string, string> = {
   daily: 'Daily', weekly: 'Weekly', moon_phase: 'Moon Phase', as_needed: 'As Needed', monthly: 'Monthly',
@@ -419,6 +421,152 @@ export default function RitualDetailScreen() {
 
   const msStyle = getStatusLabel(ritual.status);
 
+  // ─── Redesign: view mode ───────────────────────────────────────────────────
+  const openMenu = () => {
+    const buttons: any[] = [{ text: 'Cancel', style: 'cancel' }, { text: 'Edit ritual', onPress: startEditing }];
+    if (computedStatus === 'completed') buttons.push({ text: 'Mark as not done', onPress: () => { updateStatus(ritual.id, 'scheduled'); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); } });
+    if (isPartOfSeries && futureInSeries > 0) buttons.push({ text: 'Stop repeating', onPress: handleStopSchedule });
+    buttons.push({ text: 'Delete', style: 'destructive', onPress: handleDelete });
+    showAlert(ritual.name, undefined, buttons);
+  };
+
+  const signCount = manif ? manif.results.filter(r => r.type === 'sign').length : 0;
+  const when = ritual.scheduledDate ? nightOf(ritual.scheduledDate) : null;
+  const whenPlanet = when ? dayPlanet(when) : null;
+  const nextCap = !when ? null
+    : computedStatus === 'completed' ? `Done · ${longDate(when)}`
+    : computedStatus === 'overdue' ? `Slipped past · ${longDate(when)} · ${countdownLabel ?? ''}`
+    : `Next · ${longDate(when)}${countdownLabel && countdownLabel !== 'Today' ? '' : ' · tonight'}`;
+
+  const renderView = () => (
+    <View>
+      <Eyebrow dot={catColor} text={`${allCategories.map(c => c!.name).join(' · ') || 'Ritual'} · ${getScheduleLabel(ritual.schedule, ritual.scheduleDetail).replace(/^[^\p{L}]+/u, '')}`} />
+      <Text style={[kit.title, { marginTop: 10 }]}>{ritual.name.replace(/\s*— Day \d+ of \d+/, '')}</Text>
+      {ritual.intention ? <Text style={[kit.lede, { marginTop: 8 }]}>{ritual.intention}</Text> : null}
+      {ritual.groupId ? (() => { const m = ritual.name.match(/— Day (\d+) of (\d+)/); return m ? <Text style={[kit.label, { marginTop: 10 }]}>DAY {m[1]} OF {m[2]}</Text> : null; })() : null}
+
+      {when && whenPlanet ? (
+        <View style={[kit.card, rv.nextCard, computedStatus === 'overdue' ? rv.nextLate : null]}>
+          <View style={{ width: 64, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+            <PlanetVisual planetKey={whenPlanet.key} size={whenPlanet.key === 'saturn' ? 26 : 40} showGlow={false} />
+            <View style={{ position: 'absolute', right: 0, bottom: 0 }}><Moon size={20} date={when} /></View>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[rv.nextCap, computedStatus === 'overdue' ? { color: C.rose } : computedStatus === 'completed' ? { color: C.done } : null]} numberOfLines={1}>{nextCap?.toUpperCase()}</Text>
+            <Text style={rv.nextTitle}>Day of {whenPlanet.name} · {phaseName(when).toLowerCase()}</Text>
+            <Text style={rv.nextSub}>{moonDrift(when)}</Text>
+          </View>
+        </View>
+      ) : null}
+
+      {isPartOfSeries && futureInSeries > 0 ? (
+        <Pressable style={rv.repeatNote} onPress={handleStopSchedule}>
+          <MaterialIcons name="repeat" size={15} color={C.textMuted} />
+          <Text style={rv.repeatText}>Repeats {getScheduleLabel(ritual.schedule, ritual.scheduleDetail).replace(/^[^\p{L}]+/u, '').toLowerCase()} · {futureInSeries} more ahead</Text>
+          <Text style={rv.repeatStop}>Stop</Text>
+        </Pressable>
+      ) : null}
+
+      <View style={rv.stats}>
+        <View style={rv.stat}><Text style={rv.statVal}>{ritual.timesPerformed}</Text><Text style={rv.statLbl}>PERFORMED</Text></View>
+        <View style={rv.statRule} />
+        <View style={rv.stat}><Text style={rv.statVal}>{signCount}</Text><Text style={rv.statLbl}>SIGNS</Text></View>
+        <View style={rv.statRule} />
+        <View style={rv.stat}><Text style={rv.statVal}>{ritual.lastPerformed ? shortDate(ritual.lastPerformed) : '—'}</Text><Text style={rv.statLbl}>LAST DONE</Text></View>
+      </View>
+
+      {ritual.imageUrl ? <View style={{ alignItems: 'center', marginTop: 22 }}><ImageDisplay imageUri={ritual.imageUrl} size={220} /></View> : null}
+
+      {manif ? (
+        <>
+          <Ornament label="The ask" style={rv.orn} />
+          <Pressable style={[kit.card, { paddingVertical: 16 }]} onPress={() => router.push(`/manifestation/${manif.id}`)}>
+            <Text style={rv.askQuote}>“{manif.intention}”</Text>
+            <View style={rv.askLine}>
+              <View style={rv.askDash} />
+              {manif.results.filter(r => r.type === 'sign').slice(0, 5).map((r, i, a) => (
+                <View key={r.id} style={[rv.askTick, { left: `${(18 + (i + 1) * 64 / (a.length + 1))}%` }]}><Spark size={8} color={C.goldPale} /></View>
+              ))}
+              {manif.status === 'spilled' ? <Spark size={16} color={C.gold} /> : <Moon size={16} />}
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' }}>
+              <Text style={rv.askMeta}>Asked {shortDate(manif.createdAt)} · {manif.status === 'spilled' ? 'came to pass' : `${signCount} sign${signCount === 1 ? '' : 's'} so far`} · </Text>
+              <Text style={[rv.askMeta, { color: C.gold }]}>see the ask →</Text>
+            </View>
+          </Pressable>
+          {manif.status !== 'spilled' ? (
+            <Pressable style={rv.inlineLink} onPress={() => router.push({ pathname: '/add-manifestation', params: { ritualId: ritual.id } })}>
+              <Text style={rv.inlineLinkText}>+ Log a sign</Text>
+            </Pressable>
+          ) : null}
+        </>
+      ) : ritual.tangibleOutcome ? (
+        <>
+          <Ornament label="The ask" style={rv.orn} />
+          <Text style={rv.askQuote}>“{ritual.tangibleOutcome}”</Text>
+        </>
+      ) : null}
+
+      {ritual.description ? (
+        <>
+          <Ornament label="The working" style={rv.orn} />
+          <Text style={kit.body}>{ritual.description}</Text>
+        </>
+      ) : null}
+
+      {ritual.ingredients && ritual.ingredients.length > 0 ? (
+        <>
+          <Ornament label="You'll need" style={rv.orn} />
+          {ritual.ingredients.map((item, i) => (
+            <View key={i} style={[rv.need, i === 0 ? { borderTopWidth: 1 } : null]}>
+              <View style={rv.needRing} />
+              <Text style={rv.needText}>{item.charAt(0).toUpperCase() + item.slice(1)}</Text>
+            </View>
+          ))}
+        </>
+      ) : null}
+
+      {ritual.referenceImages && ritual.referenceImages.length > 0 ? (
+        <>
+          <Ornament label="References" style={rv.orn} />
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+            {ritual.referenceImages.map((u, i) => <ImageDisplay key={i} imageUri={u} size={110} />)}
+          </View>
+        </>
+      ) : null}
+
+      <Ornament label="From your journal" style={rv.orn} />
+      {ritual.journal.length === 0 ? (
+        <View style={{ alignItems: 'flex-start', gap: 10 }}>
+          <Text style={rv.emptyText}>Nothing written yet for this rite.</Text>
+          <Pressable onPress={() => router.push({ pathname: '/log-ritual', params: { ritualId: ritual.id, mode: 'reflect' } })}>
+            <Text style={rv.inlineLinkText}>+ Add a reflection</Text>
+          </Pressable>
+        </View>
+      ) : [...ritual.journal].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).map((entry, i) => {
+        const moods = entry.moods && entry.moods.length > 0 ? entry.moods : (entry.mood ? [entry.mood] : []);
+        return (
+          <Pressable key={entry.id} style={[rv.jRow, i === 0 ? { borderTopWidth: 1 } : null]}
+            onPress={() => router.push({ pathname: '/journal-entry/[id]' as any, params: { id: entry.id, ritualId: ritual.id } })}>
+            <View style={{ width: 30, alignItems: 'center' }}>
+              <Text style={rv.jNum}>{new Date(entry.date).getDate()}</Text>
+              <Moon size={14} date={nightOf(entry.date)} style={{ marginTop: 4 }} />
+            </View>
+            <View style={{ flex: 1 }}>
+              {entry.notes ? <Text style={rv.jNotes} numberOfLines={3}>{entry.notes}</Text> : <Text style={rv.jNotes}>{shortDate(entry.date)}</Text>}
+              {moods.length > 0 ? <Text style={rv.jMood}>{moods.join(', ')}</Text> : null}
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+
+  const primaryAction = computedStatus === 'completed'
+    ? { label: 'Reflect', onPress: () => router.push({ pathname: '/log-ritual', params: { ritualId: ritual.id, mode: 'reflect' } }) }
+    : { label: 'Perform & log', onPress: () => router.push({ pathname: '/log-ritual', params: { ritualId: ritual.id, returnTo: '/(tabs)/rituals' } }) };
+
+
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
       {/* Category-tinted wash fading from top */}
@@ -432,49 +580,17 @@ export default function RitualDetailScreen() {
       />
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
         <StarField starCount={40} showShootingStar={false} />
-      <View style={styles.header}>
-        <Pressable onPress={isEditing ? cancelEditing : () => router.back()} style={styles.headerBtn}>
-          <MaterialIcons name={isEditing ? 'close' : 'arrow-back'} size={24} color={theme.textPrimary} />
-        </Pressable>
-        {isEditing ? (
-          <Text style={styles.headerEditTitle}>Editing</Text>
-        ) : null}
-        <View style={{ flex: 1 }} />
-        {isEditing ? (
-          <Pressable onPress={saveEdits} style={[styles.headerBtn, styles.saveEditBtn]} disabled={!editName.trim()}>
-            <MaterialIcons name="check" size={22} color={editName.trim() ? theme.background : theme.textMuted} />
-          </Pressable>
-        ) : (
-          <>
-            {computedStatus === 'completed' ? (
-              <Pressable
-                onPress={() => {
-                  updateStatus(ritual.id, 'scheduled');
-                  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-                }}
-                style={styles.headerBtn}
-                hitSlop={8}
-              >
-                <MaterialIcons name="undo" size={22} color={theme.error} />
-              </Pressable>
-            ) : null}
-            <Pressable onPress={startEditing} style={styles.headerBtn}>
-              <MaterialIcons name="edit" size={22} color={theme.accent} />
-            </Pressable>
-            {isPartOfSeries && futureInSeries > 0 ? (
-              <Pressable onPress={handleStopSchedule} style={styles.headerBtn}>
-                <MaterialIcons name="stop-circle" size={22} color={theme.warning} />
-              </Pressable>
-            ) : null}
-            <Pressable onPress={handleDelete} style={styles.headerBtn}>
-              <MaterialIcons name="delete-outline" size={22} color={theme.error} />
-            </Pressable>
-          </>
-        )}
-      </View>
+      <TopBar
+        left={<CircleBtn icon={isEditing ? 'close' : 'chevron-left'} onPress={isEditing ? cancelEditing : () => router.back()} label={isEditing ? 'Cancel editing' : 'Back'} />}
+        title={isEditing ? 'Editing' : undefined}
+        right={isEditing
+          ? <Pressable onPress={saveEdits} disabled={!editName.trim()} style={[rv.saveBtn, !editName.trim() ? { opacity: 0.4 } : null]}><Text style={rv.saveText}>Save</Text></Pressable>
+          : <CircleBtn icon="more-horiz" onPress={openMenu} label="More" />}
+      />
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 100 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 6, paddingBottom: insets.bottom + 110 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        {isEditing ? (<>
         {/* Ritual Header - Now Uses Extracted Component */}
         <RitualHeader
           ritual={ritual}
@@ -916,6 +1032,7 @@ export default function RitualDetailScreen() {
             ))
           )}
         </View>
+        </>) : renderView()}
       </ScrollView>
       </KeyboardAvoidingView>
 
@@ -954,62 +1071,12 @@ export default function RitualDetailScreen() {
         </Pressable>
       </Modal>
 
-      {/* Floating Buttons */}
-      <View style={[styles.floatingContainer, { bottom: insets.bottom + 16 }]}>
-        {/* Single-instance rituals (as_needed): different logic */}
-        {ritual.schedule === 'as_needed' ? (
-          <>
-            {computedStatus === 'completed' ? (
-              <>
-                {manif ? (
-                  <Pressable style={styles.manifestButton} onPress={() => router.push({ pathname: '/add-manifestation', params: { ritualId: ritual.id } })}>
-                    <Text style={styles.manifestButtonText}>Manifest</Text>
-                  </Pressable>
-                ) : null}
-                <Pressable
-                  style={styles.reflectBtn}
-                  onPress={() => router.push({ pathname: '/log-ritual', params: { ritualId: ritual.id, mode: 'reflect' } })}
-                >
-                  <Text style={styles.reflectBtnText}>Reflect</Text>
-                </Pressable>
-                <Pressable style={[styles.completeRitualBtn, { backgroundColor: catColor }]} onPress={handleReschedule}>
-                  <Text style={styles.completeRitualBtnText}>Reschedule</Text>
-                </Pressable>
-              </>
-            ) : (
-              <Pressable style={[styles.completeRitualBtn, { flex: 1 }]} onPress={() => {
-                router.push({ pathname: '/log-ritual', params: { ritualId: ritual.id, returnTo: '/(tabs)/rituals' } });
-              }}>
-                <Text style={styles.completeRitualBtnText}>Log Complete</Text>
-              </Pressable>
-            )}
-          </>
-        ) : (
-          <>
-            {/* Multi-day rituals: current behavior */}
-            {manif ? (
-              <Pressable style={styles.manifestButton} onPress={() => router.push({ pathname: '/add-manifestation', params: { ritualId: ritual.id } })}>
-                <Text style={styles.manifestButtonText}>Manifest</Text>
-              </Pressable>
-            ) : null}
-            <Pressable
-              style={styles.reflectBtn}
-              onPress={() => router.push({ pathname: '/log-ritual', params: { ritualId: ritual.id, mode: 'reflect' } })}
-            >
-              <Text style={styles.reflectBtnText}>Reflect</Text>
-            </Pressable>
-            {computedStatus === 'completed' ? (
-              <Pressable style={[styles.completeRitualBtn, { backgroundColor: catColor }]} onPress={handleReschedule}>
-                <Text style={styles.completeRitualBtnText}>Reschedule</Text>
-              </Pressable>
-            ) : (
-              <Pressable style={styles.completeRitualBtn} onPress={() => router.push({ pathname: '/log-ritual', params: { ritualId: ritual.id } })}>
-                <Text style={styles.completeRitualBtnText}>Log</Text>
-              </Pressable>
-            )}
-          </>
-        )}
-      </View>
+      {!isEditing ? (
+        <View style={[kit.footer, { position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 12 }]}>
+          <GhostBtn label="Reschedule" onPress={handleReschedule} icon={<MaterialIcons name="event" size={17} color={C.text} />} style={{ paddingHorizontal: 18 }} />
+          <PrimaryBtn label={primaryAction.label} onPress={primaryAction.onPress} style={{ flex: 1 }} />
+        </View>
+      ) : null}
 
       {/* Loading overlay */}
       {isSaving && (
@@ -1157,4 +1224,38 @@ const styles = StyleSheet.create({
     ...theme.shadows.elevated,
   },
   completeRitualBtnText: { fontFamily: F.sansSemi, fontSize: 14, color: theme.background, letterSpacing: 0.3 },
+});
+
+const rv = StyleSheet.create({
+  saveBtn: { backgroundColor: C.lavender, borderRadius: 999, paddingHorizontal: 18, height: 40, justifyContent: 'center' },
+  saveText: { fontFamily: F.sansSemi, fontSize: 14, color: C.ink },
+  nextCard: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 22, paddingVertical: 14 },
+  nextLate: { borderColor: 'rgba(232,160,172,0.4)' },
+  nextCap: { fontFamily: F.sansMedium, fontSize: 10, letterSpacing: 1.5, color: C.goldDeep },
+  nextTitle: { fontFamily: F.display, fontSize: 19, color: C.textStrong, marginTop: 3 },
+  nextSub: { fontFamily: F.displayItalic, fontSize: 14.5, color: C.textSoft, marginTop: 1 },
+  repeatNote: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, paddingHorizontal: 4 },
+  repeatText: { flex: 1, fontFamily: F.sans, fontSize: 12.5, color: C.textMuted },
+  repeatStop: { fontFamily: F.sansMedium, fontSize: 12.5, color: C.rose },
+  stats: { flexDirection: 'row', alignItems: 'center', marginTop: 22, paddingVertical: 16, borderTopWidth: 1, borderBottomWidth: 1, borderColor: C.hair },
+  stat: { flex: 1, alignItems: 'center' },
+  statRule: { width: 1, height: 34, backgroundColor: C.hair },
+  statVal: { fontFamily: F.display, fontSize: 28, color: C.textStrong, fontVariant: ['lining-nums'] },
+  statLbl: { fontFamily: F.sansMedium, fontSize: 9.5, letterSpacing: 1.4, color: C.cap, marginTop: 2 },
+  orn: { marginTop: 30, marginBottom: 14 },
+  askQuote: { fontFamily: F.displayItalic, fontSize: 22, lineHeight: 28, color: C.textStrong },
+  askLine: { flexDirection: 'row', alignItems: 'center', height: 22, marginTop: 12, marginBottom: 8 },
+  askDash: { flex: 1, height: 0, borderTopWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(239,228,242,0.3)', marginRight: 6 },
+  askTick: { position: 'absolute', top: 7 },
+  askMeta: { fontFamily: F.sans, fontSize: 12.5, color: C.textMuted },
+  inlineLink: { marginTop: 10, alignSelf: 'flex-start' },
+  inlineLinkText: { fontFamily: F.sansMedium, fontSize: 13.5, color: C.gold },
+  need: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13, borderBottomWidth: 1, borderColor: C.hair },
+  needRing: { width: 9, height: 9, borderRadius: 5, borderWidth: 1.3, borderColor: C.textSoft },
+  needText: { fontFamily: F.display, fontSize: 19, color: C.textStrong },
+  jRow: { flexDirection: 'row', gap: 12, paddingVertical: 14, borderBottomWidth: 1, borderColor: C.hair },
+  jNum: { fontFamily: F.display, fontSize: 22, color: C.textStrong },
+  jNotes: { fontFamily: F.display, fontSize: 16.5, lineHeight: 23, color: C.text },
+  jMood: { fontFamily: F.displayItalic, fontSize: 15, color: C.textSoft, marginTop: 4 },
+  emptyText: { fontFamily: F.displayItalic, fontSize: 17, color: C.textMuted },
 });

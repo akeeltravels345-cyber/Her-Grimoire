@@ -13,7 +13,9 @@ import { resolveCategoryColor } from '../../utils/categoryHelpers';
 import StarField from '../../components/StarField';
 import ImageDisplay from '../../components/ImageDisplay';
 import { formatFullDateWithDay } from '../../utils/dateHelpers';
-import { F } from '../../components/rd';
+import { F, C, Moon, Ornament } from '../../components/rd';
+import { TopBar, CircleBtn, Chip, Candle, Quill, nightOf, shortDate, phaseName, dayPlanet, WEEKDAYS } from '../../components/rd/kit';
+import PlanetVisual from '../../components/PlanetVisual';
 
 const MOOD_COLORS: Record<string, string> = {
   Empowered: '#7B337E', Aligned: '#5EBDAA', Renewed: '#6667AB',
@@ -33,7 +35,7 @@ export default function JournalEntryDetailScreen() {
   const insets = useSafeAreaInsets();
   const { rituals, standaloneEntries, categoryColors, categories,
     updateJournalEntry, deleteJournalEntry, updateStandaloneEntry, deleteStandaloneEntry,
-    moods, journalEntryTypes } = useApp();
+    moods, journalEntryTypes, manifestations } = useApp();
   const { showAlert } = useAlert();
 
   const [isEditing, setIsEditing] = useState(false);
@@ -138,9 +140,20 @@ export default function JournalEntryDetailScreen() {
   const typeInfo = getTypeInfo();
   const tags = standaloneEntry?.tags || [];
 
+  // ─── Redesign ──────────────────────────────────────────────────────────────
+  const allMoods = (entry.moods && entry.moods.length > 0 ? entry.moods : (entry.mood ? [entry.mood] : []));
+  const d = new Date(entry.date);
+  const stamp = ('cosmicContext' in entry && (entry as any).cosmicContext) ? String((entry as any).cosmicContext).split(' · ') : [phaseName(nightOf(d)), `${dayPlanet(d).name}'s day`];
+  const askLink = ritual ? manifestations.find(m => m.ritualId === ritual.id || (ritual.seriesId && m.id === 'mf_series_' + ritual.seriesId) || (ritual.groupId && m.id === 'mf_group_' + ritual.groupId)) : undefined;
+  const kindLabel = isRitual ? 'Ritual' : (typeInfo?.label || 'Note');
+  const kindIcon = isRitual ? <Candle size={13} />
+    : (standaloneEntry as any)?.type === 'dream' ? <MaterialIcons name="nightlight-round" size={14} color={C.lavender} />
+    : (standaloneEntry as any)?.type === 'encounter' ? <MaterialIcons name="visibility" size={14} color={C.rose} />
+    : <Quill size={14} color={C.lavender} />;
+  const timeStr = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
-      {/* Category/type color wash */}
       <LinearGradient
         colors={[catColor + '22', catColor + '08', 'transparent']}
         locations={[0, 0.35, 1]}
@@ -150,153 +163,83 @@ export default function JournalEntryDetailScreen() {
         pointerEvents="none"
       />
       <StarField starCount={30} showShootingStar={false} />
-
-      {/* Header */}
-      <View style={[styles.header, { paddingTop: insets.top + 4 }]}>
-        <Pressable onPress={isEditing ? () => setIsEditing(false) : () => router.back()} style={styles.headerBtn} hitSlop={8}>
-          <MaterialIcons name={isEditing ? 'close' : 'arrow-back'} size={24} color={theme.textPrimary} />
-        </Pressable>
-        <View style={{ flex: 1 }} />
-        {isEditing ? (
-          <Pressable onPress={saveEdits} style={[styles.headerBtn, styles.saveBtn]}>
-            <MaterialIcons name="check" size={22} color={theme.background} />
+      <TopBar
+        style={{ paddingTop: insets.top + 6 }}
+        left={<CircleBtn icon={isEditing ? 'close' : 'chevron-left'} onPress={isEditing ? () => setIsEditing(false) : () => router.back()} label={isEditing ? 'Cancel' : 'Back'} />}
+        title="Book of nights"
+        right={isEditing
+          ? <Pressable onPress={saveEdits} style={je.save}><Text style={je.saveText}>Save</Text></Pressable>
+          : <>
+              <CircleBtn icon="delete-outline" color={C.rose} onPress={handleDelete} label="Delete" />
+              <CircleBtn icon="edit" onPress={startEditing} label="Edit" />
+            </>}
+      />
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: insets.bottom + 40 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <View style={je.metaRow}>
+          <Pressable disabled={!isRitual} onPress={() => ritualId && router.push(`/ritual/${ritualId}`)} style={[je.kind, { borderColor: catColor + '88', backgroundColor: catColor + '1F' }]}>
+            {kindIcon}<Text style={je.kindText}>{kindLabel}</Text>
           </Pressable>
+          <Text style={je.when}>{WEEKDAYS[d.getDay()].slice(0, 3)}, {shortDate(d)} · {timeStr}</Text>
+        </View>
+
+        {isEditing && !isRitual ? (
+          <TextInput value={editTitle} onChangeText={setEditTitle} placeholder="Give it a title…" placeholderTextColor={C.placeholder} style={je.titleInput} />
         ) : (
-          <>
-            <Pressable onPress={startEditing} style={styles.headerBtn}>
-              <MaterialIcons name="edit" size={20} color={theme.accent} />
-            </Pressable>
-            <Pressable onPress={handleDelete} style={styles.headerBtn}>
-              <MaterialIcons name="delete-outline" size={20} color={theme.error} />
-            </Pressable>
-          </>
+          <Text style={je.title}>{isRitual ? ritual?.name : (standaloneEntry as any)?.title}</Text>
         )}
-      </View>
 
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 40 }}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
-        {/* Entry header block */}
-        <View style={styles.entryHero}>
-          {/* Source label */}
-          {isRitual ? (
-            <Pressable
-              style={styles.sourcePill}
-              onPress={() => ritualId && router.push(`/ritual/${ritualId}`)}
-            >
-              <View style={[styles.sourceDot, { backgroundColor: catColor }]} />
-              <Text style={[styles.sourceText, { color: catColor }]}>{ritual?.name}</Text>
-              <MaterialIcons name="open-in-new" size={12} color={catColor} />
-            </Pressable>
-          ) : typeInfo ? (
-            <View style={[styles.sourcePill, { backgroundColor: catColor + '15', borderColor: catColor + '30' }]}>
-              <Text style={{ fontFamily: F.sans, fontSize: 14 }}>{typeInfo.icon}</Text>
-              <Text style={[styles.sourceText, { color: catColor }]}>{typeInfo.label}</Text>
+        <View style={je.stamp}>
+          <Moon size={20} date={nightOf(d)} />
+          {stamp.map((p, i) => (
+            <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              {i > 0 ? <PlanetVisual planetKey={planetKeyIn(p) || dayPlanet(d).key} size={15} showGlow={false} /> : null}
+              <Text style={je.stampText}>{p}</Text>
             </View>
-          ) : null}
-
-          {/* Title (standalone) or ritual name (ritual) */}
-          {isEditing && !isRitual ? (
-            <TextInput
-              style={styles.titleInput}
-              value={editTitle}
-              onChangeText={setEditTitle}
-              placeholder="Title..."
-              placeholderTextColor={theme.textMuted}
-            />
-          ) : (
-            <Text style={styles.entryTitle}>
-              {isRitual ? ritual?.name : (standaloneEntry as any)?.title}
-            </Text>
-          )}
-
-          <Text style={styles.entryDate}>{formattedDate}</Text>
-
-          {/* Mood row */}
-          {isEditing ? (
-            <View style={styles.moodEditRow}>
-              {moods.map(m => (
-                <Pressable
-                  key={m}
-                  style={[styles.moodChip, editMood === m && { backgroundColor: (MOOD_COLORS[m] || theme.primary) + '25', borderColor: MOOD_COLORS[m] || theme.primary }]}
-                  onPress={() => { setEditMood(editMood === m ? '' : m); Haptics.selectionAsync(); }}
-                >
-                  <Text style={[styles.moodChipText, editMood === m && { fontFamily: F.sansSemi, color: MOOD_COLORS[m] || theme.primary }]}>{m}</Text>
-                </Pressable>
-              ))}
-            </View>
-          ) : entryMood ? (
-            <View style={[styles.moodBadge, { backgroundColor: moodColor + '20', borderColor: moodColor + '40' }]}>
-              <Text style={[styles.moodText, { color: moodColor }]}>{entryMood}</Text>
-            </View>
-          ) : null}
+          ))}
         </View>
 
-        {/* Cosmic context */}
-        {'cosmicContext' in entry && entry.cosmicContext ? (
-          <View style={styles.cosmicCard}>
-            <MaterialIcons name="auto-awesome" size={14} color={theme.primary} style={{ marginRight: 8 }} />
-            <Text style={styles.cosmicText}>{(entry as any).cosmicContext}</Text>
-          </View>
-        ) : null}
-
-        {/* Decorative separator */}
-        <View style={styles.separator}>
-          <View style={[styles.separatorLine, { backgroundColor: catColor + '40' }]} />
-          <MaterialIcons name="auto-awesome" size={10} color={catColor} style={{ marginHorizontal: 10 }} />
-          <View style={[styles.separatorLine, { backgroundColor: catColor + '40' }]} />
-        </View>
-
-        {/* Notes */}
         {isEditing ? (
-          <TextInput
-            style={styles.notesEditInput}
-            value={editNotes}
-            onChangeText={setEditNotes}
-            placeholder="Write your entry..."
-            placeholderTextColor={theme.textMuted}
-            multiline
-            textAlignVertical="top"
-            autoFocus
-          />
+          <TextInput value={editNotes} onChangeText={setEditNotes} placeholder="Write your thoughts, dreams, observations…" placeholderTextColor={C.placeholder} multiline textAlignVertical="top" autoFocus style={je.notesInput} />
         ) : (
-          <Text style={styles.notesText}>{entry.notes || 'No notes recorded.'}</Text>
+          <Text style={je.notes}>{entry.notes || 'No words were written this night.'}</Text>
         )}
 
-        {/* Ritual Photo */}
         {'imageUrl' in entry && entry.imageUrl ? (
-          <View style={styles.imageSection}>
-            <Text style={styles.imageLabel}>RITUAL PHOTO</Text>
-            <ImageDisplay imageUri={(entry as any).imageUrl} size={240} />
-          </View>
+          <View style={{ marginTop: 22, alignItems: 'center' }}><ImageDisplay imageUri={entry.imageUrl} size={260} /></View>
         ) : null}
 
-        {/* Tags (standalone) */}
-        {!isRitual && (
-          isEditing ? (
-            <View style={{ marginTop: 24 }}>
-              <Text style={styles.fieldLabel}>TAGS</Text>
-              <TextInput
-                style={styles.tagsInput}
-                value={editTags}
-                onChangeText={setEditTags}
-                placeholder="dream, moon, breakthrough..."
-                placeholderTextColor={theme.textMuted}
-              />
+        <Ornament label="How it felt" style={je.orn} />
+        {isEditing ? (
+          <View style={je.wrap}>
+            {moods.map(m => <Chip key={m} label={m} on={editMood === m} onPress={() => { setEditMood(editMood === m ? '' : m); Haptics.selectionAsync(); }} />)}
+          </View>
+        ) : allMoods.length > 0 ? (
+          <View style={je.wrap}>
+            {allMoods.map((m, i) => <View key={m} style={[je.mood, { borderColor: MOODS_TINT[i % MOODS_TINT.length] }]}><Text style={je.moodText}>{m}</Text></View>)}
+          </View>
+        ) : <Text style={je.quiet}>No mood was named.</Text>}
+
+        {!isRitual ? (
+          <>
+            <Ornament label="Tags" style={je.orn} />
+            {isEditing ? (
+              <TextInput value={editTags} onChangeText={setEditTags} placeholder="dream, water, key…" placeholderTextColor={C.placeholder} style={je.tagsInput} />
+            ) : tags.length > 0 ? (
+              <View style={je.wrap}>{tags.map(t => <View key={t} style={je.tag}><Text style={je.tagText}>#{t}</Text></View>)}</View>
+            ) : <Text style={je.quiet}>No tags.</Text>}
+          </>
+        ) : null}
+
+        {askLink && !isEditing ? (
+          <Pressable style={je.link} onPress={() => router.push(`/manifestation/${askLink.id}`)}>
+            <MaterialIcons name="all-inclusive" size={20} color={C.done} />
+            <View style={{ flex: 1 }}>
+              <Text style={je.linkCap}>LINKED TO AN ASK</Text>
+              <Text style={je.linkText}>{askLink.intention}</Text>
             </View>
-          ) : tags.length > 0 ? (
-            <View style={styles.tagsRow}>
-              {tags.map(tag => (
-                <View key={tag} style={styles.tagChip}>
-                  <Text style={styles.tagText}>#{tag}</Text>
-                </View>
-              ))}
-            </View>
-          ) : null
-        )}
+            <MaterialIcons name="chevron-right" size={20} color={C.textMuted} />
+          </Pressable>
+        ) : null}
       </ScrollView>
 
       {/* Loading overlay */}
@@ -395,4 +338,34 @@ const styles = StyleSheet.create({
 
   imageSection: { alignItems: 'center', marginTop: 24, marginBottom: 24 },
   imageLabel: { fontFamily: F.sansSemi, fontSize: 10, color: theme.textMuted, letterSpacing: 1, marginBottom: 12, textTransform: 'uppercase' as const },
+});
+
+const MOODS_TINT = ['rgba(227,201,138,0.7)', 'rgba(159,221,185,0.7)', 'rgba(217,194,232,0.7)', 'rgba(232,160,172,0.7)'];
+const PLANET_NAMES = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn'];
+const planetKeyIn = (s: string) => PLANET_NAMES.find(p => s.toLowerCase().includes(p));
+
+const je = StyleSheet.create({
+  save: { backgroundColor: C.lavender, borderRadius: 999, paddingHorizontal: 18, height: 40, justifyContent: 'center' },
+  saveText: { fontFamily: F.sansSemi, fontSize: 14, color: C.ink },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' },
+  kind: { flexDirection: 'row', alignItems: 'center', gap: 7, borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  kindText: { fontFamily: F.sansMedium, fontSize: 13.5, color: C.textStrong },
+  when: { fontFamily: F.sans, fontSize: 13.5, color: C.textSoft },
+  title: { fontFamily: F.display, fontSize: 42, lineHeight: 48, color: C.textStrong, marginTop: 20 },
+  titleInput: { fontFamily: F.display, fontSize: 36, color: C.textStrong, marginTop: 18, paddingVertical: 6, borderBottomWidth: 1, borderColor: C.hair },
+  stamp: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginTop: 18, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 18, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: 'rgba(30,15,60,0.55)' },
+  stampText: { fontFamily: F.sans, fontSize: 13.5, color: C.text },
+  notes: { fontFamily: F.display, fontSize: 21, lineHeight: 33, color: C.textStrong, marginTop: 26 },
+  notesInput: { fontFamily: F.display, fontSize: 20, lineHeight: 31, color: C.textStrong, marginTop: 24, minHeight: 220 },
+  orn: { marginTop: 32, marginBottom: 14 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  mood: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  moodText: { fontFamily: F.sansMedium, fontSize: 14, color: C.textStrong },
+  quiet: { fontFamily: F.displayItalic, fontSize: 16, color: C.textMuted },
+  tag: { borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(227,201,138,0.45)', borderRadius: 12, paddingHorizontal: 11, paddingVertical: 6 },
+  tagText: { fontFamily: F.sans, fontSize: 14, color: C.goldPale },
+  tagsInput: { fontFamily: F.displayItalic, fontSize: 17, color: C.textStrong, borderWidth: 1, borderColor: C.cardBorder, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12 },
+  link: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 30, padding: 18, borderRadius: 22, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: 'rgba(30,15,60,0.55)' },
+  linkCap: { fontFamily: F.sansMedium, fontSize: 10.5, letterSpacing: 1.6, color: C.cap },
+  linkText: { fontFamily: F.display, fontSize: 20, color: C.textStrong, marginTop: 3 },
 });

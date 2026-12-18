@@ -13,7 +13,8 @@ import ImageField from '../components/ImageField';
 import ImageDisplay from '../components/ImageDisplay';
 import CelebrationModal from '../components/CelebrationModal';
 import { formatShortDate } from '../utils/dateHelpers';
-import { F } from '../components/rd';
+import { F, C, Moon, Spark, Ornament } from '../components/rd';
+import { kit, TopBar, CircleBtn, PrimaryBtn, GoldBtn, Quill, SIGN_ICON, SIGN_LABEL, SIGN_COLOR, nightOf, nightsBetween, shortDate, phaseName, dayPlanet } from '../components/rd/kit';
 
 const SIGN_TYPES: { key: SignType; emoji: string; label: string; desc: string; color: string }[] = [
   { key: 'dream',         emoji: '🌙', label: 'Dream',            desc: 'A dream that felt connected',   color: '#6667AB' },
@@ -121,151 +122,112 @@ export default function AddManifestationScreen() {
     );
   }
 
-  const activeSignColor = isSpilling ? '#7ED4A8' : (selectedSign ? SIGN_TYPES.find(s => s.key === selectedSign)?.color : undefined);
+  // ─── Redesign ──────────────────────────────────────────────────────────────
+  const prevSigns = [...manif.results].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  const nightsOpen = nightsBetween(manif.createdAt, new Date());
+  const ritualCount = rituals.filter(r => r.name === manif.ritualName).length || 1;
+  const now = new Date();
 
   return (
     <GradientScreen>
-      {/* Header */}
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} style={styles.closeBtn}>
-          <MaterialIcons name="close" size={24} color={theme.textPrimary} />
-        </Pressable>
-        <Text style={styles.headerTitle}>
-          {isSpilling ? '⭐ It Was Granted' : 'Log a Sign'}
-        </Text>
-        <Pressable
-          onPress={handleSave}
-          style={[styles.saveBtn, { backgroundColor: canSave ? (activeSignColor ?? theme.primary) : theme.surfaceLight }]}
-          disabled={!canSave}
-        >
-          <Text style={[styles.saveBtnText, !canSave && styles.saveBtnTextDisabled]}>Save</Text>
-        </Pressable>
-      </View>
-
+      <TopBar
+        left={<CircleBtn icon="close" onPress={() => router.back()} label="Close" />}
+        title={isSpilling ? undefined : 'Log a sign'}
+      />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <ScrollView
-          style={{ flex: 1 }}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 32 }}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          {/* Intention reminder */}
-          <View style={styles.intentionCard}>
-            <Text style={styles.intentionLabel}>INTENTION</Text>
-            <Text style={styles.intentionText}>"{manif.intention}"</Text>
-            <Text style={styles.ritualNameSmall}>— {ritual.name}</Text>
-          </View>
-
-          {/* Ritual Image */}
-          {ritual.imageUrl ? (
-            <View style={styles.ritualImageContainer}>
-              <ImageDisplay imageUri={ritual.imageUrl} size={100} />
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 120 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          {isSpilling ? (
+            <View style={{ alignItems: 'center' }}>
+              <Moon size={200} hero phaseIndex={4} style={{ marginTop: 6 }} />
+              <View style={sg.passPill}><Spark size={8} /><Text style={sg.passPillText}>Came to pass · {shortDate(now)}</Text></View>
+              <Text style={sg.passTitle}>{manif.intention}</Text>
+              <Text style={sg.passSub}>Asked under a {phaseName(nightOf(manif.createdAt)).toLowerCase()}. Answered under a {phaseName(nightOf(now)).toLowerCase().replace(/ (crescent|gibbous)$/, '')} moon.</Text>
+              <View style={sg.passStats}>
+                <View style={sg.passStat}><Text style={sg.passVal}>{nightsOpen}</Text><Text style={sg.passLbl}>NIGHTS</Text></View>
+                <View style={sg.passStat}><Text style={sg.passVal}>{manif.results.filter(r => r.type === 'sign').length}</Text><Text style={sg.passLbl}>SIGNS</Text></View>
+                <View style={sg.passStat}><Text style={sg.passVal}>{ritualCount}</Text><Text style={sg.passLbl}>RITUAL{ritualCount === 1 ? '' : 'S'}</Text></View>
+              </View>
             </View>
-          ) : null}
+          ) : (
+            <View style={sg.intentCard}>
+              <Text style={sg.cap}>INTENTION</Text>
+              <Text style={sg.intent}>“{manif.intention}”</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}>
+                <View style={[sg.dot, { backgroundColor: C.done }]} />
+                <Text style={sg.intentMeta}>{manif.ritualName} · asked {shortDate(manif.createdAt)} · {nightsOpen} night{nightsOpen === 1 ? '' : 's'}</Text>
+              </View>
+            </View>
+          )}
 
-          {/* Mode toggle */}
-          <View style={styles.modeToggleRow}>
-            <Pressable
-              style={[styles.modeToggle, !isSpilling && styles.modeToggleActive]}
-              onPress={() => { setIsSpilling(false); Haptics.selectionAsync(); }}
-            >
-              <Text style={[styles.modeToggleText, !isSpilling && styles.modeToggleTextActive]}>Log a Sign</Text>
-            </Pressable>
-            <Pressable
-              style={[styles.modeToggle, isSpilling && styles.modeToggleSpillActive]}
-              onPress={() => { setIsSpilling(true); setSelectedSign(null); Haptics.selectionAsync(); }}
-            >
-              <Text style={[styles.modeToggleText, isSpilling && styles.modeToggleSpillText]}>⭐ Granted</Text>
-            </Pressable>
-          </View>
-
-          {/* Sign type picker — only when logging a sign */}
-          {!isSpilling && (
+          {!isSpilling ? (
             <>
-              <Text style={styles.sectionLabel}>What kind of sign?</Text>
-              <View style={styles.signGrid}>
+              <Ornament label="What kind of sign?" style={sg.orn} />
+              <View style={sg.grid}>
                 {SIGN_TYPES.map(s => {
-                  const active = selectedSign === s.key;
+                  const on = selectedSign === s.key;
+                  const col = SIGN_COLOR[s.key] || C.lavender;
                   return (
-                    <Pressable
-                      key={s.key}
-                      style={[styles.signTile, { borderColor: active ? s.color : theme.border, backgroundColor: active ? s.color + '18' : theme.surface }]}
-                      onPress={() => { setSelectedSign(s.key); Haptics.selectionAsync(); }}
-                    >
-                      <Text style={styles.signTileEmoji}>{s.emoji}</Text>
-                      <Text style={[styles.signTileLabel, { color: active ? s.color : theme.textPrimary }]}>{s.label}</Text>
-                      <Text style={styles.signTileDesc}>{s.desc}</Text>
+                    <Pressable key={s.key} style={[sg.tile, on ? { borderColor: col, backgroundColor: col + '18' } : null]} onPress={() => { setSelectedSign(on ? null : s.key); Haptics.selectionAsync(); }}>
+                      <View style={[sg.tileIcon, on ? { backgroundColor: col + '22' } : null]}>
+                        <MaterialIcons name={SIGN_ICON[s.key] || 'auto-awesome'} size={24} color={col} />
+                      </View>
+                      <Text style={sg.tileLabel}>{s.label}</Text>
                     </Pressable>
                   );
                 })}
               </View>
+              {selectedSign ? <Text style={[sg.tileDesc, { color: SIGN_COLOR[selectedSign] || C.lavender }]}>{SIGN_TYPES.find(s => s.key === selectedSign)?.desc}</Text> : null}
             </>
-          )}
+          ) : null}
 
-          {/* Spill mode info */}
-          {isSpilling && (
-            <View style={styles.spillInfo}>
-              <Text style={styles.spillInfoEmoji}>⭐</Text>
-              <Text style={styles.spillInfoTitle}>Mark as Granted</Text>
-              <Text style={styles.spillInfoDesc}>
-                What you asked for has been granted. Describe how it arrived.
-              </Text>
-            </View>
-          )}
+          <Text style={sg.label}>{isSpilling ? 'HOW DID IT ARRIVE?' : 'WHAT DID YOU WITNESS?'}</Text>
+          <TextInput style={[kit.input, { minHeight: 130 }]} value={description} onChangeText={setDescription}
+            placeholder={isSpilling ? 'What came into being — and how it arrived…' : 'What did you notice? When? Why does it feel connected?'}
+            placeholderTextColor={C.placeholder} multiline textAlignVertical="top" />
+          {!isSpilling ? (
+            <View style={sg.tonight}><Moon size={18} date={nightOf(now)} /><Text style={sg.tonightText}>Tonight · {phaseName(nightOf(now)).toLowerCase()} · {dayPlanet(now).name}'s day</Text></View>
+          ) : null}
 
-          {/* Description input */}
-          <Text style={styles.sectionLabel}>
-            {isSpilling ? 'What was granted?' : 'Describe what you witnessed'}
-          </Text>
-          <TextInput
-            style={[styles.textArea, activeSignColor ? { borderColor: activeSignColor + '60' } : {}]}
-            value={description}
-            onChangeText={setDescription}
-            placeholder={
-              isSpilling
-                ? 'Describe what came into reality. Be specific about what happened and when...'
-                : 'What did you notice? When did it happen? Why does it feel connected to your intention...'
-            }
-            placeholderTextColor={theme.textMuted}
-            multiline
-            textAlignVertical="top"
-          />
+          <View style={{ marginTop: 18 }}>
+            <ImageField imageUrl={imageUrl} onImageChange={setImageUrl} fieldLabel="A photo" uploadLabel="+ Add a photo" showCameraOption={true} previewSize={200} />
+          </View>
 
-          {/* Image Upload */}
-          <ImageField
-            imageUrl={imageUrl}
-            onImageChange={setImageUrl}
-            fieldLabel="Photo"
-            uploadLabel="Add Sign Photo"
-            showCameraOption={true}
-            previewSize={200}
-          />
-
-          {/* Previous signs */}
-          {manif.results.length > 0 && (
+          {!isSpilling && prevSigns.length > 0 ? (
             <>
-              <Text style={styles.sectionLabel}>Previous Signs</Text>
-              {manif.results.map(r => {
-                const isFinal = r.type === 'manifested';
-                const signCfg = r.signType ? SIGN_TYPES.find(s => s.key === r.signType) : null;
-                const entryColor = isFinal ? '#7ED4A8' : (signCfg?.color ?? '#4EA8DE');
+              <Ornament label="Previous signs" style={sg.orn} />
+              {prevSigns.map((r, i) => {
+                const passed = r.type === 'manifested';
                 return (
-                  <View key={r.id} style={[styles.prevEntry, { borderLeftColor: entryColor }]}>
-                    <View style={styles.prevEntryHeader}>
-                      <Text style={[styles.prevEntryType, { color: entryColor }]}>
-                        {isFinal ? '⭐ Granted' : `${signCfg?.emoji ?? '✦'} ${signCfg?.label ?? 'Sign'}`}
-                      </Text>
-                      <Text style={styles.prevEntryDate}>
-                        {formatShortDate(r.date)}
-                      </Text>
+                  <View key={r.id} style={[sg.prev, i === 0 ? { borderTopWidth: 1 } : null]}>
+                    {passed ? <Spark size={16} color={C.gold} /> : <MaterialIcons name={SIGN_ICON[r.signType || 'symbol'] || 'auto-awesome'} size={18} color={SIGN_COLOR[r.signType || 'symbol'] || C.lavender} />}
+                    <View style={{ flex: 1 }}>
+                      <Text style={sg.prevNote} numberOfLines={2}>{r.note}</Text>
+                      <Text style={sg.prevMeta}>{passed ? 'Came to pass' : (SIGN_LABEL[r.signType || 'symbol'] || 'Sign')} · {shortDate(r.date)}</Text>
                     </View>
-                    <Text style={styles.prevEntryNote}>{r.note}</Text>
+                    <Moon size={18} date={nightOf(r.date)} />
                   </View>
                 );
               })}
             </>
-          )}
+          ) : null}
         </ScrollView>
+        <View style={[kit.footer, { paddingBottom: insets.bottom + 12 }]}>
+          {isSpilling ? (
+            <View style={{ flex: 1, gap: 6 }}>
+              <PrimaryBtn label="Record it" icon={<Quill size={16} color={C.ink} />} onPress={handleSave} disabled={!canSave} />
+              <Pressable onPress={() => (isSpillMode ? router.back() : setIsSpilling(false))} style={{ alignItems: 'center', paddingVertical: 10 }}>
+                <Text style={sg.notNow}>{isSpillMode ? 'Not now' : 'Back to logging a sign'}</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <>
+              <PrimaryBtn label="Save sign" icon={<MaterialIcons name="check" size={18} color={C.ink} />} onPress={handleSave} disabled={!canSave} style={{ flex: 1 }} />
+              {manif.status !== 'spilled' ? (
+                <GoldBtn label="Mark granted" icon={<MaterialIcons name="star-outline" size={18} color={C.goldPale} />} onPress={() => { setIsSpilling(true); Haptics.selectionAsync(); }} style={{ flex: 1.15 }} />
+              ) : null}
+            </>
+          )}
+        </View>
       </KeyboardAvoidingView>
 
       {/* Spilled Celebration Modal */}
@@ -330,4 +292,33 @@ const styles = StyleSheet.create({
   prevEntryType: { fontFamily: F.sansSemi, fontSize: 11, letterSpacing: 0.3 },
   prevEntryDate: { fontFamily: F.sans, fontSize: 11, color: theme.textMuted },
   prevEntryNote: { fontFamily: F.display, fontSize: 15, color: theme.textPrimary, lineHeight: 20 },
+});
+
+const sg = StyleSheet.create({
+  intentCard: { borderRadius: 24, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: 'rgba(30,15,60,0.62)', padding: 20, marginTop: 4 },
+  cap: { fontFamily: F.sansMedium, fontSize: 11, letterSpacing: 1.8, color: C.goldDeep },
+  intent: { fontFamily: F.displayItalic, fontSize: 28, lineHeight: 34, color: C.textStrong, marginTop: 8 },
+  dot: { width: 7, height: 7, borderRadius: 4 },
+  intentMeta: { fontFamily: F.sans, fontSize: 13, color: C.textSoft, flex: 1 },
+  orn: { marginTop: 28, marginBottom: 14 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  tile: { width: '31%', flexGrow: 1, alignItems: 'center', gap: 8, paddingVertical: 18, borderRadius: 20, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: 'rgba(30,15,60,0.55)' },
+  tileIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  tileLabel: { fontFamily: F.display, fontSize: 17, color: C.textStrong, textAlign: 'center' },
+  tileDesc: { fontFamily: F.displayItalic, fontSize: 16, textAlign: 'center', marginTop: 12 },
+  label: { fontFamily: F.sansMedium, fontSize: 11, letterSpacing: 1.8, color: C.cap, marginTop: 26, marginBottom: 12 },
+  tonight: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
+  tonightText: { fontFamily: F.sans, fontSize: 13, color: C.textSoft },
+  prev: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, borderBottomWidth: 1, borderColor: C.hair },
+  prevNote: { fontFamily: F.display, fontSize: 18, color: C.textStrong },
+  prevMeta: { fontFamily: F.sans, fontSize: 12.5, color: C.textMuted, marginTop: 2 },
+  passPill: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 18, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(227,201,138,0.55)', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4 },
+  passPillText: { fontFamily: F.sans, fontSize: 12, color: C.goldPale },
+  passTitle: { fontFamily: F.displayItalic, fontSize: 38, lineHeight: 44, color: C.textStrong, textAlign: 'center', marginTop: 14 },
+  passSub: { fontFamily: F.displayItalic, fontSize: 17, lineHeight: 23, color: C.textSoft, textAlign: 'center', marginTop: 8, paddingHorizontal: 12 },
+  passStats: { flexDirection: 'row', gap: 36, marginTop: 20 },
+  passStat: { alignItems: 'center' },
+  passVal: { fontFamily: F.display, fontSize: 30, color: C.textStrong },
+  passLbl: { fontFamily: F.sansMedium, fontSize: 9.5, letterSpacing: 1.5, color: C.cap },
+  notNow: { fontFamily: F.sans, fontSize: 14, color: C.textSoft },
 });
