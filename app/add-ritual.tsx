@@ -82,7 +82,7 @@ export default function AddRitualScreen() {
   const { showAlert } = useAlert();
   const { showToast } = useToast();
 
-  const params = useLocalSearchParams<{ category?: string }>();
+  const params = useLocalSearchParams<{ category?: string; date?: string }>();
 
   // Form state management
   const today = new Date();
@@ -97,7 +97,11 @@ export default function AddRitualScreen() {
     tangibleOutcome: '',
     ingredients: '',
     schedule: 'as_needed' as 'daily' | 'weekly' | 'monthly' | 'moon_phase' | 'as_needed',
-    scheduledDate: today,
+    scheduledDate: (() => {
+      // Opened from an alignment: start on that night (YYYY-MM-DD, local).
+      const m = params.date ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(params.date) : null;
+      return m ? new Date(+m[1], +m[2] - 1, +m[3]) : today;
+    })(),
     consecutiveDays: 1,
     moonPhaseSelection: null as number | null,
     imageUrl: undefined as string | undefined,

@@ -124,6 +124,7 @@ export default function RootLayout() {
                 <Stack.Screen name="spell-research" options={{ presentation: 'card' }} />
                 <Stack.Screen name="core-practice-settings" options={{ presentation: 'card' }} />
                 <Stack.Screen name="monthly-intention" options={{ presentation: 'card' }} />
+                <Stack.Screen name="alignment" options={{ presentation: 'card' }} />
                 <Stack.Screen name="planting" options={{ presentation: 'modal' }} />
                 <Stack.Screen name="harvest" options={{ presentation: 'modal' }} />
                 <Stack.Screen name="recalibration" options={{ presentation: 'modal' }} />

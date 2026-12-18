@@ -319,7 +319,12 @@ export default function DashboardScreen() {
                 const isFull = d.name.startsWith('Full Moon');
                 const isNew = d.name.startsWith('New Moon');
                 return (
-                  <Pressable key={i} style={s.astroRow} onPress={goMoon}>
+                  <Pressable key={i} style={s.astroRow} accessibilityLabel={`${d.name}, ${d.date.toDateString()}`}
+                    onPress={() => router.push({ pathname: '/alignment', params: {
+                      kind: isFull ? 'full' : isNew ? 'new' : 'season',
+                      date: d.date.toISOString(),
+                      name: isFull ? d.name.replace('Full Moon · ', '') : d.name,
+                    } })}>
                     <View style={{ width: 28, alignItems: 'center' }}>
                       {isFull ? <Moon size={22} phaseIndex={4} /> : isNew ? <Moon size={22} phaseIndex={0} /> : <PlanetVisual planetKey="sun" size={20} showGlow={false} />}
                     </View>
