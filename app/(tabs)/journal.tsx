@@ -288,7 +288,7 @@ export default function JournalScreen() {
           </View>
         ) : null}
 
-        {!showSearch && viewMode === 'timeline' ? (
+        {!showSearch && viewMode === 'timeline' && shown.length > 0 ? (
           <Pressable style={s.whisper} onPress={() => router.push('/write-journal')}>
             <View style={s.whisperIcon}><Feather size={15} color={C.gold} /></View>
             <View style={{ flex: 1 }}>
@@ -314,17 +314,41 @@ export default function JournalScreen() {
         <View style={{ paddingHorizontal: 18 }}>
           {viewMode === 'calendar' ? <CalendarView entryDates={everything.map(i => i.date)} /> : null}
 
-          {shown.length === 0 ? (
-            <View style={s.filterEmpty}>
-              <Moon size={90} date={today} />
-              <Text style={s.emptyTitle}>{searchQuery.trim() ? 'Nothing matches' : `No ${activeChip ? activeChip.label.toLowerCase() : 'entries'} written yet`}</Text>
-              <Text style={s.emptyText}>{searchQuery.trim() ? `Nothing in your pages holds "${searchQuery.trim()}".` : 'Nothing here yet. Switch tabs, or catch the next one before it fades.'}</Text>
-              {!searchQuery.trim() ? (
-                <Pressable style={s.emptyBtn} onPress={() => router.push('/write-journal')}>
-                  <Feather size={15} color={C.gold} /><Text style={s.emptyBtnText}>Write an entry</Text>
-                </Pressable>
-              ) : null}
-            </View>
+          {shown.length === 0 ? ((() => {
+            const q = searchQuery.trim();
+            const t = filter.startsWith('type:') ? journalEntryTypes.find(x => x.id === filter.slice(5)) : undefined;
+            const word = t ? t.label.toLowerCase() : '';
+            const plural = word ? (word.endsWith('s') ? word : word + 's') : 'entries';
+            const article = /^[aeiou]/.test(word) ? 'an' : 'a';
+            return (
+              <View style={s.filterEmpty}>
+                <View style={s.emptyMoon}>
+                  <Moon size={150} hero phaseIndex={1} />
+                  <View style={{ position: 'absolute', right: 2, top: 14 }}><Spark size={12} color="#F7EEF9" /></View>
+                  <View style={{ position: 'absolute', left: -6, bottom: 26 }}><Spark size={9} color={C.gold} /></View>
+                </View>
+                <Text style={s.emptyTitle}>
+                  {q ? 'Nothing matches' : filter === 'rituals' ? 'No rituals logged yet' : `No ${plural} written yet`}
+                </Text>
+                <Text style={s.emptyText}>
+                  {q ? `Nothing in your pages holds "${q}".`
+                    : filter === 'rituals' ? 'When you log a ritual, its page is kept here.'
+                    : 'Nothing here yet. Switch tabs, or catch the next one before it fades.'}
+                </Text>
+                {!q ? (
+                  filter === 'rituals' ? (
+                    <Pressable style={s.emptyBtn} onPress={() => router.push('/(tabs)/rituals')}>
+                      <Candle size={14} /><Text style={s.emptyBtnText}>Open your schedule</Text>
+                    </Pressable>
+                  ) : (
+                    <Pressable style={s.emptyBtn} onPress={() => router.push(t ? { pathname: '/write-journal', params: { type: t.id } } : '/write-journal')}>
+                      <Feather size={15} color={C.gold} /><Text style={s.emptyBtnText}>{t ? `Write ${article} ${word}` : 'Write an entry'}</Text>
+                    </Pressable>
+                  )
+                ) : null}
+              </View>
+            );
+          })()
           ) : viewMode === 'timeline' ? months.map(sec => (
             <View key={sec.key}>
               <View style={s.orn}>
@@ -392,7 +416,8 @@ const s = StyleSheet.create({
   rule: { height: 1, backgroundColor: C.hair, marginTop: 18, marginBottom: 18 },
 
   emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 30, paddingBottom: 80, gap: 10 },
-  filterEmpty: { alignItems: 'center', paddingTop: 40, gap: 10, paddingHorizontal: 12 },
+  filterEmpty: { alignItems: 'center', paddingTop: 56, gap: 10, paddingHorizontal: 12 },
+  emptyMoon: { width: 150, height: 150, marginBottom: 18 },
   emptyTitle: { fontFamily: F.displayItalic, fontSize: 30, color: C.textStrong, textAlign: 'center', marginTop: 14 },
   emptyText: { fontFamily: F.displayItalic, fontSize: 18, lineHeight: 25, color: C.textSoft, textAlign: 'center' },
   emptyBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(227,201,138,0.55)', backgroundColor: 'rgba(227,201,138,0.08)', paddingHorizontal: 20, paddingVertical: 12 },

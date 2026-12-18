@@ -26,7 +26,7 @@ const SPIRITUAL_EMOJIS = [
 const DEFAULT_TYPE_IDS = ['reflection', 'dream', 'encounter', 'insight'];
 
 export default function WriteJournalScreen() {
-  const { editId } = useLocalSearchParams<{ editId?: string }>();
+  const { editId, type: typeParam } = useLocalSearchParams<{ editId?: string; type?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { standaloneEntries, addStandaloneEntry, updateStandaloneEntry, journalEntryTypes, addJournalEntryType, deleteJournalEntryType, moods, addMood, deleteMood } = useApp();
@@ -40,7 +40,7 @@ export default function WriteJournalScreen() {
 
   const [title, setTitle] = useState(editEntry?.title || '');
   const [notes, setNotes] = useState(editEntry?.notes || '');
-  const [type, setType] = useState(editEntry?.type || 'reflection');
+  const [type, setType] = useState(editEntry?.type || typeParam || 'reflection');
   const [selectedMoods, setSelectedMoods] = useState<string[]>(editEntry?.moods && editEntry.moods.length ? editEntry.moods : editEntry?.mood ? [editEntry.mood] : []);
   const [tags, setTags] = useState(editEntry?.tags?.join(', ') || '');
   const [imageUrl, setImageUrl] = useState<string | undefined>(editEntry?.imageUrl);
