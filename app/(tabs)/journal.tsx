@@ -3,596 +3,415 @@ import { View, Text, ScrollView, Pressable, TextInput, StyleSheet } from 'react-
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
-import { theme } from '../../constants/theme';
+import Svg, { Path } from 'react-native-svg';
 import GradientScreen from '../../components/GradientScreen';
 import { useApp } from '../../contexts/AppContext';
-import { useAlert } from '@/template';
 import { getRecentActivity } from '../../services/mockData';
 import SwipeableRow from '../../components/SwipeableRow';
-import { formatMonthYear, formatDateWithLongDay } from '../../utils/dateHelpers';
+import { F, C, Cap, Spark, Moon, moonLight } from '../../components/rd';
 
-const MOOD_COLORS: Record<string, string> = {
-  Empowered: '#7B337E', Aligned: '#5EBDAA', Renewed: '#6667AB',
-  Elevated: '#C9847A', Balanced: '#5EBD8A', Connected: '#6667AB',
-  Transformed: '#8B5CF6', Inspired: '#C9A84C', Grounded: '#5EBD8A',
-  Amazed: '#F59E0B', Peaceful: '#5EBD8A',
-};
-
-const TYPE_COLORS: Record<string, string> = {
-  reflection: '#5EBDAA', dream: '#6667AB', encounter: '#C9847A',
-  insight: '#C9A84C', reminder: '#E85D6F',
-};
-const getTypeColor = (type?: string) => TYPE_COLORS[type || ''] || theme.accent;
-
-type JournalTab = 'all' | 'rituals' | 'personal';
+// Filter chips: All, Rituals, then one per personal entry type (Dream, Reflection…).
+type Filter = 'all' | 'rituals' | `type:${string}`;
 type ViewMode = 'timeline' | 'calendar';
 
-// ─── Calendar strip component ─────────────────────────────────────────────────
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WD = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+
+// A question for tonight, by the moon's phase.
+const WHISPERS = [
+  'What would you plant if nothing could stop it growing?',
+  'What small thing is already reaching toward the light?',
+  'Where do you need to choose, and choose today?',
+  'What is the waxing moon asking you to notice?',
+  'What is fully in bloom in your life right now?',
+  'What are you grateful the season gave you?',
+  'What are you ready to set down?',
+  'What does rest look like for you tonight?',
+];
+
+function phaseIndex(d: Date): number {
+  const { frac, waxing } = moonLight(d);
+  if (frac <= 0.03) return 0;
+  if (frac >= 0.97) return 4;
+  if (waxing) return frac < 0.4 ? 1 : frac < 0.6 ? 2 : 3;
+  return frac > 0.6 ? 5 : frac > 0.4 ? 6 : 7;
+}
+function moonMood(d: Date): string {
+  const i = phaseIndex(d);
+  return i === 0 ? 'the moon is new' : i === 4 ? 'the moon is full' : i < 4 ? 'the moon is waxing' : 'the moon is waning';
+}
+
+// Small line icons for entry kinds.
+function Feather({ size = 12, color = C.textSoft }: { size?: number; color?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M20 4C12 4 6 9 5 17L3 21M5 17c4 0 9-2 11-7M9 13h5" stroke={color} strokeWidth={1.7} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+function Candle({ size = 12 }: { size?: number }) {
+  return (
+    <Svg width={size * 0.6} height={size} viewBox="0 0 8 14">
+      <Path d="M4 0C4.7 1.4 5.6 2.4 5.6 3.6C5.6 4.6 4.9 5.3 4 5.3C3.1 5.3 2.4 4.6 2.4 3.6C2.4 2.6 3.3 1.8 4 0Z" fill={C.gold} />
+      <Path d="M2 6.5h4v7.5H2z" fill={C.goldPale} opacity={0.85} />
+    </Svg>
+  );
+}
+function KindIcon({ kind, type }: { kind: 'ritual' | 'personal'; type?: string }) {
+  if (kind === 'ritual') return <Candle />;
+  if (type === 'dream') return <MaterialIcons name="nightlight-round" size={12} color={C.lavender} />;
+  if (type === 'encounter') return <MaterialIcons name="visibility" size={12} color={C.rose} />;
+  if (type === 'insight') return <Spark size={10} color={C.gold} />;
+  return <Feather />;
+}
+
+// ─── Calendar view ───────────────────────────────────────────────────────────
 function CalendarView({ entryDates }: { entryDates: string[] }) {
   const now = new Date();
   const year = now.getFullYear();
   const month = now.getMonth();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const firstDayOfWeek = new Date(year, month, 1).getDay(); // 0=Sun
+  const firstDow = (new Date(year, month, 1).getDay() + 6) % 7; // Monday first
 
-  // Set of day-of-month numbers that have entries
-  const filledDays = new Set<number>();
-  entryDates.forEach(d => {
-    const date = new Date(d);
-    if (date.getFullYear() === year && date.getMonth() === month) {
-      filledDays.add(date.getDate());
-    }
-  });
-
-  // Current streak: consecutive days going back from today
+  const filled = new Set<number>();
+  entryDates.forEach(d => { const x = new Date(d); if (x.getFullYear() === year && x.getMonth() === month) filled.add(x.getDate()); });
   let streak = 0;
-  for (let i = now.getDate(); i >= 1; i--) {
-    if (filledDays.has(i)) streak++;
-    else break;
-  }
+  for (let i = now.getDate(); i >= 1; i--) { if (filled.has(i)) streak++; else break; }
 
-  const dayLabels = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-  const monthName = formatMonthYear(now);
-
-  // Build cell array: nulls for padding + day numbers
-  const cells: (number | null)[] = [
-    ...Array(firstDayOfWeek).fill(null),
-    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
-  ];
-  // Pad to full weeks
+  const cells: (number | null)[] = [...Array(firstDow).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
   while (cells.length % 7 !== 0) cells.push(null);
 
   return (
-    <View style={calStyles.container}>
-      <View style={calStyles.headerRow}>
-        <Text style={calStyles.monthLabel}>{monthName}</Text>
-        {streak > 0 && (
-          <View style={calStyles.streakPill}>
-            <Text style={{ fontSize: 13 }}>🔥</Text>
-            <Text style={calStyles.streakText}>{streak} day{streak !== 1 ? 's' : ''}</Text>
-          </View>
-        )}
+    <View style={cal.card}>
+      <View style={cal.head}>
+        <Text style={cal.month}>{MONTHS[month]}</Text>
+        {streak > 0 ? <View style={cal.streak}><Candle size={11} /><Text style={cal.streakText}>{streak} night{streak !== 1 ? 's' : ''} in a row</Text></View> : null}
       </View>
-      <View style={calStyles.dayLabels}>
-        {dayLabels.map((d, i) => (
-          <Text key={i} style={calStyles.dayLabel}>{d}</Text>
-        ))}
-      </View>
-      <View style={calStyles.grid}>
+      <View style={cal.row}>{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <Text key={i} style={cal.dow}>{d}</Text>)}</View>
+      <View style={cal.grid}>
         {cells.map((day, i) => {
           const isToday = day === now.getDate();
-          const hasDot = day !== null && filledDays.has(day);
+          const has = day !== null && filled.has(day);
           return (
-            <View key={i} style={calStyles.cell}>
+            <View key={i} style={cal.cell}>
               {day !== null ? (
-                <View style={[
-                  calStyles.dayCircle,
-                  hasDot && calStyles.dayCircleFilled,
-                  isToday && !hasDot && calStyles.dayCircleToday,
-                ]}>
-                  <Text style={[
-                    calStyles.dayNum,
-                    hasDot && calStyles.dayNumFilled,
-                    isToday && !hasDot && { color: theme.primary, fontWeight: '700' },
-                  ]}>{day}</Text>
+                <View style={[cal.day, has ? cal.dayHas : null, isToday ? cal.dayToday : null]}>
+                  <Text style={[cal.num, has ? { color: C.ink, fontFamily: F.sansSemi } : null, isToday && !has ? { color: C.gold } : null]}>{day}</Text>
                 </View>
-              ) : <View style={calStyles.cell} />}
+              ) : null}
             </View>
           );
         })}
       </View>
-      <Text style={calStyles.calFooter}>
-        {filledDays.size} of {daysInMonth} days journaled this month
-      </Text>
+      <Text style={cal.foot}>{filled.size} of {daysInMonth} nights written this month</Text>
     </View>
   );
 }
 
-// ─── Main screen ──────────────────────────────────────────────────────────────
+// ─── Main screen ─────────────────────────────────────────────────────────────
 export default function JournalScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { rituals, categoryColors, standaloneEntries, deleteStandaloneEntry, journalEntryTypes } = useApp();
-  const { showAlert } = useAlert();
 
   const ritualEntries = getRecentActivity(rituals);
-  const [tab, setTab] = useState<JournalTab>('all');
+  const [filter, setFilter] = useState<Filter>('all');
   const [viewMode, setViewMode] = useState<ViewMode>('timeline');
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
-  const [typeFilter, setTypeFilter] = useState<string | null>(null);
+  const today = useMemo(() => new Date(), []);
 
-  // ── Summary data ──────────────────────────────────────────────────────────
-  const summaryData = useMemo(() => {
-    const now = new Date();
-    const currentMonth = now.getMonth();
-    const currentYear = now.getFullYear();
-    const isThisMonth = (dateStr: string) => {
-      const d = new Date(dateStr);
-      return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
-    };
-    const dreamEntries = standaloneEntries.filter(e => e.type === 'dream');
-    const dreamsThisMonth = dreamEntries.filter(e => isThisMonth(e.date)).length;
-    const sorted = [...dreamEntries].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    const lastDreamDate = sorted[0]?.date;
-    const encounterEntries = standaloneEntries.filter(e => e.type === 'encounter');
-    const encountersThisMonth = encounterEntries.filter(e => isThisMonth(e.date)).length;
-    const sortedEnc = [...encounterEntries].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    const lastEncounterDate = sortedEnc[0]?.date;
-    return { dreamsThisMonth, lastDreamDate, encountersThisMonth, lastEncounterDate };
+  type Item = {
+    id: string; date: string; kind: 'ritual' | 'personal';
+    title: string; notes: string; moods: string[];
+    ritualId?: string; category?: string; type?: string; tags?: string[]; cosmic?: string;
+  };
+
+  const everything = useMemo<Item[]>(() => {
+    const items: Item[] = [];
+    ritualEntries.forEach(e => items.push({
+      id: e.id, date: e.date, kind: 'ritual', title: e.ritualName, notes: e.notes,
+      moods: e.moods && e.moods.length ? e.moods : (e.mood ? [e.mood] : []),
+      ritualId: e.ritualId, category: e.primaryCategory, cosmic: e.cosmicContext,
+    }));
+    standaloneEntries.forEach(e => items.push({
+      id: e.id, date: e.date, kind: 'personal', title: e.title, notes: e.notes,
+      moods: e.moods && e.moods.length ? e.moods : (e.mood ? [e.mood] : []),
+      type: e.type, tags: e.tags,
+    }));
+    return items.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }, [ritualEntries, standaloneEntries]);
+
+  const counts = useMemo(() => {
+    const m: Record<string, number> = {};
+    standaloneEntries.forEach(e => { m[e.type] = (m[e.type] || 0) + 1; });
+    return m;
   }, [standaloneEntries]);
 
-  const formatLastDate = (dateStr?: string) => {
-    if (!dateStr) return '—';
-    const d = new Date(dateStr);
-    const diff = Math.floor((Date.now() - d.getTime()) / 86400000);
-    if (diff === 0) return 'Today';
-    if (diff === 1) return 'Yesterday';
-    return `${diff}d ago`;
-  };
+  const chips = useMemo(() => [
+    { key: 'all' as Filter, label: 'All', n: everything.length },
+    { key: 'rituals' as Filter, label: 'Rituals', n: ritualEntries.length },
+    ...journalEntryTypes.map(t => ({ key: `type:${t.id}` as Filter, label: t.label + (t.label.endsWith('s') ? '' : 's'), n: counts[t.id] || 0, type: t.id })),
+  ], [everything.length, ritualEntries.length, journalEntryTypes, counts]);
 
-  // ── Timeline items ─────────────────────────────────────────────────────────
-  type TimelineItem = {
-    id: string; date: string; kind: 'ritual' | 'personal';
-    title: string; notes: string; mood?: string;
-    ritualId?: string; category?: string; type?: string; tags?: string[];
-  };
-
-  const allItems = useMemo<TimelineItem[]>(() => {
-    const items: TimelineItem[] = [];
-    if (tab === 'all' || tab === 'rituals') {
-      ritualEntries.forEach(e => items.push({
-        id: e.id, date: e.date, kind: 'ritual',
-        title: e.ritualName, notes: e.notes,
-        mood: e.mood, ritualId: e.ritualId, category: e.category,
-      }));
-    }
-    if (tab === 'all' || tab === 'personal') {
-      standaloneEntries.forEach(e => items.push({
-        id: e.id, date: e.date, kind: 'personal',
-        title: e.title, notes: e.notes,
-        mood: e.mood, type: e.type, tags: e.tags,
-      }));
-    }
-    return items.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }, [ritualEntries, standaloneEntries, tab]);
-
-  const displayItems = useMemo(() => {
-    let items = allItems;
-    if (typeFilter) items = items.filter(i => i.type === typeFilter);
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
+  const shown = useMemo(() => {
+    let items = everything;
+    if (filter === 'rituals') items = items.filter(i => i.kind === 'ritual');
+    else if (filter.startsWith('type:')) { const t = filter.slice(5); items = items.filter(i => i.kind === 'personal' && i.type === t); }
+    const q = searchQuery.toLowerCase().trim();
+    if (q) {
       items = items.filter(i =>
-        i.title.toLowerCase().includes(q) ||
-        i.notes.toLowerCase().includes(q) ||
-        i.tags?.some(t => t.toLowerCase().includes(q)) ||
-        i.mood?.toLowerCase().includes(q)
-      );
+        i.title.toLowerCase().includes(q) || i.notes.toLowerCase().includes(q) ||
+        i.tags?.some(t => t.toLowerCase().includes(q)) || i.moods.some(m => m.toLowerCase().includes(q)));
     }
     return items;
-  }, [allItems, typeFilter, searchQuery]);
+  }, [everything, filter, searchQuery]);
 
-  // All entry dates for calendar
-  const allEntryDates = useMemo(() =>
-    allItems.map(i => i.date),
-    [allItems]
-  );
-
-  // Group by date for timeline
-  const grouped = useMemo(() => {
-    const g: Record<string, TimelineItem[]> = {};
-    displayItems.forEach(item => {
-      const key = formatDateWithLongDay(item.date);
-      if (!g[key]) g[key] = [];
-      g[key].push(item);
+  // Month sections for the timeline.
+  const months = useMemo(() => {
+    const out: { key: string; label: string; items: Item[] }[] = [];
+    shown.forEach(it => {
+      const d = new Date(it.date);
+      const key = `${d.getFullYear()}-${d.getMonth()}`;
+      let sec = out.find(s => s.key === key);
+      if (!sec) {
+        const isNow = d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth();
+        const label = `${MONTHS[d.getMonth()]}${d.getFullYear() !== today.getFullYear() ? ' ' + d.getFullYear() : ''}${isNow ? ' · ' + moonMood(today) : ''}`;
+        sec = { key, label, items: [] }; out.push(sec);
+      }
+      sec.items.push(it);
     });
-    return Object.entries(g);
-  }, [displayItems]);
+    return out;
+  }, [shown, today]);
 
-  const getTypeIcon = (type?: string) => journalEntryTypes.find(et => et.id === type)?.icon || '📖';
-  const getTypeLabel = (type?: string) => journalEntryTypes.find(et => et.id === type)?.label || 'Note';
-
-  // ── Entry card ─────────────────────────────────────────────────────────────
-  const renderCard = (item: TimelineItem) => {
-    const catColor = item.category ? (categoryColors[item.category] || theme.accent) : theme.accent;
-    const accentColor = item.kind === 'ritual' ? catColor : getTypeColor(item.type);
-    const moodColor = MOOD_COLORS[item.mood || ''] || theme.accent;
-
-    const card = (
-      <Pressable
-        style={[styles.entryCard, { borderLeftColor: accentColor }]}
-        onPress={() => {
-          Haptics.selectionAsync();
-          if (item.kind === 'ritual' && item.ritualId) {
-            router.push({ pathname: '/journal-entry/[id]' as any, params: { id: item.id, ritualId: item.ritualId } });
-          } else {
-            router.push({ pathname: '/journal-entry/[id]' as any, params: { id: item.id } });
-          }
-        }}
-      >
-        <View style={styles.entryTop}>
-          {item.kind === 'ritual' ? (
-            <View style={[styles.ritualDot, { backgroundColor: catColor }]} />
-          ) : (
-            <View style={[styles.typeIconWrap, { backgroundColor: accentColor + '20' }]}>
-              <Text style={{ fontSize: 15 }}>{getTypeIcon(item.type)}</Text>
-            </View>
-          )}
-          <View style={{ flex: 1 }}>
-            <Text style={styles.entryTitle} numberOfLines={1}>{item.title}</Text>
-            {item.kind === 'personal' && (
-              <Text style={[styles.entryType, { color: accentColor }]}>{getTypeLabel(item.type)}</Text>
-            )}
-          </View>
-          {item.mood ? (
-            <View style={[styles.moodPill, { backgroundColor: moodColor + '20', borderColor: moodColor + '40' }]}>
-              <Text style={[styles.moodPillText, { color: moodColor }]}>{item.mood}</Text>
-            </View>
-          ) : null}
-          <MaterialIcons name="chevron-right" size={18} color={theme.textMuted} />
-        </View>
-        <Text style={styles.entryPreview} numberOfLines={2}>{item.notes}</Text>
-        {item.tags && item.tags.length > 0 && (
-          <View style={styles.tagRow}>
-            {item.tags.slice(0, 3).map(tag => (
-              <View key={tag} style={styles.tagChip}>
-                <Text style={styles.tagText}>#{tag}</Text>
-              </View>
-            ))}
-          </View>
-        )}
-      </Pressable>
-    );
-
-    if (item.kind === 'personal') {
-      return (
-        <SwipeableRow key={item.id} onDelete={() => { deleteStandaloneEntry(item.id); Haptics.selectionAsync(); }}>
-          {card}
-        </SwipeableRow>
-      );
-    }
-    return <View key={item.id}>{card}</View>;
+  const typeLabel = (type?: string) => journalEntryTypes.find(t => t.id === type)?.label || 'Note';
+  const openEntry = (it: Item) => {
+    Haptics.selectionAsync();
+    if (it.kind === 'ritual' && it.ritualId) router.push({ pathname: '/journal-entry/[id]' as any, params: { id: it.id, ritualId: it.ritualId } });
+    else router.push({ pathname: '/journal-entry/[id]' as any, params: { id: it.id } });
   };
 
-  // ── Empty state (only when the whole journal is empty, not just a tab) ────
+  const renderEntry = (it: Item, i: number, last: boolean) => {
+    const d = new Date(it.date);
+    const dream = it.kind === 'personal' && it.type === 'dream';
+    const catColor = it.category ? (categoryColors[it.category] || C.lavender) : C.lavender;
+    const body = (
+      <Pressable onPress={() => openEntry(it)} style={[s.entryBody, dream ? s.dreamCard : null]}>
+        {dream ? <View style={s.bookmark} /> : null}
+        <View style={s.kindRow}>
+          <KindIcon kind={it.kind} type={it.type} />
+          <Text style={[s.kindText, it.kind === 'ritual' ? { color: C.goldDeep } : null]}>{it.kind === 'ritual' ? 'RITUAL' : typeLabel(it.type).toUpperCase()}</Text>
+          {it.kind === 'ritual' ? <View style={[s.catDot, { backgroundColor: catColor }]} /> : null}
+        </View>
+        <Text style={[s.entryTitle, dream ? { fontFamily: F.displayItalic } : null]} numberOfLines={2}>{it.title}</Text>
+        {it.notes ? <Text style={[s.entryNotes, dream ? { fontFamily: F.displayItalic } : null]} numberOfLines={3}>{it.notes}</Text> : null}
+        {it.moods.length > 0 ? (
+          <View style={s.moodRow}>{it.moods.slice(0, 3).map(m => <Text key={m} style={s.mood}>{m}</Text>)}</View>
+        ) : null}
+        {it.tags && it.tags.length > 0 ? (
+          <View style={s.moodRow}>{it.tags.slice(0, 3).map(t => <Text key={t} style={s.tag}>#{t}</Text>)}</View>
+        ) : null}
+        {it.cosmic ? (
+          <View style={s.stamp}><Spark size={7} /><Text style={s.stampText} numberOfLines={1}>{it.cosmic}</Text></View>
+        ) : null}
+      </Pressable>
+    );
+    return (
+      <View key={it.id} style={s.entry}>
+        <View style={s.gutter}>
+          <Text style={s.gNum}>{d.getDate()}</Text>
+          <Text style={s.gDay}>{WD[d.getDay()]}</Text>
+          <Moon size={14} date={new Date(d.getFullYear(), d.getMonth(), d.getDate(), 21)} style={{ marginTop: 6 }} />
+          {!last ? <View style={s.thread} /> : null}
+        </View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          {it.kind === 'personal'
+            ? <SwipeableRow onDelete={() => { deleteStandaloneEntry(it.id); Haptics.selectionAsync(); }} style={{ marginBottom: 0, borderRadius: 18 }} contentStyle={{ backgroundColor: 'transparent' }}>{body}</SwipeableRow>
+            : body}
+          {!last && !dream ? <View style={s.rule} /> : null}
+        </View>
+      </View>
+    );
+  };
+
+  const header = (
+    <View style={s.header}>
+      <Cap>Book of nights · {everything.length} {everything.length === 1 ? 'entry' : 'entries'}</Cap>
+      <View style={s.titleRow}>
+        <Text style={s.title}>Journal</Text>
+        <View style={s.headerBtns}>
+          <Pressable style={[s.circle, showSearch ? s.circleOn : null]} hitSlop={6} onPress={() => { setShowSearch(v => !v); if (showSearch) setSearchQuery(''); Haptics.selectionAsync(); }}>
+            <MaterialIcons name="search" size={19} color={C.text} />
+          </Pressable>
+          <Pressable style={[s.circle, viewMode === 'calendar' ? s.circleOn : null]} hitSlop={6} onPress={() => { setViewMode(v => v === 'timeline' ? 'calendar' : 'timeline'); Haptics.selectionAsync(); }}>
+            <MaterialIcons name="calendar-month" size={18} color={viewMode === 'calendar' ? C.gold : C.text} />
+          </Pressable>
+          <Pressable style={s.write} onPress={() => { router.push('/write-journal'); Haptics.selectionAsync(); }}>
+            <Feather size={14} color={C.ink} />
+            <Text style={s.writeText}>Write</Text>
+          </Pressable>
+        </View>
+      </View>
+      <Text style={s.subtitle}>Whispers, dreams & small magics</Text>
+    </View>
+  );
+
+  // Whole journal empty.
   if (ritualEntries.length === 0 && standaloneEntries.length === 0) {
     return (
       <GradientScreen>
-        <View style={styles.header}>
-          <Text style={styles.title}>Journal</Text>
-          <Pressable style={styles.writeBtn} onPress={() => router.push('/write-journal')}>
-            <MaterialIcons name="edit" size={18} color={theme.background} />
-            <Text style={styles.writeBtnText}>Write</Text>
-          </Pressable>
-        </View>
-        <View style={styles.emptyContainer}>
-          <Image source={require('../../assets/images/journal-empty.png')} style={styles.emptyImage} contentFit="contain" />
-          <Text style={styles.emptyTitle}>Your Journal Awaits</Text>
-          <Text style={styles.emptyText}>Record your rituals, thoughts, dreams, and insights here.</Text>
-          <Pressable style={styles.emptyCta} onPress={() => router.push('/write-journal')}>
-            <MaterialIcons name="edit" size={18} color={theme.background} />
-            <Text style={styles.emptyCtaText}>Write Entry</Text>
+        {header}
+        <View style={s.emptyWrap}>
+          <Moon size={180} hero date={today} />
+          <Text style={s.emptyTitle}>Your journal awaits</Text>
+          <Text style={s.emptyText}>Rituals, dreams, signs and small realisations — catch them before they fade.</Text>
+          <Pressable style={s.emptyBtn} onPress={() => router.push('/write-journal')}>
+            <Feather size={15} color={C.gold} /><Text style={s.emptyBtnText}>Write your first entry</Text>
           </Pressable>
         </View>
       </GradientScreen>
     );
   }
 
-  // ── Main render ────────────────────────────────────────────────────────────
+  const activeChip = chips.find(c => c.key === filter);
+
   return (
     <GradientScreen>
-      {/* Header */}
-      <View style={styles.header}>
+      {header}
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 90 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {showSearch ? (
-          <View style={styles.searchBar}>
-            <MaterialIcons name="search" size={18} color={theme.textMuted} />
-            <TextInput
-              style={styles.searchInput}
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              placeholder="Search entries..."
-              placeholderTextColor={theme.textMuted}
-              autoFocus
-              returnKeyType="search"
-            />
-            <Pressable onPress={() => { setShowSearch(false); setSearchQuery(''); }} hitSlop={8}>
-              <MaterialIcons name="close" size={18} color={theme.textMuted} />
-            </Pressable>
+          <View style={s.search}>
+            <MaterialIcons name="search" size={17} color={C.textMuted} />
+            <TextInput style={s.searchInput} value={searchQuery} onChangeText={setSearchQuery} placeholder="Search words, moods, tags…" placeholderTextColor={C.placeholder} autoFocus returnKeyType="search" />
+            <Pressable onPress={() => { setShowSearch(false); setSearchQuery(''); }} hitSlop={8}><MaterialIcons name="close" size={16} color={C.textMuted} /></Pressable>
           </View>
-        ) : (
-          <>
-            <View>
-              <Text style={styles.title}>Journal</Text>
-              <Text style={styles.headerCount}>{displayItems.length} entries</Text>
-            </View>
-            <View style={styles.headerActions}>
-              <Pressable style={styles.iconBtn} onPress={() => { setShowSearch(true); Haptics.selectionAsync(); }}>
-                <MaterialIcons name="search" size={22} color={theme.textSecondary} />
-              </Pressable>
-              <Pressable
-                style={[styles.iconBtn, viewMode === 'calendar' && styles.iconBtnActive]}
-                onPress={() => { setViewMode(v => v === 'timeline' ? 'calendar' : 'timeline'); Haptics.selectionAsync(); }}
-              >
-                <MaterialIcons name="calendar-month" size={22} color={viewMode === 'calendar' ? theme.primary : theme.textSecondary} />
-              </Pressable>
-              <Pressable style={styles.writeBtn} onPress={() => { router.push('/write-journal'); Haptics.selectionAsync(); }}>
-                <MaterialIcons name="edit" size={16} color={theme.background} />
-                <Text style={styles.writeBtnText}>Write</Text>
-              </Pressable>
-            </View>
-          </>
-        )}
-      </View>
+        ) : null}
 
-      {/* Tab filters */}
-      <View style={styles.tabRow}>
-        {(['all', 'rituals', 'personal'] as JournalTab[]).map(t => (
-          <Pressable
-            key={t}
-            style={[styles.tabChip, tab === t && styles.tabChipActive]}
-            onPress={() => { setTab(t); setTypeFilter(null); Haptics.selectionAsync(); }}
-          >
-            {t === 'rituals' && <MaterialIcons name="menu-book" size={13} color={tab === t ? theme.textPrimary : theme.textMuted} />}
-            {t === 'personal' && <MaterialIcons name="edit-note" size={13} color={tab === t ? theme.textPrimary : theme.textMuted} />}
-            <Text style={[styles.tabChipText, tab === t && styles.tabChipTextActive]}>
-              {t.charAt(0).toUpperCase() + t.slice(1)}
-            </Text>
+        {!showSearch && viewMode === 'timeline' ? (
+          <Pressable style={s.whisper} onPress={() => router.push('/write-journal')}>
+            <View style={s.whisperIcon}><Feather size={15} color={C.gold} /></View>
+            <View style={{ flex: 1 }}>
+              <Text style={s.whisperCap}>TONIGHT'S WHISPER</Text>
+              <Text style={s.whisperQ}>{WHISPERS[phaseIndex(today)]}</Text>
+              <Text style={s.whisperGo}>Begin writing →</Text>
+            </View>
           </Pressable>
-        ))}
-        {typeFilter && (
-          <Pressable style={styles.typeFilterPill} onPress={() => setTypeFilter(null)}>
-            <Text style={styles.typeFilterPillText}>{getTypeLabel(typeFilter)}</Text>
-            <MaterialIcons name="close" size={12} color={theme.primary} />
-          </Pressable>
-        )}
-      </View>
+        ) : null}
 
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 24 }}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
-        {/* Calendar view */}
-        {viewMode === 'calendar' && (
-          <CalendarView entryDates={allEntryDates} />
-        )}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips} style={{ flexGrow: 0 }}>
+          {chips.map(c => {
+            const on = filter === c.key;
+            return (
+              <Pressable key={c.key} style={[s.chip, on ? s.chipOn : null]} onPress={() => { setFilter(c.key); Haptics.selectionAsync(); }}>
+                {c.key === 'all' ? <Spark size={8} color={on ? C.gold : C.textMuted} /> : c.key === 'rituals' ? <Candle size={11} /> : <KindIcon kind="personal" type={(c as any).type} />}
+                <Text style={[s.chipText, on ? s.chipTextOn : null]}>{c.label}{c.n ? ` · ${c.n}` : ''}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
 
-        {/* Summary cards */}
-        {viewMode === 'timeline' && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }} contentContainerStyle={{ gap: 10 }}>
-            <Pressable style={[styles.summaryCard, { borderLeftColor: '#6667AB' }]} onPress={() => { setTab('personal'); setTypeFilter('dream'); }}>
-              <View style={[styles.summaryIconBg, { backgroundColor: '#6667AB' + '15' }]}>
-                <Text style={styles.summaryEmojiLarge}>🌙</Text>
-              </View>
-              <Text style={[styles.summaryNum, { color: '#6667AB' }]}>{summaryData.dreamsThisMonth}</Text>
-              <Text style={styles.summaryLabel}>DREAMS</Text>
-              <Text style={styles.summarySub}>Last: {formatLastDate(summaryData.lastDreamDate)}</Text>
-            </Pressable>
+        <View style={{ paddingHorizontal: 18 }}>
+          {viewMode === 'calendar' ? <CalendarView entryDates={everything.map(i => i.date)} /> : null}
 
-            <Pressable style={[styles.summaryCard, { borderLeftColor: '#C9847A' }]} onPress={() => { setTab('personal'); setTypeFilter('encounter'); }}>
-              <View style={[styles.summaryIconBg, { backgroundColor: '#C9847A' + '15' }]}>
-                <Text style={styles.summaryEmojiLarge}>👁️</Text>
-              </View>
-              <Text style={[styles.summaryNum, { color: '#C9847A' }]}>{summaryData.encountersThisMonth}</Text>
-              <Text style={styles.summaryLabel}>ENCOUNTERS</Text>
-              <Text style={styles.summarySub}>Last: {formatLastDate(summaryData.lastEncounterDate)}</Text>
-            </Pressable>
-
-            <View style={[styles.summaryCard, { borderLeftColor: '#C9A84C' }]}>
-              <View style={[styles.summaryIconBg, { backgroundColor: '#C9A84C' + '15' }]}>
-                <MaterialIcons name="auto-stories" size={44} color="#C9A84C" />
-              </View>
-              <Text style={[styles.summaryNum, { color: '#C9A84C' }]}>{allItems.length}</Text>
-              <Text style={styles.summaryLabel}>TOTAL</Text>
-              <Text style={styles.summarySub}>{ritualEntries.length} ritual · {standaloneEntries.length} personal</Text>
+          {shown.length === 0 ? (
+            <View style={s.filterEmpty}>
+              <Moon size={90} date={today} />
+              <Text style={s.emptyTitle}>{searchQuery.trim() ? 'Nothing matches' : `No ${activeChip ? activeChip.label.toLowerCase() : 'entries'} written yet`}</Text>
+              <Text style={s.emptyText}>{searchQuery.trim() ? `Nothing in your pages holds "${searchQuery.trim()}".` : 'Nothing here yet. Switch tabs, or catch the next one before it fades.'}</Text>
+              {!searchQuery.trim() ? (
+                <Pressable style={s.emptyBtn} onPress={() => router.push('/write-journal')}>
+                  <Feather size={15} color={C.gold} /><Text style={s.emptyBtnText}>Write an entry</Text>
+                </Pressable>
+              ) : null}
             </View>
-          </ScrollView>
-        )}
-
-        {/* Empty results (search, tab or type filter) */}
-        {displayItems.length === 0 && (
-          <View style={styles.searchEmpty}>
-            <MaterialIcons name="search-off" size={40} color={theme.textMuted} />
-            <Text style={styles.searchEmptyText}>
-              {searchQuery.trim().length > 0 ? `No entries match "${searchQuery}"` : 'Nothing here yet. Switch tabs or write an entry.'}
-            </Text>
-          </View>
-        )}
-
-        {/* Timeline */}
-        {viewMode === 'timeline' && grouped.map(([dateKey, items]) => (
-          <View key={dateKey} style={styles.dateSection}>
-            <View style={styles.dateDivider}>
-              <View style={styles.dateDividerLine} />
-              <Text style={styles.dateDividerText}>{dateKey}</Text>
-              <View style={styles.dateDividerLine} />
+          ) : viewMode === 'timeline' ? months.map(sec => (
+            <View key={sec.key}>
+              <View style={s.orn}>
+                <Spark />
+                <Text style={s.ornText}>{sec.label.toUpperCase()}</Text>
+                <View style={s.ornLine} />
+              </View>
+              {sec.items.map((it, i) => renderEntry(it, i, i === sec.items.length - 1))}
             </View>
-            {items.map(item => renderCard(item))}
-          </View>
-        ))}
+          )) : shown.slice(0, 30).map((it, i, arr) => renderEntry(it, i, i === arr.length - 1))}
+        </View>
       </ScrollView>
-
-      {/* Floating write button */}
-      <Pressable
-        style={[styles.fab, { bottom: insets.bottom + 24 }]}
-        onPress={() => { router.push('/write-journal'); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); }}
-      >
-        <MaterialIcons name="edit" size={22} color={theme.background} />
-      </Pressable>
     </GradientScreen>
   );
 }
 
-// ─── Calendar styles ───────────────────────────────────────────────────────────
-const calStyles = StyleSheet.create({
-  container: {
-    backgroundColor: theme.surface, borderRadius: 16,
-    padding: 14, marginBottom: 20, borderWidth: 1, borderColor: theme.border,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
-  monthLabel: { fontSize: 14, fontWeight: '700', color: theme.textPrimary },
-  streakPill: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: theme.primary + '15', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 16, borderWidth: 0.5, borderColor: theme.primary + '30' },
-  streakText: { fontSize: 11, fontWeight: '600', color: theme.primary },
-  dayLabels: { flexDirection: 'row', marginBottom: 8 },
-  dayLabel: { flex: 1, textAlign: 'center', fontSize: 10, fontWeight: '600', color: theme.textMuted },
-  grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  cell: { width: `${100 / 7}%`, aspectRatio: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 1 },
-  dayCircle: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  dayCircleFilled: { backgroundColor: theme.primary },
-  dayCircleToday: { borderWidth: 1.5, borderColor: theme.primary },
-  dayNum: { fontSize: 11, fontWeight: '500', color: theme.textSecondary },
-  dayNumFilled: { color: theme.background, fontWeight: '700' },
-  calFooter: { fontSize: 10, color: theme.textMuted, textAlign: 'center', marginTop: 10 },
+const s = StyleSheet.create({
+  header: { paddingHorizontal: 18, paddingTop: 14, paddingBottom: 6 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 },
+  title: { fontFamily: F.display, fontSize: 44, lineHeight: 50, color: C.textStrong },
+  subtitle: { fontFamily: F.displayItalic, fontSize: 16, color: C.textSoft, marginTop: -2 },
+  headerBtns: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  circle: { width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: C.cardBg, alignItems: 'center', justifyContent: 'center' },
+  circleOn: { borderColor: 'rgba(227,201,138,0.5)', backgroundColor: 'rgba(227,201,138,0.10)' },
+  write: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.lavender, borderRadius: 999, paddingHorizontal: 14, height: 38 },
+  writeText: { fontFamily: F.sansSemi, fontSize: 13.5, color: C.ink },
+
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 18, marginTop: 10, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: C.cardSolid },
+  searchInput: { flex: 1, fontFamily: F.sans, fontSize: 14, color: C.text, padding: 0 },
+
+  whisper: { flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: 18, marginTop: 14, padding: 16, borderRadius: 20, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(227,201,138,0.38)', backgroundColor: 'rgba(60,32,92,0.55)' },
+  whisperIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(227,201,138,0.12)', alignItems: 'center', justifyContent: 'center' },
+  whisperCap: { fontFamily: F.sansMedium, fontSize: 9.5, letterSpacing: 1.6, color: C.goldDeep },
+  whisperQ: { fontFamily: F.displayItalic, fontSize: 19, lineHeight: 24, color: C.textStrong, marginTop: 4 },
+  whisperGo: { fontFamily: F.sansMedium, fontSize: 12.5, color: C.gold, marginTop: 8 },
+
+  chips: { paddingHorizontal: 18, gap: 8, paddingTop: 16, paddingBottom: 6 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: C.cardBg, paddingHorizontal: 12, paddingVertical: 7 },
+  chipOn: { borderColor: 'rgba(227,201,138,0.6)', backgroundColor: 'rgba(227,201,138,0.10)' },
+  chipText: { fontFamily: F.sans, fontSize: 13, color: C.textSoft },
+  chipTextOn: { fontFamily: F.sansMedium, color: C.goldPale },
+
+  orn: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 22, marginBottom: 16 },
+  ornText: { fontFamily: F.sansMedium, fontSize: 11, letterSpacing: 1.7, color: C.goldDeep },
+  ornLine: { flex: 1, height: 1, backgroundColor: 'rgba(227,201,138,0.22)' },
+
+  entry: { flexDirection: 'row', gap: 12 },
+  gutter: { width: 36, alignItems: 'center', paddingTop: 2 },
+  gNum: { fontFamily: F.display, fontSize: 26, lineHeight: 28, color: C.textStrong, fontVariant: ['lining-nums'] },
+  gDay: { fontFamily: F.sansMedium, fontSize: 9, letterSpacing: 1.2, color: C.cap, marginTop: 1 },
+  thread: { flex: 1, width: 1, marginTop: 6, borderLeftWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(239,228,242,0.18)' },
+  entryBody: { paddingBottom: 4 },
+  dreamCard: { padding: 16, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(217,194,232,0.35)', backgroundColor: 'rgba(66,44,120,0.62)', marginBottom: 18 },
+  bookmark: { position: 'absolute', top: -1, right: 16, width: 12, height: 20, backgroundColor: C.lavender, opacity: 0.85, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 },
+  kindRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  kindText: { fontFamily: F.sansMedium, fontSize: 9.5, letterSpacing: 1.5, color: C.cap },
+  catDot: { width: 5, height: 5, borderRadius: 3, marginLeft: 2 },
+  entryTitle: { fontFamily: F.display, fontSize: 23, lineHeight: 28, color: C.textStrong, marginTop: 5 },
+  entryNotes: { fontFamily: F.display, fontSize: 16.5, lineHeight: 23, color: C.textSoft, marginTop: 5 },
+  moodRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 10 },
+  mood: { fontFamily: F.displayItalic, fontSize: 15, color: C.textSoft, textDecorationLine: 'underline', textDecorationColor: 'rgba(239,228,242,0.35)' },
+  tag: { fontFamily: F.sans, fontSize: 12, color: C.lavender },
+  stamp: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, marginTop: 10, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(227,201,138,0.45)' },
+  stampText: { fontFamily: F.sans, fontSize: 10.5, color: C.gold, letterSpacing: 0.3 },
+  rule: { height: 1, backgroundColor: C.hair, marginTop: 18, marginBottom: 18 },
+
+  emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 30, paddingBottom: 80, gap: 10 },
+  filterEmpty: { alignItems: 'center', paddingTop: 40, gap: 10, paddingHorizontal: 12 },
+  emptyTitle: { fontFamily: F.displayItalic, fontSize: 30, color: C.textStrong, textAlign: 'center', marginTop: 14 },
+  emptyText: { fontFamily: F.displayItalic, fontSize: 18, lineHeight: 25, color: C.textSoft, textAlign: 'center' },
+  emptyBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(227,201,138,0.55)', backgroundColor: 'rgba(227,201,138,0.08)', paddingHorizontal: 20, paddingVertical: 12 },
+  emptyBtnText: { fontFamily: F.sansMedium, fontSize: 14.5, color: C.goldPale },
 });
 
-// ─── Screen styles ─────────────────────────────────────────────────────────────
-const styles = StyleSheet.create({
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 },
-  title: { fontSize: 24, fontWeight: '700', color: theme.textPrimary, letterSpacing: 0.2 },
-  headerCount: { fontSize: 12, color: theme.textMuted, marginTop: 2, fontWeight: '500' },
-  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  iconBtn: {
-    width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 2,
-    elevation: 1,
-  },
-  iconBtnActive: { backgroundColor: theme.primary + '15', borderWidth: 1, borderColor: theme.primary + '40', shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 2, elevation: 1 },
-  writeBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.primary, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, shadowColor: theme.primary, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 4, elevation: 2,
-  },
-  writeBtnText: { fontSize: 12, fontWeight: '700', color: theme.background },
-
-  searchBar: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: theme.surface, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1, borderColor: theme.border },
-  searchInput: { flex: 1, fontSize: 15, color: theme.textPrimary, padding: 0 },
-
-  tabRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 14, flexWrap: 'wrap' },
-  tabChip: {
-    flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 2,
-    elevation: 1,
-  },
-  tabChipActive: {
-    backgroundColor: theme.primary + '15', borderWidth: 1, borderColor: theme.primary + '40',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
-  },
-  tabChipText: { fontSize: 12, fontWeight: '600', color: theme.textMuted },
-  tabChipTextActive: { color: theme.primary, fontWeight: '700' },
-  typeFilterPill: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 14, backgroundColor: theme.primary + '15', borderWidth: 0.5, borderColor: theme.primary + '30' },
-  typeFilterPillText: { fontSize: 11, fontWeight: '600', color: theme.primary },
-
-  summaryCard: {
-    backgroundColor: theme.surface, borderRadius: 16, borderWidth: 1, borderColor: theme.border, borderLeftWidth: 3, padding: 14, width: 140,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    elevation: 2,
-    alignItems: 'center',
-  },
-  summaryIconBg: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: theme.border,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 3,
-    elevation: 1,
-  },
-  summaryEmoji: { fontSize: 20, marginBottom: 6 },
-  summaryEmojiLarge: { fontSize: 36, lineHeight: 40 },
-  summaryNum: { fontSize: 22, fontWeight: '700', lineHeight: 26, textAlign: 'center' },
-  summaryLabel: { fontSize: 10, fontWeight: '600', color: theme.textMuted, letterSpacing: 1, marginTop: 6, textTransform: 'uppercase', textAlign: 'center' },
-  summarySub: { fontSize: 10, color: theme.textMuted, marginTop: 4, fontStyle: 'italic', textAlign: 'center', lineHeight: 14 },
-
-  dateSection: { marginBottom: 18 },
-  dateDivider: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12, marginTop: 8 },
-  dateDividerLine: { flex: 1, height: 0.5, backgroundColor: theme.border },
-  dateDividerText: { fontSize: 10, fontWeight: '700', color: theme.textMuted, letterSpacing: 1.2, textTransform: 'uppercase' },
-
-  entryCard: {
-    backgroundColor: theme.surface, borderRadius: 14, padding: 13,
-    borderWidth: 1, borderColor: theme.border, borderLeftWidth: 3,
-    marginBottom: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 1,
-  },
-  entryTop: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
-  ritualDot: { width: 8, height: 8, borderRadius: 4, shadowOpacity: 0.4, shadowRadius: 2, shadowOffset: { width: 0, height: 0 } },
-  typeIconWrap: { width: 26, height: 26, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  entryTitle: { fontSize: 14, fontWeight: '700', color: theme.textPrimary, fontFamily: theme.fonts.serif },
-  entryType: { fontSize: 11, fontWeight: '600', marginTop: 2 },
-  moodPill: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 12, borderWidth: 0.5 },
-  moodPillText: { fontSize: 10, fontWeight: '600' },
-  entryPreview: { fontSize: 13, color: theme.textSecondary, lineHeight: 18, fontFamily: theme.fonts.serif, fontStyle: 'italic', marginBottom: 3 },
-  tagRow: { flexDirection: 'row', gap: 6, marginTop: 8 },
-  tagChip: { backgroundColor: theme.accent + '12', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, borderWidth: 0.5, borderColor: theme.accent + '25' },
-  tagText: { fontSize: 11, color: theme.accent, fontWeight: '600' },
-
-  searchEmpty: { alignItems: 'center', paddingVertical: 50, gap: 10 },
-  searchEmptyText: { fontSize: 13, color: theme.textMuted, textAlign: 'center' },
-
-  emptyContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
-  emptyImage: { width: 140, height: 140, marginBottom: 20 },
-  emptyTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, marginBottom: 8 },
-  emptyText: { fontSize: 13, color: theme.textSecondary, textAlign: 'center', lineHeight: 19, marginBottom: 24, fontFamily: theme.fonts.serif },
-  emptyCta: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: theme.primary, paddingHorizontal: 20, paddingVertical: 11, borderRadius: 22 },
-  emptyCtaText: { fontSize: 13, fontWeight: '700', color: theme.background },
-
-  fab: {
-    position: 'absolute', right: 20,
-    width: 56, height: 56, borderRadius: 28,
-    backgroundColor: theme.primary, alignItems: 'center', justifyContent: 'center',
-    shadowColor: theme.primary,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    elevation: 8,
-  },
+const cal = StyleSheet.create({
+  card: { backgroundColor: C.cardSolid, borderRadius: 22, borderWidth: 1, borderColor: C.cardBorder, padding: 16, marginTop: 14 },
+  head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  month: { fontFamily: F.display, fontSize: 24, color: C.textStrong },
+  streak: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(227,201,138,0.45)', paddingHorizontal: 10, paddingVertical: 4 },
+  streakText: { fontFamily: F.sansMedium, fontSize: 11.5, color: C.goldPale },
+  row: { flexDirection: 'row', marginBottom: 6 },
+  dow: { flex: 1, textAlign: 'center', fontFamily: F.sansMedium, fontSize: 10.5, color: C.cap },
+  grid: { flexDirection: 'row', flexWrap: 'wrap' },
+  cell: { width: `${100 / 7}%`, aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },
+  day: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  dayHas: { backgroundColor: C.lavender },
+  dayToday: { borderWidth: 1.5, borderColor: C.gold },
+  num: { fontFamily: F.sans, fontSize: 13, color: C.textSoft },
+  foot: { fontFamily: F.displayItalic, fontSize: 15, color: C.textMuted, textAlign: 'center', marginTop: 10 },
 });
