@@ -15,6 +15,7 @@ import { validateCategoryName } from '../utils/validationHelpers';
 
 import { AVAILABLE_ICONS, AVAILABLE_COLORS } from '../constants/config';
 import { F } from '../components/rd';
+import { PageTitle } from '../components/rd/kit';
 
 export default function ManageCategoriesScreen() {
   const router = useRouter();
@@ -79,14 +80,15 @@ export default function ManageCategoriesScreen() {
     <GradientScreen>
       <View style={styles.header}>
         <Pressable onPress={() => router.back()} style={styles.headerBtn}>
-          <MaterialIcons name="arrow-back" size={24} color={theme.textPrimary} />
+          <MaterialIcons name="chevron-left" size={22} color={theme.textPrimary} />
         </Pressable>
-        <Text style={styles.headerTitle}>Manage Categories</Text>
+        <Text style={styles.headerTitle}>Practice</Text>
         <View style={{ width: 44 }} />
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 32 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 32 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          <PageTitle title="Categories" sub="The kinds of work your rituals belong to." />
           <Text style={styles.sectionTitle}>Your Categories</Text>
 
           {categories.map(cat => {
@@ -148,9 +150,9 @@ export default function ManageCategoriesScreen() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.border },
-  headerBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontFamily: F.sansSemi, fontSize: 17, color: theme.textPrimary },
-  sectionTitle: { fontFamily: F.sansSemi, fontSize: 16, color: theme.textPrimary, marginTop: 20, marginBottom: 16 },
+  headerBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(239,228,242,0.10)', backgroundColor: 'rgba(239,228,242,0.04)', alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { flex: 1, textAlign: 'center', fontFamily: F.sansMedium, fontSize: 12, letterSpacing: 2.2, color: '#A898BE', textTransform: 'uppercase' as const },
+  sectionTitle: { fontFamily: F.sansMedium, fontSize: 11, letterSpacing: 1.8, color: '#CBB27A', textTransform: 'uppercase' as const, marginTop: 20, marginBottom: 16 },
   categoryItem: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 16, marginBottom: 10, gap: 14, ...theme.shadows.card },
   categoryIconBox: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   categoryName: { fontFamily: F.sansSemi, fontSize: 15, color: theme.textPrimary },

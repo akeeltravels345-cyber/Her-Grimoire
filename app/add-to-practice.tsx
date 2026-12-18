@@ -15,7 +15,7 @@ import GradientScreen from '../components/GradientScreen';
 import ImageDisplay from '../components/ImageDisplay';
 import SimpleCalendarPicker from '../components/SimpleCalendarPicker';
 import { formatDateWithLongDay } from '../utils/dateHelpers';
-import { F } from '../components/rd';
+import { F, Moon } from '../components/rd';
 
 const scheduleOptions = [
   { id: 'daily',      label: 'Daily',      icon: 'today' },
@@ -272,7 +272,7 @@ export default function AddToPracticeScreen() {
                         Haptics.selectionAsync();
                       }}
                     >
-                      <Text style={styles.moonPhaseEmoji}>{phase.emoji}</Text>
+                      <Moon size={22} phaseIndex={phase.index} />
                       <Text style={[styles.moonPhaseName, isSelected && styles.moonPhaseNameActive]}>
                         {phase.name}
                       </Text>
@@ -331,12 +331,12 @@ export default function AddToPracticeScreen() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.border },
-  closeBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontFamily: F.sansSemi, fontSize: 17, color: theme.textPrimary },
-  saveBtn: { paddingHorizontal: 18, paddingVertical: 8, backgroundColor: theme.primary, borderRadius: theme.radius.sm },
-  saveBtnDisabled: { backgroundColor: theme.surfaceLight },
-  saveBtnText: { fontFamily: F.sansSemi, fontSize: 15, color: theme.background },
-  saveBtnTextDisabled: { color: theme.textMuted },
+  closeBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(239,228,242,0.10)', backgroundColor: 'rgba(239,228,242,0.04)', alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { flex: 1, textAlign: 'center', fontFamily: F.sansMedium, fontSize: 12, letterSpacing: 2.2, color: '#A898BE', textTransform: 'uppercase' as const },
+  saveBtn: { backgroundColor: '#D9C2E8', borderRadius: 999, paddingHorizontal: 18, height: 40, justifyContent: 'center', alignItems: 'center' },
+  saveBtnDisabled: { opacity: 0.4 },
+  saveBtnText: { fontFamily: F.sansSemi, fontSize: 14, color: '#1A0D33' },
+  saveBtnTextDisabled: { color: '#1A0D33' },
 
   ritualCard: { backgroundColor: theme.surface, borderRadius: 14, padding: 16, marginTop: 20, borderWidth: 1, borderColor: theme.primary + '20' },
   ritualCardHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
   ritualIntention: { fontFamily: F.displayItalic, fontSize: 15, color: theme.textSecondary, marginTop: 10, lineHeight: 20 },
   ritualImageContainer: { alignItems: 'center', marginTop: 14 },
 
-  label: { fontFamily: F.sansSemi, fontSize: 13, color: theme.textSecondary, marginTop: 24, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.5 },
+  label: { fontFamily: F.sansMedium, fontSize: 11, letterSpacing: 1.8, color: '#9F90B8', textTransform: 'uppercase' as const, marginTop: 24, marginBottom: 10 },
   input: { fontFamily: F.sans, backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 14, fontSize: 15, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border },
   textArea: { minHeight: 90, paddingTop: 14, lineHeight: 22 },
   hint: { fontFamily: F.displayItalic, fontSize: 14, color: theme.textMuted, marginTop: 6 },

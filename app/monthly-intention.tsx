@@ -212,7 +212,7 @@ export default function MonthlyIntentionScreen() {
             <View style={styles.topRow}>
               {(step > 1 || addingRitual) ? (
                 <Pressable onPress={goBack} style={styles.backBtn} hitSlop={12}>
-                  <MaterialIcons name="arrow-back" size={20} color={theme.textMuted} />
+                  <MaterialIcons name="chevron-left" size={20} color={theme.textMuted} />
                 </Pressable>
               ) : <View style={{ width: 40 }} />}
               <Pressable onPress={() => router.back()} style={styles.closeBtn} hitSlop={12}>
@@ -571,8 +571,8 @@ const serifFont = theme.fonts.serif;
 
 const styles = StyleSheet.create({
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 8, marginBottom: 8 },
-  backBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
-  closeBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
+  backBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(239,228,242,0.10)', backgroundColor: 'rgba(239,228,242,0.04)', alignItems: 'center', justifyContent: 'center' },
+  closeBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(239,228,242,0.10)', backgroundColor: 'rgba(239,228,242,0.04)', alignItems: 'center', justifyContent: 'center' },
 
   monthNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16, marginBottom: 16 },
   monthNavLabel: { fontFamily: F.sansSemi, fontSize: 13, color: theme.textSecondary, textAlign: 'center', minWidth: 120 },
@@ -584,19 +584,19 @@ const styles = StyleSheet.create({
   progressBarActive: { backgroundColor: theme.primary },
   stepLabel: { fontFamily: F.sansSemi, fontSize: 11, color: theme.textMuted, textAlign: 'center', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 24 },
 
-  monthTitle: { fontSize: 28, fontWeight: '700', color: '#F5D5E0', textAlign: 'center', fontFamily: serifFont, textShadowColor: 'rgba(245,213,224,0.35)', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 20, marginBottom: 6 },
-  subtitle: { fontSize: 14, color: theme.textSecondary, textAlign: 'center', fontStyle: 'italic', fontFamily: serifFont, marginBottom: 20 },
+  monthTitle: { fontSize: 34, color: '#F7EEF9', textAlign: 'center', fontFamily: F.display, textShadowColor: 'rgba(245,213,224,0.35)', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 20, marginBottom: 6 },
+  subtitle: { fontFamily: F.displayItalic, fontSize: 16, color: theme.textSecondary, textAlign: 'center', marginBottom: 20 },
   divider: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 28, paddingHorizontal: 20 },
   dividerLine: { flex: 1, height: 1, backgroundColor: 'rgba(201,160,220,0.25)' },
   dividerStar: { fontFamily: F.sans, fontSize: 14, color: theme.primary },
 
-  question: { fontSize: 20, color: '#F5D5E0', fontFamily: serifFont, fontStyle: 'italic', lineHeight: 30, textAlign: 'center', marginBottom: 24, paddingHorizontal: 8 },
+  question: { fontFamily: F.displayItalic, fontSize: 23, color: '#F7EEF9', lineHeight: 33, textAlign: 'center', marginBottom: 24, paddingHorizontal: 8 },
   inputWrapper: { borderColor: 'rgba(201,160,220,0.2)', borderWidth: 1, borderRadius: 12, padding: 16, backgroundColor: 'rgba(255,255,255,0.03)', minHeight: 160 },
-  diaryInput: { fontSize: 16, color: '#F5D5E0', fontFamily: serifFont, lineHeight: 26, minHeight: 140, padding: 0 },
+  diaryInput: { fontFamily: F.display, fontSize: 18, color: '#F7EEF9', lineHeight: 29, minHeight: 140, padding: 0 },
 
   nextBtn: { backgroundColor: theme.primary, borderRadius: 14, paddingVertical: 18, alignItems: 'center', marginTop: 20 },
   nextBtnDisabled: { backgroundColor: theme.surfaceLight },
-  nextBtnText: { fontSize: 15, fontWeight: '700', color: theme.background, fontFamily: serifFont },
+  nextBtnText: { fontFamily: F.sansSemi, fontSize: 15, color: '#1A0D33' },
   nextBtnTextDisabled: { color: theme.textMuted },
 
   // Step 4 — queued rituals
@@ -628,5 +628,5 @@ const styles = StyleSheet.create({
 
   finishBtn: { borderRadius: 14, overflow: 'hidden', marginTop: 8 },
   finishBtnGradient: { paddingVertical: 18, alignItems: 'center', borderRadius: 14 },
-  finishBtnText: { fontSize: 16, fontWeight: '700', color: '#1C0E3A', fontFamily: serifFont, letterSpacing: 0.3 },
+  finishBtnText: { fontFamily: F.display, fontSize: 18, color: '#1C0E3A', letterSpacing: 0.3 },
 });

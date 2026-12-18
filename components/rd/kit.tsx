@@ -146,6 +146,16 @@ export function Eyebrow({ text, dot, color = C.cap }: { text: string; dot?: stri
   );
 }
 
+/** Big Cormorant page title with an italic line under it. */
+export function PageTitle({ title, sub, style }: { title: string; sub?: string; style?: StyleProp<ViewStyle> }) {
+  return (
+    <View style={[{ marginTop: 8, marginBottom: 22 }, style]}>
+      <Text style={{ fontFamily: F.display, fontSize: 40, lineHeight: 46, color: C.textStrong }}>{title}</Text>
+      {sub ? <Text style={{ fontFamily: F.displayItalic, fontSize: 17, lineHeight: 23, color: C.textSoft, marginTop: 4 }}>{sub}</Text> : null}
+    </View>
+  );
+}
+
 export const kit = StyleSheet.create({
   card: { backgroundColor: C.cardSolid, borderWidth: 1, borderColor: C.cardBorder, borderRadius: 22, padding: 18 },
   title: { fontFamily: F.display, fontSize: 40, lineHeight: 46, color: C.textStrong },

@@ -259,8 +259,8 @@ const styles = StyleSheet.create({
   newTypeBtnText: { fontFamily: F.sansSemi, fontSize: 12, color: theme.accent },
 
   titleInput: {
-    fontSize: 28, fontWeight: '700', color: theme.textPrimary,
-    fontFamily: theme.fonts.serif, marginTop: 24, marginBottom: 16,
+    fontSize: 32, color: theme.textPrimary,
+    fontFamily: F.display, marginTop: 24, marginBottom: 16,
     borderBottomWidth: 2, borderBottomColor: theme.primary + '40', paddingBottom: 12,
     textShadowColor: theme.primary + '20',
     textShadowOffset: { width: 0, height: 2 },

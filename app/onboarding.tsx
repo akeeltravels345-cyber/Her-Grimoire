@@ -12,7 +12,8 @@ import * as Haptics from 'expo-haptics';
 import { theme } from '../constants/theme';
 import { useApp } from '../contexts/AppContext';
 import { DEFAULT_CATEGORIES, DEFAULT_CATEGORY_COLORS, DEFAULT_DEITY_COLORS, AVAILABLE_ICONS, AVAILABLE_COLORS } from '../constants/config';
-import { F } from '../components/rd';
+import { F, C, Moon } from '../components/rd';
+import { Candle } from '../components/rd/kit';
 
 const { width: SCREEN_W } = Dimensions.get('window');
 const PROFILE_KEY = 'grimoire_profile';
@@ -87,7 +88,7 @@ function AnimatedMoon() {
       ])
     ).start();
   }, []);
-  return <Animated.Text style={[styles.moonGlyph, { transform: [{ scale }] }]}>☽</Animated.Text>;
+  return <Animated.View style={{ marginTop: 10, marginBottom: 26, transform: [{ scale }] }}><Moon size={190} hero phaseIndex={4} /></Animated.View>;
 }
 
 // ── Step dots ─────────────────────────────────────────────────────────────────
@@ -284,7 +285,7 @@ export default function OnboardingScreen() {
           <View style={styles.topRow}>
             {step > 0
               ? <Pressable onPress={back} style={styles.backBtn} hitSlop={12}>
-                  <MaterialIcons name="arrow-back" size={20} color={theme.textMuted} />
+                  <MaterialIcons name="chevron-left" size={20} color={theme.textMuted} />
                 </Pressable>
               : <View style={{ width: 40 }} />
             }
@@ -319,7 +320,7 @@ export default function OnboardingScreen() {
                 </View>
 
                 <Pressable style={styles.btn} onPress={next}>
-                  <LinearGradient colors={[theme.primary + 'EE', theme.primaryDark + 'EE']}
+                  <LinearGradient colors={['#D9C2E8', '#D9C2E8']}
                     start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.btnGrad}>
                     <Text style={styles.btnText}>Begin your practice</Text>
                   </LinearGradient>
@@ -330,7 +331,7 @@ export default function OnboardingScreen() {
             {/* ─────────────── STEP 1 — Name ─────────────── */}
             {step === 1 && (
               <View style={styles.stepWrap}>
-                <Text style={styles.stepGlyph}></Text>
+                <Moon size={120} hero phaseIndex={1} style={{ marginBottom: 22, marginTop: 6 }} />
                 <Text style={styles.stepTitle}>What shall we call you?</Text>
                 <Text style={styles.stepSub}>Your name or craft name. This is your space.</Text>
 
@@ -348,7 +349,7 @@ export default function OnboardingScreen() {
                 </View>
 
                 <Pressable style={[styles.btn, !nameOk && styles.btnDisabled]} onPress={nameOk ? next : undefined}>
-                  <LinearGradient colors={[theme.primary + 'EE', theme.primaryDark + 'EE']}
+                  <LinearGradient colors={['#D9C2E8', '#D9C2E8']}
                     start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.btnGrad}>
                     <Text style={styles.btnText}>Continue</Text>
                   </LinearGradient>
@@ -359,7 +360,7 @@ export default function OnboardingScreen() {
             {/* ─────────────── STEP 2 — Path & Level ─────────────── */}
             {step === 2 && (
               <View style={[styles.stepWrap, { flex: 1 }]}>
-                <Text style={styles.stepGlyph}>☽</Text>
+                <Moon size={52} phaseIndex={2} style={{ marginBottom: 12 }} />
                 <Text style={styles.stepTitle}>Tell us about your path</Text>
                 <Text style={styles.stepSub}>Helps us understand who practices with Grimoire.</Text>
 
@@ -422,7 +423,7 @@ export default function OnboardingScreen() {
                 {/* Sticky CTA */}
                 <View style={styles.stickyBottom}>
                   <Pressable style={[styles.btn, !pathOk && styles.btnDisabled]} onPress={pathOk ? next : undefined}>
-                    <LinearGradient colors={[theme.primary + 'EE', theme.primaryDark + 'EE']}
+                    <LinearGradient colors={['#D9C2E8', '#D9C2E8']}
                       start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.btnGrad}>
                       <Text style={styles.btnText}>Continue</Text>
                     </LinearGradient>
@@ -434,7 +435,7 @@ export default function OnboardingScreen() {
             {/* ─────────────── STEP 3 — Pillars ─────────────── */}
             {step === 3 && (
               <View style={[styles.stepWrap, { flex: 1 }]}>
-                <Text style={styles.stepGlyph}></Text>
+                <PillarStars />
                 <Text style={styles.stepTitle}>Your sacred pillars</Text>
                 <Text style={styles.stepSub}>Choose the areas you want to track each month. Adjust anytime.</Text>
 
@@ -455,7 +456,7 @@ export default function OnboardingScreen() {
 
                 <View style={styles.stickyBottom}>
                   <Pressable style={styles.btn} onPress={next}>
-                    <LinearGradient colors={[theme.primary + 'EE', theme.primaryDark + 'EE']}
+                    <LinearGradient colors={['#D9C2E8', '#D9C2E8']}
                       start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.btnGrad}>
                       <Text style={styles.btnText}>
                         {selectedCats.length > 0
@@ -471,7 +472,7 @@ export default function OnboardingScreen() {
             {/* ─────────────── STEP 4 — Deities ─────────────── */}
             {step === 4 && (
               <View style={[styles.stepWrap, { flex: 1 }]}>
-                <Text style={styles.stepGlyph}>✦</Text>
+                <View style={{ flexDirection: 'row', gap: 10, marginBottom: 16, marginTop: 4 }}><Candle size={22} /><Candle size={26} /><Candle size={22} /></View>
                 <Text style={styles.stepTitle}>Your spiritual allies</Text>
                 <Text style={styles.stepSub}>Add the names of deities, spirits, or guides you work with.</Text>
 
@@ -540,7 +541,7 @@ export default function OnboardingScreen() {
 
                 <View style={styles.stickyBottom}>
                   <Pressable style={styles.btn} onPress={next}>
-                    <LinearGradient colors={[theme.primary + 'EE', theme.primaryDark + 'EE']}
+                    <LinearGradient colors={['#D9C2E8', '#D9C2E8']}
                       start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.btnGrad}>
                       <Text style={styles.btnText}>
                         {selectedDeities.length > 0
@@ -556,7 +557,7 @@ export default function OnboardingScreen() {
             {/* ─────────────── STEP 5 — Ready ─────────────── */}
             {step === 5 && (
               <ScrollView contentContainerStyle={styles.stepWrap} showsVerticalScrollIndicator={false}>
-                <Text style={styles.readyGlyph}></Text>
+                <Moon size={150} hero phaseIndex={4} style={{ marginBottom: 20 }} />
                 <Text style={styles.stepTitle}>Welcome, {displayName}.</Text>
                 <Text style={styles.stepSub}>Your grimoire is ready. Your practice starts now.</Text>
 
@@ -583,7 +584,7 @@ export default function OnboardingScreen() {
                 </View>
 
                 <Pressable style={styles.btn} onPress={handleFinish}>
-                  <LinearGradient colors={[theme.primary + 'EE', theme.primaryDark + 'EE']}
+                  <LinearGradient colors={['#D9C2E8', '#D9C2E8']}
                     start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.btnGrad}>
                     <Text style={styles.btnText}>Enter the Grimoire</Text>
                   </LinearGradient>
@@ -636,11 +637,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 20, paddingTop: 8, paddingBottom: 4,
   },
-  backBtn: {
-    width: 40, height: 40, borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.07)',
-    alignItems: 'center', justifyContent: 'center',
-  },
+  backBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(239,228,242,0.10)', backgroundColor: 'rgba(239,228,242,0.04)', alignItems: 'center', justifyContent: 'center' },
   dots: { flexDirection: 'row', gap: 7, alignItems: 'center' },
   dot: { borderRadius: 5 },
   dotDone:     { width: 7,  height: 7,  backgroundColor: theme.primary + 'AA' },
@@ -660,8 +657,8 @@ const styles = StyleSheet.create({
     textShadowColor: 'rgba(201,160,220,0.5)', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 30,
   },
   appName: {
-    fontSize: 42, fontWeight: '700', color: '#F5D5E0',
-    fontFamily: theme.fonts.serif, letterSpacing: 1, marginBottom: 10,
+    fontSize: 52, color: '#F7EEF9',
+    fontFamily: F.display, letterSpacing: 0.5, marginBottom: 10,
     textShadowColor: 'rgba(201,160,220,0.3)', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 20,
   },
   tagline: {
@@ -686,7 +683,7 @@ const styles = StyleSheet.create({
   },
   stepTitle: {
     fontFamily: F.display,
-    fontSize: 30, color: '#F5D5E0', textAlign: 'center', marginBottom: 10,
+    fontSize: 30, color: '#F7EEF9', textAlign: 'center', marginBottom: 10,
   },
   stepSub: {
     fontFamily: F.sans,
@@ -702,22 +699,17 @@ const styles = StyleSheet.create({
   },
   nameInput: {
     fontFamily: F.display,
-    fontSize: 23, color: '#F5D5E0',
+    fontSize: 23, color: '#F7EEF9',
     padding: 16, textAlign: 'center',
   },
   inlineInput: {
     fontFamily: F.display,
-    fontSize: 17, color: '#F5D5E0',
+    fontSize: 17, color: '#F7EEF9',
     padding: 14,
   },
 
   // Tradition chips
-  fieldLabel: {
-    fontFamily: F.sansSemi,
-    fontSize: 10, color: theme.textMuted,
-    textTransform: 'uppercase', letterSpacing: 1.2,
-    alignSelf: 'flex-start', marginBottom: 12,
-  },
+  fieldLabel: { fontFamily: F.sansMedium, fontSize: 11, letterSpacing: 1.8, color: '#9F90B8', textTransform: 'uppercase' as const, marginBottom: 12, alignSelf: 'flex-start' },
   optional: { fontFamily: F.sans, fontSize: 10, color: theme.textMuted, textTransform: 'none', letterSpacing: 0 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8, width: '100%' },
   chip: {
@@ -753,7 +745,7 @@ const styles = StyleSheet.create({
   catUnchecked: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: theme.border },
 
   // Sticky footer
-  stickyBottom: { position: 'absolute', bottom: 32, left: 24, right: 24 },
+  stickyBottom: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: 24, paddingTop: 14, paddingBottom: 32, backgroundColor: 'rgba(26,13,51,0.94)', borderTopWidth: 1, borderTopColor: 'rgba(239,228,242,0.06)' },
 
   // Summary
   summaryCard: {
@@ -768,12 +760,23 @@ const styles = StyleSheet.create({
   btn: { width: '100%', borderRadius: 14, overflow: 'hidden' },
   btnDisabled: { opacity: 0.38 },
   btnGrad: { paddingVertical: 17, alignItems: 'center', borderRadius: 14 },
-  btnText: {
-    fontFamily: F.display,
-    fontSize: 18, color: '#F5D5E0', letterSpacing: 0.3,
-  },
+  btnText: { fontFamily: F.sansSemi, fontSize: 15, color: '#1A0D33' },
   addDeityBtn: {
     width: 48, height: 48, borderRadius: 12,
     backgroundColor: theme.primary, alignItems: 'center', justifyContent: 'center',
   },
 });
+
+// Three glowing pillar stars (Onboarding · pillars).
+function PillarStars() {
+  const dot = (c: string, extra: object) => (
+    <View style={[{ position: 'absolute', width: 14, height: 14, borderRadius: 7, backgroundColor: c, shadowColor: c, shadowOpacity: 0.9, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } }, extra]} />
+  );
+  return (
+    <View style={{ width: 80, height: 52, marginBottom: 14 }}>
+      {dot('#E8A0AC', { left: 33, top: 2 })}
+      {dot('#9FDDB9', { left: 6, top: 32 })}
+      {dot('#D9C2E8', { left: 60, top: 32 })}
+    </View>
+  );
+}

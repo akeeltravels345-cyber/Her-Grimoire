@@ -22,7 +22,7 @@ import SimpleCalendarPicker from '../components/SimpleCalendarPicker';
 import { useForm } from '../hooks/useForm';
 import { validateRitualForm } from '../utils/validationHelpers';
 import { formatDateWithShortDay, formatDateWithDayAndYear, formatShortDate, formatDateWithLongDay, formatWeekdayShort, formatMonthShort } from '../utils/dateHelpers';
-import { F } from '../components/rd';
+import { F, Moon } from '../components/rd';
 
 const scheduleOptions = [
   { id: 'daily', label: 'Daily', icon: 'today' },
@@ -281,6 +281,7 @@ export default function AddRitualScreen() {
 
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}>
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 32 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+            <Text style={{ fontFamily: F.displayItalic, fontSize: 34, lineHeight: 40, color: '#F7EEF9', marginTop: 6, marginBottom: 22 }}>Write a new working{'\n'}into your grimoire</Text>
 
             {/* Name */}
             <Text style={styles.label}>Ritual Name *</Text>
@@ -495,7 +496,7 @@ export default function AddRitualScreen() {
                           Haptics.selectionAsync();
                         }}
                       >
-                        <Text style={styles.moonPhaseEmoji}>{phase.emoji}</Text>
+                        <Moon size={22} phaseIndex={phase.index} />
                         <Text style={[styles.moonPhaseName, isSelected && styles.moonPhaseNameActive]}>
                           {phase.name}
                         </Text>
@@ -568,13 +569,13 @@ export default function AddRitualScreen() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.border },
-  closeBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontFamily: F.sansSemi, fontSize: 17, color: theme.textPrimary },
-  saveBtn: { paddingHorizontal: 18, paddingVertical: 8, backgroundColor: theme.primary, borderRadius: theme.radius.sm },
-  saveBtnDisabled: { backgroundColor: theme.surfaceLight },
-  saveBtnText: { fontFamily: F.sansSemi, fontSize: 15, color: theme.background },
-  saveBtnTextDisabled: { color: theme.textMuted },
-  label: { fontFamily: F.sansSemi, fontSize: 13, color: theme.textPrimary, marginTop: 20, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 },
+  closeBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(239,228,242,0.10)', backgroundColor: 'rgba(239,228,242,0.04)', alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { flex: 1, textAlign: 'center', fontFamily: F.sansMedium, fontSize: 12, letterSpacing: 2.2, color: '#A898BE', textTransform: 'uppercase' as const },
+  saveBtn: { backgroundColor: '#D9C2E8', borderRadius: 999, paddingHorizontal: 18, height: 40, justifyContent: 'center', alignItems: 'center' },
+  saveBtnDisabled: { opacity: 0.4 },
+  saveBtnText: { fontFamily: F.sansSemi, fontSize: 14, color: '#1A0D33' },
+  saveBtnTextDisabled: { color: '#1A0D33' },
+  label: { fontFamily: F.sansMedium, fontSize: 11, letterSpacing: 1.8, color: '#9F90B8', textTransform: 'uppercase' as const, marginTop: 20, marginBottom: 8 },
   input: { fontFamily: F.sans, backgroundColor: theme.surface, borderRadius: theme.radius.md, padding: 14, fontSize: 15, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border },
   textArea: { minHeight: 100, paddingTop: 14 },
   hint: { fontFamily: F.displayItalic, fontSize: 14, color: theme.textMuted, marginTop: 4, marginLeft: 4 },

@@ -10,6 +10,7 @@ import GradientScreen from '../components/GradientScreen';
 import SwipeableRow from '../components/SwipeableRow';
 import { useApp } from '../contexts/AppContext';
 import { F } from '../components/rd';
+import { PageTitle } from '../components/rd/kit';
 
 const STORAGE_KEY = 'grimoire_spell_research';
 
@@ -142,22 +143,20 @@ export default function SpellResearchScreen() {
       {/* Header */}
       <View style={styles.header}>
         <Pressable onPress={() => router.back()} style={styles.headerBtn}>
-          <MaterialIcons name="arrow-back" size={24} color={theme.textPrimary} />
+          <MaterialIcons name="chevron-left" size={22} color={theme.textPrimary} />
         </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Spell Research</Text>
-          <Text style={styles.headerSub}>Spells to explore and add to your grimoire</Text>
-        </View>
+        <View style={{ flex: 1 }} />
         <Pressable style={styles.addBtn} onPress={() => setShowModal(true)}>
-          <MaterialIcons name="add" size={22} color={theme.background} />
+          <MaterialIcons name="add" size={21} color={theme.textPrimary} />
         </Pressable>
       </View>
 
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 32 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 32 }}
         showsVerticalScrollIndicator={false}
       >
+          <PageTitle title="Spell Research" sub="Spells to explore before they earn a place in your grimoire." />
         {items.length === 0 ? (
           <View style={styles.emptyState}>
             <MaterialIcons name="science" size={48} color={theme.textMuted} />
@@ -293,13 +292,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12, paddingVertical: 8,
     borderBottomWidth: 1, borderBottomColor: theme.border,
   },
-  headerBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontFamily: F.display, fontSize: 24, color: theme.textPrimary },
+  headerBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(239,228,242,0.10)', backgroundColor: 'rgba(239,228,242,0.04)', alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { flex: 1, textAlign: 'center', fontFamily: F.sansMedium, fontSize: 12, letterSpacing: 2.2, color: '#A898BE', textTransform: 'uppercase' as const },
   headerSub: { fontFamily: F.sans, fontSize: 12, color: theme.textSecondary, marginTop: 1 },
-  addBtn: {
-    width: 40, height: 40, borderRadius: 20,
-    backgroundColor: theme.primary, alignItems: 'center', justifyContent: 'center',
-  },
+  addBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(239,228,242,0.10)', backgroundColor: 'rgba(239,228,242,0.04)', alignItems: 'center', justifyContent: 'center' },
 
   // Empty
   emptyState: { alignItems: 'center', justifyContent: 'center', paddingTop: 80, gap: 12 },
@@ -309,7 +305,7 @@ const styles = StyleSheet.create({
   // Sections
   section: { marginTop: 20 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
-  sectionTitle: { fontFamily: F.sansSemi, fontSize: 15, color: theme.textPrimary, flex: 1 },
+  sectionTitle: { fontFamily: F.sansMedium, fontSize: 11, letterSpacing: 1.8, color: '#CBB27A', textTransform: 'uppercase' as const },
   countBadge: {
     backgroundColor: theme.primary + '18', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10,
   },

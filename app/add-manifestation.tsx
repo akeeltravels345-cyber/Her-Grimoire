@@ -20,7 +20,7 @@ const SIGN_TYPES: { key: SignType; emoji: string; label: string; desc: string; c
   { key: 'dream',         emoji: '🌙', label: 'Dream',            desc: 'A dream that felt connected',   color: '#6667AB' },
   { key: 'omen',          emoji: '🦅', label: 'Omen',             desc: 'A sign in nature or the world', color: '#C9A0DC' },
   { key: 'encounter',     emoji: '👁️',  label: 'Encounter',        desc: 'A meaningful meeting or event', color: '#4EA8DE' },
-  { key: 'symbol',        emoji: '◆',  label: 'Symbol',           desc: 'A recurring image or motif',    color: '#F5D5E0' },
+  { key: 'symbol',        emoji: '◆',  label: 'Symbol',           desc: 'A recurring image or motif',    color: '#F7EEF9' },
   { key: 'number',        emoji: '🔢', label: 'Repeated Number',  desc: 'Numbers showing up in pattern', color: '#B8B0E8' },
   { key: 'synchronicity', emoji: '✨', label: 'Synchronicity',    desc: 'A meaningful coincidence',      color: '#7ED4A8' },
 ];

@@ -10,7 +10,7 @@ import { useApp } from '../contexts/AppContext';
 import StarField from '../components/StarField';
 import { ManifestationRecord } from '../services/mockData';
 import { getCyclePosition, getMoonName, moonsBetween } from '../services/lunarCycles';
-import { F } from '../components/rd';
+import { F, Moon, Spark } from '../components/rd';
 
 const MOON_WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 
@@ -117,7 +117,7 @@ export default function HarvestScreen() {
         {/* ─────────── Celebration: it came to pass ─────────── */}
         {celebrating ? (
           <View style={styles.centerWrap}>
-            <Text style={styles.celebrateGlyph}>✨</Text>
+            <View style={{ marginTop: 40, marginBottom: 18 }}><Spark size={44} /></View>
             <Text style={styles.celebrateTitle}>It came to pass.</Text>
             <Text style={styles.celebrateAsk}>{celebrating.intention}</Text>
             <Text style={styles.celebrateMoons}>
@@ -133,7 +133,7 @@ export default function HarvestScreen() {
         ) : !atRecap && currentAsk ? (
           /* ─────────── One card per open ask ─────────── */
           <View style={styles.centerWrap}>
-            <Text style={styles.moonGlyph}>🌕</Text>
+            <Moon size={190} hero phaseIndex={4} style={{ marginBottom: 14 }} />
             <Text style={styles.ceremonyLabel}>THE {moonName.toUpperCase()} · HARVEST</Text>
             {askIndex === 0 ? (
               <Text style={styles.openingCopy}>
@@ -174,7 +174,7 @@ export default function HarvestScreen() {
         ) : (
           /* ─────────── Recap + closing ─────────── */
           <ScrollView contentContainerStyle={styles.recapWrap} showsVerticalScrollIndicator={false}>
-            <Text style={styles.moonGlyph}>🌕</Text>
+            <Moon size={190} hero phaseIndex={4} style={{ marginBottom: 14 }} />
             <Text style={styles.ceremonyLabel}>THE {moonName.toUpperCase()} · HARVEST</Text>
 
             {asks.length === 0 ? (
@@ -208,7 +208,7 @@ export default function HarvestScreen() {
             </Text>
 
             <Pressable style={styles.btn} onPress={gatherHarvest}>
-              <LinearGradient colors={[theme.primary + 'EE', theme.primaryDark + 'EE']}
+              <LinearGradient colors={['#D9C2E8', '#D9C2E8']}
                 start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.btnGrad}>
                 <Text style={styles.btnText}>Gather the harvest</Text>
               </LinearGradient>
@@ -226,11 +226,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 20, paddingTop: 8, paddingBottom: 4,
   },
-  backBtn: {
-    width: 40, height: 40, borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.07)',
-    alignItems: 'center', justifyContent: 'center',
-  },
+  backBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(239,228,242,0.10)', backgroundColor: 'rgba(239,228,242,0.04)', alignItems: 'center', justifyContent: 'center' },
   progressText: { fontFamily: F.sansSemi, fontSize: 12, color: theme.textMuted },
 
   centerWrap: { flex: 1, alignItems: 'center', paddingHorizontal: 24, paddingTop: 16 },
@@ -255,7 +251,7 @@ const styles = StyleSheet.create({
   askRitual: { fontFamily: F.sansSemi, fontSize: 11, color: theme.textMuted, letterSpacing: 0.6, textTransform: 'uppercase', marginBottom: 6 },
   askText: {
     fontFamily: F.displayItalic,
-    fontSize: 25, color: '#F5D5E0', lineHeight: 33, marginBottom: 6,
+    fontSize: 25, color: '#F7EEF9', lineHeight: 33, marginBottom: 6,
   },
   askQuestion: { fontFamily: F.sans, fontSize: 14, color: theme.textSecondary, marginBottom: 16 },
 
@@ -271,13 +267,13 @@ const styles = StyleSheet.create({
 
   celebrateGlyph: { fontFamily: F.sans, fontSize: 56, marginTop: 40, marginBottom: 18 },
   celebrateTitle: {
-    fontSize: 30, fontWeight: '700', color: '#E8C88A',
-    fontFamily: theme.fonts.serif, marginBottom: 14,
+    fontSize: 34, color: '#E8C88A',
+    fontFamily: F.display, marginBottom: 14,
     textShadowColor: 'rgba(232,200,138,0.4)', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 24,
   },
   celebrateAsk: {
     fontFamily: F.displayItalic,
-    fontSize: 22, color: '#F5D5E0',
+    fontSize: 22, color: '#F7EEF9',
     textAlign: 'center', lineHeight: 30, marginBottom: 10, paddingHorizontal: 12,
   },
   celebrateMoons: { fontFamily: F.sans, fontSize: 14, color: theme.textSecondary, marginBottom: 32 },
@@ -302,8 +298,5 @@ const styles = StyleSheet.create({
 
   btn: { width: '100%', borderRadius: 14, overflow: 'hidden' },
   btnGrad: { paddingVertical: 16, alignItems: 'center', borderRadius: 14 },
-  btnText: {
-    fontFamily: F.display,
-    fontSize: 18, color: '#F5D5E0', letterSpacing: 0.3,
-  },
+  btnText: { fontFamily: F.sansSemi, fontSize: 15, color: '#1A0D33' },
 });

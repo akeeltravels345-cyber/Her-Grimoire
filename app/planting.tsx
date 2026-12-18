@@ -14,7 +14,7 @@ import StarField from '../components/StarField';
 import { EssencePolarity, Ritual } from '../services/mockData';
 import { getCyclePosition, getMoonName } from '../services/lunarCycles';
 import { resolveCategoryColor } from '../utils/categoryHelpers';
-import { F } from '../components/rd';
+import { F, Moon, Spark } from '../components/rd';
 
 const POLARITIES: { id: EssencePolarity; label: string; sub: string; icon: string; color: string }[] = [
   { id: 'invite',  label: 'Invite',  sub: 'Something new in',          icon: 'auto-awesome', color: '#5EBD8A' },
@@ -143,7 +143,7 @@ export default function PlantingScreen() {
           {/* ─────────── Step 0: the essence ─────────── */}
           {step === 0 && (
             <ScrollView contentContainerStyle={styles.stepWrap} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-              <Text style={styles.moonGlyph}>🌑</Text>
+              <Moon size={140} hero phaseIndex={0} style={{ marginBottom: 14 }} />
               <Text style={styles.ceremonyLabel}>THE {moonName.toUpperCase()} · PLANTING</Text>
 
               {activeEssence && !choosingNew ? (
@@ -222,7 +222,7 @@ export default function PlantingScreen() {
           {/* ─────────── Step 1: the workings ─────────── */}
           {step === 1 && (
             <ScrollView contentContainerStyle={styles.stepWrap} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-              <Text style={styles.moonGlyph}>🌒</Text>
+              <Moon size={120} hero phaseIndex={1} style={{ marginBottom: 14 }} />
               <Text style={styles.stepTitle}>Choose the rites that serve it</Text>
               <Text style={styles.stepSub}>
                 From your practice, or make new ones. Invite work sits best in the waxing half, release work in the waning.
@@ -296,7 +296,7 @@ export default function PlantingScreen() {
           {/* ─────────── Step 2: seal ─────────── */}
           {step === 2 && (
             <ScrollView contentContainerStyle={styles.stepWrap} showsVerticalScrollIndicator={false}>
-              <Text style={styles.moonGlyph}>✦</Text>
+              <View style={{ marginBottom: 14 }}><Spark size={40} /></View>
               <Text style={styles.stepTitle}>The cycle is ready to plant</Text>
 
               <View style={styles.summaryCard}>
@@ -368,11 +368,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 20, paddingTop: 8, paddingBottom: 4,
   },
-  backBtn: {
-    width: 40, height: 40, borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.07)',
-    alignItems: 'center', justifyContent: 'center',
-  },
+  backBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(239,228,242,0.10)', backgroundColor: 'rgba(239,228,242,0.04)', alignItems: 'center', justifyContent: 'center' },
   dots: { flexDirection: 'row', gap: 7, alignItems: 'center' },
   dot: { borderRadius: 5 },
   dotDone: { width: 7, height: 7, backgroundColor: theme.primary + 'AA' },
@@ -388,7 +384,7 @@ const styles = StyleSheet.create({
   },
   stepTitle: {
     fontFamily: F.display,
-    fontSize: 28, color: '#F5D5E0', textAlign: 'center', marginBottom: 8,
+    fontSize: 28, color: '#F7EEF9', textAlign: 'center', marginBottom: 8,
   },
   essenceEcho: {
     fontFamily: F.displayItalic,
@@ -420,18 +416,14 @@ const styles = StyleSheet.create({
   polarityLabel: { fontFamily: F.sansSemi, fontSize: 14, color: theme.textPrimary },
   polaritySub: { fontFamily: F.sans, fontSize: 10, color: theme.textMuted, textAlign: 'center' },
 
-  fieldLabel: {
-    fontFamily: F.sansSemi,
-    fontSize: 10, color: theme.textMuted,
-    letterSpacing: 1.2, alignSelf: 'flex-start', marginBottom: 10,
-  },
+  fieldLabel: { fontFamily: F.sansMedium, fontSize: 11, letterSpacing: 1.8, color: '#9F90B8', textTransform: 'uppercase' as const, marginBottom: 10, alignSelf: 'flex-start' },
   inputBox: {
     width: '100%', borderWidth: 1, borderColor: 'rgba(201,160,220,0.3)',
     borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.04)', marginBottom: 12,
   },
   essenceInput: {
     fontFamily: F.display,
-    fontSize: 21, color: '#F5D5E0',
+    fontSize: 21, color: '#F7EEF9',
     padding: 16, textAlign: 'center',
   },
   hint: { fontFamily: F.displayItalic, fontSize: 14, color: theme.textMuted, textAlign: 'center', lineHeight: 20 },
@@ -460,7 +452,7 @@ const styles = StyleSheet.create({
   askInputLabel: { fontFamily: F.sansSemi, fontSize: 12, color: theme.textSecondary, marginBottom: 6 },
   askInput: {
     fontFamily: F.sans,
-    fontSize: 14, color: '#F5D5E0', backgroundColor: 'rgba(255,255,255,0.05)',
+    fontSize: 14, color: '#F7EEF9', backgroundColor: 'rgba(255,255,255,0.05)',
     borderRadius: 10, padding: 12, borderWidth: 1, borderColor: theme.border,
   },
 
@@ -485,7 +477,7 @@ const styles = StyleSheet.create({
   polarityPillText: { fontFamily: F.sansSemi, fontSize: 11 },
   summaryEssence: {
     fontFamily: F.displayItalic,
-    flex: 1, fontSize: 23, color: '#F5D5E0',
+    flex: 1, fontSize: 23, color: '#F7EEF9',
   },
   summaryDivider: { height: 1, backgroundColor: theme.border, marginVertical: 14 },
   summaryEmptyRites: { fontFamily: F.displayItalic, fontSize: 15, color: theme.textMuted, lineHeight: 21 },
@@ -498,8 +490,5 @@ const styles = StyleSheet.create({
   btn: { width: '100%', borderRadius: 14, overflow: 'hidden' },
   btnDisabled: { opacity: 0.38 },
   btnGrad: { paddingVertical: 16, alignItems: 'center', borderRadius: 14 },
-  btnText: {
-    fontFamily: F.display,
-    fontSize: 18, color: '#F5D5E0', letterSpacing: 0.3,
-  },
+  btnText: { fontFamily: F.sansSemi, fontSize: 15, color: '#1A0D33' },
 });

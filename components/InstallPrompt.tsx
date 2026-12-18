@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   glyph: { fontFamily: F.sans, fontSize: 22, color: '#E8C88A', marginTop: 2 },
   title: {
     fontFamily: F.display,
-    fontSize: 20, color: '#F5D5E0', marginBottom: 3,
+    fontSize: 20, color: '#F7EEF9', marginBottom: 3,
   },
   sub: { fontFamily: F.sans, fontSize: 13, color: '#C4B0D8', lineHeight: 18 },
   closeBtn: {
@@ -170,5 +170,5 @@ const styles = StyleSheet.create({
   },
   stepNumText: { fontFamily: F.sansSemi, fontSize: 12, color: '#E8C88A' },
   stepText: { fontFamily: F.sans, flex: 1, fontSize: 14, color: '#DFC4EB', lineHeight: 20 },
-  stepStrong: { fontFamily: F.sansSemi, color: '#F5D5E0' },
+  stepStrong: { fontFamily: F.sansSemi, color: '#F7EEF9' },
 });

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, Pressable, Switch, StyleSheet, Platform } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -11,6 +11,7 @@ import { useApp } from '../contexts/AppContext';
 import { resolveCategoryColor } from '../utils/categoryHelpers';
 import StarField from '../components/StarField';
 import { F } from '../components/rd';
+import { PageTitle } from '../components/rd/kit';
 
 export default function CorePracticeSettingsScreen() {
   const router = useRouter();
@@ -19,8 +20,12 @@ export default function CorePracticeSettingsScreen() {
   const { showAlert } = useAlert();
 
   const [selectedIds, setSelectedIds] = useState<string[]>([...coreCategories]);
+  // Saved pillars can arrive after this screen mounts; follow them until the user edits.
+  const [touched, setTouched] = useState(false);
+  useEffect(() => { if (!touched) setSelectedIds([...coreCategories]); }, [coreCategories, touched]);
 
   const handleToggle = (catId: string) => {
+    setTouched(true);
     const isActive = selectedIds.includes(catId);
 
     if (isActive) {
@@ -63,9 +68,9 @@ export default function CorePracticeSettingsScreen() {
         {/* Header */}
         <View style={styles.header}>
           <Pressable onPress={() => router.back()} style={styles.headerBtn}>
-            <MaterialIcons name="arrow-back" size={24} color={theme.textPrimary} />
+            <MaterialIcons name="chevron-left" size={22} color={theme.textPrimary} />
           </Pressable>
-          <Text style={styles.headerTitle}>Core Practice</Text>
+          <Text style={styles.headerTitle}></Text>
           <Pressable
             onPress={handleSave}
             style={[styles.saveBtn, !hasChanges && styles.saveBtnDisabled]}
@@ -77,16 +82,11 @@ export default function CorePracticeSettingsScreen() {
 
         <ScrollView
           style={{ flex: 1, zIndex: 1 }}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 32 }}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 32 }}
           showsVerticalScrollIndicator={false}
         >
+          <PageTitle title="Core Practice" sub="The pillars you tend every month. Home tracks each one against its moon — choose up to six." />
           {/* Subtitle */}
-          <View style={styles.subtitleCard}>
-            <MaterialIcons name="auto-awesome" size={18} color={theme.primary} />
-            <Text style={styles.subtitleText}>
-              Choose up to 6 categories that define your core monthly practice. The dashboard will hold you accountable to these every month.
-            </Text>
-          </View>
 
           {/* Selected count */}
           <View style={styles.countRow}>
@@ -171,29 +171,12 @@ const styles = StyleSheet.create({
     borderBottomColor: theme.border,
     zIndex: 2,
   },
-  headerBtn: {
-    width: 44, height: 44, alignItems: 'center', justifyContent: 'center',
-  },
-  headerTitle: {
-    fontFamily: F.sansSemi,
-    fontSize: 17, color: theme.textPrimary,
-  },
-  saveBtn: {
-    paddingHorizontal: 18,
-    paddingVertical: 8,
-    backgroundColor: theme.primary,
-    borderRadius: theme.radius.sm,
-  },
-  saveBtnDisabled: {
-    backgroundColor: theme.surfaceLight,
-  },
-  saveBtnText: {
-    fontFamily: F.sansSemi,
-    fontSize: 15, color: theme.background,
-  },
-  saveBtnTextDisabled: {
-    color: theme.textMuted,
-  },
+  headerBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(239,228,242,0.10)', backgroundColor: 'rgba(239,228,242,0.04)', alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { flex: 1, textAlign: 'center', fontFamily: F.sansMedium, fontSize: 12, letterSpacing: 2.2, color: '#A898BE', textTransform: 'uppercase' as const },
+  saveBtn: { backgroundColor: '#D9C2E8', borderRadius: 999, paddingHorizontal: 18, height: 40, justifyContent: 'center', alignItems: 'center' },
+  saveBtnDisabled: { opacity: 0.4 },
+  saveBtnText: { fontFamily: F.sansSemi, fontSize: 14, color: '#1A0D33' },
+  saveBtnTextDisabled: { color: '#1A0D33' },
 
   subtitleCard: {
     flexDirection: 'row',

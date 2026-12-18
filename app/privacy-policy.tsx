@@ -6,6 +6,7 @@ import { useRouter } from 'expo-router';
 import { theme } from '../constants/theme';
 import GradientScreen from '../components/GradientScreen';
 import { F } from '../components/rd';
+import { PageTitle } from '../components/rd/kit';
 
 const LAST_UPDATED = 'December 2026';
 
@@ -27,9 +28,9 @@ export default function PrivacyPolicyScreen() {
     <GradientScreen>
       <View style={styles.header}>
         <Pressable onPress={() => router.back()} style={styles.headerBtn}>
-          <MaterialIcons name="arrow-back" size={24} color={theme.textPrimary} />
+          <MaterialIcons name="chevron-left" size={22} color={theme.textPrimary} />
         </Pressable>
-        <Text style={styles.headerTitle}>Privacy Policy</Text>
+        <Text style={styles.headerTitle}>About</Text>
         <View style={{ width: 44 }} />
       </View>
 
@@ -38,6 +39,7 @@ export default function PrivacyPolicyScreen() {
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 40 }}
         showsVerticalScrollIndicator={false}
       >
+          <PageTitle title="Privacy Policy" sub="Your practice. Your data. Your space." />
         <Text style={styles.updated}>Last updated: {LAST_UPDATED}</Text>
         <Text style={styles.intro}>
           Grimoire is a personal witchcraft practice companion. Your privacy matters deeply to us. This policy explains what we collect, why, and how we keep it safe.
@@ -108,8 +110,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: theme.border,
   },
-  headerBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontFamily: F.sansSemi, fontSize: 17, color: theme.textPrimary },
+  headerBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(239,228,242,0.10)', backgroundColor: 'rgba(239,228,242,0.04)', alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { flex: 1, textAlign: 'center', fontFamily: F.sansMedium, fontSize: 12, letterSpacing: 2.2, color: '#A898BE', textTransform: 'uppercase' as const },
 
   updated: {
     fontFamily: F.displayItalic,
@@ -127,14 +129,7 @@ const styles = StyleSheet.create({
   },
 
   section: { marginBottom: 28 },
-  sectionTitle: {
-    fontFamily: F.sansSemi,
-    fontSize: 13,
-    color: theme.primary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-    marginBottom: 10,
-  },
+  sectionTitle: { fontFamily: F.sansMedium, fontSize: 11, letterSpacing: 1.8, color: '#CBB27A', textTransform: 'uppercase' as const, marginBottom: 10 },
   sectionBody: {
     fontFamily: F.sans,
     fontSize: 14,

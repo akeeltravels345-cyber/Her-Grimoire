@@ -13,6 +13,7 @@ import { useApp } from '../contexts/AppContext';
 import { MonthlySnapshot } from '../contexts/AppContext';
 import StarField from '../components/StarField';
 import { F } from '../components/rd';
+import { PageTitle } from '../components/rd/kit';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -214,17 +215,18 @@ export default function MonthHistoryScreen() {
         {/* Header */}
         <View style={styles.header}>
           <Pressable onPress={() => router.back()} style={styles.headerBtn} hitSlop={12}>
-            <MaterialIcons name="arrow-back" size={22} color={theme.textPrimary} />
+            <MaterialIcons name="chevron-left" size={22} color={theme.textPrimary} />
           </Pressable>
-          <Text style={styles.headerTitle}>Monthly Chronicle</Text>
+          <Text style={styles.headerTitle}>Practice</Text>
           <View style={{ width: 44 }} />
         </View>
 
         <ScrollView
           style={{ flex: 1 }}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 32 }}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 32 }}
           showsVerticalScrollIndicator={false}
         >
+          <PageTitle title="Monthly Chronicle" sub="Every month of your practice, kept like chapters in a book." />
           {/* Summary header */}
           <View style={styles.summaryRow}>
             <View style={styles.summaryItem}>
@@ -287,18 +289,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: theme.border,
   },
-  headerBtn: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerTitle: {
-    fontFamily: F.display,
-    fontSize: 20,
-    color: '#C9A84C',
-    letterSpacing: 0.5,
-  },
+  headerBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(239,228,242,0.10)', backgroundColor: 'rgba(239,228,242,0.04)', alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { flex: 1, textAlign: 'center', fontFamily: F.sansMedium, fontSize: 12, letterSpacing: 2.2, color: '#A898BE', textTransform: 'uppercase' as const },
 
   summaryRow: {
     flexDirection: 'row',
@@ -356,7 +348,7 @@ const styles = StyleSheet.create({
 
   intentionBox: { backgroundColor: 'rgba(201,168,76,0.07)', borderRadius: 10, padding: 12, borderWidth: 1, borderColor: 'rgba(201,168,76,0.18)' },
   intentionBoxLabel: { fontFamily: F.sansSemi, fontSize: 9, color: '#C9A84C', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 5 },
-  intentionBoxText: { fontFamily: F.displayItalic, fontSize: 16, color: '#F5D5E0', lineHeight: 22 },
+  intentionBoxText: { fontFamily: F.displayItalic, fontSize: 16, color: '#F7EEF9', lineHeight: 22 },
 
   catRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: theme.border },
   catName: { fontFamily: F.sansMedium, flex: 1, fontSize: 13, color: theme.textSecondary },

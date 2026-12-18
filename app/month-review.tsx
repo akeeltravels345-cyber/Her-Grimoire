@@ -262,7 +262,7 @@ export default function MonthReviewScreen() {
             {/* CTA */}
             <Pressable style={styles.nextMonthBtn} onPress={handleClose}>
               <LinearGradient
-                colors={[theme.primary + 'DD', theme.primaryDark + 'DD']}
+                colors={['#D9C2E8', '#D9C2E8']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.nextMonthBtnGradient}
@@ -291,13 +291,13 @@ const serifFont = theme.fonts.serif;
 
 const styles = StyleSheet.create({
   topRow: { flexDirection: 'row', justifyContent: 'flex-end', paddingTop: 8, marginBottom: 16 },
-  closeBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
+  closeBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(239,228,242,0.10)', backgroundColor: 'rgba(239,228,242,0.04)', alignItems: 'center', justifyContent: 'center' },
 
   monthNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16, marginBottom: 16 },
   monthNavLabel: { fontFamily: F.sansSemi, fontSize: 13, color: theme.textSecondary, textAlign: 'center', minWidth: 120 },
 
   eyebrow: { fontFamily: F.sansSemi, fontSize: 12, color: '#C9A84C', textAlign: 'center', textTransform: 'uppercase', letterSpacing: 2, marginBottom: 8 },
-  monthTitle: { fontSize: 32, fontWeight: '700', color: '#F5D5E0', textAlign: 'center', fontFamily: serifFont, textShadowColor: 'rgba(201,168,76,0.3)', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 20, marginBottom: 20 },
+  monthTitle: { fontSize: 38, color: '#F7EEF9', textAlign: 'center', fontFamily: F.display, textShadowColor: 'rgba(201,168,76,0.3)', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 20, marginBottom: 20 },
   divider: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 24, paddingHorizontal: 20 },
   dividerLine: { flex: 1, height: 1, backgroundColor: 'rgba(201,168,76,0.25)' },
   dividerGlyph: { fontFamily: F.sans, fontSize: 14, color: '#C9A84C' },
@@ -313,10 +313,10 @@ const styles = StyleSheet.create({
 
   intentionRecap: { backgroundColor: 'rgba(201,168,76,0.08)', borderRadius: 12, padding: 14, marginBottom: 20, borderWidth: 1, borderColor: 'rgba(201,168,76,0.2)' },
   intentionRecapLabel: { fontFamily: F.sansSemi, fontSize: 10, color: '#C9A84C', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 },
-  intentionRecapText: { fontSize: 15, color: '#F5D5E0', fontFamily: serifFont, fontStyle: 'italic', lineHeight: 22 },
+  intentionRecapText: { fontFamily: F.displayItalic, fontSize: 17, color: '#F7EEF9', lineHeight: 24 },
 
   section: { marginBottom: 20 },
-  sectionTitle: { fontFamily: F.sansSemi, fontSize: 11, color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 10 },
+  sectionTitle: { fontFamily: F.sansMedium, fontSize: 11, letterSpacing: 1.8, color: '#CBB27A', textTransform: 'uppercase' as const, marginBottom: 10 },
 
   catRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.border },
   catName: { fontFamily: F.sansSemi, flex: 1, fontSize: 14, color: theme.textPrimary },
@@ -330,11 +330,11 @@ const styles = StyleSheet.create({
 
   reflectionHint: { fontFamily: F.displayItalic, fontSize: 14, color: theme.textMuted, marginBottom: 10 },
   reflectionInputWrapper: { borderColor: 'rgba(201,160,220,0.2)', borderWidth: 1, borderRadius: 12, padding: 14, backgroundColor: 'rgba(255,255,255,0.03)', minHeight: 120 },
-  reflectionInput: { fontSize: 15, color: '#F5D5E0', fontFamily: serifFont, lineHeight: 24, minHeight: 100, padding: 0 },
+  reflectionInput: { fontFamily: F.display, fontSize: 17, color: '#F7EEF9', lineHeight: 26, minHeight: 100, padding: 0 },
 
   nextMonthBtn: { borderRadius: 14, overflow: 'hidden', marginTop: 8, marginBottom: 12 },
   nextMonthBtnGradient: { paddingVertical: 18, alignItems: 'center', borderRadius: 14 },
-  nextMonthBtnText: { fontSize: 16, fontWeight: '700', color: '#F5D5E0', fontFamily: serifFont, letterSpacing: 0.3 },
+  nextMonthBtnText: { fontFamily: F.sansSemi, fontSize: 15, color: '#1A0D33' },
 
   skipLink: { alignItems: 'center', paddingVertical: 12 },
   skipLinkText: { fontFamily: F.sansSemi, fontSize: 13, color: theme.textMuted },

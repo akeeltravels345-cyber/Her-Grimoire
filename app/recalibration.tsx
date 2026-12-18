@@ -13,7 +13,8 @@ import { useApp } from '../contexts/AppContext';
 import StarField from '../components/StarField';
 import { ManifestationRecord } from '../services/mockData';
 import { getCyclePosition, getMoonName, getSeasonGateInWindow } from '../services/lunarCycles';
-import { F } from '../components/rd';
+import { F, Moon } from '../components/rd';
+import PlanetVisual from '../components/PlanetVisual';
 
 type Movement = 'nothing' | 'stirring' | 'cameToPass';
 type Phase = 'report' | 'harvestFoldIn' | 'turning' | 'reflection' | 'closed';
@@ -160,7 +161,7 @@ export default function RecalibrationScreen() {
           {/* ─────────── The report ─────────── */}
           {phase === 'report' && (
             <ScrollView contentContainerStyle={styles.stepWrap} showsVerticalScrollIndicator={false}>
-              <Text style={styles.moonGlyph}>🌚</Text>
+              <Moon size={110} hero phaseIndex={7} style={{ marginBottom: 14 }} />
               <Text style={styles.ceremonyLabel}>THE {moonName.toUpperCase()} · RECALIBRATION</Text>
               <Text style={styles.openingCopy}>The {moonName} closes.</Text>
               <Text style={styles.openingSub}>Here is how you tended it.</Text>
@@ -196,7 +197,7 @@ export default function RecalibrationScreen() {
               ) : null}
 
               <Pressable style={styles.btn} onPress={advanceFromReport}>
-                <LinearGradient colors={[theme.primary + 'EE', theme.primaryDark + 'EE']}
+                <LinearGradient colors={['#D9C2E8', '#D9C2E8']}
                   start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.btnGrad}>
                   <Text style={styles.btnText}>
                     {foldIn.length > 0 ? 'Gather what the full moon missed' : 'Continue'}
@@ -209,7 +210,7 @@ export default function RecalibrationScreen() {
           {/* ─────────── Missed-harvest fold-in (unremarked, no shame) ─────────── */}
           {phase === 'harvestFoldIn' && currentFoldIn && (
             <View style={styles.stepWrap}>
-              <Text style={styles.moonGlyph}>🌚</Text>
+              <Moon size={110} hero phaseIndex={7} style={{ marginBottom: 14 }} />
               <Text style={styles.ceremonyLabel}>THE {moonName.toUpperCase()} · RECALIBRATION</Text>
 
               <View style={styles.askCard}>
@@ -246,7 +247,7 @@ export default function RecalibrationScreen() {
           {/* ─────────── Season's turning ─────────── */}
           {phase === 'turning' && currentTurning && (
             <View style={styles.stepWrap}>
-              <Text style={styles.moonGlyph}>☀️</Text>
+              <View style={{ marginBottom: 14 }}><PlanetVisual planetKey="sun" size={64} /></View>
               <Text style={styles.ceremonyLabel}>{(seasonGate?.name || "SEASON'S TURNING").toUpperCase()}</Text>
               <Text style={styles.openingSub}>
                 {lingering.length === 1
@@ -288,7 +289,7 @@ export default function RecalibrationScreen() {
           {/* ─────────── Reflection + close ─────────── */}
           {phase === 'reflection' && (
             <ScrollView contentContainerStyle={styles.stepWrap} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-              <Text style={styles.moonGlyph}>🌚</Text>
+              <Moon size={110} hero phaseIndex={7} style={{ marginBottom: 14 }} />
               <Text style={styles.ceremonyLabel}>THE {moonName.toUpperCase()} · RECALIBRATION</Text>
 
               {releasedCount > 0 ? (
@@ -317,7 +318,7 @@ export default function RecalibrationScreen() {
               </View>
 
               <Pressable style={styles.btn} onPress={sealClose}>
-                <LinearGradient colors={[theme.primary + 'EE', theme.primaryDark + 'EE']}
+                <LinearGradient colors={['#D9C2E8', '#D9C2E8']}
                   start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.btnGrad}>
                   <Text style={styles.btnText}>Close the cycle</Text>
                 </LinearGradient>
@@ -331,7 +332,7 @@ export default function RecalibrationScreen() {
           {/* ─────────── Closed → plant the next ─────────── */}
           {phase === 'closed' && (
             <View style={[styles.stepWrap, { flex: 1, justifyContent: 'center', paddingBottom: 80 }]}>
-              <Text style={styles.moonGlyph}>🌑</Text>
+              <Moon size={150} hero phaseIndex={0} style={{ marginBottom: 14 }} />
               <Text style={styles.closedTitle}>The cycle is closed.</Text>
               <Text style={styles.openingSub}>The new moon waits.</Text>
 
@@ -358,11 +359,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 20, paddingTop: 8, paddingBottom: 4,
   },
-  backBtn: {
-    width: 40, height: 40, borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.07)',
-    alignItems: 'center', justifyContent: 'center',
-  },
+  backBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(239,228,242,0.10)', backgroundColor: 'rgba(239,228,242,0.04)', alignItems: 'center', justifyContent: 'center' },
 
   stepWrap: { alignItems: 'center', paddingHorizontal: 24, paddingTop: 12, paddingBottom: 48 },
   moonGlyph: { fontFamily: F.sans, fontSize: 44, marginBottom: 10 },
@@ -373,7 +370,7 @@ const styles = StyleSheet.create({
   },
   openingCopy: {
     fontFamily: F.display,
-    fontSize: 30, color: '#F5D5E0', textAlign: 'center', marginBottom: 6,
+    fontSize: 30, color: '#F7EEF9', textAlign: 'center', marginBottom: 6,
   },
   openingSub: {
     fontFamily: F.sans,
@@ -397,7 +394,7 @@ const styles = StyleSheet.create({
   statDivider: { width: 1, height: 34, backgroundColor: 'rgba(255,255,255,0.1)' },
   statValue: {
     fontFamily: F.display,
-    fontSize: 32, color: '#F5D5E0',
+    fontSize: 32, color: '#F7EEF9',
   },
   statLabel: {
     fontFamily: F.sansSemi,
@@ -422,7 +419,7 @@ const styles = StyleSheet.create({
   askRitual: { fontFamily: F.sansSemi, fontSize: 11, color: '#8878A8', letterSpacing: 0.6, textTransform: 'uppercase', marginBottom: 6 },
   askText: {
     fontFamily: F.displayItalic,
-    fontSize: 25, color: '#F5D5E0', lineHeight: 33, marginBottom: 6,
+    fontSize: 25, color: '#F7EEF9', lineHeight: 33, marginBottom: 6,
   },
   askQuestion: { fontFamily: F.sans, fontSize: 14, color: '#C4B0D8', marginBottom: 16 },
   deckProgress: { fontFamily: F.sansSemi, fontSize: 12, color: '#8878A8', marginTop: 14 },
@@ -449,7 +446,7 @@ const styles = StyleSheet.create({
   },
   reflectionTitle: {
     fontFamily: F.display,
-    fontSize: 25, color: '#F5D5E0',
+    fontSize: 25, color: '#F7EEF9',
     textAlign: 'center', marginTop: 10, marginBottom: 4,
   },
   inputBox: {
@@ -458,21 +455,18 @@ const styles = StyleSheet.create({
   },
   reflectionInput: {
     fontFamily: F.display,
-    fontSize: 18, color: '#F5D5E0',
+    fontSize: 18, color: '#F7EEF9',
     padding: 16, minHeight: 90, textAlignVertical: 'top',
   },
 
   closedTitle: {
     fontFamily: F.display,
-    fontSize: 32, color: '#F5D5E0', marginBottom: 6,
+    fontSize: 32, color: '#F7EEF9', marginBottom: 6,
   },
 
   btn: { width: '100%', borderRadius: 14, overflow: 'hidden' },
   btnGrad: { paddingVertical: 16, alignItems: 'center', borderRadius: 14 },
-  btnText: {
-    fontFamily: F.display,
-    fontSize: 18, color: '#F5D5E0', letterSpacing: 0.3,
-  },
+  btnText: { fontFamily: F.sansSemi, fontSize: 15, color: '#1A0D33' },
   skipLink: { paddingVertical: 14 },
   skipLinkText: { fontFamily: F.sans, fontSize: 13, color: '#8878A8', textDecorationLine: 'underline' },
 });
