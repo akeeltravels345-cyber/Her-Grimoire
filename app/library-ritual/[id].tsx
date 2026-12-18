@@ -21,6 +21,7 @@ import { resolveCategoryColor, resolveCategory } from '../../utils/categoryHelpe
 import { formatFullDate } from '../../utils/dateHelpers';
 import { F, C } from '../../components/rd';
 import { kit, TopBar, CircleBtn, PrimaryBtn, GhostBtn, Eyebrow, shortDate } from '../../components/rd/kit';
+import { findAskForRitual } from '../../services/asks';
 
 const scheduleLabels: Record<string, string> = {
   daily: 'Daily', weekly: 'Weekly', moon_phase: 'Moon Phase', as_needed: 'As Needed', monthly: 'Monthly',
@@ -69,8 +70,9 @@ export default function LibraryRitualDetailScreen() {
   // Effectiveness, from history: every manifestation this spell has been cast
   // for, how many stirred or came through, and the signs noticed on the way.
   const effectiveness = useMemo(() => {
-    const ids = new Set(practiceRituals.map(r => r.id));
-    const records = manifestations.filter(m => ids.has(m.ritualId));
+    const byId = new Map<string, typeof manifestations[0]>();
+    practiceRituals.forEach(r => { const a = findAskForRitual(r, manifestations); if (a) byId.set(a.id, a); });
+    const records = Array.from(byId.values());
     const spilled = records.filter(m => m.status === 'spilled').length;
     const stirring = records.filter(m => m.status === 'stirring').length;
     const signs = records.reduce((n, m) => n + m.results.filter(x => x.type === 'sign').length, 0);

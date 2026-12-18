@@ -22,6 +22,7 @@ import SimpleDatePicker from '../../components/SimpleDatePicker';
 import { F, C, Moon, Spark, Ornament } from '../../components/rd';
 import { kit, TopBar, CircleBtn, PrimaryBtn, GhostBtn, Eyebrow, Candle, nightOf, shortDate, longDate, phaseName, moonDrift, dayPlanet } from '../../components/rd/kit';
 import PlanetVisual from '../../components/PlanetVisual';
+import { findAskForRitual } from '../../services/asks';
 
 const scheduleLabels: Record<string, string> = {
   daily: 'Daily', weekly: 'Weekly', moon_phase: 'Moon Phase', as_needed: 'As Needed', monthly: 'Monthly',
@@ -87,12 +88,8 @@ export default function RitualDetailScreen() {
   const category = resolveCategory(primaryCategoryId, categories);
   const catColor = resolveCategoryColor(primaryCategoryId, categoryColors, categories);
   const allCategories = categoryIds.map(cid => resolveCategory(cid, categories)).filter(Boolean);
-  // For series/group rituals, look up by series/group manifestation ID; for others, look by ritualId
-  const manif = ritual.seriesId
-    ? manifestations.find(m => m.id === 'mf_series_' + ritual.seriesId)
-    : ritual.groupId
-    ? manifestations.find(m => m.id === 'mf_group_' + ritual.groupId)
-    : manifestations.find(m => m.ritualId === ritual.id);
+  // The ask this ritual is cast toward (series/group, its own, or the open ask with the same words)
+  const manif = findAskForRitual(ritual, manifestations);
 
   const computedStatus = getComputedStatus(ritual);
   const csColor = computedStatus === 'completed' ? theme.success

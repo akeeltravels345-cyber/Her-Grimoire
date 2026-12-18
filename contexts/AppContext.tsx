@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 import { Ritual, JournalEntry, ManifestationRecord, ManifestationResult, StandaloneJournalEntry, LibraryRitual, Deity, Essence, Cycle, CycleSign, EssencePolarity, SignType, inferRitualType } from '../services/mockData';
 import { getCycleWindow, getSeasonGateInWindow, toCycleId } from '../services/lunarCycles';
 import { maybeSeedDemoPractice } from '../services/demoSeed';
+import { askKey, findAskForRitual, findOpenAskByWords, mergeDuplicateOpenAsks } from '../services/asks';
 import { DEMO_SEED_ENABLED } from '../constants/featureFlags';
 import { PracticeCategory, DEFAULT_CATEGORIES, DEFAULT_CATEGORY_COLORS, DEFAULT_DEITIES, DEFAULT_DEITY_COLORS } from '../constants/config';
 
@@ -629,7 +630,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
           try {
             const parsed = JSON.parse(manifData);
             const migrated = migrateManifestationsData(parsed);
-            setManifestations(migrated);
+            // One ask per wording: fold open duplicates (same words) into the oldest.
+            setManifestations(mergeDuplicateOpenAsks(migrated));
           } catch {}
         }
         if (standaloneData) {
@@ -949,18 +951,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const isCurrentMonth = (ritualYear === currentYear && ritualMonth === currentMonth);
       if (!isCurrentMonth) return false;
 
-      // Check if manifestation already exists
-      // For series/group rituals, check by seriesId/groupId; for single rituals, check by ritualId
-      if (ritual.seriesId) {
-        const hasManifest = manifestations.some(m => m.id === 'mf_series_' + ritual.seriesId);
-        return !hasManifest;
-      } else if (ritual.groupId) {
-        const hasManifest = manifestations.some(m => m.id === 'mf_group_' + ritual.groupId);
-        return !hasManifest;
-      } else {
-        const hasManifest = manifestations.some(m => m.ritualId === ritual.id);
-        return !hasManifest;
-      }
+      // Already cast toward an ask? (its series/group ask, its own, or an open ask with the same words)
+      return !findAskForRitual(ritual, manifestations);
     });
 
     // Create manifestations for rituals that need them (one per series, one per group, one per non-series ritual)
@@ -968,8 +960,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // Track which series/groups we've already created manifestations for
       const seriesCreated = new Set<string>();
       const groupsCreated = new Set<string>();
+      const wordsCreated = new Set<string>();
       const newManifests = ritualsNeedingManifest
         .filter(ritual => {
+          // Same words in this batch → one ask
+          const key = askKey(ritual.tangibleOutcome);
+          if (wordsCreated.has(key)) return false;
+          wordsCreated.add(key);
           if (ritual.seriesId) {
             if (seriesCreated.has(ritual.seriesId)) return false;
             seriesCreated.add(ritual.seriesId);
@@ -1145,7 +1142,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
           const manifId = groupId ? 'mf_group_' + groupId : (shouldPropagate ? 'mf_series_' + seriesId : 'mf_' + id);
 
           // Check if manifestation already exists (for series/group, only create once)
-          const manifAlreadyExists = manifestations.some(m => m.id === manifId);
+          // One ask per wording: an open ask with the same words already covers this ritual.
+          const manifAlreadyExists = manifestations.some(m => m.id === manifId) || Boolean(findOpenAskByWords(manifSource, manifestations));
 
           console.log('[addRitual] Manifestation creation:', { manifId, manifAlreadyExists });
 
@@ -1202,7 +1200,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setStandaloneEntries(prev => [...preserved, ...prev]);
       }
       // Mark this ritual's manifestations so the orphan cleanup keeps them.
+      const keepKey = askKey(ritual.tangibleOutcome);
+      const keepHeir = keepKey ? rituals.find(r => r.id !== id && askKey(r.tangibleOutcome) === keepKey) : undefined;
       setManifestations(prev => prev.map(m => {
+        // A shared ask moves to a ritual that is still cast toward it.
+        if (keepHeir && m.ritualId === id && askKey(m.intention) === keepKey) return { ...m, ritualId: keepHeir.id };
         const belongs = m.ritualId === id
           || (ritual.seriesId && m.id === 'mf_series_' + ritual.seriesId)
           || (ritual.groupId && m.id === 'mf_group_' + ritual.groupId);
@@ -1214,7 +1216,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // For series/group rituals, don't delete the shared manifestation here
       // (they should be deleted via deleteEntireSeries or when all group members are gone)
       if (!ritual?.seriesId && !ritual?.groupId) {
-        setManifestations(prev => prev.filter(m => m.ritualId !== id));
+        // If another ritual is still cast toward the same ask, hand the ask to it
+        // instead of deleting the ask (and every sign it has gathered).
+        const key = askKey(ritual?.tangibleOutcome);
+        const heir = key ? rituals.find(r => r.id !== id && askKey(r.tangibleOutcome) === key) : undefined;
+        setManifestations(prev => heir
+          ? prev.map(m => (m.ritualId === id && askKey(m.intention) === key ? { ...m, ritualId: heir.id } : m)).filter(m => m.ritualId !== id)
+          : prev.filter(m => m.ritualId !== id));
       }
     }
   };

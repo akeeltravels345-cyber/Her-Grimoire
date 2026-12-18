@@ -15,6 +15,7 @@ import CelebrationModal from '../components/CelebrationModal';
 import { formatShortDate } from '../utils/dateHelpers';
 import { F, C, Moon, Spark, Ornament } from '../components/rd';
 import { kit, TopBar, CircleBtn, PrimaryBtn, GoldBtn, Quill, SIGN_ICON, SIGN_LABEL, SIGN_COLOR, nightOf, nightsBetween, shortDate, phaseName, dayPlanet } from '../components/rd/kit';
+import { findAskForRitual } from '../services/asks';
 
 const SIGN_TYPES: { key: SignType; emoji: string; label: string; desc: string; color: string }[] = [
   { key: 'dream',         emoji: '🌙', label: 'Dream',            desc: 'A dream that felt connected',   color: '#6667AB' },
@@ -33,12 +34,8 @@ export default function AddManifestationScreen() {
   const { showToast } = useToast();
 
   const ritual = rituals.find(r => r.id === ritualId);
-  // For series/group rituals, look up by series/group manifestation ID; for others, look by ritualId
-  const manif = ritual?.seriesId
-    ? manifestations.find(m => m.id === 'mf_series_' + ritual.seriesId)
-    : ritual?.groupId
-    ? manifestations.find(m => m.id === 'mf_group_' + ritual.groupId)
-    : manifestations.find(m => m.ritualId === ritualId);
+  // The ask this ritual is cast toward (series/group, its own, or the open ask with the same words)
+  const manif = findAskForRitual(ritual, manifestations);
 
   const isSpillMode = mode === 'spill';
   const [isSpilling, setIsSpilling] = useState(isSpillMode);

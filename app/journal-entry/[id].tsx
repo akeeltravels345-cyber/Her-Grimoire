@@ -16,6 +16,7 @@ import { formatFullDateWithDay } from '../../utils/dateHelpers';
 import { F, C, Moon, Ornament } from '../../components/rd';
 import { TopBar, CircleBtn, Chip, Candle, Quill, nightOf, shortDate, phaseName, dayPlanet, WEEKDAYS } from '../../components/rd/kit';
 import PlanetVisual from '../../components/PlanetVisual';
+import { findAskForRitual } from '../../services/asks';
 
 const MOOD_COLORS: Record<string, string> = {
   Empowered: '#7B337E', Aligned: '#5EBDAA', Renewed: '#6667AB',
@@ -144,7 +145,7 @@ export default function JournalEntryDetailScreen() {
   const allMoods = (entry.moods && entry.moods.length > 0 ? entry.moods : (entry.mood ? [entry.mood] : []));
   const d = new Date(entry.date);
   const stamp = ('cosmicContext' in entry && (entry as any).cosmicContext) ? String((entry as any).cosmicContext).split(' · ') : [phaseName(nightOf(d)), `${dayPlanet(d).name}'s day`];
-  const askLink = ritual ? manifestations.find(m => m.ritualId === ritual.id || (ritual.seriesId && m.id === 'mf_series_' + ritual.seriesId) || (ritual.groupId && m.id === 'mf_group_' + ritual.groupId)) : undefined;
+  const askLink = findAskForRitual(ritual, manifestations);
   const kindLabel = isRitual ? 'Ritual' : (typeInfo?.label || 'Note');
   const kindIcon = isRitual ? <Candle size={13} />
     : (standaloneEntry as any)?.type === 'dream' ? <MaterialIcons name="nightlight-round" size={14} color={C.lavender} />
