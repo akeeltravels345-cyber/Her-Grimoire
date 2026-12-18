@@ -871,9 +871,6 @@ export default function RitualsScreen() {
     const usedSigns = Array.from(new Set(filteredManifestations.flatMap(m => m.results.filter(r => r.type === 'sign').map(r => r.signType || 'symbol'))));
     return (
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 90 }} showsVerticalScrollIndicator={false}>
-        <View style={st.resHero} pointerEvents="none">
-          <Moon size={250} hero date={today} />
-        </View>
         <View style={st.pad}>
           <Cap style={{ marginTop: 36, color: C.goldDeep }}>Asked & answered</Cap>
           <View style={st.fracRow}>
@@ -967,6 +964,12 @@ export default function RitualsScreen() {
 
   return (
     <GradientScreen>
+      {tabMode === 'manifestations' ? (
+        // Behind the whole screen, so its glow fades out instead of being cut by the scroll area
+        <View style={st.resHero} pointerEvents="none">
+          <Moon size={250} hero date={today} />
+        </View>
+      ) : null}
       {renderHeader()}
       {tabMode === 'library' ? renderLibraryTab() : tabMode === 'practice' ? (
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 90 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
@@ -1256,7 +1259,7 @@ const st = StyleSheet.create({
   focusText: { flex: 1, fontFamily: F.displayItalic, fontSize: 17, lineHeight: 23, color: C.text },
   astroNote: { fontFamily: F.sans, fontSize: 12.5, color: C.gold, marginBottom: 12 },
 
-  resHero: { position: 'absolute', top: -10, right: -95, opacity: 0.95 },
+  resHero: { position: 'absolute', top: 44, right: -95 },
   fracRow: { flexDirection: 'row', alignItems: 'flex-end', marginTop: 4 },
   fracBig: { fontFamily: F.display, fontSize: 78, lineHeight: 84, color: C.gold, fontVariant: ['lining-nums'] },
   fracSlash: { fontFamily: F.display, fontSize: 70, lineHeight: 84, color: C.textMuted, marginHorizontal: 2 },

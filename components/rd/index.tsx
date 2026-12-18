@@ -138,7 +138,8 @@ export function Moon({ size, date, phaseIndex, hero, style }: {
   if (phaseIndex !== undefined) key = keyForPhaseIndex(phaseIndex);
   else { const m = moonLight(date ?? new Date()); key = keyFor(m.frac, m.waxing); }
   const big = hero ?? size > 48;
-  const W = size / 0.8;
+  // The disc fills 0.8 of the original art; the canvas was widened 1.5x so the halo can fade out fully.
+  const W = size / (0.8 / 1.5);
   return (
     <View style={[{ width: size, height: size }, style]} pointerEvents="none">
       <Image source={big ? HERO[key] : SMALL[key]} style={{ width: W, height: W, margin: -(W - size) / 2 }} resizeMode="contain" />

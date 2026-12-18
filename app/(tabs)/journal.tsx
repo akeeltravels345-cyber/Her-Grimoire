@@ -263,7 +263,11 @@ export default function JournalScreen() {
       <GradientScreen>
         {header}
         <View style={s.emptyWrap}>
-          <Moon size={180} hero date={today} />
+          <View style={s.emptyMoon}>
+            <Moon size={150} hero phaseIndex={1} />
+            <View style={{ position: 'absolute', right: 2, top: 14 }}><Spark size={12} color="#F7EEF9" /></View>
+            <View style={{ position: 'absolute', left: -6, bottom: 26 }}><Spark size={9} color={C.gold} /></View>
+          </View>
           <Text style={s.emptyTitle}>Your journal awaits</Text>
           <Text style={s.emptyText}>Rituals, dreams, signs and small realisations — catch them before they fade.</Text>
           <Pressable style={s.emptyBtn} onPress={() => router.push('/write-journal')}>
@@ -415,7 +419,7 @@ const s = StyleSheet.create({
   stampText: { fontFamily: F.sans, fontSize: 10.5, color: C.gold, letterSpacing: 0.3 },
   rule: { height: 1, backgroundColor: C.hair, marginTop: 18, marginBottom: 18 },
 
-  emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 30, paddingBottom: 80, gap: 10 },
+  emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 30, paddingBottom: 110, gap: 10 },
   filterEmpty: { alignItems: 'center', paddingTop: 56, gap: 10, paddingHorizontal: 12 },
   emptyMoon: { width: 150, height: 150, marginBottom: 18 },
   emptyTitle: { fontFamily: F.displayItalic, fontSize: 30, color: C.textStrong, textAlign: 'center', marginTop: 14 },
