@@ -46,6 +46,11 @@ export default function Root({ children }: { children: React.ReactNode }) {
             display: flex;
             flex-direction: column;
           }
+          /* Follow the phone browser's toolbar as it shows and hides, so the
+             tab bar always sits on the real bottom edge with no empty band. */
+          @supports (height: 100dvh) {
+            html, body, #root { height: 100dvh; }
+          }
           #boot {
             position: fixed; inset: 0; display: flex; flex-direction: column;
             align-items: center; justify-content: center; gap: 14px;

@@ -16,13 +16,14 @@ export default function TabLayout() {
           height: Platform.select({
             ios: insets.bottom + 60,
             android: insets.bottom + 60,
-            default: 70,
+            // web: grow into the phone's home-indicator area instead of leaving a gap above it
+            default: 'calc(70px + env(safe-area-inset-bottom, 0px))' as any,
           }),
           paddingTop: 8,
           paddingBottom: Platform.select({
             ios: insets.bottom + 8,
             android: insets.bottom + 8,
-            default: 8,
+            default: 'calc(8px + env(safe-area-inset-bottom, 0px))' as any,
           }),
           backgroundColor: '#1C0E3A',
           borderTopWidth: 1,
