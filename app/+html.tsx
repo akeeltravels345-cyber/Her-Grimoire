@@ -35,9 +35,14 @@ export default function Root({ children }: { children: React.ReactNode }) {
         ` }} />
         <script dangerouslySetInnerHTML={{ __html: `
           (function(){
+            // Only iPhone/iPad home-screen apps misreport their height (short by the
+            // status bar). Android and every in-browser view size correctly with
+            // 100dvh, so they are left alone.
+            var ua = navigator.userAgent || '';
+            var iOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
             var standalone = window.navigator.standalone === true ||
               (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-            if (!standalone) return;
+            if (!iOS || !standalone) return;
             var root = document.documentElement;
             root.classList.add('standalone');
             function fit(){
