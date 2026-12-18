@@ -17,7 +17,7 @@ export default function TabLayout() {
             ios: insets.bottom + 60,
             android: insets.bottom + 60,
             // web: grow into the phone's home-indicator area instead of leaving a gap above it
-            default: 'calc(70px + env(safe-area-inset-bottom, 0px))' as any,
+            default: 'calc(60px + env(safe-area-inset-bottom, 0px))' as any,
           }),
           paddingTop: 8,
           paddingBottom: Platform.select({

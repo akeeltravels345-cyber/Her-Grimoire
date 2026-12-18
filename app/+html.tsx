@@ -33,6 +33,23 @@ export default function Root({ children }: { children: React.ReactNode }) {
             if (!window.structuredClone) { window.structuredClone = function(v){ return JSON.parse(JSON.stringify(v)); }; }
           })();
         ` }} />
+        <script dangerouslySetInnerHTML={{ __html: `
+          (function(){
+            var standalone = window.navigator.standalone === true ||
+              (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+            if (!standalone) return;
+            var root = document.documentElement;
+            root.classList.add('standalone');
+            function fit(){
+              var portrait = window.innerHeight >= window.innerWidth;
+              var full = portrait ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width);
+              root.style.setProperty('--app-h', Math.max(window.innerHeight, full) + 'px');
+            }
+            fit();
+            window.addEventListener('resize', fit);
+            window.addEventListener('orientationchange', function(){ setTimeout(fit, 250); });
+          })();
+        ` }} />
         <ScrollViewStyleReset />
         <style dangerouslySetInnerHTML={{ __html: `
           html, body, #root {
@@ -50,6 +67,13 @@ export default function Root({ children }: { children: React.ReactNode }) {
              tab bar always sits on the real bottom edge with no empty band. */
           @supports (height: 100dvh) {
             html, body, #root { height: 100dvh; }
+          }
+          /* Opened from the home screen, iPhone reports a screen that is short by
+             the status-bar strip, which left an empty band under the tab bar.
+             The script below measures the real screen and fills it. */
+          html.standalone, html.standalone body, html.standalone #root {
+            height: var(--app-h, 100dvh);
+            overflow: hidden;
           }
           #boot {
             position: fixed; inset: 0; display: flex; flex-direction: column;
