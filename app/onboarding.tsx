@@ -8,6 +8,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { syncedSetItem } from '../services/practiceSync';
 import * as Haptics from 'expo-haptics';
 import { theme } from '../constants/theme';
 import { useApp } from '../contexts/AppContext';
@@ -216,7 +217,7 @@ export default function OnboardingScreen() {
         }
       })() : {};
 
-      await AsyncStorage.setItem(PROFILE_KEY, JSON.stringify({
+      await syncedSetItem(PROFILE_KEY, JSON.stringify({
         ...profile,
         firstName: firstName.trim(),
         tradition: resolvedTradition,

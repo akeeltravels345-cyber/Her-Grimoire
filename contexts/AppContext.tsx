@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 import { Ritual, JournalEntry, ManifestationRecord, ManifestationResult, StandaloneJournalEntry, LibraryRitual, Deity, Essence, Cycle, CycleSign, EssencePolarity, SignType, inferRitualType } from '../services/mockData';
 import { getCycleWindow, getSeasonGateInWindow, toCycleId } from '../services/lunarCycles';
 import { maybeSeedDemoPractice } from '../services/demoSeed';
+import { pullPracticeData, syncedSetItem, stampAllLocal, schedulePushAll, clearRemotePracticeData } from '../services/practiceSync';
 import { askKey, findAskForRitual, findOpenAskByWords, mergeDuplicateOpenAsks } from '../services/asks';
 import { DEMO_SEED_ENABLED } from '../constants/featureFlags';
 import { PracticeCategory, DEFAULT_CATEGORIES, DEFAULT_CATEGORY_COLORS, DEFAULT_DEITIES, DEFAULT_DEITY_COLORS } from '../constants/config';
@@ -583,6 +584,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (async () => {
       try {
         await maybeSeedDemoPractice(DEMO_SEED_ENABLED);
+        // Hydrate from the user's profile before reading local storage, so a
+        // fresh device (or cleared browser) restores the practice. No-op in
+        // demo builds or when offline.
+        try { await pullPracticeData(); } catch {}
         const storedVersion = await AsyncStorage.getItem(DATA_VERSION_KEY);
 
         if (storedVersion !== CURRENT_DATA_VERSION) {
@@ -710,6 +715,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setIsOnboarded(onboardedFlag === 'true');
       } catch {}
       setIsLoaded(true);
+      // Baseline-stamp anything that existed before sync shipped, then push
+      // the profile mirror up to date.
+      stampAllLocal().catch(() => {});
+      schedulePushAll();
     })();
   }, []);
 
@@ -745,26 +754,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (isLoaded) {
-      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(rituals));
+      syncedSetItem(STORAGE_KEY, JSON.stringify(rituals));
       scheduleAllReminders();
     }
   }, [rituals, isLoaded]);
-  useEffect(() => { if (isLoaded) AsyncStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories)); }, [categories, isLoaded]);
-  useEffect(() => { if (isLoaded) AsyncStorage.setItem(COLORS_KEY, JSON.stringify(categoryColors)); }, [categoryColors, isLoaded]);
-  useEffect(() => { if (isLoaded) AsyncStorage.setItem(DEITIES_KEY, JSON.stringify(deities)); }, [deities, isLoaded]);
-  useEffect(() => { if (isLoaded) AsyncStorage.setItem(DEITY_COLORS_KEY, JSON.stringify(deityColors)); }, [deityColors, isLoaded]);
-  useEffect(() => { if (isLoaded) AsyncStorage.setItem(MANIFESTATIONS_KEY, JSON.stringify(manifestations)); }, [manifestations, isLoaded]);
-  useEffect(() => { if (isLoaded) AsyncStorage.setItem(STANDALONE_KEY, JSON.stringify(standaloneEntries)); }, [standaloneEntries, isLoaded]);
-  useEffect(() => { if (isLoaded) AsyncStorage.setItem(LIBRARY_KEY, JSON.stringify(libraryRituals)); }, [libraryRituals, isLoaded]);
-  useEffect(() => { if (isLoaded) AsyncStorage.setItem(JOURNAL_TYPES_KEY, JSON.stringify(journalEntryTypes)); }, [journalEntryTypes, isLoaded]);
-  useEffect(() => { if (isLoaded) AsyncStorage.setItem(MOODS_KEY, JSON.stringify(moods)); }, [moods, isLoaded]);
-  useEffect(() => { if (isLoaded) AsyncStorage.setItem(CORE_CATEGORIES_KEY, JSON.stringify(coreCategories)); }, [coreCategories, isLoaded]);
-  useEffect(() => { if (isLoaded) AsyncStorage.setItem(SNAPSHOTS_KEY, JSON.stringify(monthlySnapshots)); }, [monthlySnapshots, isLoaded]);
-  useEffect(() => { if (isLoaded) AsyncStorage.setItem(MONTHLY_INTENTION_KEY, JSON.stringify(currentMonthIntention)); }, [currentMonthIntention, isLoaded]);
-  useEffect(() => { if (isLoaded) AsyncStorage.setItem(MONTHLY_INTENTIONS_KEY, JSON.stringify(monthlyIntentions)); }, [monthlyIntentions, isLoaded]);
-  useEffect(() => { if (isLoaded) AsyncStorage.setItem(VIEWING_MONTH_KEY, viewingMonth); }, [viewingMonth, isLoaded]);
-  useEffect(() => { if (isLoaded) AsyncStorage.setItem(ESSENCES_KEY, JSON.stringify(essences)); }, [essences, isLoaded]);
-  useEffect(() => { if (isLoaded) AsyncStorage.setItem(CYCLES_KEY, JSON.stringify(cycles)); }, [cycles, isLoaded]);
+  useEffect(() => { if (isLoaded) syncedSetItem(CATEGORIES_KEY, JSON.stringify(categories)); }, [categories, isLoaded]);
+  useEffect(() => { if (isLoaded) syncedSetItem(COLORS_KEY, JSON.stringify(categoryColors)); }, [categoryColors, isLoaded]);
+  useEffect(() => { if (isLoaded) syncedSetItem(DEITIES_KEY, JSON.stringify(deities)); }, [deities, isLoaded]);
+  useEffect(() => { if (isLoaded) syncedSetItem(DEITY_COLORS_KEY, JSON.stringify(deityColors)); }, [deityColors, isLoaded]);
+  useEffect(() => { if (isLoaded) syncedSetItem(MANIFESTATIONS_KEY, JSON.stringify(manifestations)); }, [manifestations, isLoaded]);
+  useEffect(() => { if (isLoaded) syncedSetItem(STANDALONE_KEY, JSON.stringify(standaloneEntries)); }, [standaloneEntries, isLoaded]);
+  useEffect(() => { if (isLoaded) syncedSetItem(LIBRARY_KEY, JSON.stringify(libraryRituals)); }, [libraryRituals, isLoaded]);
+  useEffect(() => { if (isLoaded) syncedSetItem(JOURNAL_TYPES_KEY, JSON.stringify(journalEntryTypes)); }, [journalEntryTypes, isLoaded]);
+  useEffect(() => { if (isLoaded) syncedSetItem(MOODS_KEY, JSON.stringify(moods)); }, [moods, isLoaded]);
+  useEffect(() => { if (isLoaded) syncedSetItem(CORE_CATEGORIES_KEY, JSON.stringify(coreCategories)); }, [coreCategories, isLoaded]);
+  useEffect(() => { if (isLoaded) syncedSetItem(SNAPSHOTS_KEY, JSON.stringify(monthlySnapshots)); }, [monthlySnapshots, isLoaded]);
+  useEffect(() => { if (isLoaded) syncedSetItem(MONTHLY_INTENTION_KEY, JSON.stringify(currentMonthIntention)); }, [currentMonthIntention, isLoaded]);
+  useEffect(() => { if (isLoaded) syncedSetItem(MONTHLY_INTENTIONS_KEY, JSON.stringify(monthlyIntentions)); }, [monthlyIntentions, isLoaded]);
+  useEffect(() => { if (isLoaded) syncedSetItem(VIEWING_MONTH_KEY, viewingMonth); }, [viewingMonth, isLoaded]);
+  useEffect(() => { if (isLoaded) syncedSetItem(ESSENCES_KEY, JSON.stringify(essences)); }, [essences, isLoaded]);
+  useEffect(() => { if (isLoaded) syncedSetItem(CYCLES_KEY, JSON.stringify(cycles)); }, [cycles, isLoaded]);
 
   // Keep the cadence notifications armed (set intentions, month review,
   // inactivity nudge). Re-runs when activity changes so the nudge re-arms.
@@ -1715,7 +1724,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const markOnboarded = useCallback(() => {
     setIsOnboarded(true);
-    AsyncStorage.setItem(ONBOARDED_KEY, 'true');
+    syncedSetItem(ONBOARDED_KEY, 'true');
   }, []);
 
   const clearAllData = async () => {
@@ -1733,6 +1742,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setIsOnboarded(false);
     setEssences([]);
     setCycles([]);
+    await clearRemotePracticeData();
     await AsyncStorage.multiRemove([STORAGE_KEY, MANIFESTATIONS_KEY, STANDALONE_KEY, NOTIF_IDS_KEY, LIBRARY_KEY, JOURNAL_TYPES_KEY, MOODS_KEY, CORE_CATEGORIES_KEY, SNAPSHOTS_KEY, MONTHLY_INTENTION_KEY, MONTHLY_INTENTIONS_KEY, VIEWING_MONTH_KEY, ONBOARDED_KEY, ESSENCES_KEY, CYCLES_KEY, 'grimoire_spell_research']);
     await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
   };

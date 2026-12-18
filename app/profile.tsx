@@ -5,6 +5,8 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { syncedSetItem, secureWithEmail } from '../services/practiceSync';
+import { supabase } from '../services/supabaseClient';
 import * as Haptics from 'expo-haptics';
 import * as Notifications from 'expo-notifications';
 import { useAlert } from '@/template';
@@ -95,6 +97,36 @@ export default function ProfileScreen() {
   const [previewPhotoUri, setPreviewPhotoUri] = useState<string | null>(null);
   const isMountedRef = useRef(true);
 
+  // Account: practice data is tied to the Supabase identity (anonymous until secured)
+  const [accountEmail, setAccountEmail] = useState<string | null>(null);
+  const [showSecureForm, setShowSecureForm] = useState(false);
+  const [secureEmail, setSecureEmail] = useState('');
+  const [securePassword, setSecurePassword] = useState('');
+  const [secureError, setSecureError] = useState<string | null>(null);
+  const [securing, setSecuring] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      if (isMountedRef.current) setAccountEmail(data.session?.user?.email || null);
+    }).catch(() => {});
+  }, []);
+
+  const handleSecureAccount = async () => {
+    setSecuring(true);
+    setSecureError(null);
+    const err = await secureWithEmail(secureEmail, securePassword);
+    if (!isMountedRef.current) return;
+    setSecuring(false);
+    if (err) {
+      setSecureError(err);
+      return;
+    }
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    setAccountEmail(secureEmail.trim());
+    setShowSecureForm(false);
+    showAlert('Grimoire secured', 'Check your inbox to confirm the email. Your practice now syncs to this account.');
+  };
+
   // Track component mount state
   useEffect(() => {
     return () => {
@@ -158,7 +190,7 @@ export default function ProfileScreen() {
 
   const saveProfile = () => {
     setProfile(editProfile);
-    AsyncStorage.setItem(PROFILE_KEY, JSON.stringify(editProfile));
+    syncedSetItem(PROFILE_KEY, JSON.stringify(editProfile));
     setIsEditing(false);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   };
@@ -219,7 +251,7 @@ export default function ProfileScreen() {
                   const updated = { ...editProfile, profileImageUrl: undefined };
                   setEditProfile(updated);
                   setProfile(updated);
-                  AsyncStorage.setItem(PROFILE_KEY, JSON.stringify(updated));
+                  syncedSetItem(PROFILE_KEY, JSON.stringify(updated));
                 }}
               />
             ) : (
@@ -441,6 +473,65 @@ export default function ProfileScreen() {
 
         </View>
 
+        {/* Account — practice data is tied to this identity */}
+        <Text style={styles.sectionTitle}>Account</Text>
+        <View style={styles.settingsCard}>
+          {accountEmail ? (
+            <View style={styles.settingRow}>
+              <View style={styles.settingInfo}>
+                <MaterialIcons name="verified-user" size={20} color="#5EBD8A" />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.settingLabel}>Grimoire secured</Text>
+                  <Text style={styles.settingDesc}>{accountEmail} · your practice syncs to this account</Text>
+                </View>
+              </View>
+            </View>
+          ) : (
+            <>
+              <Pressable style={styles.settingRow} onPress={() => setShowSecureForm(v => !v)}>
+                <View style={styles.settingInfo}>
+                  <MaterialIcons name="shield" size={20} color={theme.primary} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.settingLabel}>Secure your grimoire</Text>
+                    <Text style={styles.settingDesc}>Add an email so your practice is safe if you lose this device</Text>
+                  </View>
+                </View>
+                <MaterialIcons name={showSecureForm ? 'expand-less' : 'chevron-right'} size={24} color={theme.textMuted} />
+              </Pressable>
+              {showSecureForm ? (
+                <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 10 }}>
+                  <TextInput
+                    style={styles.accountInput}
+                    value={secureEmail}
+                    onChangeText={setSecureEmail}
+                    placeholder="you@example.com"
+                    placeholderTextColor={theme.textMuted}
+                    autoCapitalize="none"
+                    keyboardType="email-address"
+                  />
+                  <TextInput
+                    style={styles.accountInput}
+                    value={securePassword}
+                    onChangeText={setSecurePassword}
+                    placeholder="Choose a password (8+ characters)"
+                    placeholderTextColor={theme.textMuted}
+                    secureTextEntry
+                  />
+                  {secureError ? <Text style={{ fontFamily: F.sans, fontSize: 12, color: theme.error }}>{secureError}</Text> : null}
+                  <Pressable
+                    style={[styles.secureBtn, (!secureEmail.trim() || securePassword.length < 8 || securing) && { opacity: 0.4 }]}
+                    disabled={!secureEmail.trim() || securePassword.length < 8 || securing}
+                    onPress={handleSecureAccount}
+                  >
+                    <Text style={styles.secureBtnText}>{securing ? 'Securing…' : 'Secure my grimoire'}</Text>
+                  </Pressable>
+                  <Text style={styles.settingDesc}>Same practice, same Circle name, now recoverable from any device.</Text>
+                </View>
+              ) : null}
+            </>
+          )}
+        </View>
+
         {/* Data Management */}
         <Text style={styles.sectionTitle}>Data</Text>
         <View style={styles.settingsCard}>
@@ -562,6 +653,9 @@ const styles = StyleSheet.create({
 
   // Section
   sectionTitle: { fontFamily: F.sansMedium, fontSize: 11, letterSpacing: 1.8, color: '#CBB27A', textTransform: 'uppercase' as const, marginTop: 28, marginBottom: 12 },
+  accountInput: { fontFamily: F.sans, fontSize: 14, color: '#F5D5E0', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 1, borderColor: 'rgba(201,160,220,0.3)' },
+  secureBtn: { backgroundColor: theme.primary, borderRadius: 10, paddingVertical: 12, alignItems: 'center' as const },
+  secureBtnText: { fontFamily: F.sansMedium, fontSize: 14, color: '#1C0E3A' },
 
 
   // Stats Card
