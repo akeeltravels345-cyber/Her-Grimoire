@@ -59,7 +59,7 @@ function lighten(hex: string, k: number): string {
 export default function DashboardScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { rituals, categories, categoryColors, manifestations, updateRitual, currentMonthIntention, coreCategories, monthlyStreak, standaloneEntries, monthlySnapshots, activeEssence, currentCycle } = useApp();
+  const { rituals, categories, categoryColors, manifestations, updateRitual, currentMonthIntention, coreCategories, monthlyStreak, standaloneEntries, monthlySnapshots, activeEssence, currentCycle, setViewingMonthDirect } = useApp();
   const moonPhase = getCurrentMoonPhase();
   const moonPhaseIndex = getMoonPhaseIndex();
   const todayPlanet = getTodayPlanet();
@@ -107,6 +107,14 @@ export default function DashboardScreen() {
   }, [reviewBannerDismissed, dayOfMonth_mc, daysInMonth_mc, monthlySnapshots, currentMonthStr_mc]);
 
   const intentionMonthName = useMemo(() => formatMonthLong(new Date()), []);
+
+  // The intention editor edits whatever month the app was last viewing, which
+  // persists across sessions. Every Home entry point means "this month", so
+  // snap to it before opening.
+  const openMonthlyIntention = () => {
+    setViewingMonthDirect(currentMonthStr_mc);
+    router.push('/monthly-intention');
+  };
 
   const overdueRituals = useMemo(() => rituals
     .map(r => ({ ...r, computedStatus: getComputedStatus(r) }))
@@ -241,7 +249,7 @@ export default function DashboardScreen() {
           {/* ═══ Month banners ═══ */}
           {showNewMonthCard ? (
             <Banner glyph={<Spark size={14} />} title={`Welcome to ${intentionMonthName}`} sub="A new chapter begins. Set your intention and plan your month."
-              onPress={() => router.push('/monthly-intention' as any)} onClose={() => setNewMonthCardDismissed(true)} gold />
+              onPress={openMonthlyIntention} onClose={() => setNewMonthCardDismissed(true)} gold />
           ) : null}
           {showReviewBanner ? (
             <Banner glyph={<Moon size={22} phaseIndex={7} />} title="This chapter is closing" sub={`Reflect on ${intentionMonthName} before it passes`}
@@ -249,7 +257,7 @@ export default function DashboardScreen() {
           ) : null}
           {showIntentionBanner ? (
             <Banner glyph={<Spark size={14} />} title={`Set your ${intentionMonthName} intention`} sub="One sentence for the whole month."
-              onPress={() => router.push('/monthly-intention')} onClose={() => setIntentionBannerDismissed(true)} gold />
+              onPress={openMonthlyIntention} onClose={() => setIntentionBannerDismissed(true)} gold />
           ) : null}
           {LUNAR_CYCLES_ENABLED && currentCycle && !currentCycle.closedAt && getCyclePosition(new Date()).isDarkMoonWindow ? (
             <Banner glyph={<Moon size={22} phaseIndex={0} />} title="The moon goes dark" sub="Time to close the cycle" onPress={() => router.push('/recalibration' as any)} />
@@ -383,12 +391,12 @@ export default function DashboardScreen() {
             ) : null}
 
             {currentMonthIntention.intentionSet ? (
-              <Pressable style={s.intentionBox} onPress={() => router.push('/monthly-intention')}>
+              <Pressable style={s.intentionBox} onPress={openMonthlyIntention}>
                 <Text style={[T.cap, { fontSize: 9, color: C.goldDeep }]}>This month&#39;s intention</Text>
                 <Text style={[T.italic, { fontSize: 21, lineHeight: 27, color: C.textStrong, marginTop: 6 }]}>“{currentMonthIntention.intention}”</Text>
               </Pressable>
             ) : (
-              <Pressable style={s.intentionBox} onPress={() => router.push('/monthly-intention')}>
+              <Pressable style={s.intentionBox} onPress={openMonthlyIntention}>
                 <Text style={[T.cap, { fontSize: 9, color: C.goldDeep }]}>This month&#39;s intention</Text>
                 <Text style={[T.italic, { fontSize: 18, marginTop: 6 }]}>Not yet spoken. Set it →</Text>
               </Pressable>

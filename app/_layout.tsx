@@ -30,6 +30,7 @@ function CircleBoot() {
  *  Always mounted: ritual reminders route here whether or not the Circle is live. */
 function NotificationTapRouter() {
   const router = useRouter();
+  const { setViewingMonthDirect } = useApp();
   useEffect(() => {
     if (Platform.OS === 'web') return;
     let sub: { remove: () => void } | null = null;
@@ -39,6 +40,12 @@ function NotificationTapRouter() {
         if (!url) return;
         // Circle routes stay closed pre-launch.
         if (!CIRCLE_ENABLED && (url.startsWith('/circle') || url.startsWith('/community'))) return;
+        // The intention editor opens on the last-viewed month; a notification
+        // tap always means the month it fired in.
+        if (url === '/monthly-intention') {
+          const now = new Date();
+          setViewingMonthDirect(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`);
+        }
         setTimeout(() => router.push(url as any), 300);
       };
       Notifications.getLastNotificationResponseAsync().then(r => { if (r) go(r); });

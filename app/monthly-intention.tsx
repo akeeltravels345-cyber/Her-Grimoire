@@ -46,6 +46,8 @@ type QuickRitual = {
   schedule: 'daily' | 'weekly' | 'monthly' | 'as_needed';
   scheduledDate: Date | null;
   consecutiveDays?: number;
+  ask: string;        // tangible outcome; feeds the Results tracking
+  resources: string;  // comma/line separated; becomes the ritual's ingredients
 };
 
 type Step = 1 | 2 | 3 | 4;
@@ -80,6 +82,8 @@ export default function MonthlyIntentionScreen() {
   const [quickSchedule, setQuickSchedule] = useState<'daily' | 'weekly' | 'monthly' | 'as_needed'>('as_needed');
   const [quickDate, setQuickDate] = useState<Date | null>(null);
   const [quickConsecutive, setQuickConsecutive] = useState(1);
+  const [quickAsk, setQuickAsk] = useState('');
+  const [quickResources, setQuickResources] = useState('');
 
   const todayDateString = useMemo(() => new Date().toDateString(), []);
 
@@ -124,6 +128,8 @@ export default function MonthlyIntentionScreen() {
     setQuickSchedule('as_needed');
     setQuickDate(null);
     setQuickConsecutive(1);
+    setQuickAsk('');
+    setQuickResources('');
   };
 
   const handleAddQuick = () => {
@@ -135,6 +141,8 @@ export default function MonthlyIntentionScreen() {
       schedule: quickSchedule,
       scheduledDate: quickDate,
       consecutiveDays: quickSchedule === 'as_needed' && quickConsecutive > 1 ? quickConsecutive : undefined,
+      ask: quickAsk.trim(),
+      resources: quickResources.trim(),
     }]);
     resetQuickForm();
     setAddingRitual(false);
@@ -152,12 +160,21 @@ export default function MonthlyIntentionScreen() {
 
     // Schedule queued rituals
     queuedRituals.forEach(r => {
+      const ingredients = r.resources
+        ? r.resources.split(/[,\n]/).map(i => i.trim()).filter(Boolean)
+        : [];
       addRitual({
         name: r.name,
+        // An explicit ask means outcome-directed (working) ritual, whatever the
+        // category; otherwise the category-based inference decides.
+        type: r.ask ? 'working' : undefined,
         categories: r.category ? [r.category] : [],
         deities: [],
         description: '',
-        tangibleOutcome: '',
+        // The ask drives the Results tracking: a ritual with a tangible
+        // outcome gets a manifestation ("Asked") created for it.
+        tangibleOutcome: r.ask,
+        ingredients: ingredients.length > 0 ? ingredients : undefined,
         schedule: r.schedule,
         scheduledDate: r.scheduledDate?.toISOString(),
         intention: callIn.trim(),
@@ -359,6 +376,9 @@ export default function MonthlyIntentionScreen() {
                           {cat?.name} · {r.schedule === 'as_needed' ? 'One Time' : r.schedule.charAt(0).toUpperCase() + r.schedule.slice(1)}
                           {r.scheduledDate ? ` · ${formatShortDate(r.scheduledDate)}` : ''}
                         </Text>
+                        {r.ask ? (
+                          <Text style={styles.queuedMeta} numberOfLines={1}>🙏 {r.ask}</Text>
+                        ) : null}
                       </View>
                       <Pressable onPress={() => removeQueued(r.tempId)} hitSlop={10}>
                         <MaterialIcons name="close" size={18} color={theme.textMuted} />
@@ -378,6 +398,26 @@ export default function MonthlyIntentionScreen() {
                       placeholder="e.g., Full Moon Money Spell"
                       placeholderTextColor={theme.textMuted}
                       autoFocus
+                    />
+
+                    <Text style={styles.quickAddLabel}>THE ASK <Text style={styles.quickOptional}>(what should it bring?)</Text></Text>
+                    <TextInput
+                      style={styles.quickAddInput}
+                      value={quickAsk}
+                      onChangeText={setQuickAsk}
+                      placeholder="A specific result, e.g. Receive $5,000 within 30 days"
+                      placeholderTextColor={theme.textMuted}
+                      multiline
+                    />
+
+                    <Text style={styles.quickAddLabel}>WHAT YOU&#39;LL NEED <Text style={styles.quickOptional}>(optional)</Text></Text>
+                    <TextInput
+                      style={styles.quickAddInput}
+                      value={quickResources}
+                      onChangeText={setQuickResources}
+                      placeholder="Green candle, bay leaves, cinnamon..."
+                      placeholderTextColor={theme.textMuted}
+                      multiline
                     />
 
                     <Text style={styles.quickAddLabel}>CATEGORY</Text>
@@ -611,6 +651,7 @@ const styles = StyleSheet.create({
   // Quick add form
   quickAddCard: { backgroundColor: theme.surface, borderRadius: 14, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: theme.border },
   quickAddLabel: { fontFamily: F.sansSemi, fontSize: 10, color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8 },
+  quickOptional: { fontFamily: F.sans, fontSize: 10, color: theme.textMuted, textTransform: 'none', letterSpacing: 0 },
   quickAddInput: { fontFamily: F.sans, backgroundColor: theme.background, borderRadius: 10, padding: 12, fontSize: 15, color: theme.textPrimary, borderWidth: 1, borderColor: theme.border, marginBottom: 14 },
   quickChip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20, backgroundColor: theme.surface, borderWidth: 1.5, borderColor: theme.border },
   quickChipActive: { backgroundColor: theme.primary + '15', borderColor: theme.primary },
