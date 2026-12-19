@@ -8,7 +8,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { syncedSetItem } from '../services/practiceSync';
+import { syncedSetItem, secureWithEmail } from '../services/practiceSync';
 import * as Haptics from 'expo-haptics';
 import { theme } from '../constants/theme';
 import { useApp } from '../contexts/AppContext';
@@ -135,7 +135,7 @@ function CategoryCard({ cat, selected, onToggle }: {
 }
 
 // ── Main screen ───────────────────────────────────────────────────────────────
-const TOTAL_STEPS = 6; // 0=welcome 1=name 2=path+level 3=pillars 4=deities 5=ready
+const TOTAL_STEPS = 7; // 0=welcome 1=name 2=path+level 3=pillars 4=deities 5=secure 6=ready
 
 export default function OnboardingScreen() {
   const router = useRouter();
@@ -149,6 +149,15 @@ export default function OnboardingScreen() {
   const [selectedCats, setSelectedCats] = useState<string[]>([]);
   const [selectedDeities, setSelectedDeities] = useState<string[]>([]);
   const [currentDeityInput, setCurrentDeityInput] = useState('');
+
+  // Secure step: attaches email + password to the silent identity so the
+  // practice is recoverable from another device. Skippable; Profile has the
+  // same form for later.
+  const [secureEmail, setSecureEmail] = useState('');
+  const [securePassword, setSecurePassword] = useState('');
+  const [secureError, setSecureError] = useState<string | null>(null);
+  const [securing, setSecuring] = useState(false);
+  const [securedEmail, setSecuredEmail] = useState<string | null>(null);
 
   const fadeAnim = useRef(new Animated.Value(1)).current;
   const slideAnim = useRef(new Animated.Value(0)).current;
@@ -200,6 +209,23 @@ export default function OnboardingScreen() {
     setExperienceLevel(id);
   };
 
+  const canSecure = secureEmail.trim().length > 0 && securePassword.length >= 8;
+
+  const handleSecure = async () => {
+    if (!canSecure || securing) return;
+    setSecuring(true);
+    setSecureError(null);
+    const err = await secureWithEmail(secureEmail, securePassword);
+    setSecuring(false);
+    if (err) {
+      setSecureError(err);
+      return;
+    }
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    setSecuredEmail(secureEmail.trim());
+    transition(step + 1);
+  };
+
   const handleFinish = async () => {
     try {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -228,13 +254,13 @@ export default function OnboardingScreen() {
       setCoreCategories(cats);
 
       // Add selected deities (custom names from user input)
-      selectedDeities.forEach(deityName => {
+      selectedDeities.forEach((deityName, i) => {
         addDeity({
           id: deityName.toLowerCase().replace(/\s+/g, '_'),
           name: deityName,
           icon: 'flare',
           description: `Personal deity or spiritual guide`,
-        });
+        }, AVAILABLE_COLORS[i % AVAILABLE_COLORS.length]);
       });
 
       markOnboarded();
@@ -246,13 +272,13 @@ export default function OnboardingScreen() {
       setCoreCategories(cats);
 
       // Add selected deities (custom names from user input)
-      selectedDeities.forEach(deityName => {
+      selectedDeities.forEach((deityName, i) => {
         addDeity({
           id: deityName.toLowerCase().replace(/\s+/g, '_'),
           name: deityName,
           icon: 'flare',
           description: `Personal deity or spiritual guide`,
-        });
+        }, AVAILABLE_COLORS[i % AVAILABLE_COLORS.length]);
       });
 
       markOnboarded();
@@ -555,8 +581,60 @@ export default function OnboardingScreen() {
               </View>
             )}
 
-            {/* ─────────────── STEP 5 — Ready ─────────────── */}
+            {/* ─────────────── STEP 5 - Secure the grimoire ─────────────── */}
             {step === 5 && (
+              <ScrollView contentContainerStyle={styles.stepWrap} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+                <View style={{ marginTop: 4, marginBottom: 16 }}>
+                  <MaterialIcons name="shield" size={44} color={theme.primary} />
+                </View>
+                <Text style={styles.stepTitle}>Secure your grimoire</Text>
+                <Text style={styles.stepSub}>
+                  Add an email and password so your practice is safe if you lose this device, and follows you to a new one.
+                </Text>
+
+                <View style={{ width: '100%', gap: 10, marginTop: 8 }}>
+                  <TextInput
+                    style={[styles.inputBox, styles.inlineInput, { marginBottom: 0 }]}
+                    value={secureEmail}
+                    onChangeText={t => { setSecureEmail(t); setSecureError(null); }}
+                    placeholder="you@example.com"
+                    placeholderTextColor={theme.textMuted}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    returnKeyType="next"
+                  />
+                  <TextInput
+                    style={[styles.inputBox, styles.inlineInput, { marginBottom: 0 }]}
+                    value={securePassword}
+                    onChangeText={t => { setSecurePassword(t); setSecureError(null); }}
+                    placeholder="Choose a password (8+ characters)"
+                    placeholderTextColor={theme.textMuted}
+                    secureTextEntry
+                    autoCapitalize="none"
+                    returnKeyType="done"
+                    onSubmitEditing={handleSecure}
+                  />
+                  {secureError ? (
+                    <Text style={{ fontFamily: F.sans, fontSize: 12, color: theme.error, textAlign: 'center' }}>{secureError}</Text>
+                  ) : null}
+                </View>
+
+                <Pressable style={[styles.btn, (!canSecure || securing) && { opacity: 0.45 }]} onPress={handleSecure} disabled={!canSecure || securing}>
+                  <LinearGradient colors={['#D9C2E8', '#D9C2E8']}
+                    start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.btnGrad}>
+                    <Text style={styles.btnText}>{securing ? 'Securing…' : 'Secure my grimoire'}</Text>
+                  </LinearGradient>
+                </Pressable>
+
+                <Pressable onPress={next} hitSlop={10} style={{ marginTop: 14, alignSelf: 'center' }}>
+                  <Text style={{ fontFamily: F.sans, fontSize: 14, color: theme.textMuted }}>Skip for now (you can do this later in Profile)</Text>
+                </Pressable>
+              </ScrollView>
+            )}
+
+            {/* ─────────────── STEP 6 — Ready ─────────────── */}
+            {step === 6 && (
               <ScrollView contentContainerStyle={styles.stepWrap} showsVerticalScrollIndicator={false}>
                 <Moon size={150} hero phaseIndex={4} style={{ marginBottom: 20 }} />
                 <Text style={styles.stepTitle}>Welcome, {displayName}.</Text>
@@ -580,6 +658,7 @@ export default function OnboardingScreen() {
                         .join(' · ')}
                     />
                   ) : null}
+                  {securedEmail ? <SummaryRow icon="shield" color={theme.primary} text={`Secured as ${securedEmail}`} /> : null}
                   <SummaryRow icon="nightlight-round" color={theme.accent} text="Moon phase awareness on" />
                   <SummaryRow icon="stars" color="#C9A84C" text="Monthly intention flow ready" />
                 </View>
