@@ -48,6 +48,20 @@ That Girl's formula was cloned within months. Defenses:
 - Keep the visual identity strong and consistent (the deep-violet, candlelit look is the brand).
 - Speed over polish on content; the feed is a vibe, not a portfolio.
 
+## Web-first funnel (the Hint pattern)
+
+The biggest recent winners in this category did not start on the App Store. Hint (25M+ users) acquires everyone on the web: ads drive to a long personalization quiz, the email is captured before any price is shown, payment happens on the web (around $29.99/mo), and the app comes after as the daily home. Industry benchmarks for this web2app pattern: 2 to 5% of paywall visitors purchase, and 90 to 95% of web purchasers go on to install the app. That Girl was App Store first in 2021; the 2024 to 2026 generation flipped the order because web checkout keeps the 30% Apple would take.
+
+Grimoire V1 is already web-first via Dodo, so this is the plan, not a pivot. Map the pattern:
+
+1. Entry experience, not a signup form. A short personalized flow on the web before the paywall: what is your practice, what are you calling in, current moon sign or phase, ending in a small personal reading or "your practice profile". The existing onboarding (name, path, pillars, allies) is most of this already; the web funnel version adds the payoff screen.
+2. Email before money. Capture the email mid-flow (the mandatory Secure step already does this in-app; the funnel should do it before checkout so abandoned carts can be recovered).
+3. Pay on the web via Dodo. Keep checkout on our domain, no store commission. Price per the pricing section above.
+4. App later. The web app is the product today; when the native app ships, paid web users get it as a bonus, not a second purchase.
+5. Ads point at the quiz, never at a download page. Every campaign lands on the entry flow with its UTM tag, so cost per paying user is measurable per creative.
+
+What not to copy from Hint: the 31-screen quiz and 13 upsells. The audience we want stays for authenticity; keep the flow short and the single offer honest.
+
 ## What good looks like at this scale
 
 - 10K to 25K followers on the main channel within a year is enough: That Girl funded itself at 21K.
