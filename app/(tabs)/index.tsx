@@ -15,6 +15,7 @@ import { getComputedStatus, getDaysUntil } from '../../services/mockData';
 import { getCyclePosition, getUpcomingAstroDays, getCycleWindow } from '../../services/lunarCycles';
 import { LUNAR_CYCLES_ENABLED } from '../../constants/featureFlags';
 import { formatMonthLong, formatShortDate } from '../../utils/dateHelpers';
+import { moonPhaseIndex } from '../../utils/moonPhase';
 import StarField from '../../components/StarField';
 import PlanetVisual from '../../components/PlanetVisual';
 import { resolveCategoryColor } from '../../utils/categoryHelpers';
@@ -30,12 +31,7 @@ function getGreeting(): string {
 }
 
 function getMoonPhaseIndex(): number {
-  const now = new Date();
-  const c = Math.floor(365.25 * now.getFullYear());
-  const e = Math.floor(30.6 * (now.getMonth() + 1));
-  const jd = c + e + now.getDate() - 694039.09;
-  const phase = jd / 29.53058867;
-  return Math.round((phase - Math.floor(phase)) * 8) % 8;
+  return moonPhaseIndex(new Date());
 }
 
 /** A ritual belongs to a category through its categories[] (or the legacy single field). */

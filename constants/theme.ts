@@ -1,6 +1,7 @@
 // Grimoire - Witchcraft Practice Tracker
 // Emotional: Q2 (Calm + Serious) with mystical warmth
 
+import { moonPhaseIndex } from '../utils/moonPhase';
 import { Platform } from 'react-native';
 
 export const theme = {
@@ -133,16 +134,5 @@ export const moonPhases = [
 ];
 
 export function getCurrentMoonPhase(): typeof moonPhases[0] {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = now.getMonth() + 1;
-  const day = now.getDate();
-
-  const c = Math.floor(365.25 * year);
-  const e = Math.floor(30.6 * month);
-  const jd = c + e + day - 694039.09;
-  const phase = jd / 29.53058867;
-  const phaseIndex = Math.round((phase - Math.floor(phase)) * 8) % 8;
-
-  return moonPhases[phaseIndex];
+  return moonPhases[moonPhaseIndex(new Date())];
 }

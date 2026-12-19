@@ -784,7 +784,9 @@ export default function RitualsScreen() {
   );
 
   const renderMonthView = () => {
-    const cellW = Math.floor((windowWidth - 32) / 7);
+    // Content is capped at 600px on desktop (+html.tsx), so the grid must
+    // size against the capped column, not the full window.
+    const cellW = Math.floor((Math.min(windowWidth, 600) - 32) / 7);
     const focus = selectedCalDay ?? (monthOffset === 0 ? today : null);
     const focusKey = focus ? `${focus.getFullYear()}-${focus.getMonth()}-${focus.getDate()}` : '';
     const focusRituals = focus ? (dayRitualMap.get(focusKey) || []) : [];

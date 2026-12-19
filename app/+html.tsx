@@ -71,6 +71,24 @@ export default function Root({ children }: { children: React.ReactNode }) {
             display: flex;
             flex-direction: column;
           }
+          /* Desktop: the app renders as one centered column; the dark
+             background stays full-bleed. Width consumers in the app (month
+             grid) cap themselves to the same 600px. */
+          @media (min-width: 700px) {
+            #root {
+              max-width: 600px;
+              margin-left: auto;
+              margin-right: auto;
+            }
+            body {
+              background:
+                radial-gradient(1200px 700px at 50% -10%, rgba(155,109,181,0.14), rgba(28,14,58,0) 60%),
+                #140A2E;
+            }
+            #root {
+              box-shadow: 0 0 80px rgba(0,0,0,0.45);
+            }
+          }
           /* Follow the phone browser's toolbar as it shows and hides, so the
              tab bar always sits on the real bottom edge with no empty band. */
           @supports (height: 100dvh) {

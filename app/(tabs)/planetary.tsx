@@ -11,15 +11,15 @@ import GradientScreen from '../../components/GradientScreen';
 import PlanetVisual from '../../components/PlanetVisual';
 import { F, C, Cap, Spark, Ornament, Moon } from '../../components/rd';
 import { formatFullDate, formatDateWithLongDay, formatWeekdayNarrow } from '../../utils/dateHelpers';
+import { moonAgeDays, SYNODIC_DAYS } from '../../utils/moonPhase';
 
 // ═══ MOON PHASE CALCULATIONS ═══
-const REFERENCE_NEW_MOON = new Date('2024-01-11').getTime();
-const LUNAR_CYCLE = 29.53058867;
+// True astronomical age via utils/moonPhase, not mean-cycle counting from a
+// reference new moon; keeps the phase name and % in step with almanacs.
+const LUNAR_CYCLE = SYNODIC_DAYS;
 
 function getDaysSinceNewMoon(date: Date): number {
-  const diff = date.getTime() - REFERENCE_NEW_MOON;
-  const days = diff / (1000 * 60 * 60 * 24);
-  return ((days % LUNAR_CYCLE) + LUNAR_CYCLE) % LUNAR_CYCLE;
+  return moonAgeDays(date);
 }
 
 function getMoonPhaseFromAge(age: number): { name: string; icon: string; index: number } {

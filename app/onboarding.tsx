@@ -17,6 +17,8 @@ import { F, C, Moon } from '../components/rd';
 
 const { width: SCREEN_W } = Dimensions.get('window');
 const PROFILE_KEY = 'grimoire_profile';
+const DRAFT_KEY = 'grimoire_onboarding_draft';
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // ── Experience levels ─────────────────────────────────────────────────────────
 const EXPERIENCE_LEVELS = [
@@ -165,8 +167,42 @@ export default function OnboardingScreen() {
   const [secureEmail, setSecureEmail] = useState('');
   const [securePassword, setSecurePassword] = useState('');
   const [secureError, setSecureError] = useState<string | null>(null);
+  const [secureEmailError, setSecureEmailError] = useState<string | null>(null);
+  const [securePasswordError, setSecurePasswordError] = useState<string | null>(null);
+  const [showSecurePassword, setShowSecurePassword] = useState(false);
   const [securing, setSecuring] = useState(false);
   const [securedEmail, setSecuredEmail] = useState<string | null>(null);
+
+  // ── Draft persistence: a mid-onboarding reload resumes where it left off.
+  // The draft never includes the password. Cleared once the account exists
+  // (handleSecure) and at finish.
+  const [draftLoaded, setDraftLoaded] = useState(false);
+  useEffect(() => {
+    AsyncStorage.getItem(DRAFT_KEY).then(raw => {
+      if (raw) {
+        try {
+          const d = JSON.parse(raw);
+          if (typeof d.step === 'number' && d.step > 0 && d.step < TOTAL_STEPS) setStep(d.step);
+          if (typeof d.firstName === 'string') setFirstName(d.firstName);
+          if (typeof d.tradition === 'string') setTradition(d.tradition);
+          if (typeof d.customTradition === 'string') setCustomTradition(d.customTradition);
+          if (typeof d.experienceLevel === 'string') setExperienceLevel(d.experienceLevel);
+          if (Array.isArray(d.selectedCats)) setSelectedCats(d.selectedCats);
+          if (Array.isArray(d.pillars) && d.pillars.length > 0) setPillars(d.pillars);
+          if (Array.isArray(d.selectedDeities)) setSelectedDeities(d.selectedDeities);
+          if (typeof d.secureEmail === 'string') setSecureEmail(d.secureEmail);
+        } catch {}
+      }
+      setDraftLoaded(true);
+    }).catch(() => setDraftLoaded(true));
+  }, []);
+  useEffect(() => {
+    if (!draftLoaded) return;
+    AsyncStorage.setItem(DRAFT_KEY, JSON.stringify({
+      step, firstName, tradition, customTradition, experienceLevel,
+      selectedCats, pillars, selectedDeities, secureEmail,
+    })).catch(() => {});
+  }, [draftLoaded, step, firstName, tradition, customTradition, experienceLevel, selectedCats, pillars, selectedDeities, secureEmail]);
 
   const fadeAnim = useRef(new Animated.Value(1)).current;
   const slideAnim = useRef(new Animated.Value(0)).current;
@@ -236,10 +272,13 @@ export default function OnboardingScreen() {
     setExperienceLevel(id);
   };
 
-  const canSecure = secureEmail.trim().length > 0 && securePassword.length >= 8;
-
   const handleSecure = async () => {
-    if (!canSecure || securing) return;
+    // Inline validation with messages, not a silently disabled button.
+    const emailOk = EMAIL_RE.test(secureEmail.trim());
+    const passOk = securePassword.length >= 8;
+    setSecureEmailError(emailOk ? null : 'Enter a valid email address.');
+    setSecurePasswordError(passOk ? null : 'Password must be at least 8 characters.');
+    if (!emailOk || !passOk || securing) return;
     setSecuring(true);
     setSecureError(null);
     const err = await secureWithEmail(secureEmail, securePassword);
@@ -250,6 +289,7 @@ export default function OnboardingScreen() {
     }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     setSecuredEmail(secureEmail.trim());
+    AsyncStorage.removeItem(DRAFT_KEY).catch(() => {}); // account exists; draft done
     transition(step + 1);
   };
 
@@ -304,6 +344,7 @@ export default function OnboardingScreen() {
         }, AVAILABLE_COLORS[i % AVAILABLE_COLORS.length]);
       });
 
+      AsyncStorage.removeItem(DRAFT_KEY).catch(() => {});
       markOnboarded();
       router.replace('/(tabs)');
     } catch (error) {
@@ -321,6 +362,7 @@ export default function OnboardingScreen() {
         }, AVAILABLE_COLORS[i % AVAILABLE_COLORS.length]);
       });
 
+      AsyncStorage.removeItem(DRAFT_KEY).catch(() => {});
       markOnboarded();
       router.replace('/(tabs)');
     }
@@ -391,6 +433,13 @@ export default function OnboardingScreen() {
                     start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.btnGrad}>
                     <Text style={styles.btnText}>Begin your practice</Text>
                   </LinearGradient>
+                </Pressable>
+
+                <Text style={styles.finePrint}>
+                  Free to start. You'll create an account at the end to save your grimoire.
+                </Text>
+                <Pressable onPress={() => router.push('/sign-in' as any)} hitSlop={10} style={{ marginTop: 12 }}>
+                  <Text style={styles.authLink}>Already have an account? Sign in</Text>
                 </Pressable>
               </ScrollView>
             )}
@@ -658,44 +707,69 @@ export default function OnboardingScreen() {
                   Add an email and password so your practice is safe if you lose this device, and follows you to a new one.
                 </Text>
 
-                <View style={{ width: '100%', gap: 10, marginTop: 8 }}>
-                  <TextInput
-                    style={[styles.inputBox, styles.inlineInput, { marginBottom: 0 }]}
-                    value={secureEmail}
-                    onChangeText={t => { setSecureEmail(t); setSecureError(null); }}
-                    placeholder="you@example.com"
-                    placeholderTextColor={theme.textMuted}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    returnKeyType="next"
-                  />
-                  <TextInput
-                    style={[styles.inputBox, styles.inlineInput, { marginBottom: 0 }]}
-                    value={securePassword}
-                    onChangeText={t => { setSecurePassword(t); setSecureError(null); }}
-                    placeholder="Choose a password (8+ characters)"
-                    placeholderTextColor={theme.textMuted}
-                    secureTextEntry
-                    autoCapitalize="none"
-                    returnKeyType="done"
-                    onSubmitEditing={handleSecure}
-                  />
+                <View style={{ width: '100%', gap: 12, marginTop: 8 }}>
+                  <View>
+                    <Text style={styles.fieldLabelSm}>EMAIL</Text>
+                    <TextInput
+                      style={[styles.inputBox, styles.inlineInput, { marginBottom: 0 }]}
+                      value={secureEmail}
+                      onChangeText={t => { setSecureEmail(t); setSecureError(null); setSecureEmailError(null); }}
+                      onBlur={() => { if (secureEmail.trim() && !EMAIL_RE.test(secureEmail.trim())) setSecureEmailError('Enter a valid email address.'); }}
+                      placeholder="you@example.com"
+                      placeholderTextColor={theme.textMuted}
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      returnKeyType="next"
+                    />
+                    {secureEmailError ? <Text style={styles.fieldErrorText}>{secureEmailError}</Text> : null}
+                  </View>
+                  <View>
+                    <Text style={styles.fieldLabelSm}>PASSWORD</Text>
+                    <View style={styles.pwFieldRow}>
+                      <TextInput
+                        style={[styles.inlineInput, { flex: 1 }]}
+                        value={securePassword}
+                        onChangeText={t => { setSecurePassword(t); setSecureError(null); setSecurePasswordError(null); }}
+                        placeholder="At least 8 characters"
+                        placeholderTextColor={theme.textMuted}
+                        secureTextEntry={!showSecurePassword}
+                        autoCapitalize="none"
+                        returnKeyType="done"
+                        onSubmitEditing={handleSecure}
+                      />
+                      <Pressable onPress={() => setShowSecurePassword(s => !s)} hitSlop={10} style={{ paddingHorizontal: 12 }}>
+                        <MaterialIcons name={showSecurePassword ? 'visibility-off' : 'visibility'} size={20} color={theme.textMuted} />
+                      </Pressable>
+                    </View>
+                    {securePasswordError ? <Text style={styles.fieldErrorText}>{securePasswordError}</Text> : null}
+                  </View>
                   {secureError ? (
                     <Text style={{ fontFamily: F.sans, fontSize: 12, color: theme.error, textAlign: 'center' }}>{secureError}</Text>
                   ) : null}
                 </View>
 
-                <Pressable style={[styles.btn, (!canSecure || securing) && { opacity: 0.45 }]} onPress={handleSecure} disabled={!canSecure || securing}>
+                <Pressable style={[styles.btn, securing && { opacity: 0.45 }]} onPress={handleSecure} disabled={securing}>
                   <LinearGradient colors={['#D9C2E8', '#D9C2E8']}
                     start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.btnGrad}>
                     <Text style={styles.btnText}>{securing ? 'Securing…' : 'Secure my grimoire'}</Text>
                   </LinearGradient>
                 </Pressable>
 
-                <Text style={{ fontFamily: F.sans, fontSize: 12, color: theme.textMuted, textAlign: 'center', marginTop: 14 }}>
-                  This is how you sign back in on a new device.
+                <Text style={{ fontFamily: F.sans, fontSize: 12, color: theme.textMuted, textAlign: 'center', marginTop: 14, lineHeight: 18 }}>
+                  This email and password are how you sign back in on a new device. We'll send a confirmation email; you can verify it whenever suits, it doesn't block anything here.
                 </Text>
+
+                <Text style={{ fontFamily: F.sans, fontSize: 12, color: theme.textMuted, textAlign: 'center', marginTop: 12 }}>
+                  By continuing you agree to the{' '}
+                  <Text style={styles.inlineLink} onPress={() => router.push('/terms-of-service' as any)}>Terms of Service</Text>
+                  {' '}and{' '}
+                  <Text style={styles.inlineLink} onPress={() => router.push('/privacy-policy' as any)}>Privacy Policy</Text>.
+                </Text>
+
+                <Pressable onPress={() => router.push('/sign-in' as any)} hitSlop={10} style={{ marginTop: 14, alignSelf: 'center' }}>
+                  <Text style={styles.authLink}>Already have an account? Sign in</Text>
+                </Pressable>
 
                 {/* Offline escape hatch: only after a failed attempt, so securing
                     stays mandatory whenever the connection works. */}
@@ -864,8 +938,20 @@ const styles = StyleSheet.create({
     padding: 14,
   },
 
+  // Welcome + account step extras
+  finePrint: { fontFamily: F.sans, fontSize: 12, color: theme.textMuted, textAlign: 'center', marginTop: 14 },
+  authLink: { fontFamily: F.sans, fontSize: 14, color: theme.textSecondary, textDecorationLine: 'underline' },
+  fieldLabelSm: { fontFamily: F.sansMedium, fontSize: 11, letterSpacing: 1.8, color: '#9F90B8', marginBottom: 6, alignSelf: 'flex-start' },
+  fieldErrorText: { fontFamily: F.sans, fontSize: 12, color: theme.error, marginTop: 6 },
+  pwFieldRow: {
+    width: '100%', flexDirection: 'row', alignItems: 'center',
+    borderWidth: 1, borderColor: 'rgba(201,160,220,0.3)',
+    borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.04)',
+  },
+  inlineLink: { textDecorationLine: 'underline', color: theme.textSecondary },
+
   // Tradition chips
-  fieldLabel: { fontFamily: F.sansMedium, fontSize: 11, letterSpacing: 1.8, color: '#9F90B8', textTransform: 'uppercase' as const, marginBottom: 12, alignSelf: 'flex-start' },
+  fieldLabel:{ fontFamily: F.sansMedium, fontSize: 11, letterSpacing: 1.8, color: '#9F90B8', textTransform: 'uppercase' as const, marginBottom: 12, alignSelf: 'flex-start' },
   optional: { fontFamily: F.sans, fontSize: 10, color: theme.textMuted, textTransform: 'none', letterSpacing: 0 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8, width: '100%' },
   chip: {

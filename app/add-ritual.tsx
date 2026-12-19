@@ -6,6 +6,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import { nextPhaseIndexDate } from '../utils/moonPhase';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -44,22 +45,9 @@ const MOON_PHASES = [
 ];
 
 function getNextMoonPhaseDate(targetPhaseIndex: number): Date {
-  const LUNAR_CYCLE = 29.53058867;
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = now.getMonth() + 1;
-  const day = now.getDate();
-  const c = Math.floor(365.25 * year);
-  const e = Math.floor(30.6 * month);
-  const jd = c + e + day - 694039.09;
-  const currentFraction = (((jd / LUNAR_CYCLE) % 1) + 1) % 1;
-  const targetFraction = targetPhaseIndex / 8;
-  let daysUntil = ((targetFraction - currentFraction) * LUNAR_CYCLE + LUNAR_CYCLE) % LUNAR_CYCLE;
-  if (daysUntil < 1) daysUntil += LUNAR_CYCLE;
-  const nextDate = new Date(now);
-  nextDate.setDate(nextDate.getDate() + Math.round(daysUntil));
-  nextDate.setHours(0, 0, 0, 0);
-  return nextDate;
+  const next = nextPhaseIndexDate(targetPhaseIndex);
+  next.setHours(0, 0, 0, 0);
+  return next;
 }
 
 const DATE_OPTIONS = (() => {

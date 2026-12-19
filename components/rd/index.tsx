@@ -3,6 +3,7 @@ import React from 'react';
 import { View, Text, Image, StyleSheet, TextStyle, ViewStyle, StyleProp, ImageSourcePropType } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { getCycleWindow } from '../../services/lunarCycles';
+import { getMoonIllumination } from '../../utils/moonPhase';
 
 // ─── Type ────────────────────────────────────────────────────────────────────
 export const F = {
@@ -107,10 +108,9 @@ const HERO: Record<MoonKey, ImageSourcePropType> = {
 
 /** Illuminated fraction (0–1) and waxing flag for any date, from the app's own lunation model. */
 export function moonLight(date: Date = new Date()): { frac: number; waxing: boolean } {
-  const w = getCycleWindow(date);
-  const span = w.nextNewMoonAt.getTime() - w.newMoonAt.getTime();
-  const t = Math.min(1, Math.max(0, (date.getTime() - w.newMoonAt.getTime()) / span));
-  return { frac: (1 - Math.cos(2 * Math.PI * t)) / 2, waxing: date.getTime() < w.fullMoonAt.getTime() };
+  // True astronomical illumination (utils/moonPhase), not mean-cycle counting.
+  const m = getMoonIllumination(date);
+  return { frac: m.fraction, waxing: m.waxing };
 }
 
 function keyFor(frac: number, waxing: boolean): MoonKey {

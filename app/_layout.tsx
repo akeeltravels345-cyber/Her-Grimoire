@@ -5,7 +5,7 @@ import { AppProvider, useApp } from '../contexts/AppContext';
 import { ToastProvider } from '../contexts/ToastContext';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import InstallPrompt from '../components/InstallPrompt';
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { useCircle } from '../services/communityStore';
 import { Platform } from 'react-native';
 import { routeForNotificationData } from '../services/circlePush';
@@ -73,16 +73,28 @@ function CircleHiddenGate() {
   return null;
 }
 
-/** Redirects to onboarding on first launch, after data has loaded. */
-function OnboardingGate() {
+// Routes a signed-out first-time visitor may use without being bounced
+// to onboarding: the auth screens and the legal pages linked from them.
+const PUBLIC_ROUTES = ['/onboarding', '/sign-in', '/forgot-password', '/reset-password', '/privacy-policy', '/terms-of-service'];
+
+/**
+ * Redirects to onboarding on first launch. While storage is still hydrating,
+ * or while the redirect is pending, the children are hidden behind the
+ * branded loader so the signed-in dashboard never flashes for new visitors.
+ */
+function OnboardingGate({ children }: { children: ReactNode }) {
   const { isLoaded, isOnboarded } = useApp();
+  const pathname = usePathname();
   const router = useRouter();
+  const onPublicRoute = PUBLIC_ROUTES.some(p => pathname.startsWith(p));
   useEffect(() => {
-    if (isLoaded && !isOnboarded) {
+    if (isLoaded && !isOnboarded && !onPublicRoute) {
       router.replace('/onboarding');
     }
-  }, [isLoaded, isOnboarded]);
-  return null;
+  }, [isLoaded, isOnboarded, onPublicRoute]);
+  if (!isLoaded) return <MoonLoader />;
+  if (!isOnboarded && !onPublicRoute) return <MoonLoader />;
+  return <>{children}</>;
 }
 
 export default function RootLayout() {
@@ -101,10 +113,10 @@ export default function RootLayout() {
         <SafeAreaProvider>
           <AppProvider>
             <ToastProvider>
-              <OnboardingGate />
               <NotificationTapRouter />
               {CIRCLE_ENABLED ? <CircleBoot /> : <CircleHiddenGate />}
               <InstallPrompt />
+              <OnboardingGate>
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
@@ -142,7 +154,12 @@ export default function RootLayout() {
                 <Stack.Screen name="month-history" options={{ presentation: 'card' }} />
                 <Stack.Screen name="deleted-rituals" options={{ presentation: 'card' }} />
                 <Stack.Screen name="privacy-policy" options={{ presentation: 'card' }} />
+                <Stack.Screen name="terms-of-service" options={{ presentation: 'card' }} />
+                <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
+                <Stack.Screen name="forgot-password" options={{ presentation: 'card' }} />
+                <Stack.Screen name="reset-password" options={{ presentation: 'card' }} />
               </Stack>
+              </OnboardingGate>
             </ToastProvider>
           </AppProvider>
         </SafeAreaProvider>
