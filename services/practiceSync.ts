@@ -203,11 +203,15 @@ export async function clearRemotePracticeData(): Promise<void> {
  */
 export async function secureWithEmail(email: string, password: string): Promise<string | null> {
   if (!supabaseReady) return 'Connection is not configured.';
-  const { error: emailErr } = await supabase.auth.updateUser({ email: email.trim() });
-  if (emailErr) return emailErr.message;
-  const { error: passErr } = await supabase.auth.updateUser({ password });
-  if (passErr) return passErr.message;
-  return null;
+  try {
+    const { error: emailErr } = await supabase.auth.updateUser({ email: email.trim() });
+    if (emailErr) return emailErr.message;
+    const { error: passErr } = await supabase.auth.updateUser({ password });
+    if (passErr) return passErr.message;
+    return null;
+  } catch (e: any) {
+    return e?.message || 'Network error. Check your connection and try again.';
+  }
 }
 
 // When the signed-in user CHANGES (signing into an existing account on a new

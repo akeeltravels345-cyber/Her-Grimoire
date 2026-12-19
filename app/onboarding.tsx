@@ -14,7 +14,6 @@ import { theme } from '../constants/theme';
 import { useApp } from '../contexts/AppContext';
 import { DEFAULT_CATEGORIES, DEFAULT_CATEGORY_COLORS, DEFAULT_DEITY_COLORS, AVAILABLE_ICONS, AVAILABLE_COLORS } from '../constants/config';
 import { F, C, Moon } from '../components/rd';
-import { Candle } from '../components/rd/kit';
 
 const { width: SCREEN_W } = Dimensions.get('window');
 const PROFILE_KEY = 'grimoire_profile';
@@ -110,10 +109,10 @@ function StepDots({ current, total }: { current: number; total: number }) {
 }
 
 // ── Category card ─────────────────────────────────────────────────────────────
-function CategoryCard({ cat, selected, onToggle }: {
-  cat: typeof DEFAULT_CATEGORIES[0]; selected: boolean; onToggle: () => void;
+function CategoryCard({ cat, color: colorProp, selected, onToggle, onDelete }: {
+  cat: typeof DEFAULT_CATEGORIES[0]; color?: string; selected: boolean; onToggle: () => void; onDelete?: () => void;
 }) {
-  const color = DEFAULT_CATEGORY_COLORS[cat.id] || theme.primary;
+  const color = colorProp || DEFAULT_CATEGORY_COLORS[cat.id] || theme.primary;
   return (
     <Pressable
       onPress={onToggle}
@@ -130,6 +129,11 @@ function CategoryCard({ cat, selected, onToggle }: {
         ? <MaterialIcons name="check-circle" size={20} color={color} />
         : <View style={styles.catUnchecked} />
       }
+      {onDelete ? (
+        <Pressable onPress={onDelete} hitSlop={10} style={{ marginLeft: 6 }}>
+          <MaterialIcons name="close" size={18} color={theme.textMuted} />
+        </Pressable>
+      ) : null}
     </Pressable>
   );
 }
@@ -139,7 +143,7 @@ const TOTAL_STEPS = 7; // 0=welcome 1=name 2=path+level 3=pillars 4=deities 5=se
 
 export default function OnboardingScreen() {
   const router = useRouter();
-  const { setCoreCategories, markOnboarded, addDeity } = useApp();
+  const { setCoreCategories, markOnboarded, addDeity, addCategory, deleteCategory } = useApp();
 
   const [step, setStep] = useState(0);
   const [firstName, setFirstName] = useState('');
@@ -147,6 +151,11 @@ export default function OnboardingScreen() {
   const [customTradition, setCustomTradition] = useState('');
   const [experienceLevel, setExperienceLevel] = useState('');
   const [selectedCats, setSelectedCats] = useState<string[]>([]);
+  // Editable pillar list: starts from the defaults, user can add or delete.
+  const [pillars, setPillars] = useState(() =>
+    DEFAULT_CATEGORIES.map(c => ({ ...c, color: DEFAULT_CATEGORY_COLORS[c.id] || theme.primary }))
+  );
+  const [newPillarName, setNewPillarName] = useState('');
   const [selectedDeities, setSelectedDeities] = useState<string[]>([]);
   const [currentDeityInput, setCurrentDeityInput] = useState('');
 
@@ -182,6 +191,24 @@ export default function OnboardingScreen() {
   const toggleCat = (id: string) => {
     Haptics.selectionAsync();
     setSelectedCats(prev => prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id]);
+  };
+
+  const addPillar = () => {
+    const name = newPillarName.trim();
+    if (!name) return;
+    const id = name.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
+    if (!id || pillars.some(p => p.id === id)) { setNewPillarName(''); return; }
+    Haptics.selectionAsync();
+    const color = AVAILABLE_COLORS[pillars.length % AVAILABLE_COLORS.length];
+    setPillars(prev => [...prev, { id, name, icon: 'auto-awesome', description: 'Your own pillar', color }]);
+    setSelectedCats(prev => [...prev, id]);
+    setNewPillarName('');
+  };
+
+  const removePillar = (id: string) => {
+    Haptics.selectionAsync();
+    setPillars(prev => prev.filter(p => p.id !== id));
+    setSelectedCats(prev => prev.filter(c => c !== id));
   };
 
   const addDeityName = () => {
@@ -226,6 +253,21 @@ export default function OnboardingScreen() {
     transition(step + 1);
   };
 
+  // Custom pillars become real categories, removed defaults are deleted,
+  // and the selection becomes the core set.
+  const applyPillars = () => {
+    pillars.forEach(p => {
+      if (!DEFAULT_CATEGORIES.some(d => d.id === p.id)) {
+        addCategory({ id: p.id, name: p.name, icon: p.icon, description: p.description }, p.color);
+      }
+    });
+    DEFAULT_CATEGORIES.forEach(d => {
+      if (!pillars.some(p => p.id === d.id)) deleteCategory(d.id);
+    });
+    const cats = selectedCats.length > 0 ? selectedCats : pillars.slice(0, 3).map(p => p.id);
+    setCoreCategories(cats);
+  };
+
   const handleFinish = async () => {
     try {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -250,8 +292,7 @@ export default function OnboardingScreen() {
         experienceLevel,
       }));
 
-      const cats = selectedCats.length > 0 ? selectedCats : DEFAULT_CATEGORIES.slice(0, 3).map(c => c.id);
-      setCoreCategories(cats);
+      applyPillars();
 
       // Add selected deities (custom names from user input)
       selectedDeities.forEach((deityName, i) => {
@@ -268,8 +309,7 @@ export default function OnboardingScreen() {
     } catch (error) {
       console.error('[onboarding] Error saving profile:', error);
       // Continue anyway - user can still use the app with defaults
-      const cats = selectedCats.length > 0 ? selectedCats : DEFAULT_CATEGORIES.slice(0, 3).map(c => c.id);
-      setCoreCategories(cats);
+      applyPillars();
 
       // Add selected deities (custom names from user input)
       selectedDeities.forEach((deityName, i) => {
@@ -367,7 +407,7 @@ export default function OnboardingScreen() {
                     style={styles.nameInput}
                     value={firstName}
                     onChangeText={setFirstName}
-                    placeholder="Name or craft name..."
+                    placeholder="First Name"
                     placeholderTextColor={theme.textMuted}
                     autoFocus
                     returnKeyType="done"
@@ -403,7 +443,7 @@ export default function OnboardingScreen() {
                         onPress={() => selectTradition(t)}
                         style={[styles.chip, tradition === t && styles.chipActive]}
                       >
-                        <Text style={[styles.chipText, tradition === t && styles.chipTextActive]}>{t}</Text>
+                        <Text style={[styles.chipText, tradition === t && styles.chipTextActive]}>{t === 'Other' ? 'Add New' : t}</Text>
                       </Pressable>
                     ))}
                   </View>
@@ -469,14 +509,38 @@ export default function OnboardingScreen() {
                 <ScrollView style={{ flex: 1, width: '100%' }} showsVerticalScrollIndicator={false}
                   keyboardShouldPersistTaps="handled">
                   <View style={styles.catList}>
-                    {DEFAULT_CATEGORIES.map(cat => (
+                    {pillars.map(cat => (
                       <CategoryCard
                         key={cat.id}
                         cat={cat}
+                        color={cat.color}
                         selected={selectedCats.includes(cat.id)}
                         onToggle={() => toggleCat(cat.id)}
+                        onDelete={() => removePillar(cat.id)}
                       />
                     ))}
+                  </View>
+
+                  {/* Add your own pillar */}
+                  <View style={[styles.inputBox, { marginTop: 14, marginBottom: 0 }]}>
+                    <View style={{ flexDirection: 'row', gap: 8 }}>
+                      <TextInput
+                        style={[styles.inlineInput, { flex: 1 }]}
+                        value={newPillarName}
+                        onChangeText={setNewPillarName}
+                        placeholder="Add your own pillar..."
+                        placeholderTextColor={theme.textMuted}
+                        returnKeyType="done"
+                        onSubmitEditing={addPillar}
+                      />
+                      <Pressable
+                        style={[styles.addDeityBtn, !newPillarName.trim() && { opacity: 0.5 }]}
+                        onPress={addPillar}
+                        disabled={!newPillarName.trim()}
+                      >
+                        <MaterialIcons name="add" size={20} color={theme.background} />
+                      </Pressable>
+                    </View>
                   </View>
                   <View style={{ height: 120 }} />
                 </ScrollView>
@@ -499,7 +563,9 @@ export default function OnboardingScreen() {
             {/* ─────────────── STEP 4 — Deities ─────────────── */}
             {step === 4 && (
               <View style={[styles.stepWrap, { flex: 1 }]}>
-                <View style={{ flexDirection: 'row', gap: 10, marginBottom: 16, marginTop: 4 }}><Candle size={22} /><Candle size={26} /><Candle size={22} /></View>
+                <View style={{ marginTop: 4, marginBottom: 16 }}>
+                  <MaterialIcons name="flare" size={44} color={theme.primary} />
+                </View>
                 <Text style={styles.stepTitle}>Your spiritual allies</Text>
                 <Text style={styles.stepSub}>Add the names of deities, spirits, or guides you work with.</Text>
 
@@ -627,9 +693,19 @@ export default function OnboardingScreen() {
                   </LinearGradient>
                 </Pressable>
 
-                <Pressable onPress={next} hitSlop={10} style={{ marginTop: 14, alignSelf: 'center' }}>
-                  <Text style={{ fontFamily: F.sans, fontSize: 14, color: theme.textMuted }}>Skip for now (you can do this later in Profile)</Text>
-                </Pressable>
+                <Text style={{ fontFamily: F.sans, fontSize: 12, color: theme.textMuted, textAlign: 'center', marginTop: 14 }}>
+                  This is how you sign back in on a new device.
+                </Text>
+
+                {/* Offline escape hatch: only after a failed attempt, so securing
+                    stays mandatory whenever the connection works. */}
+                {secureError && /network|fetch|connect|configured|offline|timeout|unavailable/i.test(secureError) ? (
+                  <Pressable onPress={next} hitSlop={10} style={{ marginTop: 18, alignSelf: 'center' }}>
+                    <Text style={{ fontFamily: F.sans, fontSize: 14, color: theme.textMuted, textDecorationLine: 'underline' }}>
+                      Can't connect? Continue offline and secure later in Profile
+                    </Text>
+                  </Pressable>
+                ) : null}
               </ScrollView>
             )}
 
@@ -653,7 +729,7 @@ export default function OnboardingScreen() {
                     <SummaryRow
                       icon="auto-awesome"
                       text={selectedCats
-                        .map(id => DEFAULT_CATEGORIES.find(c => c.id === id)?.name)
+                        .map(id => pillars.find(c => c.id === id)?.name)
                         .filter(Boolean)
                         .join(' · ')}
                     />
