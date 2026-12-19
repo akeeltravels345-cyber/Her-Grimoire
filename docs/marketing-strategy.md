@@ -54,6 +54,16 @@ That Girl's formula was cloned within months. Defenses:
 - 100K lifetime downloads is a realistic indie ceiling-breaker; revenue comes from conversion and yearly renewals, not raw installs.
 - No press needed. No founder story needed. The product page, the feed and the funnel do all the work.
 
+## The trend to ride: manifestation receipts on the moon cycle
+
+Research (Dec 2026): mainstream mysticism is the current "that girl" moment. 77% of Gen Z self-describe as spiritual (Springtide Research), manifestation and moon-ritual pages have millions of followers, astrology app Hint passed 25M users, and surveys claim 64% of Gen Z have tried a manifestation or spiritual practice for love. WitchTok is huge but broad; the format-friendly slice is manifestation challenges and moon-phase rituals.
+
+Grimoire's unfair angle is proof. Every manifestation page posts affirmations; only Grimoire can post receipts: asked on a date, sign logged, came to pass. The Results loop is a receipts machine, and before/after receipt posts are the shareable format.
+
+Timing: New Year intention-setting plus the Jan 7 New Moon is the biggest manifestation moment of the year. Run a "2027 manifestation list" or "new moon, new year" challenge in early January tied to the monthly-intention flow.
+
+Ladder: daily moon-phase content (evergreen, generated from the app's own calendar), a January manifestation challenge as the spike, love-work rituals as the high-engagement sub-theme.
+
 ## Next actions
 
 1. Lock handles: grimoire.app style names on Instagram and TikTok.
