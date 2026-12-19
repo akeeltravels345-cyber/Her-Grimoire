@@ -85,25 +85,48 @@ export default function Root({ children }: { children: React.ReactNode }) {
           }
           #boot {
             position: fixed; inset: 0; display: flex; flex-direction: column;
-            align-items: center; justify-content: center; gap: 14px;
-            background: linear-gradient(160deg,#4A2875 0%,#3A1F65 22%,#2D1855 48%,#231245 72%,#1C0E3A 100%);
-            color: #C4B0D8; font-family: Georgia, serif; font-size: 15px; letter-spacing: .3px;
-            z-index: 9999;
+            align-items: center; justify-content: center; padding-bottom: 40px;
+            background: linear-gradient(167deg,#4A2875 0%,#3A1F65 20%,#2D1855 45%,#231245 70%,#1C0E3A 100%);
+            z-index: 9999; overflow: hidden;
           }
-          #boot .ring {
-            width: 46px; height: 46px; border-radius: 50%;
-            border: 3px solid rgba(232,200,138,.25); border-top-color: #E8C88A;
-            animation: bootspin 1s linear infinite;
+          #boot .stage { position: relative; width: 190px; height: 190px; }
+          #boot .aura { position: absolute; left: 50%; top: 50%; width: 330px; height: 330px; margin: -165px 0 0 -165px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(246,231,192,0.22) 0%, rgba(201,160,220,0.10) 45%, rgba(201,160,220,0) 70%);
+            animation: bootaura 4s ease-in-out infinite; }
+          #boot .ph { position: absolute; left: 50%; top: 50%; width: 356px; height: 356px; margin: -178px 0 0 -178px; opacity: 0;
+            animation: bootphase 4s linear infinite; }
+          #boot .orbit { position: absolute; left: 50%; top: 50%; width: 234px; height: 234px; margin: -117px 0 0 -117px; animation: bootorbit 4s linear infinite; }
+          #boot .orbit svg { position: absolute; top: -6px; left: 110px; }
+          #boot .title { margin-top: 34px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 40px; color: #F7EEF9; letter-spacing: .5px; }
+          #boot .cap { margin-top: 10px; font-family: Inter, -apple-system, system-ui, sans-serif; font-size: 11px; letter-spacing: 3px; color: #CBB27A; }
+          @keyframes bootphase { 0% { opacity: 0 } 3% { opacity: 1 } 12.5% { opacity: 1 } 16% { opacity: 0 } 100% { opacity: 0 } }
+          @keyframes bootorbit { to { transform: rotate(360deg); } }
+          @keyframes bootaura { 0%,100% { transform: scale(.92); opacity: .65 } 50% { transform: scale(1.06); opacity: 1 } }
+          @media (prefers-reduced-motion: reduce) {
+            #boot .ph, #boot .orbit, #boot .aura { animation: none; }
+            #boot .ph.full { opacity: 1; }
+            #boot .orbit { display: none; }
           }
-          @keyframes bootspin { to { transform: rotate(360deg); } }
           #root:not(:empty) ~ #boot { display: none; }
         ` }} />
       </head>
       <body>
         {children}
-        <div id="boot">
-          <div className="ring" />
-          <div>Gathering the circle…</div>
+        <div id="boot" role="progressbar" aria-label="Loading Grimoire">
+          <div className="stage">
+            <div className="aura" />
+            <img className="ph" src="/boot/moon-new.png" alt="" style={{ animationDelay: '0.0s' }} />
+            <img className="ph" src="/boot/moon-waxcres.png" alt="" style={{ animationDelay: '0.5s' }} />
+            <img className="ph" src="/boot/moon-firstq.png" alt="" style={{ animationDelay: '1.0s' }} />
+            <img className="ph" src="/boot/moon-waxgib2.png" alt="" style={{ animationDelay: '1.5s' }} />
+            <img className="ph full" src="/boot/moon-full.png" alt="" style={{ animationDelay: '2.0s' }} />
+            <img className="ph" src="/boot/moon-wangib.png" alt="" style={{ animationDelay: '2.5s' }} />
+            <img className="ph" src="/boot/moon-lastq.png" alt="" style={{ animationDelay: '3.0s' }} />
+            <img className="ph" src="/boot/moon-wancres.png" alt="" style={{ animationDelay: '3.5s' }} />
+            <div className="orbit"><svg width="14" height="14" viewBox="-5 -5 10 10"><path d="M0 -5C0 -1 1 0 5 0C1 0 0 1 0 5C0 1 -1 0 -5 0C-1 0 0 -1 0 -5z" fill="#E3C98A" /></svg></div>
+          </div>
+          <div className="title">{GRIMOIRE ? 'Grimoire' : 'The Circle'}</div>
+          <div className="cap">CONSULTING THE MOON…</div>
         </div>
       </body>
     </html>
