@@ -143,7 +143,7 @@ export default function RitualsScreen() {
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
   const router = useRouter();
-  const params = useLocalSearchParams<{ focusDate?: string }>();
+  const params = useLocalSearchParams<{ focusDate?: string; tab?: string }>();
   const { rituals, libraryRituals, categories, categoryColors, manifestations, updateStatus, updateRitual, deleteRitual, deleteLibraryRitual, deleteFutureInSeries, stopSchedule, addJournalEntry, moods, addMood, deleteMood, deleteManifestationRecord, addManifestationResult, undoLastManifestationAction } = useApp();
   const { showAlert } = useAlert();
 
@@ -173,6 +173,10 @@ export default function RitualsScreen() {
     setTabModeState(mode);
     AsyncStorage.setItem('grimoire_rituals_tab_mode', mode).catch(() => {});
   }, []);
+  // Opened with ?tab=… (e.g. from the "It was granted" pop-up): jump to that tab.
+  useEffect(() => {
+    if (params.tab && ['library', 'practice', 'manifestations'].includes(params.tab)) setTabMode(params.tab as TabMode);
+  }, [params.tab]);
   const [weekOffset, setWeekOffset] = useState(0);
   const [monthOffset, setMonthOffset] = useState(0);
   const [selectedCalDay, setSelectedCalDay] = useState<Date | null>(null);

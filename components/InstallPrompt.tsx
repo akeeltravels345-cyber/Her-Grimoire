@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, Pressable, StyleSheet, Platform } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Platform, Image } from 'react-native';
+import Svg, { Path, Rect } from 'react-native-svg';
 import { theme } from '../constants/theme';
 import { F } from './rd';
 
@@ -89,86 +90,55 @@ export default function InstallPrompt() {
   };
 
   return (
-    <View style={styles.wrap} pointerEvents="box-none">
+    <View style={styles.scrim}>
+      <Pressable style={StyleSheet.absoluteFill} onPress={dismiss} accessibilityLabel="Close" />
       <View style={styles.sheet}>
-        <View style={styles.headerRow}>
-          <Text style={styles.glyph}>{'✦'}</Text>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.title}>Keep your grimoire at hand</Text>
-            <Text style={styles.sub}>Add it to your Home Screen and it opens like an app, altar first.</Text>
-          </View>
-          <Pressable onPress={dismiss} hitSlop={10} style={styles.closeBtn}>
-            <Text style={styles.closeText}>{'✕'}</Text>
-          </Pressable>
-        </View>
-
+        <View style={styles.handle} />
+        <View style={styles.iconWrap}><Image source={ICON} style={styles.icon} /></View>
+        <Text style={styles.title}>Keep your grimoire at hand</Text>
+        <Text style={styles.sub}>Add it to your Home Screen and it opens like an app, altar first.</Text>
         {mode === 'android' ? (
-          <Pressable style={styles.installBtn} onPress={installAndroid}>
-            <Text style={styles.installBtnText}>Install Grimoire</Text>
+          <Pressable style={styles.primary} onPress={installAndroid}>
+            <Text style={styles.primaryText}>Add to Home Screen</Text>
           </Pressable>
         ) : (
           <View style={styles.steps}>
-            <View style={styles.stepRow}>
-              <View style={styles.stepNum}><Text style={styles.stepNumText}>1</Text></View>
-              <Text style={styles.stepText}>
-                Tap the <Text style={styles.stepStrong}>Share</Text> button {'⬆️'} in Safari's toolbar
-              </Text>
+            <View style={styles.step}>
+              <Text style={styles.num}>1</Text>
+              <Text style={styles.stepText}>Tap <Text style={styles.strong}>Share</Text> in Safari's toolbar</Text>
+              <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#D9C2E8" strokeWidth={1.6}><Path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8" /></Svg>
             </View>
-            <View style={styles.stepRow}>
-              <View style={styles.stepNum}><Text style={styles.stepNumText}>2</Text></View>
-              <Text style={styles.stepText}>
-                Choose <Text style={styles.stepStrong}>Add to Home Screen</Text> {'➕'}
-              </Text>
+            <View style={[styles.step, styles.stepLine]}>
+              <Text style={styles.num}>2</Text>
+              <Text style={styles.stepText}>Choose <Text style={styles.strong}>Add to Home Screen</Text></Text>
+              <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#D9C2E8" strokeWidth={1.6}><Rect x={4} y={4} width={16} height={16} rx={3} /><Path d="M12 8v8M8 12h8" /></Svg>
             </View>
           </View>
         )}
+        <Pressable style={styles.later} onPress={dismiss}><Text style={styles.laterText}>Maybe later</Text></Pressable>
       </View>
     </View>
   );
 }
 
+const ICON = require('../assets/images/moon-witch-icon.png');
+
 const styles = StyleSheet.create({
-  wrap: {
-    position: 'absolute', left: 0, right: 0, bottom: 0,
-    padding: 14, paddingBottom: 24, zIndex: 999,
-    alignItems: 'center',
-  },
-  sheet: {
-    width: '100%', maxWidth: 440,
-    backgroundColor: 'rgba(28,14,58,0.97)',
-    borderRadius: 18, padding: 16,
-    borderWidth: 1, borderColor: 'rgba(232,200,138,0.35)',
-    shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 24, shadowOffset: { width: 0, height: 8 },
-  },
-  headerRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  glyph: { fontFamily: F.sans, fontSize: 22, color: '#E8C88A', marginTop: 2 },
-  title: {
-    fontFamily: F.display,
-    fontSize: 20, color: '#F7EEF9', marginBottom: 3,
-  },
-  sub: { fontFamily: F.sans, fontSize: 13, color: '#C4B0D8', lineHeight: 18 },
-  closeBtn: {
-    width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.08)',
-  },
-  closeText: { fontFamily: F.sans, fontSize: 12, color: '#8878A8' },
-
-  installBtn: {
-    marginTop: 14, borderRadius: 12, paddingVertical: 13, alignItems: 'center',
-    backgroundColor: '#E8C88A',
-  },
-  installBtnText: {
-    fontFamily: F.display,
-    fontSize: 17, color: '#2A1F0A',
-  },
-
-  steps: { marginTop: 14, gap: 9 },
-  stepRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  stepNum: {
-    width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(232,200,138,0.18)', borderWidth: 1, borderColor: 'rgba(232,200,138,0.4)',
-  },
-  stepNumText: { fontFamily: F.sansSemi, fontSize: 12, color: '#E8C88A' },
-  stepText: { fontFamily: F.sans, flex: 1, fontSize: 14, color: '#DFC4EB', lineHeight: 20 },
-  stepStrong: { fontFamily: F.sansSemi, color: '#F7EEF9' },
+  scrim: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, zIndex: 999, justifyContent: 'flex-end', alignItems: 'center', backgroundColor: 'rgba(12,5,28,0.62)' },
+  sheet: { width: '100%', maxWidth: 480, paddingTop: 14, paddingHorizontal: 22, paddingBottom: 30, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderTopWidth: 1, borderColor: 'rgba(239,228,242,0.14)', backgroundColor: '#27144C' },
+  handle: { width: 40, height: 4, borderRadius: 2, backgroundColor: 'rgba(239,228,242,0.25)', alignSelf: 'center', marginBottom: 18 },
+  iconWrap: { alignSelf: 'center', borderRadius: 18, shadowColor: '#0A0419', shadowOpacity: 0.6, shadowRadius: 18, shadowOffset: { width: 0, height: 10 } },
+  icon: { width: 76, height: 76, borderRadius: 18 },
+  title: { fontFamily: F.display, fontSize: 30, lineHeight: 34, color: '#F7EEF9', textAlign: 'center', marginTop: 14 },
+  sub: { fontFamily: F.displayItalic, fontSize: 17, lineHeight: 22, color: '#D6CAE3', textAlign: 'center', marginTop: 6, paddingHorizontal: 10 },
+  primary: { height: 52, borderRadius: 26, marginTop: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: '#D9C2E8' },
+  primaryText: { fontFamily: F.sansMedium, fontSize: 14, color: '#1A0D33' },
+  steps: { marginTop: 18, paddingHorizontal: 16, paddingVertical: 4, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(239,228,242,0.12)', backgroundColor: 'rgba(30,15,60,0.55)' },
+  step: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12 },
+  stepLine: { borderTopWidth: 1, borderTopColor: 'rgba(239,228,242,0.08)' },
+  num: { width: 14, fontFamily: F.displaySemi, fontSize: 18, color: '#E3C98A' },
+  stepText: { flex: 1, fontFamily: F.sans, fontSize: 14, color: '#F3E6F7' },
+  strong: { fontFamily: F.sansSemi, color: '#F7EEF9' },
+  later: { height: 46, marginTop: 14, borderRadius: 23, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(239,228,242,0.16)' },
+  laterText: { fontFamily: F.sans, fontSize: 14, color: '#D6CAE3' },
 });

@@ -1,593 +1,142 @@
-import React, { useEffect, useState } from 'react';
-import {
-  View, Text, Modal, StyleSheet, Pressable, Animated, TextInput, ScrollView,
-  Dimensions,
-} from 'react-native';
-import { MaterialIcons } from '@expo/vector-icons';
+// "It was granted": shown after an ask is sealed. The wax seal stamps down,
+// gold dust rises, and the numbers of the ask are read back.
+import React, { useEffect, useRef, useState } from 'react';
+import { View, Text, Modal, StyleSheet, Pressable, Animated, Easing } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { theme } from '../constants/theme';
-import { LinearGradient } from 'expo-linear-gradient';
-import { F } from './rd';
-
-const REFLECTION_PROMPTS = [
-  'What surprised you about how this was granted?',
-  'Which sign did you trust the most?',
-  'What will you call in next?',
-  'What did you learn about yourself?',
-  'How did you know it was working?',
-  'What was the key moment?',
-];
-
-const CONFETTI_EMOJIS = ['✨', '⭐', '🌟', '💫', '✦', '🎆', '🎇', '🌠'];
-
-// Animated Confetti Piece Component
-function AnimatedConfetti({ index, visible }: { index: number; visible: boolean }) {
-  const animValue = React.useRef(new Animated.Value(0)).current;
-  const rotationValue = React.useRef(new Animated.Value(0)).current;
-  const horizontalValue = React.useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    if (visible) {
-      const duration = 2500 + (index % 3) * 500; // Stagger the animations
-      const startDelay = index * 30; // Slight delay for each piece
-
-      Animated.parallel([
-        // Fall animation
-        Animated.timing(animValue, {
-          toValue: 1,
-          duration,
-          useNativeDriver: true,
-          delay: startDelay,
-        }),
-        // Rotation
-        Animated.timing(rotationValue, {
-          toValue: 360 + (Math.random() * 360),
-          duration,
-          useNativeDriver: true,
-          delay: startDelay,
-        }),
-        // Horizontal drift
-        Animated.timing(horizontalValue, {
-          toValue: (Math.random() - 0.5) * 100,
-          duration,
-          useNativeDriver: true,
-          delay: startDelay,
-        }),
-      ]).start();
-    }
-  }, [visible, index, animValue, rotationValue, horizontalValue]);
-
-  const screenHeight = Dimensions.get('window').height;
-
-  const translateY = animValue.interpolate({
-    inputRange: [0, 1],
-    outputRange: [-80, screenHeight],
-  });
-
-  const rotation = rotationValue.interpolate({
-    inputRange: [0, 360],
-    outputRange: ['0deg', '360deg'],
-  });
-
-  const opacity = animValue.interpolate({
-    inputRange: [0, 0.1, 0.8, 1],
-    outputRange: [0, 1, 1, 0],
-  });
-
-  return (
-    <Animated.View
-      style={[
-        {
-          position: 'absolute',
-          top: 0,
-          left: `${10 + (index % 8) * 11}%`,
-          opacity,
-          transform: [
-            { translateY },
-            { translateX: horizontalValue },
-            { rotate: rotation },
-          ],
-        },
-      ]}
-    >
-      <Text style={{ fontFamily: F.sans, fontSize: 32 }}>
-        {CONFETTI_EMOJIS[index % CONFETTI_EMOJIS.length]}
-      </Text>
-    </Animated.View>
-  );
-}
+import Svg, { Path, Rect, Defs, RadialGradient, Stop } from 'react-native-svg';
+import { F, C } from './rd';
+import { PrimaryBtn } from './rd/kit';
+import WaxSeal from './rd/WaxSeal';
 
 interface CelebrationModalProps {
   visible: boolean;
   ritualName: string;
+  intention?: string;
   daysActive: number;
   signsLogged: number;
   onClose: () => void;
-  onReflection?: (reflection: string) => void;
+  onSeeResults?: () => void;
   onUndo?: () => void;
 }
 
-export default function CelebrationModal({
-  visible,
-  ritualName,
-  daysActive,
-  signsLogged,
-  onClose,
-  onReflection,
-  onUndo,
-}: CelebrationModalProps) {
-  const scaleAnim = React.useRef(new Animated.Value(0)).current;
-  const opacityAnim = React.useRef(new Animated.Value(0)).current;
-  const [reflection, setReflection] = useState('');
-  const [promptIndex, setPromptIndex] = useState(0);
-  const [showReflection, setShowReflection] = useState(false);
-  const [undoCountdown, setUndoCountdown] = useState(5);
+const UNDO_SECONDS = 4;
+const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+const word = (n: number) => NUM[n] || String(n);
+
+const DUST = [
+  { x: -130, y: -150, s: 14, gold: true, d: 0 }, { x: 110, y: -180, s: 10, gold: false, d: 300 },
+  { x: -150, y: 30, s: 9, gold: false, d: 600 }, { x: 140, y: -20, s: 15, gold: true, d: 150 },
+  { x: -70, y: -220, s: 8, gold: true, d: 900 }, { x: 80, y: 90, s: 8, gold: false, d: 1100 },
+  { x: 10, y: -250, s: 11, gold: true, d: 450 },
+];
+
+function Spark({ size, color }: { size: number; color: string }) {
+  return <Svg width={size} height={size} viewBox="-5 -5 10 10"><Path d="M0 -5C0 -1 1 0 5 0C1 0 0 1 0 5C0 1 -1 0 -5 0C-1 0 0 -1 0 -5z" fill={color} /></Svg>;
+}
+
+function Dust({ x, y, s, gold, d, run }: { x: number; y: number; s: number; gold: boolean; d: number; run: boolean }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!run) return;
+    const loop = Animated.loop(Animated.sequence([
+      Animated.delay(d),
+      Animated.timing(v, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(v, { toValue: 0, duration: 1400, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [run]);
+  return (
+    <Animated.View style={{ position: 'absolute', left: x, top: y, opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }), transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [6, -6] }) }] }}>
+      <Spark size={s} color={gold ? '#E3C98A' : '#F3E6F7'} />
+    </Animated.View>
+  );
+}
+
+export default function CelebrationModal({ visible, ritualName, intention, daysActive, signsLogged, onClose, onSeeResults, onUndo }: CelebrationModalProps) {
+  const stamp = useRef(new Animated.Value(0)).current;
+  const rise = useRef(new Animated.Value(0)).current;
+  const [left, setLeft] = useState(UNDO_SECONDS);
+  const [undone, setUndone] = useState(false);
 
   useEffect(() => {
-    if (visible) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      Animated.parallel([
-        Animated.spring(scaleAnim, {
-          toValue: 1,
-          useNativeDriver: true,
-          speed: 12,
-          bounciness: 8,
-        }),
-        Animated.timing(opacityAnim, {
-          toValue: 1,
-          duration: 400,
-          useNativeDriver: true,
-        }),
-      ]).start();
-      setUndoCountdown(5);
-    } else {
-      scaleAnim.setValue(0);
-      opacityAnim.setValue(0);
-    }
-  }, [visible, scaleAnim, opacityAnim]);
+    if (!visible) return;
+    setLeft(UNDO_SECONDS); setUndone(false);
+    stamp.setValue(0); rise.setValue(0);
+    Animated.sequence([
+      Animated.timing(stamp, { toValue: 1, duration: 420, easing: Easing.out(Easing.back(1.6)), useNativeDriver: true }),
+      Animated.timing(rise, { toValue: 1, duration: 520, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+    ]).start();
+    const t1 = setTimeout(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}), 380);
+    const timer = setInterval(() => setLeft(n => (n > 0 ? n - 1 : 0)), 1000);
+    return () => { clearTimeout(t1); clearInterval(timer); };
+  }, [visible]);
 
-  // Countdown timer for undo button
-  useEffect(() => {
-    if (!visible || undoCountdown <= 0) return;
-    const timer = setTimeout(() => setUndoCountdown(undoCountdown - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [visible, undoCountdown]);
-
-  const handleClose = () => {
-    setReflection('');
-    setShowReflection(false);
-    setPromptIndex(0);
-    onClose();
-  };
-
-  // Format days grammar
-  const daysText = daysActive === 1 ? '1 day' : `${daysActive} days`;
-  const signsText = signsLogged === 1 ? '1 sign' : `${signsLogged} signs`;
+  const nights = Math.max(0, daysActive);
+  const line = `${intention ? `“${intention}”` : ritualName} came to pass after ${nights === 1 ? 'one night' : `${word(nights)} nights`}${signsLogged > 0 ? ` and ${signsLogged === 1 ? 'one sign' : `${word(signsLogged)} signs`}` : ''}.`;
 
   return (
-    <Modal visible={visible} transparent animationType="fade">
-      <View style={styles.overlay}>
-        {/* Animated Confetti Background */}
-        <View style={styles.confettiLayer}>
-          {Array.from({ length: 16 }).map((_, i) => (
-            <AnimatedConfetti key={i} index={i} visible={visible} />
-          ))}
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <View style={s.scrim}>
+        <View style={s.glow} pointerEvents="none">
+          <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <Defs>
+              <RadialGradient id="celGlow" cx="50%" cy="50%" r="50%">
+                <Stop offset="0" stopColor="#E3C98A" stopOpacity={0.26} />
+                <Stop offset="0.45" stopColor="#C9A0DC" stopOpacity={0.1} />
+                <Stop offset="1" stopColor="#C9A0DC" stopOpacity={0} />
+              </RadialGradient>
+            </Defs>
+            <Rect x={0} y={0} width={100} height={100} fill="url(#celGlow)" />
+          </Svg>
         </View>
-
-        <Animated.View
-          style={[
-            styles.container,
-            {
-              transform: [{ scale: scaleAnim }],
-              opacity: opacityAnim,
-            },
-          ]}
-        >
-          {/* Scroll for long content */}
-          <ScrollView
-            style={styles.scrollView}
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
-          >
-            {/* Celebration Emoji - LARGER */}
-            <Text style={styles.celebrationEmoji}>✨</Text>
-
-            {/* Title - BOLDER, LARGER */}
-            <Text style={styles.title}>It Was Granted!</Text>
-            <Text style={styles.subtitle}>What you asked for has arrived</Text>
-
-            {/* Stats - BETTER SPACING */}
-            <View style={styles.statsContainer}>
-              <View style={styles.statBlock}>
-                <Text style={styles.statValue}>{daysActive}</Text>
-                <Text style={styles.statLabel}>Days</Text>
-                <Text style={styles.statDesc}>from ask to answer</Text>
+        <View style={s.center}>
+          <View style={s.sealStage}>
+            {DUST.map((p, i) => <Dust key={i} {...p} run={visible} />)}
+            <Animated.View style={{ opacity: stamp, transform: [{ rotate: '-12deg' }, { scale: stamp.interpolate({ inputRange: [0, 1], outputRange: [2.4, 1] }) }] }}>
+              <WaxSeal size={160} />
+            </Animated.View>
+          </View>
+          <Animated.View style={{ alignItems: 'center', opacity: rise, transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] }}>
+            <Text style={s.cap}>SEALED IN YOUR GRIMOIRE</Text>
+            <Text style={s.title}>{undone ? 'Unsealed' : 'It was granted'}</Text>
+            <Text style={s.line}>{undone ? 'The ask is open again. Nothing was lost.' : line}</Text>
+            {!undone ? (
+              <View style={s.stats}>
+                <View style={s.stat}><Text style={s.val}>{nights}</Text><Text style={s.lbl}>NIGHT{nights === 1 ? '' : 'S'}</Text></View>
+                <View style={s.stat}><Text style={s.val}>{signsLogged}</Text><Text style={s.lbl}>SIGN{signsLogged === 1 ? '' : 'S'}</Text></View>
               </View>
-
-              <View style={styles.statDivider} />
-
-              <View style={styles.statBlock}>
-                <Text style={styles.statValue}>{signsLogged}</Text>
-                <Text style={styles.statLabel}>Signs</Text>
-                <Text style={styles.statDesc}>you noticed</Text>
-              </View>
-            </View>
-
-            {/* Ritual Card - BETTER STYLING */}
-            <View style={styles.ritualCard}>
-              <Text style={styles.ritualLabel}>✨ SPELL CAST</Text>
-              <Text style={styles.ritualName} numberOfLines={2}>
-                {ritualName}
-              </Text>
-            </View>
-
-            {/* Reflection Section - BETTER SPACING */}
-            {!showReflection ? (
-              <Pressable
-                style={styles.promptCard}
-                onPress={() => {
-                  setShowReflection(true);
-                  Haptics.selectionAsync();
-                }}
-              >
-                <View style={styles.promptCardContent}>
-                  <Text style={styles.promptLabel}>✍️ Quick Reflection</Text>
-                  <Text style={styles.promptText}>
-                    {REFLECTION_PROMPTS[promptIndex]}
-                  </Text>
-                  <View style={styles.promptHint}>
-                    <MaterialIcons name="edit" size={13} color={theme.primary} />
-                    <Text style={styles.promptHintText}>Tap to reflect</Text>
-                  </View>
-                </View>
-              </Pressable>
-            ) : (
-              <View style={styles.reflectionInput}>
-                <View style={styles.reflectionHeader}>
-                  <Text style={styles.reflectionLabel}>Your Reflection</Text>
-                  <Pressable
-                    onPress={() => {
-                      setShowReflection(false);
-                      Haptics.selectionAsync();
-                    }}
-                  >
-                    <MaterialIcons name="close" size={18} color={theme.textMuted} />
-                  </Pressable>
-                </View>
-                <TextInput
-                  style={styles.reflectionTextInput}
-                  value={reflection}
-                  onChangeText={setReflection}
-                  placeholder={REFLECTION_PROMPTS[promptIndex]}
-                  placeholderTextColor={theme.textMuted}
-                  multiline
-                  textAlignVertical="top"
-                  autoFocus
-                />
-                <View style={styles.reflectionActions}>
-                  <Pressable
-                    style={styles.nextPromptBtn}
-                    onPress={() => {
-                      setReflection('');
-                      setPromptIndex((i) => (i + 1) % REFLECTION_PROMPTS.length);
-                      Haptics.selectionAsync();
-                    }}
-                  >
-                    <MaterialIcons name="arrow-forward" size={14} color={theme.primary} />
-                    <Text style={styles.nextPromptText}>Next</Text>
-                  </Pressable>
-                  <Pressable
-                    style={styles.doneBtn}
-                    onPress={() => {
-                      if (reflection.trim()) {
-                        onReflection?.(reflection.trim());
-                      }
-                      setShowReflection(false);
-                      setReflection('');
-                      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-                    }}
-                  >
-                    <MaterialIcons name="check" size={14} color={theme.background} />
-                    <Text style={styles.doneBtnText}>Done</Text>
-                  </Pressable>
-                </View>
-              </View>
-            )}
-          </ScrollView>
-
-          {/* Undo Button - Shows for 5 seconds */}
-          {undoCountdown > 0 && (
-            <Pressable
-              style={styles.undoBtn}
-              onPress={() => {
-                onUndo?.();
-                setUndoCountdown(0);
-                handleClose();
-              }}
-            >
-              <MaterialIcons name="undo" size={18} color={theme.primary} />
-              <Text style={styles.undoBtnText}>Undo ({undoCountdown}s)</Text>
+            ) : null}
+          </Animated.View>
+        </View>
+        <View style={s.foot}>
+          <PrimaryBtn label={undone ? 'Close' : 'See it in Results'} onPress={undone ? onClose : (onSeeResults || onClose)} />
+          {!undone && onUndo && left > 0 ? (
+            <Pressable onPress={() => { onUndo(); setUndone(true); }} style={s.undo} hitSlop={8}>
+              <Text style={s.undoText}>↶ Undo · {left}s</Text>
             </Pressable>
+          ) : (
+            <Pressable onPress={onClose} style={s.undo} hitSlop={8}><Text style={s.undoText}>Not now</Text></Pressable>
           )}
-
-          {/* Close Button - FULL WIDTH, BOTTOM */}
-          <Pressable style={styles.closeBtn} onPress={handleClose}>
-            <Text style={styles.closeBtnText}>Return to Results</Text>
-            <MaterialIcons name="arrow-forward" size={18} color={theme.background} />
-          </Pressable>
-        </Animated.View>
+        </View>
       </View>
     </Modal>
   );
 }
 
-const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(8, 5, 25, 0.92)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 20,
-  },
-  confettiLayer: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    overflow: 'hidden',
-    zIndex: 1,
-  },
-  container: {
-    width: '100%',
-    maxWidth: 380,
-    maxHeight: '85%',
-    backgroundColor: theme.surface,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: theme.primary + '40',
-    overflow: 'hidden',
-    flexDirection: 'column',
-    zIndex: 10,
-    shadowColor: theme.primary,
-    shadowOpacity: 0.3,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 20,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingTop: 32,
-    paddingHorizontal: 24,
-    paddingBottom: 24,
-    alignItems: 'center',
-    gap: 16,
-  },
-  celebrationEmoji: {
-    fontFamily: F.sans,
-    fontSize: 64,
-    marginBottom: 8,
-  },
-  title: {
-    fontFamily: F.display,
-    fontSize: 32,
-    color: theme.primary,
-    textAlign: 'center',
-    lineHeight: 40,
-  },
-  subtitle: {
-    fontFamily: F.displayItalic,
-    fontSize: 16,
-    color: theme.textSecondary,
-    marginTop: -4,
-  },
-  statsContainer: {
-    width: '100%',
-    flexDirection: 'row',
-    backgroundColor: theme.background,
-    borderRadius: 16,
-    paddingVertical: 16,
-    paddingHorizontal: 12,
-    alignItems: 'center',
-    gap: 0,
-    borderWidth: 1,
-    borderColor: theme.primary + '25',
-  },
-  statBlock: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 6,
-  },
-  statValue: {
-    fontFamily: F.display,
-    fontSize: 31,
-    color: theme.primary,
-  },
-  statLabel: {
-    fontFamily: F.sansSemi,
-    fontSize: 9,
-    color: theme.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-  },
-  statDesc: {
-    fontFamily: F.sans,
-    fontSize: 10,
-    color: theme.textSecondary,
-    textAlign: 'center',
-    lineHeight: 14,
-    marginTop: 2,
-  },
-  statDivider: {
-    width: 1,
-    height: 48,
-    backgroundColor: theme.primary + '20',
-    marginHorizontal: 12,
-  },
-  ritualCard: {
-    width: '100%',
-    backgroundColor: theme.primary + '12',
-    borderLeftWidth: 4,
-    borderLeftColor: theme.primary,
-    borderRadius: 12,
-    padding: 14,
-    gap: 6,
-  },
-  ritualLabel: {
-    fontFamily: F.sansSemi,
-    fontSize: 9,
-    color: theme.primary,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-  },
-  ritualName: {
-    fontFamily: F.sansSemi,
-    fontSize: 15,
-    color: theme.textPrimary,
-    lineHeight: 22,
-  },
-  promptCard: {
-    width: '100%',
-    backgroundColor: theme.primary + '10',
-    borderLeftWidth: 3,
-    borderLeftColor: theme.primary,
-    borderRadius: 12,
-    padding: 14,
-    gap: 8,
-  },
-  promptCardContent: {
-    gap: 8,
-  },
-  promptLabel: {
-    fontFamily: F.sansSemi,
-    fontSize: 11,
-    color: theme.primary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  promptText: {
-    fontFamily: F.displayItalic,
-    fontSize: 15,
-    color: theme.textSecondary,
-    lineHeight: 21,
-  },
-  promptHint: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: 4,
-  },
-  promptHintText: {
-    fontFamily: F.sansSemi,
-    fontSize: 10,
-    color: theme.primary,
-  },
-  reflectionInput: {
-    width: '100%',
-    backgroundColor: theme.primary + '10',
-    borderLeftWidth: 3,
-    borderLeftColor: theme.primary,
-    borderRadius: 12,
-    padding: 14,
-    gap: 10,
-  },
-  reflectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  reflectionLabel: {
-    fontFamily: F.sansSemi,
-    fontSize: 11,
-    color: theme.primary,
-    textTransform: 'uppercase',
-  },
-  reflectionTextInput: {
-    fontFamily: F.sans,
-    backgroundColor: theme.background,
-    borderRadius: 10,
-    padding: 12,
-    fontSize: 13,
-    color: theme.textPrimary,
-    borderWidth: 1,
-    borderColor: theme.primary + '30',
-    minHeight: 90,
-    lineHeight: 19,
-  },
-  reflectionActions: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  nextPromptBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 1.5,
-    borderColor: theme.primary + '45',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: theme.primary + '12',
-    gap: 6,
-  },
-  nextPromptText: {
-    fontFamily: F.sansSemi,
-    fontSize: 12,
-    color: theme.primary,
-  },
-  doneBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: theme.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  doneBtnText: {
-    fontFamily: F.sansSemi,
-    fontSize: 12,
-    color: theme.background,
-  },
-  undoBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    backgroundColor: theme.primary + '12',
-    borderWidth: 1.5,
-    borderColor: theme.primary + '45',
-    borderRadius: 12,
-    marginHorizontal: 24,
-    marginBottom: 12,
-    zIndex: 2,
-  },
-  undoBtnText: {
-    fontFamily: F.sansSemi,
-    fontSize: 13,
-    color: theme.primary,
-  },
-  closeBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    paddingVertical: 14,
-    paddingHorizontal: 24,
-    backgroundColor: theme.primary,
-    borderRadius: 12,
-    marginHorizontal: 24,
-    marginBottom: 20,
-    zIndex: 2,
-  },
-  closeBtnText: {
-    fontFamily: F.sansSemi,
-    fontSize: 15,
-    color: theme.background,
-  },
+const s = StyleSheet.create({
+  scrim: { flex: 1, backgroundColor: 'rgba(16,7,36,0.96)' },
+  glow: { position: 'absolute', alignSelf: 'center', top: '2%', width: 560, height: 560 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 30 },
+  sealStage: { width: 180, height: 180, alignItems: 'center', justifyContent: 'center', marginBottom: 34 },
+  cap: { fontFamily: F.sansMedium, fontSize: 11, letterSpacing: 2.4, color: C.gold },
+  title: { fontFamily: F.displayItalic, fontSize: 42, lineHeight: 46, color: '#FBF4FD', marginTop: 10, textAlign: 'center' },
+  line: { fontFamily: F.displayItalic, fontSize: 17, lineHeight: 23, color: C.textSoft, textAlign: 'center', marginTop: 10 },
+  stats: { flexDirection: 'row', gap: 34, marginTop: 22 },
+  stat: { alignItems: 'center' },
+  val: { fontFamily: F.display, fontSize: 30, color: C.goldPale },
+  lbl: { fontFamily: F.sansMedium, fontSize: 9.5, letterSpacing: 1.5, color: C.cap },
+  foot: { paddingHorizontal: 20, paddingBottom: 34 },
+  undo: { alignItems: 'center', paddingVertical: 12, marginTop: 4 },
+  undoText: { fontFamily: F.sans, fontSize: 13, color: C.textSoft },
 });

@@ -73,12 +73,12 @@ export default function AddLibraryRitualScreen() {
     }
 
     if (!form.values.name.trim()) {
-      showToast('Please enter a ritual name', 'error', { duration: 4000 });
+      showToast('Name your ritual first\nEvery working needs a name', 'error', { duration: 4000 });
       return;
     }
 
     if (!form.values.selectedCategories.length) {
-      showToast('Please select at least one category', 'error', { duration: 4000 });
+      showToast('Choose a category\nPick at least one for this working', 'error', { duration: 4000 });
       return;
     }
 

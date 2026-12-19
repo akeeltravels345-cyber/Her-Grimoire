@@ -158,19 +158,19 @@ export default function AddRitualScreen() {
 
     // Additional checks for required fields
     if (!form.values.name.trim()) {
-      showToast('Please enter a ritual name', 'error', { duration: 4000 });
+      showToast('Name your ritual first\nEvery working needs a name', 'error', { duration: 4000 });
       return;
     }
     if (!form.values.intention.trim()) {
-      showToast('Please describe your intention', 'error', { duration: 4000 });
+      showToast('Speak your intention\nWhat is this working for?', 'error', { duration: 4000 });
       return;
     }
     if (!form.values.selectedCategories.length) {
-      showToast('Please select at least one category', 'error', { duration: 4000 });
+      showToast('Choose a category\nPick at least one for this working', 'error', { duration: 4000 });
       return;
     }
     if (needsDate && !form.values.scheduledDate) {
-      showToast('Please select a scheduled date', 'error', { duration: 4000 });
+      showToast('Choose a night\nPick the date for this working', 'error', { duration: 4000 });
       return;
     }
     if (needsMoonPhase && form.values.moonPhaseSelection === null) {
@@ -249,7 +249,7 @@ export default function AddRitualScreen() {
       schedule: form.values.schedule,
       imageUrl: form.values.imageUrl,
     });
-    showToast('Added to library!', 'success');
+    showToast('Added to your Library', 'success');
     console.log('[handleSaveToLibrary] Added to library');
     router.back();
   };

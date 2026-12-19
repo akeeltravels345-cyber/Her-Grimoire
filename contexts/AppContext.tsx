@@ -8,6 +8,7 @@ import { maybeSeedDemoPractice } from '../services/demoSeed';
 import { pullPracticeData, syncedSetItem, stampAllLocal, schedulePushAll, clearRemotePracticeData } from '../services/practiceSync';
 import { askKey, findAskForRitual, findOpenAskByWords, mergeDuplicateOpenAsks } from '../services/asks';
 import { DEMO_SEED_ENABLED } from '../constants/featureFlags';
+import { DAY_RULERS, getPlanetByKey } from '../constants/planetaryData';
 import { PracticeCategory, DEFAULT_CATEGORIES, DEFAULT_CATEGORY_COLORS, DEFAULT_DEITIES, DEFAULT_DEITY_COLORS } from '../constants/config';
 
 export interface JournalEntryType {
@@ -371,7 +372,7 @@ function getCurrentMonthStr(): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 }
 
-async function scheduleRemindersForRitual(ritual: { id: string; name: string; scheduledDate?: string; status: string }): Promise<void> {
+async function scheduleRemindersForRitual(ritual: { id: string; name: string; scheduledDate?: string; status: string; intention?: string }): Promise<void> {
   if (Platform.OS === 'web') return;
 
   if (!ritual.scheduledDate || ritual.status === 'completed') {
@@ -393,8 +394,8 @@ async function scheduleRemindersForRitual(ritual: { id: string; name: string; sc
     try {
       const id = await Notifications.scheduleNotificationAsync({
         content: {
-          title: 'Ritual Reminder',
-          body: `\u{1F52E} ${ritual.name} is in 3 days \u2014 prepare your space`,
+          title: 'Three nights away',
+          body: `${ritual.name} falls on ${NOTIF_WEEKDAYS[new Date(scheduledTime).getDay()]}. Begin preparing your space.`,
           data: { ritualId: ritual.id },
         },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: threeDaysBefore },
@@ -411,8 +412,8 @@ async function scheduleRemindersForRitual(ritual: { id: string; name: string; sc
     try {
       const id = await Notifications.scheduleNotificationAsync({
         content: {
-          title: 'Ritual Tomorrow',
-          body: `\u{1F56F}\u{FE0F} ${ritual.name} is tomorrow. Gather what you need`,
+          title: 'Tomorrow night',
+          body: `${ritual.name} is tomorrow. Gather what you need tonight.`,
           data: { ritualId: ritual.id },
         },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: eveBefore },
@@ -428,8 +429,8 @@ async function scheduleRemindersForRitual(ritual: { id: string; name: string; sc
     try {
       const id = await Notifications.scheduleNotificationAsync({
         content: {
-          title: 'Ritual Today',
-          body: `\u2728 Today is the day \u2014 ${ritual.name} is scheduled for today`,
+          title: `Tonight \u00B7 ${ritual.name}`,
+          body: `${getPlanetByKey(DAY_RULERS[new Date(scheduledTime).getDay()]).name} rules today. ${ritual.intention ? `${ritual.intention.replace(/[.!]+$/, '')}.` : 'Set your space when the night comes.'} \u2726`,
           data: { ritualId: ritual.id },
         },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: dayOf },
@@ -448,6 +449,9 @@ async function scheduleRemindersForRitual(ritual: { id: string; name: string; sc
 // \u2500\u2500 Cadence notifications (V1 sketch set): set intentions on the 1st,
 // review the month near its close, and a gentle nudge after quiet weeks.
 // Idempotent: each run cancels and reschedules its own reserved ids.
+const NOTIF_WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const NOTIF_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
 const CADENCE_KEYS = {
   intentions: '_cadence_set_intentions',
   review: '_cadence_month_review',
@@ -472,8 +476,8 @@ async function ensureCadenceNotifications(lastActivityISO: string | null) {
     try {
       const id = await Notifications.scheduleNotificationAsync({
         content: {
-          title: 'A New Chapter Begins',
-          body: '\u2726 What will you call in this month? Set your intentions.',
+          title: 'A new month opens',
+          body: `What will you call in this ${NOTIF_MONTHS[firstOfNext.getMonth()]}? Speak your intention. \u2726`,
           data: { screen: 'monthly-intention' },
         },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: firstOfNext },
@@ -491,8 +495,8 @@ async function ensureCadenceNotifications(lastActivityISO: string | null) {
     try {
       const id = await Notifications.scheduleNotificationAsync({
         content: {
-          title: 'This Chapter Is Closing',
-          body: '\u{1F318} Review your month: what worked, what came through?',
+          title: `${NOTIF_MONTHS[review.getMonth()]} is closing`,
+          body: 'Three nights left. Come see what came through this month.',
           data: { screen: 'month-review' },
         },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: review },
@@ -509,8 +513,8 @@ async function ensureCadenceNotifications(lastActivityISO: string | null) {
       try {
         const id = await Notifications.scheduleNotificationAsync({
           content: {
-            title: 'Your Practice Misses You',
-            body: '\u{1F4DC} It has been a while since your last ritual. The altar waits.',
+            title: 'The altar is quiet',
+            body: 'It has been a week since your last working. One small ritual is enough.',
             data: { screen: 'home' },
           },
           trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: nudge },

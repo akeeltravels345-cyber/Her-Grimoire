@@ -111,8 +111,10 @@ import {
   View,
   Text,
   TouchableOpacity,
+  Pressable,
   StyleSheet,
 } from 'react-native';
+import Svg, { Path, Circle } from 'react-native-svg';
 
 interface WebAlertModalProps {
   alertState: AlertState;
@@ -121,169 +123,63 @@ interface WebAlertModalProps {
 }
 
 function WebAlertModal({ alertState, onButtonPress, onHide }: WebAlertModalProps) {
-  if (!alertState.visible) {
-    return null;
-  }
+  if (!alertState.visible) return null;
 
-  // Determine button style
-  const getButtonStyle = (button: AlertButton, index: number) => {
-    const isLast = index === alertState.buttons.length - 1;
-    const baseStyle = [styles.button];
-    
-    if (alertState.buttons.length > 1 && !isLast) {
-      baseStyle.push(styles.buttonWithBorder);
-    }
-    
-    return baseStyle;
-  };
-
-  // Determine button text style
-  const getButtonTextStyle = (button: AlertButton) => {
-    switch (button.style) {
-      case 'cancel':
-        return styles.cancelButtonText;
-      case 'destructive':
-        return styles.destructiveButtonText;
-      default:
-        return styles.defaultButtonText;
-    }
-  };
+  // One button per row: actions first (the first plain one is the main
+  // action), then destructive ones in rose, then Cancel last.
+  const btns = alertState.buttons.map((b, i) => ({ b, i }));
+  const actions = btns.filter(x => x.b.style !== 'cancel' && x.b.style !== 'destructive');
+  const danger = btns.filter(x => x.b.style === 'destructive');
+  const cancel = btns.filter(x => x.b.style === 'cancel');
+  const ordered = [...actions, ...danger, ...cancel];
+  const primaryIndex = actions.length ? actions[0].i : -1;
+  const hasDanger = danger.length > 0;
+  const cancelBtn = cancel[0]?.b;
 
   return (
-    <Modal visible={alertState.visible} transparent animationType="fade">
-      <View style={styles.overlay}>
-        <View style={styles.container}>
-          <View style={styles.content}>
-            <Text style={styles.title}>{alertState.title}</Text>
-            {alertState.message ? (
-              <Text style={styles.message}>{alertState.message}</Text>
-            ) : null}
-          </View>
-          
-          <View style={styles.buttonContainer}>
-            {alertState.buttons.length === 1 ? (
-              // Single button layout
-              <TouchableOpacity 
-                style={[styles.button, styles.singleButton]}
-                onPress={() => onButtonPress(alertState.buttons[0])}
-                activeOpacity={0.8}
-              >
-                <Text style={getButtonTextStyle(alertState.buttons[0])}>
-                  {alertState.buttons[0].text}
-                </Text>
-              </TouchableOpacity>
+    <Modal visible={alertState.visible} transparent animationType="fade" onRequestClose={() => (cancelBtn ? onButtonPress(cancelBtn) : onHide())}>
+      <Pressable style={styles.overlay} onPress={() => { if (cancelBtn) onButtonPress(cancelBtn); }}>
+        <Pressable style={styles.container} onPress={() => {}}>
+          <View style={styles.glyph}>
+            {hasDanger ? (
+              <Svg width={32} height={32} viewBox="0 0 54 54">
+                <Circle cx={27} cy={27} r={26} fill="#241347" stroke="rgba(244,228,190,0.3)" />
+                <Path d="M27 1 A26 26 0 0 0 27 53 A16 26 0 0 1 27 1Z" fill="#E9E0F0" opacity={0.9} />
+              </Svg>
             ) : (
-              // Multiple button layout (horizontal)
-              <View style={styles.multiButtonContainer}>
-                {alertState.buttons.map((button, index) => (
-                  <TouchableOpacity
-                    key={index}
-                    style={getButtonStyle(button, index)}
-                    onPress={() => onButtonPress(button)}
-                    activeOpacity={0.8}
-                  >
-                    <Text style={getButtonTextStyle(button)}>
-                      {button.text}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+              <Svg width={22} height={22} viewBox="-5 -5 10 10">
+                <Path d="M0 -5C0 -1 1 0 5 0C1 0 0 1 0 5C0 1 -1 0 -5 0C-1 0 0 -1 0 -5z" fill="#E3C98A" />
+              </Svg>
             )}
           </View>
-        </View>
-      </View>
+          <Text style={styles.title}>{alertState.title}</Text>
+          {alertState.message ? <Text style={styles.message}>{alertState.message}</Text> : null}
+          <View style={{ marginTop: 14, gap: 8 }}>
+            {ordered.map(({ b, i }) => {
+              const kind = b.style === 'destructive' ? 'danger' : i === primaryIndex ? 'primary' : 'ghost';
+              return (
+                <TouchableOpacity key={i} activeOpacity={0.8} onPress={() => onButtonPress(b)}
+                  style={[styles.btn, kind === 'primary' ? styles.btnPrimary : kind === 'danger' ? styles.btnDanger : styles.btnGhost]}>
+                  <Text style={[styles.btnText, kind === 'primary' ? { color: '#1A0D33', fontFamily: 'Inter_500Medium' } : kind === 'danger' ? { color: '#E8A0AC' } : { color: '#D6CAE3' }]}>{b.text}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </Pressable>
+      </Pressable>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(10, 4, 24, 0.6)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 24,
-  },
-  container: {
-    backgroundColor: '#251243',
-    borderWidth: 1,
-    borderColor: 'rgba(239,228,242,0.12)',
-    borderRadius: 22,
-    minWidth: 280,
-    maxWidth: 420,
-    // iOS style shadow
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.15,
-        shadowRadius: 20,
-      },
-      android: {
-        elevation: 12,
-      },
-    }),
-  },
-  content: {
-    paddingHorizontal: 24,
-    paddingTop: 24,
-    paddingBottom: 20,
-  },
-  title: {
-    fontSize: 23,
-    fontFamily: 'CormorantGaramond_500Medium',
-    color: '#F7EEF9',
-    marginBottom: 8,
-    textAlign: 'center',
-    letterSpacing: Platform.OS === 'ios' ? -0.24 : 0,
-  },
-  message: {
-    fontSize: 17,
-    fontFamily: 'CormorantGaramond_500Medium_Italic',
-    color: '#D6CAE3',
-    textAlign: 'center',
-    lineHeight: 23,
-    letterSpacing: Platform.OS === 'ios' ? -0.24 : 0,
-  },
-  buttonContainer: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(239,228,242,0.12)',
-  },
-  multiButtonContainer: {
-    flexDirection: 'row',
-  },
-  button: {
-    paddingVertical: 17,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 56,
-    flex: 1,
-    backgroundColor: 'transparent',
-  },
-  singleButton: {
-    flex: 0,
-    width: '100%',
-  },
-  buttonWithBorder: {
-    borderRightWidth: StyleSheet.hairlineWidth,
-    borderRightColor: 'rgba(239,228,242,0.12)',
-  },
-  defaultButtonText: {
-    color: '#D9C2E8',
-    fontSize: 15,
-    fontFamily: 'Inter_600SemiBold',
-    letterSpacing: Platform.OS === 'ios' ? -0.24 : 0,
-  },
-  cancelButtonText: {
-    color: '#D9C2E8',
-    fontSize: 15,
-    fontFamily: 'Inter_400Regular',
-    letterSpacing: Platform.OS === 'ios' ? -0.24 : 0,
-  },
-  destructiveButtonText: {
-    color: '#E8A0AC',
-    fontSize: 15,
-    fontFamily: 'Inter_600SemiBold',
-    letterSpacing: Platform.OS === 'ios' ? -0.24 : 0,
-  },
+  overlay: { flex: 1, backgroundColor: 'rgba(12,5,28,0.62)', alignItems: 'center', justifyContent: 'center', padding: 30 },
+  container: { width: '100%', maxWidth: 340, paddingTop: 22, paddingHorizontal: 20, paddingBottom: 16, borderRadius: 26, borderWidth: 1, borderColor: 'rgba(239,228,242,0.16)', backgroundColor: '#2A1650', shadowColor: '#0A0419', shadowOpacity: 0.7, shadowRadius: 30, shadowOffset: { width: 0, height: 24 } },
+  glyph: { alignItems: 'center' },
+  title: { fontFamily: 'CormorantGaramond_500Medium', fontSize: 26, lineHeight: 30, color: '#F7EEF9', textAlign: 'center', marginTop: 10 },
+  message: { fontFamily: 'CormorantGaramond_500Medium_Italic', fontSize: 16.5, lineHeight: 22, color: '#D6CAE3', textAlign: 'center', marginTop: 8 },
+  btn: { minHeight: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 10 },
+  btnPrimary: { backgroundColor: '#D9C2E8' },
+  btnDanger: { backgroundColor: 'rgba(232,160,172,0.10)', borderWidth: 1, borderColor: 'rgba(232,160,172,0.35)' },
+  btnGhost: { borderWidth: 1, borderColor: 'rgba(239,228,242,0.16)' },
+  btnText: { fontFamily: 'Inter_400Regular', fontSize: 14, textAlign: 'center' },
 });

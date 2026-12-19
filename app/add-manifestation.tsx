@@ -16,7 +16,7 @@ import { formatShortDate } from '../utils/dateHelpers';
 import { F, C, Moon, Spark, Ornament } from '../components/rd';
 import { kit, TopBar, CircleBtn, PrimaryBtn, GoldBtn, Quill, SIGN_ICON, SIGN_LABEL, SIGN_COLOR, nightOf, nightsBetween, shortDate, phaseName, dayPlanet } from '../components/rd/kit';
 import { findAskForRitual } from '../services/asks';
-import Svg, { Path, Circle, Defs, RadialGradient, Stop, Text as SvgText, TextPath } from 'react-native-svg';
+import WaxSeal from '../components/rd/WaxSeal';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const SIGN_TYPES: { key: SignType; emoji: string; label: string; desc: string; color: string }[] = [
@@ -52,9 +52,9 @@ export default function AddManifestationScreen() {
     if (!canSave || !ritualId) {
       // Show specific error messages for what's missing
       if (!description.trim()) {
-        showToast('Please describe the sign or manifestation', 'error', { duration: 4000 });
+        showToast('Describe what you witnessed', 'error', { duration: 4000 });
       } else if (!isSpilling && selectedSign === null) {
-        showToast('Please select a type of sign', 'error', { duration: 4000 });
+        showToast('Choose what kind of sign', 'error', { duration: 4000 });
       }
       return;
     }
@@ -73,7 +73,7 @@ export default function AddManifestationScreen() {
         setShowCelebration(true);
       } else {
         // For regular signs, just go back with success feedback
-        showToast('Sign recorded! ✨', 'success');
+        showToast(`Sign recorded\n${SIGN_LABEL[selectedSign || 'symbol'] || 'Sign'} · tonight · ${phaseName(nightOf(new Date())).toLowerCase()}`, 'success');
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         router.back();
       }
@@ -226,6 +226,8 @@ export default function AddManifestationScreen() {
       <CelebrationModal
         visible={showCelebration}
         ritualName={ritual.name}
+        intention={manif.intention}
+        onSeeResults={() => { setShowCelebration(false); router.replace({ pathname: '/(tabs)/rituals', params: { tab: 'manifestations' } } as any); }}
         daysActive={Math.ceil(
           (new Date().getTime() - new Date(manif.createdAt).getTime()) / (1000 * 60 * 60 * 24)
         )}
@@ -257,27 +259,6 @@ function SealedAsk({ intention, askedAt, now }: { intention: string; askedAt: st
       </LinearGradient>
       <View style={pc.seal} pointerEvents="none"><WaxSeal size={104} /></View>
     </View>
-  );
-}
-
-function WaxSeal({ size }: { size: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 104 104">
-      <Defs>
-        <RadialGradient id="wax" cx="40%" cy="35%" r="70%">
-          <Stop offset="0" stopColor="#B8475E" />
-          <Stop offset="0.6" stopColor="#8A2440" />
-          <Stop offset="1" stopColor="#5A1228" />
-        </RadialGradient>
-        <Path id="sealRing" d="M52 52 m-32 0 a32 32 0 1 1 64 0 a32 32 0 1 1 -64 0" />
-      </Defs>
-      <Path d="M52 4 C62 6 66 2 74 8 C82 12 90 12 94 22 C98 30 102 34 100 44 C99 54 104 60 98 70 C94 78 94 86 84 92 C76 98 70 102 60 100 C50 99 44 104 34 98 C26 94 18 94 12 84 C6 76 2 70 4 60 C5 50 0 44 6 34 C10 26 10 18 20 12 C28 6 34 2 44 4 Z" fill="url(#wax)" />
-      <Circle cx={52} cy={52} r={38} fill="none" stroke="rgba(255,210,210,0.28)" strokeWidth={1.2} />
-      <SvgText fontFamily={F.displaySemi} fontSize={10.5} letterSpacing={3} fill="rgba(255,226,226,0.85)">
-        <TextPath href="#sealRing" startOffset="0">GRANTED ✦ GRANTED ✦</TextPath>
-      </SvgText>
-      <Path transform="translate(52 52) scale(2.1)" d="M0 -5C0 -1 1 0 5 0C1 0 0 1 0 5C0 1 -1 0 -5 0C-1 0 0 -1 0 -5z" fill="#F7D9D9" opacity={0.9} />
-    </Svg>
   );
 }
 
