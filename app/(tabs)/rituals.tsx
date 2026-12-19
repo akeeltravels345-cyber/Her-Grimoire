@@ -43,7 +43,7 @@ const DAY_PILL_HEIGHT = 64;
 const DAY_PILL_GAP = 6;
 
 const scheduleLabels: Record<string, string> = {
-  daily: 'Daily', weekly: 'Weekly', moon_phase: 'Moon Phase', as_needed: 'One Time', monthly: 'Monthly',
+  daily: 'Daily', weekly: 'Weekly', moon_phase: 'Moon Phase', as_needed: 'Specific Date', monthly: 'Monthly',
 };
 
 const MOON_PHASE_NAMES = ['New Moon', 'Waxing Crescent', 'First Quarter', 'Waxing Gibbous', 'Full Moon', 'Waning Gibbous', 'Last Quarter', 'Waning Crescent'];
@@ -562,7 +562,7 @@ export default function RitualsScreen() {
   const lateActions = (r: RitualWithComputed) => {
     showAlert(r.name, 'This ritual slipped past its night. What would you like to do?', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Reschedule', onPress: () => router.push(`/ritual/${r.id}`) },
+      { text: 'Reschedule', onPress: () => router.push(`/ritual/${r.id}?reschedule=1` as any) },
       { text: 'Mark done', onPress: () => handleComplete(r.id) },
       { text: 'Dismiss', style: 'destructive', onPress: () => handleDismiss(r) },
     ]);

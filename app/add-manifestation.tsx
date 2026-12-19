@@ -16,6 +16,8 @@ import { formatShortDate } from '../utils/dateHelpers';
 import { F, C, Moon, Spark, Ornament } from '../components/rd';
 import { kit, TopBar, CircleBtn, PrimaryBtn, GoldBtn, Quill, SIGN_ICON, SIGN_LABEL, SIGN_COLOR, nightOf, nightsBetween, shortDate, phaseName, dayPlanet } from '../components/rd/kit';
 import { findAskForRitual } from '../services/asks';
+import Svg, { Path, Circle, Defs, RadialGradient, Stop, Text as SvgText, TextPath } from 'react-native-svg';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const SIGN_TYPES: { key: SignType; emoji: string; label: string; desc: string; color: string }[] = [
   { key: 'dream',         emoji: '🌙', label: 'Dream',            desc: 'A dream that felt connected',   color: '#6667AB' },
@@ -134,16 +136,9 @@ export default function AddManifestationScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 120 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           {isSpilling ? (
-            <View style={{ alignItems: 'center' }}>
-              <Moon size={200} hero phaseIndex={4} style={{ marginTop: 6 }} />
-              <View style={sg.passPill}><Spark size={8} /><Text style={sg.passPillText}>Came to pass · {shortDate(now)}</Text></View>
-              <Text style={sg.passTitle}>{manif.intention}</Text>
-              <Text style={sg.passSub}>Asked under a {phaseName(nightOf(manif.createdAt)).toLowerCase()}. Answered under a {phaseName(nightOf(now)).toLowerCase().replace(/ (crescent|gibbous)$/, '')} moon.</Text>
-              <View style={sg.passStats}>
-                <View style={sg.passStat}><Text style={sg.passVal}>{nightsOpen}</Text><Text style={sg.passLbl}>NIGHTS</Text></View>
-                <View style={sg.passStat}><Text style={sg.passVal}>{manif.results.filter(r => r.type === 'sign').length}</Text><Text style={sg.passLbl}>SIGNS</Text></View>
-                <View style={sg.passStat}><Text style={sg.passVal}>{ritualCount}</Text><Text style={sg.passLbl}>RITUAL{ritualCount === 1 ? '' : 'S'}</Text></View>
-              </View>
+            <View>
+              <SealedAsk intention={manif.intention} askedAt={manif.createdAt} now={now} />
+              <AskThread askedAt={manif.createdAt} now={now} signs={manif.results.filter(r => r.type === 'sign')} />
             </View>
           ) : (
             <View style={sg.intentCard}>
@@ -211,7 +206,7 @@ export default function AddManifestationScreen() {
         <View style={[kit.footer, { paddingBottom: insets.bottom + 12 }]}>
           {isSpilling ? (
             <View style={{ flex: 1, gap: 6 }}>
-              <PrimaryBtn label="Record it" icon={<Quill size={16} color={C.ink} />} onPress={handleSave} disabled={!canSave} />
+              <PrimaryBtn label="Seal it in my journal" icon={<Quill size={16} color={C.ink} />} onPress={handleSave} disabled={!canSave} />
               <Pressable onPress={() => (isSpillMode ? router.back() : setIsSpilling(false))} style={{ alignItems: 'center', paddingVertical: 10 }}>
                 <Text style={sg.notNow}>{isSpillMode ? 'Not now' : 'Back to logging a sign'}</Text>
               </Pressable>
@@ -246,6 +241,88 @@ export default function AddManifestationScreen() {
     </GradientScreen>
   );
 }
+
+// ─── "It came to pass": the ask on aged parchment, sealed in wax ─────────────
+const NUM_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen'];
+function SealedAsk({ intention, askedAt, now }: { intention: string; askedAt: string; now: Date }) {
+  const nights = nightsBetween(askedAt, now);
+  const nightsText = nights === 0 ? 'the same night' : nights === 1 ? 'one night later' : `${NUM_WORDS[nights] || nights} nights later`;
+  return (
+    <View style={pc.wrap}>
+      <LinearGradient colors={['#F6E9CC', '#E9D5A8', '#CDB27C']} locations={[0, 0.55, 1]} start={{ x: 0.2, y: 0 }} end={{ x: 0.9, y: 1 }} style={pc.paper}>
+        <Text style={pc.cap}>THE ASK · {shortDate(askedAt).toUpperCase()}</Text>
+        <Text style={pc.ask}>“{intention}”</Text>
+        <LinearGradient colors={['rgba(90,60,20,0.45)', 'rgba(90,60,20,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={pc.rule} />
+        <Text style={pc.sub}>Asked under a {phaseName(nightOf(askedAt)).toLowerCase()}.{'\n'}Answered under a {phaseName(nightOf(now)).toLowerCase().replace(/ (crescent|gibbous)$/, '')} moon,{'\n'}{nightsText}.</Text>
+      </LinearGradient>
+      <View style={pc.seal} pointerEvents="none"><WaxSeal size={104} /></View>
+    </View>
+  );
+}
+
+function WaxSeal({ size }: { size: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 104 104">
+      <Defs>
+        <RadialGradient id="wax" cx="40%" cy="35%" r="70%">
+          <Stop offset="0" stopColor="#B8475E" />
+          <Stop offset="0.6" stopColor="#8A2440" />
+          <Stop offset="1" stopColor="#5A1228" />
+        </RadialGradient>
+        <Path id="sealRing" d="M52 52 m-32 0 a32 32 0 1 1 64 0 a32 32 0 1 1 -64 0" />
+      </Defs>
+      <Path d="M52 4 C62 6 66 2 74 8 C82 12 90 12 94 22 C98 30 102 34 100 44 C99 54 104 60 98 70 C94 78 94 86 84 92 C76 98 70 102 60 100 C50 99 44 104 34 98 C26 94 18 94 12 84 C6 76 2 70 4 60 C5 50 0 44 6 34 C10 26 10 18 20 12 C28 6 34 2 44 4 Z" fill="url(#wax)" />
+      <Circle cx={52} cy={52} r={38} fill="none" stroke="rgba(255,210,210,0.28)" strokeWidth={1.2} />
+      <SvgText fontFamily={F.displaySemi} fontSize={10.5} letterSpacing={3} fill="rgba(255,226,226,0.85)">
+        <TextPath href="#sealRing" startOffset="0">GRANTED ✦ GRANTED ✦</TextPath>
+      </SvgText>
+      <Path transform="translate(52 52) scale(2.1)" d="M0 -5C0 -1 1 0 5 0C1 0 0 1 0 5C0 1 -1 0 -5 0C-1 0 0 -1 0 -5z" fill="#F7D9D9" opacity={0.9} />
+    </Svg>
+  );
+}
+
+const THREAD_LABEL: Record<string, string> = { number: 'Number', synchronicity: 'Synchronicity', dream: 'Dream', omen: 'Omen', encounter: 'Encounter', symbol: 'Symbol' };
+function AskThread({ askedAt, now, signs }: { askedAt: string; now: Date; signs: { id: string; date: string; signType?: string }[] }) {
+  const recent = [...signs].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()).slice(-3);
+  const pts = [
+    { key: 'asked', label: 'Asked', date: askedAt, color: C.textMuted, end: false },
+    ...recent.map(sg => ({ key: sg.id, label: THREAD_LABEL[sg.signType || 'symbol'] || 'Sign', date: sg.date, color: SIGN_COLOR[sg.signType || 'symbol'] || C.lavender, end: false })),
+    { key: 'granted', label: 'Granted', date: now.toISOString(), color: C.gold, end: true },
+  ];
+  return (
+    <View style={pc.thread}>
+      <LinearGradient colors={['rgba(227,201,138,0.25)', C.gold]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={pc.threadLine} />
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        {pts.map(p => (
+          <View key={p.key} style={pc.threadPt}>
+            <View style={pc.threadDotWrap}>
+              {p.end ? <Spark size={16} /> : <View style={[pc.threadDot, { backgroundColor: p.color, shadowColor: p.color }]} />}
+            </View>
+            <Text style={[pc.threadLbl, p.end ? { color: C.gold } : null]} numberOfLines={1}>{p.label}</Text>
+            <Text style={pc.threadDate}>{shortDate(p.date)}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+const pc = StyleSheet.create({
+  wrap: { marginTop: 8, marginHorizontal: 4, marginBottom: 6 },
+  paper: { borderRadius: 6, paddingHorizontal: 24, paddingTop: 26, paddingBottom: 34, transform: [{ rotate: '-1deg' }], shadowColor: '#0A0419', shadowOpacity: 0.55, shadowRadius: 20, shadowOffset: { width: 0, height: 18 }, elevation: 8 },
+  cap: { fontFamily: F.sansSemi, fontSize: 10, letterSpacing: 1.8, color: '#8A6A3A' },
+  ask: { fontFamily: F.displayItalic, fontSize: 36, lineHeight: 40, color: '#3A2410', marginTop: 10, paddingRight: 12 },
+  rule: { height: 1, marginTop: 16, marginBottom: 12 },
+  sub: { fontFamily: F.displayItalic, fontSize: 17, lineHeight: 22, color: '#5A3E1C', paddingRight: 56 },
+  seal: { position: 'absolute', right: -14, bottom: -38, transform: [{ rotate: '-12deg' }] },
+  thread: { marginTop: 48, paddingHorizontal: 2 },
+  threadLine: { position: 'absolute', left: 26, right: 26, top: 9, height: 1 },
+  threadPt: { width: 64, alignItems: 'center' },
+  threadDotWrap: { height: 18, alignItems: 'center', justifyContent: 'center' },
+  threadDot: { width: 8, height: 8, borderRadius: 4, shadowOpacity: 0.9, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
+  threadLbl: { fontFamily: F.sans, fontSize: 11, color: C.textSoft, marginTop: 8, letterSpacing: 0.3 },
+  threadDate: { fontFamily: F.sans, fontSize: 10.5, color: C.cap, marginTop: 1 },
+});
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: theme.border },

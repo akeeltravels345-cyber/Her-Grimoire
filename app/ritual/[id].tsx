@@ -22,6 +22,7 @@ import SimpleDatePicker from '../../components/SimpleDatePicker';
 import { F, C, Moon, Spark, Ornament } from '../../components/rd';
 import { kit, TopBar, CircleBtn, PrimaryBtn, GhostBtn, Eyebrow, Candle, nightOf, shortDate, longDate, phaseName, moonDrift, dayPlanet } from '../../components/rd/kit';
 import PlanetVisual from '../../components/PlanetVisual';
+import RescheduleSheet from '../../components/rd/RescheduleSheet';
 import { findAskForRitual } from '../../services/asks';
 
 const scheduleLabels: Record<string, string> = {
@@ -40,7 +41,7 @@ function getScheduleLabel(schedule: string, scheduleDetail?: string): string {
 }
 
 export default function RitualDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, reschedule } = useLocalSearchParams<{ id: string; reschedule?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { rituals, categories, categoryColors, deities, deityColors, manifestations, updateRitual, deleteRitual, deleteFutureInSeries, deleteEntireSeries, stopSchedule, updateStatus, addRitual, deleteManifestationRecord } = useApp();
@@ -60,8 +61,9 @@ export default function RitualDetailScreen() {
   const [editScheduleDetail, setEditScheduleDetail] = useState<string | undefined>(undefined);
   const [editConsecutiveDays, setEditConsecutiveDays] = useState<number>(1);
   const [showEditDatePicker, setShowEditDatePicker] = useState(false);
-  const [showRescheduleModal, setShowRescheduleModal] = useState(false);
+  const [showRescheduleModal, setShowRescheduleModal] = useState(reschedule === '1');
   const [rescheduleDate, setRescheduleDate] = useState<string | undefined>(undefined);
+  const [showMenu, setShowMenu] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const { showAlert } = useAlert();
   const ritual = rituals.find(r => r.id === id);
@@ -207,8 +209,18 @@ export default function RitualDetailScreen() {
     setRescheduleDate(undefined);
   };
 
-  const handleRescheduleConfirm = () => {
+  const handleRescheduleConfirm = (picked?: string) => {
+    const rescheduleDate = picked;
     if (!ritual || !rescheduleDate) return;
+
+    // A night that hasn't been done yet simply moves; a finished one is cast again on the new night.
+    if (getComputedStatus(ritual) !== 'completed') {
+      updateRitual(ritual.id, { scheduledDate: rescheduleDate, status: 'scheduled' } as any);
+      setShowRescheduleModal(false);
+      setRescheduleDate(undefined);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      return;
+    }
 
     // Create a new ritual instance with the selected date
     const catIds = ritual.categories && ritual.categories.length > 0 ? ritual.categories : (ritual.category ? [ritual.category] : []);
@@ -419,13 +431,17 @@ export default function RitualDetailScreen() {
   const msStyle = getStatusLabel(ritual.status);
 
   // ─── Redesign: view mode ───────────────────────────────────────────────────
-  const openMenu = () => {
-    const buttons: any[] = [{ text: 'Cancel', style: 'cancel' }, { text: 'Edit ritual', onPress: startEditing }];
-    if (computedStatus === 'completed') buttons.push({ text: 'Mark as not done', onPress: () => { updateStatus(ritual.id, 'scheduled'); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); } });
-    if (isPartOfSeries && futureInSeries > 0) buttons.push({ text: 'Stop repeating', onPress: handleStopSchedule });
-    buttons.push({ text: 'Delete', style: 'destructive', onPress: handleDelete });
-    showAlert(ritual.name, undefined, buttons);
-  };
+  const openMenu = () => { Haptics.selectionAsync(); setShowMenu(true); };
+  // Close the sheet first, then run the action (some open their own dialog)
+  const fromMenu = (fn: () => void) => () => { setShowMenu(false); setTimeout(fn, 220); };
+  const menuRows: { icon: keyof typeof MaterialIcons.glyphMap; label: string; sub: string; onPress: () => void; danger?: boolean }[] = [
+    { icon: 'edit', label: 'Edit ritual', sub: 'Name, intention, schedule, ingredients', onPress: fromMenu(startEditing) },
+    { icon: 'event', label: 'Reschedule', sub: 'Move this night to another date', onPress: fromMenu(handleReschedule) },
+    ...(computedStatus === 'completed' ? [{ icon: 'undo' as const, label: 'Mark as not done', sub: `Undo the ${ritual.lastPerformed ? shortDate(ritual.lastPerformed) : ''} completion`.replace('the  ', 'this '), onPress: fromMenu(() => { updateStatus(ritual.id, 'scheduled'); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); }) }] : []),
+    ...(isPartOfSeries && futureInSeries > 0 ? [{ icon: 'event-busy' as const, label: 'Stop repeating', sub: `Clear the ${futureInSeries} night${futureInSeries === 1 ? '' : 's'} still ahead in this series`, onPress: fromMenu(handleStopSchedule) }] : []),
+    ...(ritual.libraryId ? [{ icon: 'auto-stories' as const, label: 'Open in Library', sub: 'See this spell in your grimoire', onPress: fromMenu(() => router.push(`/library-ritual/${ritual.libraryId}` as any)) }] : []),
+    { icon: 'delete-outline', label: 'Delete ritual', sub: `Rests in Recently Deleted for 30 days`, onPress: fromMenu(handleDelete), danger: true },
+  ];
 
   const signCount = manif ? manif.results.filter(r => r.type === 'sign').length : 0;
   const when = ritual.scheduledDate ? nightOf(ritual.scheduledDate) : null;
@@ -1033,40 +1049,44 @@ export default function RitualDetailScreen() {
       </ScrollView>
       </KeyboardAvoidingView>
 
-      {/* Reschedule Modal */}
-      <Modal visible={showRescheduleModal} transparent animationType="slide">
-        <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' }} onPress={() => setShowRescheduleModal(false)}>
-          <Pressable style={{ backgroundColor: theme.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingBottom: 32, maxHeight: '80%' }} onPress={() => {}}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: theme.border }}>
-              <Text style={{ fontFamily: F.sansSemi, fontSize: 17, color: theme.textPrimary }}>Reschedule Spell</Text>
-              <Pressable onPress={() => setShowRescheduleModal(false)} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: theme.surfaceLight, alignItems: 'center', justifyContent: 'center' }}>
-                <MaterialIcons name="close" size={22} color={theme.textPrimary} />
-              </Pressable>
+      {/* Ritual actions sheet */}
+      <Modal visible={showMenu} transparent animationType="fade" onRequestClose={() => setShowMenu(false)}>
+        <Pressable style={ms.scrim} onPress={() => setShowMenu(false)}>
+          <Pressable style={[ms.sheet, { paddingBottom: insets.bottom + 22 }]} onPress={() => {}}>
+            <View style={ms.handle} />
+            <View style={ms.head}>
+              <View style={[ms.headDot, { backgroundColor: catColor }]} />
+              <Text style={ms.headName} numberOfLines={1}>{ritual.name}</Text>
+              {computedStatus === 'completed' && ritual.lastPerformed ? <Text style={ms.headMeta}>Done · {shortDate(ritual.lastPerformed)}</Text>
+                : ritual.scheduledDate ? <Text style={ms.headMeta}>{shortDate(ritual.scheduledDate)}</Text> : null}
             </View>
-            <ScrollView style={{ paddingHorizontal: 16, paddingVertical: 16 }} showsVerticalScrollIndicator={false}>
-              <SimpleDatePicker
-                selectedDate={rescheduleDate ? new Date(rescheduleDate) : new Date()}
-                onSelectDate={(date) => {
-                  setRescheduleDate(date.toISOString());
-                  Haptics.selectionAsync();
-                }}
-                minDate={(() => { const d = new Date(); d.setDate(d.getDate() + 1); return d; })()}
-                maxDate={(() => { const d = new Date(); d.setFullYear(d.getFullYear() + 2); return d; })()}
-              />
-            </ScrollView>
-            {rescheduleDate ? (
-              <View style={{ paddingHorizontal: 16, paddingVertical: 16, borderTopWidth: 1, borderTopColor: theme.border }}>
-                <Pressable
-                  style={{ backgroundColor: catColor, borderRadius: 12, paddingVertical: 14, alignItems: 'center' }}
-                  onPress={handleRescheduleConfirm}
-                >
-                  <Text style={{ fontFamily: F.sansSemi, color: theme.background, fontSize: 16 }}>Reschedule for {formatShortMonthYear(rescheduleDate)}</Text>
-                </Pressable>
-              </View>
-            ) : null}
+            {menuRows.map((r, i) => (
+              <Pressable key={r.label} onPress={r.onPress} style={({ pressed }) => [ms.row, i > 0 ? ms.rowLine : null, pressed ? { opacity: 0.7 } : null]}>
+                <View style={[ms.rowIcon, r.danger ? { borderColor: 'rgba(232,160,172,0.3)' } : null]}>
+                  <MaterialIcons name={r.icon} size={19} color={r.danger ? C.rose : C.lavender} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={[ms.rowLabel, r.danger ? { color: C.rose } : null]}>{r.label}</Text>
+                  <Text style={ms.rowSub} numberOfLines={1}>{r.sub}</Text>
+                </View>
+              </Pressable>
+            ))}
+            <Pressable onPress={() => setShowMenu(false)} style={ms.cancel}><Text style={ms.cancelText}>Cancel</Text></Pressable>
           </Pressable>
         </Pressable>
       </Modal>
+
+      {/* Reschedule sheet */}
+      <RescheduleSheet
+        visible={showRescheduleModal}
+        ritualName={ritual.name.replace(/\s*— Day \d+ of \d+/, '')}
+        hint={[resolveCategory(primaryCategoryId, categories)?.name, ritual.name, ritual.intention, ritual.tangibleOutcome].filter(Boolean).join(' ')}
+        kindLabel={(() => { const n = (resolveCategory(primaryCategoryId, categories)?.name || '').toLowerCase(); return n && n !== 'general' ? n : 'this working'; })()}
+        scheduledDate={ritual.scheduledDate}
+        overdue={computedStatus === 'overdue'}
+        onClose={() => setShowRescheduleModal(false)}
+        onConfirm={(d) => handleRescheduleConfirm(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12).toISOString())}
+      />
 
       {!isEditing ? (
         <View style={[kit.footer, { position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 12 }]}>
@@ -1255,4 +1275,21 @@ const rv = StyleSheet.create({
   jNotes: { fontFamily: F.display, fontSize: 16.5, lineHeight: 23, color: C.text },
   jMood: { fontFamily: F.displayItalic, fontSize: 15, color: C.textSoft, marginTop: 4 },
   emptyText: { fontFamily: F.displayItalic, fontSize: 17, color: C.textMuted },
+});
+
+const ms = StyleSheet.create({
+  scrim: { flex: 1, backgroundColor: 'rgba(12,5,28,0.62)', justifyContent: 'flex-end' },
+  sheet: { paddingTop: 12, paddingHorizontal: 20, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderTopWidth: 1, borderColor: 'rgba(239,228,242,0.14)', backgroundColor: '#27144C' },
+  handle: { width: 40, height: 4, borderRadius: 2, backgroundColor: 'rgba(239,228,242,0.25)', alignSelf: 'center', marginBottom: 14 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 4, paddingBottom: 12 },
+  headDot: { width: 8, height: 8, borderRadius: 4 },
+  headName: { flex: 1, fontFamily: F.display, fontSize: 22, color: C.textStrong },
+  headMeta: { fontFamily: F.sans, fontSize: 11, color: C.textMuted },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13, paddingHorizontal: 4 },
+  rowLine: { borderTopWidth: 1, borderTopColor: 'rgba(239,228,242,0.08)' },
+  rowIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(239,228,242,0.12)', backgroundColor: 'rgba(239,228,242,0.04)' },
+  rowLabel: { fontFamily: F.display, fontSize: 20, lineHeight: 23, color: C.text },
+  rowSub: { fontFamily: F.sans, fontSize: 12, color: C.textMuted, marginTop: 2 },
+  cancel: { height: 50, marginTop: 12, borderRadius: 25, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(239,228,242,0.16)', backgroundColor: 'rgba(239,228,242,0.04)' },
+  cancelText: { fontFamily: F.sans, fontSize: 14, color: C.text },
 });

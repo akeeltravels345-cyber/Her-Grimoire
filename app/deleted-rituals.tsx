@@ -2,14 +2,15 @@ import React, { useState } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { theme } from '../constants/theme';
 import { useApp } from '../contexts/AppContext';
 import StarField from '../components/StarField';
-import { F } from '../components/rd';
-import { PageTitle } from '../components/rd/kit';
+import { F, C, Ornament } from '../components/rd';
+import { TopBar, CircleBtn, shortDate } from '../components/rd/kit';
+import { resolveCategory, resolveCategoryColor } from '../utils/categoryHelpers';
 import { DeletedRitualBundle } from '../services/mockData';
 
 const TRASH_RETENTION_DAYS = 30;
@@ -19,55 +20,62 @@ function daysLeft(bundle: DeletedRitualBundle): number {
   return Math.max(0, Math.ceil((expires - Date.now()) / (24 * 60 * 60 * 1000)));
 }
 
-function deletedAgo(bundle: DeletedRitualBundle): string {
-  const days = Math.floor((Date.now() - new Date(bundle.deletedAt).getTime()) / (24 * 60 * 60 * 1000));
-  if (days === 0) return 'today';
-  if (days === 1) return 'yesterday';
-  return `${days} days ago`;
-}
+const firstCategory = (r: any): string | undefined => (Array.isArray(r?.categories) && r.categories[0]) || r?.category;
 
-function BundleCard({ bundle, onRestore, onPurge }: {
-  bundle: DeletedRitualBundle;
-  onRestore: () => void;
-  onPurge: () => void;
-}) {
+function BundleCard({ bundle, onRestore, onPurge }: { bundle: DeletedRitualBundle; onRestore: () => void; onPurge: () => void }) {
+  const { categories, categoryColors } = useApp();
   const [confirmingPurge, setConfirmingPurge] = useState(false);
+  const first = bundle.rituals[0];
+  const catKey = firstCategory(first);
+  const cat = resolveCategory(catKey, categories);
+  const catColor = resolveCategoryColor(catKey, categoryColors, categories, C.lavender);
   const count = bundle.rituals.length;
-  const scopeLine = bundle.scope === 'ritual'
-    ? 'Ritual'
-    : `Series of ${count} ritual${count === 1 ? '' : 's'}`;
-  const signCount = bundle.manifestations.reduce((n, m) => n + m.results.length, 0);
+  const asks = bundle.manifestations.length;
+  const signs = bundle.manifestations.reduce((n, m) => n + m.results.length, 0);
+  const left = daysLeft(bundle);
+
+  const parts: string[] = [];
+  if (bundle.scope !== 'ritual') parts.push(`${count}-night series`);
+  if (asks > 0) parts.push(`${asks} ask${asks === 1 ? '' : 's'}`);
+  if (signs > 0) parts.push(`${signs} sign${signs === 1 ? '' : 's'}`);
+  if (parts.length === 0) parts.push(first?.schedule && first.schedule !== 'as_needed' ? `${first.schedule} ritual` : 'one ritual');
 
   return (
-    <View style={styles.card}>
-      <View style={styles.cardTop}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.cardName}>{bundle.label}</Text>
-          <Text style={styles.cardMeta}>
-            {scopeLine} · deleted {deletedAgo(bundle)}
-            {signCount > 0 ? ` · ${signCount} sign${signCount === 1 ? '' : 's'} kept` : ''}
-          </Text>
-        </View>
-        <Text style={styles.cardDaysLeft}>{daysLeft(bundle)}d left</Text>
+    <View style={st.card}>
+      <View style={st.cardTop}>
+        <View style={[st.dot, { backgroundColor: catColor }]} />
+        <Text style={st.cat} numberOfLines={1}>{(cat?.name || 'Ritual').toUpperCase()}</Text>
+        <View style={{ flex: 1 }} />
+        <Text style={[st.left, left <= 5 ? { color: C.rose } : null]}>{left} day{left === 1 ? '' : 's'} left</Text>
       </View>
-
-      <View style={styles.cardActions}>
-        <Pressable style={styles.restoreBtn} onPress={onRestore}>
-          <MaterialIcons name="restore" size={16} color="#5EBD8A" />
-          <Text style={styles.restoreBtnText}>Restore</Text>
+      <Text style={st.name}>{bundle.label}</Text>
+      <Text style={st.meta}>Deleted {shortDate(bundle.deletedAt)} · {parts.join(' · ')}</Text>
+      <View style={st.actions}>
+        <Pressable style={st.restore} onPress={onRestore}>
+          <Text style={st.restoreText}>Restore</Text>
         </Pressable>
         <Pressable
-          style={[styles.purgeBtn, confirmingPurge && styles.purgeBtnConfirm]}
+          style={[st.purge, confirmingPurge ? st.purgeConfirm : null]}
           onPress={() => {
             if (confirmingPurge) onPurge();
             else { Haptics.selectionAsync(); setConfirmingPurge(true); setTimeout(() => setConfirmingPurge(false), 4000); }
           }}
         >
-          <Text style={[styles.purgeBtnText, confirmingPurge && { color: theme.error }]}>
-            {confirmingPurge ? 'Tap again to confirm' : 'Delete forever'}
-          </Text>
+          <Text style={st.purgeText}>{confirmingPurge ? 'Tap again to confirm' : 'Delete forever'}</Text>
         </Pressable>
       </View>
+    </View>
+  );
+}
+
+function WaningMoon({ size = 54 }: { size?: number }) {
+  return (
+    <View style={{ width: size + 16, height: size + 16, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={st.moonGlow} />
+      <Svg width={size} height={size} viewBox="0 0 54 54">
+        <Circle cx={27} cy={27} r={26} fill="#241347" stroke="rgba(244,228,190,0.25)" />
+        <Path d="M27 1 A26 26 0 0 0 27 53 A16 26 0 0 1 27 1Z" fill="#E9E0F0" opacity={0.9} />
+      </Svg>
     </View>
   );
 }
@@ -81,11 +89,11 @@ export default function DeletedRitualsScreen() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     restoreDeletedRituals(bundleId);
   };
-
   const handlePurge = (bundleId: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {});
     purgeDeletedRitualBundle(bundleId);
   };
+  const goBack = () => { if (router.canGoBack()) router.back(); else router.replace('/profile' as any); };
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
@@ -98,42 +106,30 @@ export default function DeletedRitualsScreen() {
       />
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
         <StarField starCount={25} showShootingStar={false} />
+        <TopBar left={<CircleBtn icon="arrow-back" label="Back" onPress={goBack} />} title="Recently deleted" />
 
-        <View style={styles.header}>
-          <Pressable onPress={() => { if (router.canGoBack()) router.back(); else router.replace('/profile' as any); }} style={styles.headerBtn} hitSlop={12}>
-            <MaterialIcons name="chevron-left" size={22} color={theme.textPrimary} />
-          </Pressable>
-          <Text style={styles.headerTitle}>Profile</Text>
-          <View style={{ width: 44 }} />
-        </View>
-
-        <ScrollView
-          style={{ flex: 1 }}
-          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 32 }}
-          showsVerticalScrollIndicator={false}
-        >
-          <PageTitle
-            title="Recently Deleted"
-            sub={`Deleted rituals rest here for ${TRASH_RETENTION_DAYS} days before they pass on. Restoring brings back their asks and signs too.`}
-          />
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 32 }} showsVerticalScrollIndicator={false}>
+          <View style={st.head}>
+            <View style={{ flex: 1 }}>
+              <Text style={st.title}>Recently Deleted</Text>
+              <Text style={st.sub}>Deleted rituals rest here for one moon before they pass on. Restore one and its asks and signs come back with it.</Text>
+            </View>
+            <WaningMoon />
+          </View>
 
           {deletedRituals.length === 0 ? (
-            <View style={styles.emptyBox}>
-              <Text style={styles.emptyGlyph}>🌘</Text>
-              <Text style={styles.emptyTitle}>Nothing rests here</Text>
-              <Text style={styles.emptyText}>
-                When you delete a ritual or a series, it waits here for {TRASH_RETENTION_DAYS} days in case you change your mind.
-              </Text>
+            <View style={st.empty}>
+              <Text style={st.emptyTitle}>Nothing rests here</Text>
+              <Text style={st.emptyText}>When you delete a ritual or a series, it waits here for {TRASH_RETENTION_DAYS} days in case you change your mind.</Text>
             </View>
           ) : (
-            deletedRituals.map(b => (
-              <BundleCard
-                key={b.id}
-                bundle={b}
-                onRestore={() => handleRestore(b.id)}
-                onPurge={() => handlePurge(b.id)}
-              />
-            ))
+            <>
+              <Ornament label={`${deletedRituals.length} resting`} style={{ marginTop: 22, marginBottom: 2 }} />
+              {deletedRituals.map(b => (
+                <BundleCard key={b.id} bundle={b} onRestore={() => handleRestore(b.id)} onPurge={() => handlePurge(b.id)} />
+              ))}
+              <Text style={st.foot}>After {TRASH_RETENTION_DAYS} days they are released for good.</Text>
+            </>
           )}
         </ScrollView>
       </SafeAreaView>
@@ -141,46 +137,26 @@ export default function DeletedRitualsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 10,
-  },
-  headerBtn: {
-    width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
-  },
-  headerTitle: { fontFamily: F.sansMedium, fontSize: 14, color: theme.textSecondary },
-
-  card: {
-    backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 14,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
-    padding: 14, marginBottom: 10,
-  },
-  cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 12 },
-  cardName: { fontFamily: F.display, fontSize: 17, color: '#F5D5E0' },
-  cardMeta: { fontFamily: F.sans, fontSize: 12, color: '#8878A8', marginTop: 3 },
-  cardDaysLeft: { fontFamily: F.sansMedium, fontSize: 11, color: '#8878A8', paddingTop: 3 },
-
-  cardActions: { flexDirection: 'row', gap: 10 },
-  restoreBtn: {
-    flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    backgroundColor: 'rgba(94,189,138,0.12)', borderRadius: 10, paddingVertical: 10,
-    borderWidth: 1, borderColor: 'rgba(94,189,138,0.35)',
-  },
-  restoreBtnText: { fontFamily: F.sansMedium, fontSize: 13, color: '#5EBD8A' },
-  purgeBtn: {
-    flex: 1, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 10, paddingVertical: 10,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
-  },
-  purgeBtnConfirm: { borderColor: 'rgba(232,136,152,0.5)', backgroundColor: 'rgba(232,136,152,0.08)' },
-  purgeBtnText: { fontFamily: F.sansMedium, fontSize: 13, color: '#8878A8' },
-
-  emptyBox: {
-    alignItems: 'center', padding: 28, borderRadius: 14, marginTop: 8,
-    backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
-  },
-  emptyGlyph: { fontSize: 34, marginBottom: 10 },
-  emptyTitle: { fontFamily: F.display, fontSize: 18, color: '#F5D5E0', marginBottom: 6 },
-  emptyText: { fontFamily: F.sans, fontSize: 13, color: '#8878A8', textAlign: 'center', lineHeight: 19 },
+const st = StyleSheet.create({
+  head: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginTop: 14 },
+  title: { fontFamily: F.display, fontSize: 36, lineHeight: 40, color: C.textStrong },
+  sub: { fontFamily: F.displayItalic, fontSize: 17, lineHeight: 23, color: C.textSoft, marginTop: 6 },
+  moonGlow: { position: 'absolute', width: 84, height: 84, borderRadius: 42, backgroundColor: 'rgba(201,160,220,0.12)' },
+  card: { marginTop: 12, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 14, borderRadius: 20, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: 'rgba(30,15,60,0.55)' },
+  cardTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  cat: { fontFamily: F.sansMedium, fontSize: 10, letterSpacing: 1.6, color: C.cap, flexShrink: 1 },
+  left: { fontFamily: F.sans, fontSize: 11, color: C.textMuted },
+  name: { fontFamily: F.display, fontSize: 24, lineHeight: 28, color: C.textStrong, marginTop: 8 },
+  meta: { fontFamily: F.displayItalic, fontSize: 15, color: C.textMuted, marginTop: 3 },
+  actions: { flexDirection: 'row', gap: 10, marginTop: 14 },
+  restore: { flex: 1, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(227,201,138,0.55)', backgroundColor: 'rgba(227,201,138,0.08)' },
+  restoreText: { fontFamily: F.sansMedium, fontSize: 13, color: C.goldPale },
+  purge: { flex: 1, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(232,160,172,0.25)' },
+  purgeConfirm: { borderColor: C.rose, backgroundColor: 'rgba(232,160,172,0.12)' },
+  purgeText: { fontFamily: F.sans, fontSize: 13, color: C.rose },
+  foot: { fontFamily: F.displayItalic, fontSize: 15, color: C.cap, textAlign: 'center', marginTop: 20 },
+  empty: { alignItems: 'center', padding: 28, borderRadius: 20, marginTop: 24, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: 'rgba(30,15,60,0.45)' },
+  emptyTitle: { fontFamily: F.display, fontSize: 22, color: C.textStrong, marginBottom: 6 },
+  emptyText: { fontFamily: F.sans, fontSize: 13, color: C.textMuted, textAlign: 'center', lineHeight: 19 },
 });

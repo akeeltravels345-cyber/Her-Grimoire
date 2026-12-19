@@ -29,7 +29,7 @@ const scheduleOptions = [
   { id: 'weekly', label: 'Weekly', icon: 'date-range' },
   { id: 'monthly', label: 'Monthly', icon: 'calendar-month' },
   { id: 'moon_phase', label: 'Moon Phase', icon: 'nightlight-round' },
-  { id: 'as_needed', label: 'One Time', icon: 'more-time' },
+  { id: 'as_needed', label: 'Specific Date', icon: 'more-time' },
 ] as const;
 
 const MOON_PHASES = [

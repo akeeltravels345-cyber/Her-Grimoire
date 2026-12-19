@@ -21,7 +21,7 @@ const MONTH_NAMES = [
 ];
 
 const SCHEDULE_OPTIONS = [
-  { id: 'as_needed', label: 'One Time', icon: 'more-time' },
+  { id: 'as_needed', label: 'Specific Date', icon: 'more-time' },
   { id: 'daily',     label: 'Daily',    icon: 'today' },
   { id: 'weekly',    label: 'Weekly',   icon: 'date-range' },
   { id: 'monthly',   label: 'Monthly',  icon: 'calendar-month' },
@@ -388,7 +388,7 @@ export default function MonthlyIntentionScreen() {
                       <View style={{ flex: 1 }}>
                         <Text style={styles.queuedName}>{r.name}</Text>
                         <Text style={styles.queuedMeta}>
-                          {cat?.name} · {r.schedule === 'as_needed' ? 'One Time' : r.schedule.charAt(0).toUpperCase() + r.schedule.slice(1)}
+                          {cat?.name} · {r.schedule === 'as_needed' ? 'Specific Date' : r.schedule.charAt(0).toUpperCase() + r.schedule.slice(1)}
                           {r.scheduledDate ? ` · ${formatShortDate(r.scheduledDate)}` : ''}
                         </Text>
                         {r.ask ? (
