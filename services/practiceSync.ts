@@ -35,6 +35,7 @@ export const SYNCED_KEYS = [
   'grimoire_onboarded',
   'grimoire_essences',
   'grimoire_cycles',
+  'grimoire_deleted_rituals',
   'grimoire_profile',
   'grimoire_spell_research',
 ];

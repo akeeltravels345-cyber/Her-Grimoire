@@ -61,16 +61,18 @@ export function AlertProvider({ children }: AlertProviderProps) {
   };
 
   const handleButtonPress = (button: AlertButton) => {
-    try {
-      
-      if (typeof button.onPress === 'function') {
-        button.onPress();
-      }
-      
-      hideAlert();
-    } catch (error) {
-      console.warn('[Template:AlertProvider] Button press error:', error);
-      hideAlert();
+    // Hide FIRST, then run the handler on the next tick. The old order ran
+    // onPress and then hid — so any handler that opened a follow-up alert
+    // (delete confirmations, chained choices) had it instantly wiped out.
+    hideAlert();
+    if (typeof button.onPress === 'function') {
+      setTimeout(() => {
+        try {
+          button.onPress();
+        } catch (error) {
+          console.warn('[Template:AlertProvider] Button press error:', error);
+        }
+      }, 30);
     }
   };
 

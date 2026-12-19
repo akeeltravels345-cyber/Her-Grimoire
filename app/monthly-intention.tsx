@@ -56,7 +56,7 @@ const TOTAL_STEPS = 4;
 export default function MonthlyIntentionScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { setIntentionForMonth, getIntentionForMonth, viewingMonth, goToMonth, addRitual, categories, categoryColors } = useApp();
+  const { setIntentionForMonth, getIntentionForMonth, viewingMonth, goToMonth, addRitual, addLibraryRitual, libraryRituals, categories, categoryColors } = useApp();
 
   // Parse viewing month into year and month index
   const [year, monthNum] = viewingMonth.split('-');
@@ -158,12 +158,27 @@ export default function MonthlyIntentionScreen() {
     // Save intention for the viewing month
     setIntentionForMonth(viewingMonth, callIn.trim(), release.trim(), anchor.trim());
 
-    // Schedule queued rituals
+    // Schedule queued rituals. Each one also lands in the Library (the
+    // spellbook) so it can be found and re-cast later; same-named entries
+    // are reused rather than duplicated.
     queuedRituals.forEach(r => {
       const ingredients = r.resources
         ? r.resources.split(/[,\n]/).map(i => i.trim()).filter(Boolean)
         : [];
+      const existing = libraryRituals.find(l => l.name.trim().toLowerCase() === r.name.trim().toLowerCase());
+      const libraryId = existing ? existing.id : addLibraryRitual({
+        name: r.name,
+        type: r.ask ? 'working' : undefined,
+        categories: r.category ? [r.category] : [],
+        deities: [],
+        description: '',
+        intention: callIn.trim(),
+        tangibleOutcome: r.ask,
+        ingredients: ingredients.length > 0 ? ingredients : undefined,
+        schedule: r.schedule,
+      });
       addRitual({
+        libraryId,
         name: r.name,
         // An explicit ask means outcome-directed (working) ritual, whatever the
         // category; otherwise the category-based inference decides.

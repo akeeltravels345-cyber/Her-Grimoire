@@ -228,7 +228,20 @@ export default function ProfileScreen() {
   return (
     <GradientScreen>
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()} style={styles.headerBtn}>
+        <Pressable style={styles.settingRow} onPress={() => router.push('/deleted-rituals' as any)}>
+            <View style={styles.settingInfo}>
+              <MaterialIcons name="nightlight-round" size={20} color={theme.primary} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.settingLabel}>Recently Deleted</Text>
+                <Text style={styles.settingDesc}>Restore rituals deleted in the last 30 days</Text>
+              </View>
+            </View>
+            <MaterialIcons name="chevron-right" size={24} color={theme.textMuted} />
+          </Pressable>
+
+          <View style={styles.settingDivider} />
+
+          <Pressable onPress={() => router.back()} style={styles.headerBtn}>
           <MaterialIcons name="chevron-left" size={22} color={theme.textPrimary} />
         </Pressable>
         <Text style={styles.headerTitle}>Profile & Settings</Text>

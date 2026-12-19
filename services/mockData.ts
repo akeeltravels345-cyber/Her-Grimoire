@@ -169,6 +169,21 @@ export interface Ritual {
   referenceImages?: string[]; // Multiple reference images (sigils, altar setups, inspiration, etc.)
 }
 
+/**
+ * A deletion the user can undo. Deleting a ritual (or a whole series/group)
+ * files the removed rituals and any manifestation records that went with them
+ * here, instead of destroying them. Entries are restorable for 30 days from
+ * the "Recently deleted" screen, then purged on load.
+ */
+export interface DeletedRitualBundle {
+  id: string;            // deletion id
+  deletedAt: string;
+  label: string;         // display name (ritual or series name, cleaned)
+  scope: 'ritual' | 'series' | 'group';
+  rituals: Ritual[];
+  manifestations: ManifestationRecord[]; // records removed by this deletion
+}
+
 // --- Helper Functions ---
 
 /**

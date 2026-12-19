@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { Ritual, JournalEntry, ManifestationRecord, ManifestationResult, StandaloneJournalEntry, LibraryRitual, Deity, Essence, Cycle, CycleSign, EssencePolarity, SignType, inferRitualType } from '../services/mockData';
+import { DeletedRitualBundle, Ritual, JournalEntry, ManifestationRecord, ManifestationResult, StandaloneJournalEntry, LibraryRitual, Deity, Essence, Cycle, CycleSign, EssencePolarity, SignType, inferRitualType } from '../services/mockData';
 import { getCycleWindow, getSeasonGateInWindow, toCycleId } from '../services/lunarCycles';
 import { maybeSeedDemoPractice } from '../services/demoSeed';
 import { pullPracticeData, syncedSetItem, stampAllLocal, schedulePushAll, clearRemotePracticeData } from '../services/practiceSync';
@@ -135,6 +135,9 @@ interface AppContextType {
   isOnboarded: boolean;
   markOnboarded: () => void;
   rescheduleReminders: () => Promise<void>;
+  deletedRituals: DeletedRitualBundle[];                 // the trash: restorable for 30 days
+  restoreDeletedRituals: (bundleId: string) => void;
+  purgeDeletedRitualBundle: (bundleId: string) => void;  // delete forever
   clearAllData: () => void;
   // ── Lunar cycle engine (docs/LUNAR-CYCLE-spec.md) ──
   essences: Essence[];
@@ -173,6 +176,8 @@ const MONTHLY_INTENTIONS_KEY = 'grimoire_monthly_intentions';
 const VIEWING_MONTH_KEY = 'grimoire_viewing_month';
 const ONBOARDED_KEY = 'grimoire_onboarded';
 const ESSENCES_KEY = 'grimoire_essences';
+const DELETED_RITUALS_KEY = 'grimoire_deleted_rituals';
+const TRASH_RETENTION_DAYS = 30;
 const CYCLES_KEY = 'grimoire_cycles';
 
 const CURRENT_DATA_VERSION = '4';
@@ -558,6 +563,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [deityColors, setDeityColors] = useState<Record<string, string>>(DEFAULT_DEITY_COLORS);
   const [manifestations, setManifestations] = useState<ManifestationRecord[]>([]);
   const [essences, setEssences] = useState<Essence[]>([]);
+  const [deletedRituals, setDeletedRituals] = useState<DeletedRitualBundle[]>([]);
   const [cycles, setCycles] = useState<Cycle[]>([]);
   const [standaloneEntries, setStandaloneEntries] = useState<StandaloneJournalEntry[]>([]);
   const [libraryRituals, setLibraryRituals] = useState<LibraryRitual[]>([]);
@@ -659,6 +665,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ]);
         if (essData) { try { setEssences(JSON.parse(essData)); } catch {} }
         if (cycleData) { try { setCycles(JSON.parse(cycleData)); } catch {} }
+        const trashData = await AsyncStorage.getItem(DELETED_RITUALS_KEY);
+        if (trashData) {
+          try {
+            const cutoff = Date.now() - TRASH_RETENTION_DAYS * 24 * 60 * 60 * 1000;
+            const kept = (JSON.parse(trashData) as DeletedRitualBundle[]).filter(b => new Date(b.deletedAt).getTime() > cutoff);
+            setDeletedRituals(kept);
+          } catch {}
+        }
         const journalTypesData = await AsyncStorage.getItem(JOURNAL_TYPES_KEY);
         if (journalTypesData) { try { setJournalEntryTypes(JSON.parse(journalTypesData)); } catch {} }
         const moodsData = await AsyncStorage.getItem(MOODS_KEY);
@@ -774,6 +788,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => { if (isLoaded) syncedSetItem(VIEWING_MONTH_KEY, viewingMonth); }, [viewingMonth, isLoaded]);
   useEffect(() => { if (isLoaded) syncedSetItem(ESSENCES_KEY, JSON.stringify(essences)); }, [essences, isLoaded]);
   useEffect(() => { if (isLoaded) syncedSetItem(CYCLES_KEY, JSON.stringify(cycles)); }, [cycles, isLoaded]);
+  useEffect(() => { if (isLoaded) syncedSetItem(DELETED_RITUALS_KEY, JSON.stringify(deletedRituals)); }, [deletedRituals, isLoaded]);
 
   // Keep the cadence notifications armed (set intentions, month review,
   // inactivity nudge). Re-runs when activity changes so the nudge re-arms.
@@ -1189,9 +1204,51 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  // ── Recently deleted: every delete files a restorable bundle ──
+  const fileDeletion = (scope: DeletedRitualBundle['scope'], label: string, removedRituals: Ritual[], removedManifs: ManifestationRecord[]) => {
+    if (removedRituals.length === 0) return;
+    const bundle: DeletedRitualBundle = {
+      id: 'del_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      deletedAt: new Date().toISOString(),
+      label: label.replace(/\s+\u2014 Day \d+ of \d+$/, ''),
+      scope,
+      rituals: removedRituals,
+      manifestations: removedManifs,
+    };
+    setDeletedRituals(prev => [bundle, ...prev].slice(0, 50));
+  };
+
+  const restoreDeletedRituals = (bundleId: string) => {
+    const bundle = deletedRituals.find(b => b.id === bundleId);
+    if (!bundle) return;
+    setRituals(prev => [...bundle.rituals.filter(r => !prev.some(x => x.id === r.id)), ...prev]);
+    setManifestations(prev => {
+      const restoredIds = new Set(bundle.rituals.map(r => r.id));
+      const revived = bundle.manifestations.filter(m => !prev.some(x => x.id === m.id));
+      return [...revived, ...prev.map(m => m.ritualDeleted && restoredIds.has(m.ritualId) ? { ...m, ritualDeleted: undefined } : m)];
+    });
+    setDeletedRituals(prev => prev.filter(b => b.id !== bundleId));
+    scheduleAllReminders().catch(() => {});
+  };
+
+  const purgeDeletedRitualBundle = (bundleId: string) => {
+    setDeletedRituals(prev => prev.filter(b => b.id !== bundleId));
+  };
+
   const deleteRitual = (id: string, deleteHistory: boolean = true) => {
     const ritual = rituals.find(r => r.id === id);
     cancelNotificationsForRitual(id);
+    if (ritual) {
+      // File the restorable bundle BEFORE anything is removed. Mirrors the
+      // removal logic below: manifestations leave only on a full delete of a
+      // non-series ritual with no heir carrying the same ask.
+      const trashKey = askKey(ritual.tangibleOutcome);
+      const trashHeir = trashKey ? rituals.find(r => r.id !== id && askKey(r.tangibleOutcome) === trashKey) : undefined;
+      const removedManifs = (deleteHistory && !ritual.seriesId && !ritual.groupId)
+        ? manifestations.filter(m => m.ritualId === id && !(trashHeir && askKey(m.intention) === trashKey))
+        : [];
+      fileDeletion('ritual', ritual.name, [ritual], removedManifs);
+    }
     if (!deleteHistory && ritual) {
       // "Keep History": journal entries live ON the ritual object, so move
       // them into standalone journal entries before the ritual goes.
@@ -1249,6 +1306,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       )
       .map(r => r.id);
 
+    {
+      const removedRituals = rituals.filter(r => ritualIdsToDelete.includes(r.id));
+      const remainingAfter = rituals.filter(r => r.seriesId === seriesId && !ritualIdsToDelete.includes(r.id));
+      const removedManifs = manifestations.filter(m =>
+        (m.id === 'mf_series_' + seriesId && remainingAfter.length === 0) || ritualIdsToDelete.includes(m.ritualId)
+      );
+      fileDeletion('series', removedRituals[0]?.name || 'Scheduled rituals', removedRituals, removedManifs);
+    }
+
     setRituals(prev => {
       const toDelete = prev.filter(r =>
         r.seriesId === seriesId &&
@@ -1280,6 +1346,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const deleteEntireSeries = (seriesId: string) => {
     // Capture series ritual IDs before deletion
     const seriesRitualIds = rituals.filter(r => r.seriesId === seriesId).map(r => r.id);
+
+    {
+      const removedRituals = rituals.filter(r => r.seriesId === seriesId);
+      const removedManifs = manifestations.filter(m => m.id === 'mf_series_' + seriesId || seriesRitualIds.includes(m.ritualId));
+      fileDeletion('series', removedRituals[0]?.name || 'Ritual series', removedRituals, removedManifs);
+    }
 
     setRituals(prev => {
       const toDelete = prev.filter(r => r.seriesId === seriesId);
@@ -1452,6 +1524,49 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const deleteStandaloneEntry = (id: string) => {
     setStandaloneEntries(prev => prev.filter(e => e.id !== id));
   };
+
+  // Backfill: practice rituals created outside the add-ritual flow (e.g. the
+  // monthly intention quick-add) never reached the Library. Give every such
+  // ritual a Library entry, deduped by name, and link it back via libraryId.
+  useEffect(() => {
+    if (!isLoaded) return;
+    const orphans = rituals.filter(r => !r.libraryId);
+    if (orphans.length === 0) return;
+    const cleanName = (n: string) => n.replace(/\s+\u2014 Day \d+ of \d+$/, '').trim();
+    const byName = new Map<string, string>(); // lower name -> libraryId
+    libraryRituals.forEach(l => byName.set(cleanName(l.name).toLowerCase(), l.id));
+    const newEntries: LibraryRitual[] = [];
+    const linkById = new Map<string, string>(); // ritual id -> libraryId
+    orphans.forEach(r => {
+      const nameKey = cleanName(r.name).toLowerCase();
+      if (!nameKey) return;
+      let libId = byName.get(nameKey);
+      if (!libId) {
+        libId = 'lib_bf_' + Date.now().toString(36) + '_' + newEntries.length;
+        byName.set(nameKey, libId);
+        newEntries.push({
+          id: libId,
+          name: cleanName(r.name),
+          type: r.type,
+          categories: r.categories && r.categories.length > 0 ? r.categories : (r.category ? [r.category] : []),
+          deities: r.deities || [],
+          description: r.description || '',
+          intention: r.intention || '',
+          tangibleOutcome: r.tangibleOutcome || '',
+          ingredients: r.ingredients,
+          schedule: r.schedule,
+          scheduleDetail: r.scheduleDetail,
+          createdAt: r.createdAt,
+          timesPerformed: r.timesPerformed || 0,
+          imageUrl: r.imageUrl,
+          referenceImages: r.referenceImages,
+        });
+      }
+      linkById.set(r.id, libId);
+    });
+    if (newEntries.length > 0) setLibraryRituals(prev => [...newEntries, ...prev]);
+    setRituals(prev => prev.map(r => linkById.has(r.id) ? { ...r, libraryId: linkById.get(r.id) } : r));
+  }, [isLoaded]);
 
   const addLibraryRitual = (ritual: Omit<LibraryRitual, 'id' | 'createdAt' | 'timesPerformed'>): string => {
     const id = 'lib_' + Date.now().toString();
@@ -1742,8 +1857,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setIsOnboarded(false);
     setEssences([]);
     setCycles([]);
+    setDeletedRituals([]);
     await clearRemotePracticeData();
-    await AsyncStorage.multiRemove([STORAGE_KEY, MANIFESTATIONS_KEY, STANDALONE_KEY, NOTIF_IDS_KEY, LIBRARY_KEY, JOURNAL_TYPES_KEY, MOODS_KEY, CORE_CATEGORIES_KEY, SNAPSHOTS_KEY, MONTHLY_INTENTION_KEY, MONTHLY_INTENTIONS_KEY, VIEWING_MONTH_KEY, ONBOARDED_KEY, ESSENCES_KEY, CYCLES_KEY, 'grimoire_spell_research']);
+    await AsyncStorage.multiRemove([STORAGE_KEY, MANIFESTATIONS_KEY, STANDALONE_KEY, NOTIF_IDS_KEY, LIBRARY_KEY, JOURNAL_TYPES_KEY, MOODS_KEY, CORE_CATEGORIES_KEY, SNAPSHOTS_KEY, MONTHLY_INTENTION_KEY, MONTHLY_INTENTIONS_KEY, VIEWING_MONTH_KEY, ONBOARDED_KEY, ESSENCES_KEY, CYCLES_KEY, DELETED_RITUALS_KEY, 'grimoire_spell_research']);
     await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
   };
 
@@ -1762,6 +1878,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       monthlySnapshots, monthlyIntentions, viewingMonth, setIntentionForMonth, getIntentionForMonth, goToMonth, setViewingMonthDirect, currentMonthIntention, setMonthlyIntention, monthlyStreak,
       saveReflection,
       isOnboarded, markOnboarded, rescheduleReminders: scheduleAllReminders,
+      deletedRituals, restoreDeletedRituals, purgeDeletedRitualBundle,
       clearAllData,
       essences, activeEssence, cycles, currentCycle, cyclesClosedStreak,
       setEssence: setEssenceFn, carryEssence, planCycleRituals,

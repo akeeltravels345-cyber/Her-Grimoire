@@ -140,6 +140,7 @@ export default function RootLayout() {
                 <Stack.Screen name="circle-challenge/[id]" options={{ presentation: 'card' }} />
                 <Stack.Screen name="month-review" options={{ presentation: 'card' }} />
                 <Stack.Screen name="month-history" options={{ presentation: 'card' }} />
+                <Stack.Screen name="deleted-rituals" options={{ presentation: 'card' }} />
                 <Stack.Screen name="privacy-policy" options={{ presentation: 'card' }} />
               </Stack>
             </ToastProvider>
