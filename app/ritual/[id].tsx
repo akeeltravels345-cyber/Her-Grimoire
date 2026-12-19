@@ -848,7 +848,7 @@ export default function RitualDetailScreen() {
               <Text style={{ fontFamily: F.sans, color: editScheduledDate ? theme.textPrimary : theme.textMuted, fontSize: 15 }}>
                 {editScheduledDate
                   ? formatDateWithDayAndYear(editScheduledDate)
-                  : 'No date set — tap to add'}
+                  : 'No date set. Tap to add'}
               </Text>
             </Pressable>
           </View>

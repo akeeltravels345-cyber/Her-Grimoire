@@ -554,7 +554,7 @@ export default function LibraryRitualDetailScreen() {
         {editing ? (
           <View style={styles.section}>
             <Text style={styles.sectionLabel}>REFERENCE IMAGES</Text>
-            <Text style={styles.imageLabelHint}>Optional — sigils, altar setups, inspiration, etc.</Text>
+            <Text style={styles.imageLabelHint}>Optional: sigils, altar setups, inspiration, etc.</Text>
             {editReferenceImages.length > 0 && (
               <View style={styles.referenceImagesGrid}>
                 {editReferenceImages.map((imgUrl, idx) => (

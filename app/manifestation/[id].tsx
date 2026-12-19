@@ -181,12 +181,12 @@ export default function ManifestationDetailScreen() {
           <Text style={av.quoteMark}>“</Text>
           <Text style={av.intent}>{manifestation.intention}</Text>
           <Text style={av.from}>
-            — {manifestation.ritualName}{catName ? <Text style={{ color: catColor }}> · {catName}</Text> : null}
+            from {manifestation.ritualName}{catName ? <Text style={{ color: catColor }}> · {catName}</Text> : null}
           </Text>
 
           <Ornament label="Signs & whispers" style={{ marginTop: 34, marginBottom: 14 }} />
           {manifestation.results.length === 0 ? (
-            <Text style={av.empty}>The veil is still. When something stirs — a dream, a number, a stranger's words — log it here.</Text>
+            <Text style={av.empty}>The veil is still. When something stirs (a dream, a number, a stranger's words), log it here.</Text>
           ) : [...manifestation.results].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).map(r => {
             const passed = r.type === 'manifested';
             const t = r.signType || 'symbol';

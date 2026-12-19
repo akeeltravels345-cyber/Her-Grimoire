@@ -85,7 +85,7 @@ export default function CorePracticeSettingsScreen() {
           contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 32 }}
           showsVerticalScrollIndicator={false}
         >
-          <PageTitle title="Core Practice" sub="The pillars you tend every month. Home tracks each one against its moon — choose up to six." />
+          <PageTitle title="Core Practice" sub="The pillars you tend every month. Home tracks each one against its moon. Choose up to six." />
           {/* Subtitle */}
 
           {/* Selected count */}

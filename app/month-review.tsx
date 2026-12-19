@@ -244,7 +244,7 @@ export default function MonthReviewScreen() {
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>What actually shifted?</Text>
               <Text style={styles.reflectionHint}>
-                Results, signs, feelings, unexpected turns — write freely.
+                Results, signs, feelings, unexpected turns. Write freely.
               </Text>
               <View style={styles.reflectionInputWrapper}>
                 <TextInput

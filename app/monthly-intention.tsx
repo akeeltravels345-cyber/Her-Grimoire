@@ -295,7 +295,7 @@ export default function MonthlyIntentionScreen() {
                     style={styles.diaryInput}
                     value={callIn}
                     onChangeText={setCallIn}
-                    placeholder="Write freely — abundance, clarity, love, healing..."
+                    placeholder="Write freely: abundance, clarity, love, healing..."
                     placeholderTextColor={theme.textMuted}
                     multiline
                     textAlignVertical="top"

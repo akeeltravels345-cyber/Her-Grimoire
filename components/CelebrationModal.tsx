@@ -312,7 +312,7 @@ export default function CelebrationModal({
 
           {/* Close Button - FULL WIDTH, BOTTOM */}
           <Pressable style={styles.closeBtn} onPress={handleClose}>
-            <Text style={styles.closeBtnText}>Return to Cauldron</Text>
+            <Text style={styles.closeBtnText}>Return to Results</Text>
             <MaterialIcons name="arrow-forward" size={18} color={theme.background} />
           </Pressable>
         </Animated.View>

@@ -199,7 +199,7 @@ export default function AddToPracticeScreen() {
             multiline
             textAlignVertical="top"
           />
-          <Text style={styles.hint}>Be specific — this becomes your manifestation to track</Text>
+          <Text style={styles.hint}>Be specific. This becomes your ask, tracked in Results</Text>
 
           {/* Schedule */}
           <Text style={styles.label}>Schedule</Text>

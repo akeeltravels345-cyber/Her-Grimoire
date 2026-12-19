@@ -63,6 +63,9 @@ export default function Root({ children }: { children: React.ReactNode }) {
             margin: 0;
             padding: 0;
             background-color: #1C0E3A;
+            /* Off-screen content (swipe rows, sheets) must never let the page
+               itself pan sideways, e.g. when a focused input auto-scrolls. */
+            overflow-x: hidden;
           }
           #root {
             display: flex;

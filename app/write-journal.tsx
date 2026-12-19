@@ -170,7 +170,7 @@ export default function WriteJournalScreen() {
           <TextInput style={wj.tags} value={tags} onChangeText={setTags} placeholder="moon, dream, breakthrough…" placeholderTextColor={C.placeholder} autoCapitalize="none" />
 
           <View style={{ marginTop: 22 }}>
-            <ImageField imageUrl={imageUrl} onImageChange={setImageUrl} fieldLabel="A photo" hint="Optional — a sketch, a sky, a sign" uploadLabel="+ Add a photo" showCameraOption={true} previewSize={200} />
+            <ImageField imageUrl={imageUrl} onImageChange={setImageUrl} fieldLabel="A photo" hint="Optional: a sketch, a sky, a sign" uploadLabel="+ Add a photo" showCameraOption={true} previewSize={200} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

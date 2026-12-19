@@ -152,7 +152,7 @@ export default function AddLibraryRitualScreen() {
           >
             <View style={styles.subtitleWrap}>
               <MaterialIcons name="auto-stories" size={18} color={theme.textMuted} />
-              <Text style={styles.subtitle}>Save this spell to your grimoire. Only a name is needed — fill in the rest later.</Text>
+              <Text style={styles.subtitle}>Save this spell to your grimoire. Only a name is needed. Fill in the rest later.</Text>
             </View>
 
             {/* Feature Image Upload */}
@@ -160,7 +160,7 @@ export default function AddLibraryRitualScreen() {
               imageUrl={form.values.imageUrl}
               onImageChange={(url) => form.setFieldValue('imageUrl', url)}
               fieldLabel="Featured Image"
-              hint="Optional — the main image for this spell"
+              hint="Optional: the main image for this spell"
               uploadLabel="Add Featured Image"
               showCameraOption={true}
               previewSize={200}
@@ -315,7 +315,7 @@ export default function AddLibraryRitualScreen() {
 
             {/* Reference Images */}
             <Text style={styles.label}>Reference Images</Text>
-            <Text style={styles.imageLabelHint}>Optional — sigils, altar setups, inspiration, etc.</Text>
+            <Text style={styles.imageLabelHint}>Optional: sigils, altar setups, inspiration, etc.</Text>
 
             {form.values.referenceImages.length > 0 && (
               <View style={styles.referenceImagesGrid}>

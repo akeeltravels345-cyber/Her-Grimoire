@@ -46,7 +46,7 @@ export default function PrivacyPolicyScreen() {
         </Text>
 
         <Section title="What We Collect">
-          {`Grimoire stores all your practice data — rituals, journal entries, intentions, and manifestations — locally on your device using secure on-device storage (AsyncStorage). This data never leaves your phone unless you explicitly export it.
+          {`Grimoire stores all your practice data (rituals, journal entries, intentions, and manifestations) locally on your device using secure on-device storage (AsyncStorage). This data never leaves your phone unless you explicitly export it.
 
 When you set up your profile, we ask for your name, spiritual tradition, and experience level. This information is stored locally on your device only.
 

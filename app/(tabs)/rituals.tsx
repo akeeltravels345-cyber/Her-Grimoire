@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
-import { View, Text, ScrollView, Pressable, StyleSheet, Dimensions, Modal, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, ScrollView, Pressable, StyleSheet, useWindowDimensions, Modal, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -141,6 +141,7 @@ function getStatusStyle(status: string) {
 
 export default function RitualsScreen() {
   const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
   const router = useRouter();
   const params = useLocalSearchParams<{ focusDate?: string }>();
   const { rituals, libraryRituals, categories, categoryColors, manifestations, updateStatus, updateRitual, deleteRitual, deleteLibraryRitual, deleteFutureInSeries, stopSchedule, addJournalEntry, moods, addMood, deleteMood, deleteManifestationRecord, addManifestationResult, undoLastManifestationAction } = useApp();
@@ -764,7 +765,7 @@ export default function RitualsScreen() {
             </View>
             {info.total > 0
               ? info.dayRituals.map(r => renderScheduleCard(r, d))
-              : <Text style={st.dayEmpty}>{past ? 'A quiet night' : 'Nothing scheduled — a free night for the moon'}</Text>}
+              : <Text style={st.dayEmpty}>{past ? 'A quiet night' : 'Nothing scheduled. A free night for the moon'}</Text>}
           </View>
         );
       })}
@@ -779,7 +780,7 @@ export default function RitualsScreen() {
   );
 
   const renderMonthView = () => {
-    const cellW = Math.floor((Dimensions.get('window').width - 32) / 7);
+    const cellW = Math.floor((windowWidth - 32) / 7);
     const focus = selectedCalDay ?? (monthOffset === 0 ? today : null);
     const focusKey = focus ? `${focus.getFullYear()}-${focus.getMonth()}-${focus.getDate()}` : '';
     const focusRituals = focus ? (dayRitualMap.get(focusKey) || []) : [];
@@ -830,12 +831,12 @@ export default function RitualsScreen() {
             </View>
             <View style={st.focusNote}>
               <PlanetVisual planetKey={focusPlanet.key} size={38} />
-              <Text style={st.focusText}>A {phaseName(new Date(focus.getFullYear(), focus.getMonth(), focus.getDate(), 21)).toLowerCase()} under {focusPlanet.name} — {firstSentence(focusPlanet.energy)}</Text>
+              <Text style={st.focusText}>A {phaseName(new Date(focus.getFullYear(), focus.getMonth(), focus.getDate(), 21)).toLowerCase()} under {focusPlanet.name}: {firstSentence(focusPlanet.energy)}</Text>
             </View>
             {focusAstro ? <Text style={st.astroNote}>{focusAstro.glyph}  {focusAstro.name} · {focusAstro.energy}</Text> : null}
             {focusRituals.length > 0
               ? focusRituals.map(r => renderScheduleCard(r, focus))
-              : <Text style={st.dayEmpty}>{focus < today && !isSameDay(focus, today) ? 'A quiet night' : 'Nothing scheduled — a free night for the moon'}</Text>}
+              : <Text style={st.dayEmpty}>{focus < today && !isSameDay(focus, today) ? 'A quiet night' : 'Nothing scheduled. A free night for the moon'}</Text>}
           </View>
         ) : (
           <Text style={[st.dayEmpty, { textAlign: 'center', marginTop: 18 }]}>Tap a night to see what it holds</Text>
@@ -879,7 +880,7 @@ export default function RitualsScreen() {
             <Text style={[st.fracBig, { color: C.lavender }]}>{total}</Text>
           </View>
           <Text style={st.resLine}>
-            {total === 0 ? 'nothing asked yet —\nname an ask in a ritual'
+            {total === 0 ? 'nothing asked yet.\nName an ask in a ritual'
               : pendingCount === 0 ? `everything asked has\ncome to pass`
               : `${countWord(pendingCount).toLowerCase()} still unfolding\nunder a ${moonWord} moon`}
           </Text>
@@ -1071,8 +1072,8 @@ function weekMoonSentence(days: Date[]): string {
   const inWeek = (d: Date) => d >= days[0] && d < new Date(days[6].getFullYear(), days[6].getMonth(), days[6].getDate() + 1);
   const fullName = `the ${FULL_MOON_NAMES[w.fullMoonAt.getMonth()]} Moon`;
   if (inWeek(w.fullMoonAt)) return `${fullName} rises ${WEEKDAY_FULL[w.fullMoonAt.getDay()]}`;
-  if (inWeek(w.nextNewMoonAt)) return `A new moon ${WEEKDAY_FULL[w.nextNewMoonAt.getDay()]} — seeds go in`;
-  if (inWeek(w.newMoonAt)) return `A new moon ${WEEKDAY_FULL[w.newMoonAt.getDay()]} — seeds go in`;
+  if (inWeek(w.nextNewMoonAt)) return `A new moon ${WEEKDAY_FULL[w.nextNewMoonAt.getDay()]}: seeds go in`;
+  if (inWeek(w.newMoonAt)) return `A new moon ${WEEKDAY_FULL[w.newMoonAt.getDay()]}: seeds go in`;
   return mid < w.fullMoonAt ? `The moon waxes toward ${fullName}` : 'The moon wanes toward the dark';
 }
 

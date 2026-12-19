@@ -230,7 +230,7 @@ export default function PlantingScreen() {
 
               {workingRituals.length === 0 ? (
                 <View style={styles.emptyBox}>
-                  <Text style={styles.emptyText}>No workings yet. Cast your first from the Cauldron, then return to plant it.</Text>
+                  <Text style={styles.emptyText}>No workings yet. Cast your first ritual, then return to plant it.</Text>
                 </View>
               ) : (
                 workingRituals.map(r => {

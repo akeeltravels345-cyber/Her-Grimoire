@@ -269,7 +269,7 @@ export default function JournalScreen() {
             <View style={{ position: 'absolute', left: -6, bottom: 26 }}><Spark size={9} color={C.gold} /></View>
           </View>
           <Text style={s.emptyTitle}>Your journal awaits</Text>
-          <Text style={s.emptyText}>Rituals, dreams, signs and small realisations — catch them before they fade.</Text>
+          <Text style={s.emptyText}>Rituals, dreams, signs and small realisations. Catch them before they fade.</Text>
           <Pressable style={s.emptyBtn} onPress={() => router.push('/write-journal')}>
             <Feather size={15} color={C.gold} /><Text style={s.emptyBtnText}>Write your first entry</Text>
           </Pressable>

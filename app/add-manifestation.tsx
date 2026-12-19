@@ -179,7 +179,7 @@ export default function AddManifestationScreen() {
 
           <Text style={sg.label}>{isSpilling ? 'HOW DID IT ARRIVE?' : 'WHAT DID YOU WITNESS?'}</Text>
           <TextInput style={[kit.input, { minHeight: 130 }]} value={description} onChangeText={setDescription}
-            placeholder={isSpilling ? 'What came into being — and how it arrived…' : 'What did you notice? When? Why does it feel connected?'}
+            placeholder={isSpilling ? 'What came into being, and how it arrived...' : 'What did you notice? When? Why does it feel connected?'}
             placeholderTextColor={C.placeholder} multiline textAlignVertical="top" />
           {!isSpilling ? (
             <View style={sg.tonight}><Moon size={18} date={nightOf(now)} /><Text style={sg.tonightText}>Tonight · {phaseName(nightOf(now)).toLowerCase()} · {dayPlanet(now).name}'s day</Text></View>

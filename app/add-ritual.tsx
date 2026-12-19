@@ -411,7 +411,7 @@ export default function AddRitualScreen() {
             {/* Tangible Outcome — optional, auto-creates manifestation entry */}
             <Text style={styles.label}>Tangible Outcome</Text>
             <TextInput style={[styles.input, styles.textArea]} value={form.values.tangibleOutcome} onChangeText={form.handleChange('tangibleOutcome')} placeholder="Optional: a specific measurable result. e.g. Receive $5,000 within 30 days" placeholderTextColor={theme.textMuted} multiline textAlignVertical="top" />
-            <Text style={styles.hint}>If set, auto-adds an entry in your Cauldron (manifestation tracker)</Text>
+            <Text style={styles.hint}>If set, this becomes an ask tracked in Results</Text>
 
             {/* Description */}
             <Text style={styles.label}>Steps & Description</Text>
@@ -419,7 +419,7 @@ export default function AddRitualScreen() {
               style={[styles.input, styles.textArea]}
               value={form.values.description}
               onChangeText={form.handleChange('description')}
-              placeholder={"Step 1: Light the candle\nStep 2: Hold the crystal...\n\nOr describe freely — whatever works for you."}
+              placeholder={"Step 1: Light the candle\nStep 2: Hold the crystal...\n\nOr describe freely, whatever works for you."}
               placeholderTextColor={theme.textMuted}
               multiline
               textAlignVertical="top"
