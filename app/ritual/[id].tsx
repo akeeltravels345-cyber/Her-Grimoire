@@ -1082,8 +1082,9 @@ export default function RitualDetailScreen() {
         ritualName={ritual.name.replace(/\s*— Day \d+ of \d+/, '')}
         hint={[resolveCategory(primaryCategoryId, categories)?.name, ritual.name, ritual.intention, ritual.tangibleOutcome].filter(Boolean).join(' ')}
         kindLabel={(() => { const n = (resolveCategory(primaryCategoryId, categories)?.name || '').toLowerCase(); return n && n !== 'general' ? n : 'this working'; })()}
-        scheduledDate={ritual.scheduledDate}
+        scheduledDate={computedStatus === 'completed' ? (ritual.lastPerformed || ritual.scheduledDate) : ritual.scheduledDate}
         overdue={computedStatus === 'overdue'}
+        done={computedStatus === 'completed'}
         onClose={() => setShowRescheduleModal(false)}
         onConfirm={(d) => handleRescheduleConfirm(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12).toISOString())}
       />

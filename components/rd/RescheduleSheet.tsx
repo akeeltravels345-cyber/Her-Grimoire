@@ -53,11 +53,13 @@ export interface RescheduleSheetProps {
   kindLabel?: string;
   scheduledDate?: string;
   overdue?: boolean;
+  /** the ritual was already done: this picks the night it's cast again */
+  done?: boolean;
   onClose: () => void;
   onConfirm: (date: Date) => void;
 }
 
-export default function RescheduleSheet({ visible, ritualName, hint, kindLabel, scheduledDate, overdue, onClose, onConfirm }: RescheduleSheetProps) {
+export default function RescheduleSheet({ visible, ritualName, hint, kindLabel, scheduledDate, overdue, done, onClose, onConfirm }: RescheduleSheetProps) {
   const insets = useSafeAreaInsets();
   const today = startOfDay(new Date());
   const first = overdue ? today : new Date(today.getTime() + 86400e3);
@@ -88,7 +90,9 @@ export default function RescheduleSheet({ visible, ritualName, hint, kindLabel, 
 
   const sched = scheduledDate ? new Date(scheduledDate) : null;
   const subline = sched
-    ? overdue
+    ? done
+      ? `Last done on ${WEEKDAYS[sched.getDay()]} the ${ORD(sched.getDate())}. Choose the night to cast it again.`
+      : overdue
       ? `It slipped past on ${WEEKDAYS[sched.getDay()]} the ${ORD(sched.getDate())}. Choose a new night.`
       : `Set for ${WEEKDAYS[sched.getDay()]} the ${ORD(sched.getDate())}. Choose a new night.`
     : 'Choose a night for it.';

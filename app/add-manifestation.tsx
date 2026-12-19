@@ -281,7 +281,7 @@ function WaxSeal({ size }: { size: number }) {
   );
 }
 
-const THREAD_LABEL: Record<string, string> = { number: 'Number', synchronicity: 'Synchronicity', dream: 'Dream', omen: 'Omen', encounter: 'Encounter', symbol: 'Symbol' };
+const THREAD_LABEL: Record<string, string> = { number: 'Number', synchronicity: 'Synchrony', dream: 'Dream', omen: 'Omen', encounter: 'Encounter', symbol: 'Symbol' };
 function AskThread({ askedAt, now, signs }: { askedAt: string; now: Date; signs: { id: string; date: string; signType?: string }[] }) {
   const recent = [...signs].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()).slice(-3);
   const pts = [
@@ -317,7 +317,7 @@ const pc = StyleSheet.create({
   seal: { position: 'absolute', right: -14, bottom: -38, transform: [{ rotate: '-12deg' }] },
   thread: { marginTop: 48, paddingHorizontal: 2 },
   threadLine: { position: 'absolute', left: 26, right: 26, top: 9, height: 1 },
-  threadPt: { width: 64, alignItems: 'center' },
+  threadPt: { width: 70, alignItems: 'center' },
   threadDotWrap: { height: 18, alignItems: 'center', justifyContent: 'center' },
   threadDot: { width: 8, height: 8, borderRadius: 4, shadowOpacity: 0.9, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
   threadLbl: { fontFamily: F.sans, fontSize: 11, color: C.textSoft, marginTop: 8, letterSpacing: 0.3 },
