@@ -532,6 +532,21 @@ export default function ProfileScreen() {
           )}
         </View>
 
+        {/* Help */}
+        <Text style={styles.sectionTitle}>Help</Text>
+        <View style={styles.settingsCard}>
+          <Pressable style={styles.settingRow} onPress={() => router.push('/support' as any)}>
+            <View style={styles.settingInfo}>
+              <MaterialIcons name="forum" size={20} color={theme.primary} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.settingLabel}>Support & Feedback</Text>
+                <Text style={styles.settingDesc}>Report a problem or request a feature</Text>
+              </View>
+            </View>
+            <MaterialIcons name="chevron-right" size={24} color={theme.textMuted} />
+          </Pressable>
+        </View>
+
         {/* Data Management */}
         <Text style={styles.sectionTitle}>Data</Text>
         <View style={styles.settingsCard}>

@@ -155,6 +155,7 @@ export default function RootLayout() {
                 <Stack.Screen name="deleted-rituals" options={{ presentation: 'card' }} />
                 <Stack.Screen name="privacy-policy" options={{ presentation: 'card' }} />
                 <Stack.Screen name="terms-of-service" options={{ presentation: 'card' }} />
+                <Stack.Screen name="support" options={{ presentation: 'card' }} />
                 <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
                 <Stack.Screen name="forgot-password" options={{ presentation: 'card' }} />
                 <Stack.Screen name="reset-password" options={{ presentation: 'card' }} />
