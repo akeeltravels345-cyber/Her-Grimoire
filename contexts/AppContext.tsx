@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
+import { buildStarterRituals } from '../services/starterRituals';
 import { DeletedRitualBundle, Ritual, JournalEntry, ManifestationRecord, ManifestationResult, StandaloneJournalEntry, LibraryRitual, Deity, Essence, Cycle, CycleSign, EssencePolarity, SignType, inferRitualType } from '../services/mockData';
 import { getCycleWindow, getSeasonGateInWindow, toCycleId } from '../services/lunarCycles';
 import { maybeSeedDemoPractice } from '../services/demoSeed';
@@ -135,6 +136,7 @@ interface AppContextType {
   saveReflection: (month: string, reflection: string) => void;
   isOnboarded: boolean;
   markOnboarded: () => void;
+  seedStarterRituals: (availableCategoryIds: string[]) => void;
   rescheduleReminders: () => Promise<void>;
   deletedRituals: DeletedRitualBundle[];                 // the trash: restorable for 30 days
   restoreDeletedRituals: (bundleId: string) => void;
@@ -1841,6 +1843,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   }, [monthlyIntentions, buildMonthlySnapshot]);
 
+  // New accounts start with three rituals (see services/starterRituals).
+  // Never touches a practice that already has rituals.
+  const seedStarterRituals = useCallback((availableCategoryIds: string[]) => {
+    setRituals(prev => (prev.length > 0 ? prev : buildStarterRituals(availableCategoryIds)));
+  }, []);
+
   const markOnboarded = useCallback(() => {
     setIsOnboarded(true);
     syncedSetItem(ONBOARDED_KEY, 'true');
@@ -1881,7 +1889,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       coreCategories, setCoreCategories: updateCoreCategories,
       monthlySnapshots, monthlyIntentions, viewingMonth, setIntentionForMonth, getIntentionForMonth, goToMonth, setViewingMonthDirect, currentMonthIntention, setMonthlyIntention, monthlyStreak,
       saveReflection,
-      isOnboarded, markOnboarded, rescheduleReminders: scheduleAllReminders,
+      isOnboarded, markOnboarded, seedStarterRituals, rescheduleReminders: scheduleAllReminders,
       deletedRituals, restoreDeletedRituals, purgeDeletedRitualBundle,
       clearAllData,
       essences, activeEssence, cycles, currentCycle, cyclesClosedStreak,

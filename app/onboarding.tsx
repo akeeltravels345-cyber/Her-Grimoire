@@ -148,7 +148,7 @@ const TOTAL_STEPS = 7; // 0=welcome 1=name 2=path+level 3=pillars 4=deities 5=se
 
 export default function OnboardingScreen() {
   const router = useRouter();
-  const { setCoreCategories, markOnboarded, addDeity, addCategory, deleteCategory } = useApp();
+  const { setCoreCategories, markOnboarded, seedStarterRituals, addDeity, addCategory, deleteCategory } = useApp();
 
   const [step, setStep] = useState(0);
   const [firstName, setFirstName] = useState('');
@@ -347,6 +347,7 @@ export default function OnboardingScreen() {
         }, AVAILABLE_COLORS[i % AVAILABLE_COLORS.length]);
       });
 
+      seedStarterRituals(pillars.map(p => p.id));
       AsyncStorage.removeItem(DRAFT_KEY).catch(() => {});
       markOnboarded();
       router.replace('/(tabs)');
@@ -365,6 +366,7 @@ export default function OnboardingScreen() {
         }, AVAILABLE_COLORS[i % AVAILABLE_COLORS.length]);
       });
 
+      seedStarterRituals(pillars.map(p => p.id));
       AsyncStorage.removeItem(DRAFT_KEY).catch(() => {});
       markOnboarded();
       router.replace('/(tabs)');
