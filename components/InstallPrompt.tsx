@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, Platform, Image } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
+import { usePathname } from 'expo-router';
 import { theme } from '../constants/theme';
 import { F } from './rd';
+import { useApp } from '../contexts/AppContext';
 
 /**
  * "Add Grimoire to your Home Screen" nudge (web only).
@@ -22,9 +24,15 @@ const SHOW_DELAY_MS = 6000;
 
 type Mode = 'android' | 'ios' | null;
 
+// The prompt must never cover onboarding or the auth screens: it waits until
+// the user is onboarded and inside the signed-in app.
+const QUIET_ROUTES = ['/onboarding', '/sign-in', '/forgot-password', '/reset-password', '/privacy-policy', '/terms-of-service'];
+
 export default function InstallPrompt() {
   const [mode, setMode] = useState<Mode>(null);
   const deferredPrompt = useRef<any>(null);
+  const pathname = usePathname();
+  const { isOnboarded, isLoaded } = useApp();
 
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return;
@@ -69,7 +77,10 @@ export default function InstallPrompt() {
     };
   }, []);
 
-  if (mode === null) return null;
+  // Hold the sheet (without losing the captured install event) until the
+  // user has finished onboarding and left the auth screens.
+  const quiet = !isLoaded || !isOnboarded || QUIET_ROUTES.some(r => pathname?.startsWith(r));
+  if (mode === null || quiet) return null;
 
   const dismiss = () => {
     try {

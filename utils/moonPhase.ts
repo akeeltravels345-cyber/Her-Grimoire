@@ -126,14 +126,52 @@ export function nextPhaseInstant(target: number, from: Date = new Date()): Date 
   for (let i = 0; i < 24 * 31; i++) {
     time += stepMs;
     const cur = getMoonIllumination(new Date(time)).phase;
-    // Crossed the target going forward (handle the 1 -> 0 wrap).
-    const crossed = prev <= cur
-      ? (prev < t && t <= cur)
-      : (prev < t || t <= cur); // wrapped past 1.0
-    if (crossed) return new Date(time);
+    // Crossed the target going forward. A big drop is the 1 -> 0 wrap; a tiny
+    // decrease is numerical jitter near new moon and is NOT a crossing.
+    const wrapped = prev - cur > 0.5;
+    const crossed = wrapped
+      ? (prev < t || t <= cur)
+      : (prev < t && t <= cur);
+    if (crossed) {
+      // Refine within the hour to minute precision so the instant lands on
+      // the correct local calendar date even near midnight.
+      let lo = time - stepMs;
+      let hi = time;
+      for (let j = 0; j < 12; j++) {
+        const mid = (lo + hi) / 2;
+        const p = getMoonIllumination(new Date(mid)).phase;
+        const crossedLo = prev - p > 0.5 ? (prev < t || t <= p) : (prev < t && t <= p);
+        if (crossedLo) hi = mid; else lo = mid;
+      }
+      return new Date(hi);
+    }
     prev = cur;
   }
   return new Date(time);
+}
+
+/** Next true full moon instant after `from`. */
+export function nextFullMoon(from: Date = new Date()): Date {
+  return nextPhaseInstant(0.5, from);
+}
+
+/** Next true new moon instant after `from`. */
+export function nextNewMoon(from: Date = new Date()): Date {
+  return nextPhaseInstant(0, from);
+}
+
+/**
+ * The one way lunar instants become display dates: format the astronomical
+ * instant in the device's local timezone. Every screen must use this (or an
+ * equivalent local-timezone formatter) so no two screens disagree.
+ */
+export function formatMoonDate(instant: Date, options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }): string {
+  return new Intl.DateTimeFormat(undefined, options).format(instant);
+}
+
+/** Local-timezone day key "YYYY-M-D" for calendar marking. */
+export function localDayKey(instant: Date): string {
+  return `${instant.getFullYear()}-${instant.getMonth()}-${instant.getDate()}`;
 }
 
 /** Next date for one of the app's 8 phase indexes. */

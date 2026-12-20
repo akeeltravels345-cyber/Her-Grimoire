@@ -11,7 +11,7 @@ import GradientScreen from '../../components/GradientScreen';
 import PlanetVisual from '../../components/PlanetVisual';
 import { F, C, Cap, Spark, Ornament, Moon } from '../../components/rd';
 import { formatFullDate, formatDateWithLongDay, formatWeekdayNarrow } from '../../utils/dateHelpers';
-import { moonAgeDays, SYNODIC_DAYS } from '../../utils/moonPhase';
+import { moonAgeDays, SYNODIC_DAYS, nextPhaseInstant, localDayKey } from '../../utils/moonPhase';
 
 // ═══ MOON PHASE CALCULATIONS ═══
 // True astronomical age via utils/moonPhase, not mean-cycle counting from a
@@ -39,12 +39,9 @@ function getIllumination(age: number): number {
 }
 
 function getNextPhaseDate(fromDate: Date, targetAge: number): Date {
-  const currentAge = getDaysSinceNewMoon(fromDate);
-  let daysUntil = targetAge - currentAge;
-  if (daysUntil <= 0) daysUntil += LUNAR_CYCLE;
-  const result = new Date(fromDate);
-  result.setDate(result.getDate() + Math.round(daysUntil));
-  return result;
+  // True astronomical instant; displayed dates are then formatted in the
+  // device's local timezone so they agree with home and the calendar.
+  return nextPhaseInstant(targetAge / SYNODIC_DAYS, fromDate);
 }
 
 function formatLunarDate(date: Date): string {
@@ -143,12 +140,27 @@ export default function PlanetaryScreen() {
   const nextLastQuarter = useMemo(() => getNextPhaseDate(now, (LUNAR_CYCLE * 3) / 4), [now]);
 
   const next30Days = useMemo(() => {
+    // "Full Moon" / "New Moon" mark only the single local day containing the
+    // true event instant; every other day is labeled by its band at local noon.
+    const eventDays = new Map<string, { name: string; icon: string; index: number }>();
+    let cursor = new Date(now.getTime() - 864e5);
+    for (let i = 0; i < 3; i++) {
+      const newAt = nextPhaseInstant(0, cursor);
+      const fullAt = nextPhaseInstant(0.5, cursor);
+      eventDays.set(localDayKey(newAt), { name: 'New Moon', icon: '🌑', index: 0 });
+      eventDays.set(localDayKey(fullAt), { name: 'Full Moon', icon: '🌕', index: 4 });
+      cursor = new Date(Math.max(newAt.getTime(), fullAt.getTime()) + 864e5);
+    }
     const days: { date: Date; phase: { name: string; icon: string; index: number }; illumination: number }[] = [];
     for (let i = 0; i < 30; i++) {
-      const d = new Date(now);
-      d.setDate(d.getDate() + i);
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 12);
       const age = getDaysSinceNewMoon(d);
-      days.push({ date: d, phase: getMoonPhaseFromAge(age), illumination: getIllumination(age) });
+      const band = getMoonPhaseFromAge(age);
+      const event = eventDays.get(localDayKey(d));
+      const phase = event || (band.name === 'Full Moon' || band.name === 'New Moon'
+        ? (band.index === 4 ? { name: 'Waxing Gibbous', icon: '🌔', index: 3 } : age > 15 ? { name: 'Waning Crescent', icon: '🌘', index: 7 } : { name: 'Waxing Crescent', icon: '🌒', index: 1 })
+        : band);
+      days.push({ date: d, phase, illumination: getIllumination(age) });
     }
     return days;
   }, [now]);

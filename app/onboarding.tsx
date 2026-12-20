@@ -11,6 +11,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { syncedSetItem, secureWithEmail } from '../services/practiceSync';
 import * as Haptics from 'expo-haptics';
 import { theme } from '../constants/theme';
+import { DEMO_SEED_ENABLED, DEMO_APP_URL } from '../constants/featureFlags';
 import { useApp } from '../contexts/AppContext';
 import { DEFAULT_CATEGORIES, DEFAULT_CATEGORY_COLORS, DEFAULT_DEITY_COLORS, AVAILABLE_ICONS, AVAILABLE_COLORS } from '../constants/config';
 import { F, C, Moon } from '../components/rd';
@@ -441,6 +442,15 @@ export default function OnboardingScreen() {
                 <Pressable onPress={() => router.push('/sign-in' as any)} hitSlop={10} style={{ marginTop: 12 }}>
                   <Text style={styles.authLink}>Already have an account? Sign in</Text>
                 </Pressable>
+                {!DEMO_SEED_ENABLED && Platform.OS === 'web' ? (
+                  <Pressable
+                    onPress={() => { if (typeof window !== 'undefined') window.open(DEMO_APP_URL, '_blank'); }}
+                    hitSlop={10}
+                    style={{ marginTop: 10 }}
+                  >
+                    <Text style={styles.authLink}>Just looking? Explore the demo</Text>
+                  </Pressable>
+                ) : null}
               </ScrollView>
             )}
 
@@ -451,12 +461,15 @@ export default function OnboardingScreen() {
                 <Text style={styles.stepTitle}>What shall we call you?</Text>
                 <Text style={styles.stepSub}>Your name or craft name. This is your space.</Text>
 
+                <View style={{ width: '100%' }}>
+                  <Text style={styles.fieldLabelSm}>FIRST NAME</Text>
+                </View>
                 <View style={styles.inputBox}>
                   <TextInput
                     style={styles.nameInput}
                     value={firstName}
                     onChangeText={setFirstName}
-                    placeholder="First Name"
+                    placeholder="e.g. Luna"
                     placeholderTextColor={theme.textMuted}
                     autoFocus
                     returnKeyType="done"
@@ -713,8 +726,9 @@ export default function OnboardingScreen() {
                     <TextInput
                       style={[styles.inputBox, styles.inlineInput, { marginBottom: 0 }]}
                       value={secureEmail}
-                      onChangeText={t => { setSecureEmail(t); setSecureError(null); setSecureEmailError(null); }}
+                      onChangeText={t => { setSecureEmail(t); setSecureError(null); setSecureEmailError(prev => (prev && !EMAIL_RE.test(t.trim()) ? prev : null)); }}
                       onBlur={() => { if (secureEmail.trim() && !EMAIL_RE.test(secureEmail.trim())) setSecureEmailError('Enter a valid email address.'); }}
+                      aria-invalid={!!secureEmailError}
                       placeholder="you@example.com"
                       placeholderTextColor={theme.textMuted}
                       keyboardType="email-address"
@@ -722,7 +736,7 @@ export default function OnboardingScreen() {
                       autoCorrect={false}
                       returnKeyType="next"
                     />
-                    {secureEmailError ? <Text style={styles.fieldErrorText}>{secureEmailError}</Text> : null}
+                    {secureEmailError ? <Text style={styles.fieldErrorText} accessibilityLiveRegion="polite">{secureEmailError}</Text> : null}
                   </View>
                   <View>
                     <Text style={styles.fieldLabelSm}>PASSWORD</Text>
@@ -730,7 +744,9 @@ export default function OnboardingScreen() {
                       <TextInput
                         style={[styles.inlineInput, { flex: 1 }]}
                         value={securePassword}
-                        onChangeText={t => { setSecurePassword(t); setSecureError(null); setSecurePasswordError(null); }}
+                        onChangeText={t => { setSecurePassword(t); setSecureError(null); setSecurePasswordError(prev => (prev && t.length < 8 ? prev : null)); }}
+                        onBlur={() => { if (securePassword.length > 0 && securePassword.length < 8) setSecurePasswordError('Password must be at least 8 characters.'); }}
+                        aria-invalid={!!securePasswordError}
                         placeholder="At least 8 characters"
                         placeholderTextColor={theme.textMuted}
                         secureTextEntry={!showSecurePassword}
@@ -742,7 +758,7 @@ export default function OnboardingScreen() {
                         <MaterialIcons name={showSecurePassword ? 'visibility-off' : 'visibility'} size={20} color={theme.textMuted} />
                       </Pressable>
                     </View>
-                    {securePasswordError ? <Text style={styles.fieldErrorText}>{securePasswordError}</Text> : null}
+                    {securePasswordError ? <Text style={styles.fieldErrorText} accessibilityLiveRegion="polite">{securePasswordError}</Text> : null}
                   </View>
                   {secureError ? (
                     <Text style={{ fontFamily: F.sans, fontSize: 12, color: theme.error, textAlign: 'center' }}>{secureError}</Text>

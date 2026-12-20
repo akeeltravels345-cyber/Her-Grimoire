@@ -6,6 +6,8 @@
 // Accurate to within hours of the true phase, which is enough because every
 // ceremony gates on the day, not the minute.
 
+import { nextFullMoon, nextNewMoon } from '../utils/moonPhase';
+
 const SYNODIC_DAYS = 29.530588861;
 const SYNODIC_MS = SYNODIC_DAYS * 24 * 60 * 60 * 1000;
 const EPOCH_NEW_MOON = Date.UTC(2000, 0, 6, 18, 14, 0); // known new moon
@@ -164,12 +166,14 @@ export interface AstroDay {
 }
 
 export function getUpcomingAstroDays(now: Date = new Date()): AstroDay[] {
-  const w = getCycleWindow(now);
+  // Display dates come from the true astronomical instants (utils/moonPhase),
+  // never the mean-cycle window above: the mean instant can fall on a
+  // different local calendar day than the real event.
+  const fullAt = nextFullMoon(now);
+  const newAt = nextNewMoon(now);
   const days: AstroDay[] = [];
-  if (w.fullMoonAt > now) {
-    days.push({ date: w.fullMoonAt, glyph: '\u{1F315}', name: `Full Moon · ${getMoonName(w)}`, energy: 'Power, clarity, culmination' });
-  }
-  days.push({ date: w.nextNewMoonAt, glyph: '\u{1F311}', name: 'New Moon', energy: 'New beginnings, set intentions' });
+  days.push({ date: fullAt, glyph: '\u{1F315}', name: `Full Moon · ${MOON_NAMES[fullAt.getMonth()]}`, energy: 'Power, clarity, culmination' });
+  days.push({ date: newAt, glyph: '\u{1F311}', name: 'New Moon', energy: 'New beginnings, set intentions' });
   const gate = getNextSeasonGate(now);
   if (gate) {
     const [y, m, d] = gate.date.split('-').map(Number);
@@ -192,12 +196,15 @@ export function getAstroDaysForMonth(year: number, month: number): Map<string, A
       map.set(`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`, { date: d, glyph, name, energy });
     }
   };
-  // Walk every lunation touching the month
-  let w = getCycleWindow(new Date(monthStart.getTime() - SYNODIC_MS / 2));
-  for (let i = 0; i < 4 && w.newMoonAt <= monthEnd; i++) {
-    put(w.newMoonAt, '\u{1F311}', 'New Moon', 'New beginnings, set intentions');
-    put(w.fullMoonAt, '\u{1F315}', `Full Moon · ${getMoonName(w)}`, 'Power, clarity, culmination');
-    w = getCycleWindow(new Date(w.nextNewMoonAt.getTime() + 24 * 60 * 60 * 1000));
+  // Walk the true astronomical new/full instants touching the month; each
+  // event marks exactly one local calendar day.
+  let cursor = new Date(monthStart.getTime() - 2 * 24 * 60 * 60 * 1000);
+  for (let i = 0; i < 4 && cursor <= monthEnd; i++) {
+    const newAt = nextNewMoon(cursor);
+    const fullAt = nextFullMoon(cursor);
+    put(newAt, '\u{1F311}', 'New Moon', 'New beginnings, set intentions');
+    put(fullAt, '\u{1F315}', `Full Moon · ${MOON_NAMES[fullAt.getMonth()]}`, 'Power, clarity, culmination');
+    cursor = new Date(Math.max(newAt.getTime(), fullAt.getTime()) + 24 * 60 * 60 * 1000);
   }
   SEASON_TABLE.forEach(g => {
     const [y, m, d] = g.date.split('-').map(Number);

@@ -2,7 +2,6 @@
 import React from 'react';
 import { View, Text, Image, StyleSheet, TextStyle, ViewStyle, StyleProp, ImageSourcePropType } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { getCycleWindow } from '../../services/lunarCycles';
 import { getMoonIllumination } from '../../utils/moonPhase';
 
 // ─── Type ────────────────────────────────────────────────────────────────────

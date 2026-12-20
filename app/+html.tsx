@@ -13,8 +13,19 @@ export default function Root({ children }: { children: React.ReactNode }) {
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
-        <title>{GRIMOIRE ? 'Grimoire' : 'The Circle'}</title>
-        <meta name="description" content={GRIMOIRE ? 'Track your practice. See your magic.' : 'A free space for women to share, ask, and chill together.'} />
+        <title>{GRIMOIRE ? 'Grimoire · Your witchcraft practice, illuminated' : 'The Circle'}</title>
+        <meta name="description" content={GRIMOIRE ? 'Track rituals, set intentions, cast your spells, and watch your work unfold. All in one sacred space.' : 'A free space for women to share, ask, and chill together.'} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content={GRIMOIRE ? 'Grimoire' : 'The Circle'} />
+        <meta property="og:title" content={GRIMOIRE ? 'Grimoire · Your witchcraft practice, illuminated' : 'The Circle'} />
+        <meta property="og:description" content={GRIMOIRE ? 'Track rituals, set intentions, cast your spells, and watch your work unfold. All in one sacred space.' : 'A free space for women to share, ask, and chill together.'} />
+        <meta property="og:image" content="/og-image.png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={GRIMOIRE ? 'Grimoire · Your witchcraft practice, illuminated' : 'The Circle'} />
+        <meta name="twitter:description" content={GRIMOIRE ? 'Track rituals, set intentions, cast your spells, and watch your work unfold. All in one sacred space.' : 'A free space for women to share, ask, and chill together.'} />
+        <meta name="twitter:image" content="/og-image.png" />
         <link rel="manifest" href={GRIMOIRE ? '/manifest-grimoire.json' : '/manifest.json'} />
         <meta name="theme-color" content="#1C0E3A" />
         <meta name="mobile-web-app-capable" content="yes" />

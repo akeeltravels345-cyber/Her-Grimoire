@@ -13,7 +13,8 @@ import Svg, { Path, Line, Defs, LinearGradient as SvgLinearGradient, Stop } from
 import PlanetVisual from '../../components/PlanetVisual';
 import { F, C, Cap, Spark, Moon, moonLight } from '../../components/rd';
 import { getCurrentPlanetaryHour } from '../../services/planetaryHours';
-import { getAstroDaysForMonth, getCycleWindow } from '../../services/lunarCycles';
+import { getAstroDaysForMonth } from '../../services/lunarCycles';
+import { nextFullMoon, nextNewMoon } from '../../utils/moonPhase';
 import { useApp } from '../../contexts/AppContext';
 import { useAlert } from '@/template';
 import { getComputedStatus, getDaysUntil, getUniqueRitualCounts, Ritual } from '../../services/mockData';
@@ -1074,21 +1075,28 @@ function phaseName(date: Date): string {
 
 function weekMoonSentence(days: Date[]): string {
   const mid = new Date(days[3].getFullYear(), days[3].getMonth(), days[3].getDate(), 21);
-  const w = getCycleWindow(mid);
-  const inWeek = (d: Date) => d >= days[0] && d < new Date(days[6].getFullYear(), days[6].getMonth(), days[6].getDate() + 1);
-  const fullName = `the ${FULL_MOON_NAMES[w.fullMoonAt.getMonth()]} Moon`;
-  if (inWeek(w.fullMoonAt)) return `${fullName} rises ${WEEKDAY_FULL[w.fullMoonAt.getDay()]}`;
-  if (inWeek(w.nextNewMoonAt)) return `A new moon ${WEEKDAY_FULL[w.nextNewMoonAt.getDay()]}: seeds go in`;
-  if (inWeek(w.newMoonAt)) return `A new moon ${WEEKDAY_FULL[w.newMoonAt.getDay()]}: seeds go in`;
-  return mid < w.fullMoonAt ? `The moon waxes toward ${fullName}` : 'The moon wanes toward the dark';
+  const weekStart = new Date(days[0].getFullYear(), days[0].getMonth(), days[0].getDate());
+  const inWeek = (d: Date) => d >= weekStart && d < new Date(days[6].getFullYear(), days[6].getMonth(), days[6].getDate() + 1);
+  // True astronomical instants, read as local dates.
+  const fullAt = nextFullMoon(new Date(weekStart.getTime() - 1000));
+  const newAt = nextNewMoon(new Date(weekStart.getTime() - 1000));
+  const fullName = `the ${FULL_MOON_NAMES[fullAt.getMonth()]} Moon`;
+  if (inWeek(fullAt)) return `${fullName} rises ${WEEKDAY_FULL[fullAt.getDay()]}`;
+  if (inWeek(newAt)) return `A new moon ${WEEKDAY_FULL[newAt.getDay()]}: seeds go in`;
+  return mid < fullAt ? `The moon waxes toward ${fullName}` : 'The moon wanes toward the dark';
 }
 
 function monthMoonSentence(year: number, month: number): string {
   const news: number[] = []; const fulls: number[] = [];
-  for (let d = 1; d <= new Date(year, month + 1, 0).getDate(); d++) {
-    const w = getCycleWindow(new Date(year, month, d, 12));
-    [w.newMoonAt, w.nextNewMoonAt].forEach(x => { if (x.getFullYear() === year && x.getMonth() === month && !news.includes(x.getDate())) news.push(x.getDate()); });
-    if (w.fullMoonAt.getFullYear() === year && w.fullMoonAt.getMonth() === month && !fulls.includes(w.fullMoonAt.getDate())) fulls.push(w.fullMoonAt.getDate());
+  // True astronomical instants touching the month, one local date each.
+  const monthEnd = new Date(year, month + 1, 0, 23, 59, 59);
+  let cursor = new Date(year, month, 1).getTime() - 2 * 864e5;
+  for (let i = 0; i < 4 && cursor <= monthEnd.getTime(); i++) {
+    const newAt = nextNewMoon(new Date(cursor));
+    const fullAt = nextFullMoon(new Date(cursor));
+    if (newAt.getFullYear() === year && newAt.getMonth() === month && !news.includes(newAt.getDate())) news.push(newAt.getDate());
+    if (fullAt.getFullYear() === year && fullAt.getMonth() === month && !fulls.includes(fullAt.getDate())) fulls.push(fullAt.getDate());
+    cursor = Math.max(newAt.getTime(), fullAt.getTime()) + 864e5;
   }
   const parts = [
     ...news.sort((a, b) => a - b).map(d => ({ d, t: `new moon the ${ordinal(d)}` })),

@@ -4,7 +4,7 @@ import { View, Text, Pressable, StyleSheet, StyleProp, ViewStyle } from 'react-n
 import { MaterialIcons } from '@expo/vector-icons';
 import Svg, { Path } from 'react-native-svg';
 import { F, C, moonLight } from './index';
-import { getCycleWindow } from '../../services/lunarCycles';
+import { getMoonIllumination, nextFullMoon } from '../../utils/moonPhase';
 import { DAY_RULERS, getPlanetByKey } from '../../constants/planetaryData';
 
 export const MON_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -27,8 +27,8 @@ export function phaseName(date: Date): string {
 }
 /** "The moon swells toward the Cold Moon" / "The moon wanes toward the dark". */
 export function moonDrift(date: Date): string {
-  const w = getCycleWindow(date);
-  return date < w.fullMoonAt ? `The moon swells toward the ${FULL_MOON_NAMES[w.fullMoonAt.getMonth()]} Moon` : 'The moon wanes toward the dark';
+  const m = getMoonIllumination(date);
+  return m.waxing ? `The moon swells toward the ${FULL_MOON_NAMES[nextFullMoon(date).getMonth()]} Moon` : 'The moon wanes toward the dark';
 }
 export const dayPlanet = (d: string | Date) => getPlanetByKey(DAY_RULERS[new Date(d).getDay()]);
 

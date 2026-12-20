@@ -12,10 +12,10 @@ import { getTodayPlanet } from '../../constants/planetaryData';
 import { getCurrentPlanetaryHour, formatHourTime, PlanetaryHourInfo } from '../../services/planetaryHours';
 import { useApp } from '../../contexts/AppContext';
 import { getComputedStatus, getDaysUntil } from '../../services/mockData';
-import { getCyclePosition, getUpcomingAstroDays, getCycleWindow } from '../../services/lunarCycles';
+import { getCyclePosition, getUpcomingAstroDays } from '../../services/lunarCycles';
 import { LUNAR_CYCLES_ENABLED } from '../../constants/featureFlags';
 import { formatMonthLong, formatShortDate } from '../../utils/dateHelpers';
-import { moonPhaseIndex } from '../../utils/moonPhase';
+import { moonPhaseIndex, nextFullMoon } from '../../utils/moonPhase';
 import StarField from '../../components/StarField';
 import PlanetVisual from '../../components/PlanetVisual';
 import { resolveCategoryColor } from '../../utils/categoryHelpers';
@@ -198,7 +198,7 @@ export default function DashboardScreen() {
   const now = new Date();
   const dateCap = `${now.toLocaleDateString(undefined, { weekday: 'long' })} · ${now.toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}`;
   const greeting = getGreeting();
-  const fullMoonAt = (() => { const w = getCycleWindow(now); return w.fullMoonAt > now ? w.fullMoonAt : getCycleWindow(new Date(w.nextNewMoonAt.getTime() + 864e5)).fullMoonAt; })();
+  const fullMoonAt = nextFullMoon(now);
   const planetTint = lighten(todayPlanet.color, 0.45);
   const workings = (() => { const w = todayPlanet.bestWorkings.slice(0, 4).join(', ').toLowerCase(); return w.charAt(0).toUpperCase() + w.slice(1); })();
 
@@ -224,7 +224,8 @@ export default function DashboardScreen() {
         <ScrollView style={{ flex: 1, zIndex: 1 }} contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 10, paddingBottom: insets.bottom + 24 }} showsVerticalScrollIndicator={false}>
           {/* Header */}
           <View style={s.headerRow}>
-            <Text style={T.cap}>{dateCap}</Text>
+            {/* #B8ABCF: AA contrast (>4.5:1) on the light top of the gradient */}
+            <Text style={[T.cap, { color: '#B8ABCF' }]}>{dateCap}</Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Pressable accessibilityLabel="Write in journal" onPress={() => router.push('/write-journal' as any)} style={s.ghostBtn}>
                 <MaterialIcons name="edit-note" size={19} color="#CDBEDB" />

@@ -19,3 +19,9 @@ export const EFFECTIVENESS_STATS_ENABLED = false;
  * deployment). Fills an EMPTY practice once; never touches real data.
  */
 export const DEMO_SEED_ENABLED = process.env.EXPO_PUBLIC_DEMO_SEED === 'true';
+
+/** The real app, linked from the demo's "create your account" call to action. */
+export const REAL_APP_URL = 'https://grimoire-circle.vercel.app';
+
+/** The populated demo, linked from the real app's "explore the demo" path. */
+export const DEMO_APP_URL = 'https://grimoire-practice.vercel.app';

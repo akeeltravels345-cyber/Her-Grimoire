@@ -1,10 +1,12 @@
 import { Stack, useRouter } from 'expo-router';
+import Head from 'expo-router/head';
 import { AlertProvider } from '@/template';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider, useApp } from '../contexts/AppContext';
 import { ToastProvider } from '../contexts/ToastContext';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import InstallPrompt from '../components/InstallPrompt';
+import DemoBanner from '../components/DemoBanner';
 import { useEffect, type ReactNode } from 'react';
 import { useCircle } from '../services/communityStore';
 import { Platform } from 'react-native';
@@ -115,9 +117,13 @@ export default function RootLayout() {
             <ToastProvider>
               <NotificationTapRouter />
               {CIRCLE_ENABLED ? <CircleBoot /> : <CircleHiddenGate />}
+              <Head>
+                <title>Grimoire · Your witchcraft practice, illuminated</title>
+              </Head>
               <InstallPrompt />
+              <DemoBanner />
               <OnboardingGate>
-              <Stack screenOptions={{ headerShown: false }}>
+              <Stack screenOptions={{ headerShown: false, title: 'Grimoire · Your witchcraft practice, illuminated' }}>
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
                 <Stack.Screen name="ritual/[id]" options={{ presentation: 'card' }} />

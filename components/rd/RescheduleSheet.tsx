@@ -9,7 +9,7 @@ import { F, C, Moon, Spark } from './index';
 import { PrimaryBtn, WEEKDAYS, MON_SHORT, dayPlanet, longDate } from './kit';
 import PlanetVisual from '../PlanetVisual';
 import SimpleDatePicker from '../SimpleDatePicker';
-import { getCycleWindow } from '../../services/lunarCycles';
+import { nextFullMoon, nextNewMoon } from '../../utils/moonPhase';
 
 // Which planet's day suits which kind of working (matched against the ritual's
 // category, name and intention).
@@ -36,11 +36,12 @@ const sameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.g
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
 function moonNote(day: Date): string | null {
-  const w = getCycleWindow(new Date(day.getTime() + 12 * 3600e3));
-  const full = w.fullMoonAt; const nm = w.newMoonAt; const next = w.nextNewMoonAt;
+  // True astronomical instants, read as local dates.
+  const probe = new Date(startOfDay(day).getTime() - 2 * 86400e3);
+  const full = nextFullMoon(probe); const nm = nextNewMoon(probe);
   if (sameDay(full, day)) return 'under the full moon';
   if (sameDay(new Date(full.getTime() - 86400e3), day)) return 'on the eve of the full moon';
-  if (sameDay(nm, day) || sameDay(next, day)) return 'at the new moon';
+  if (sameDay(nm, day)) return 'at the new moon';
   return null;
 }
 
