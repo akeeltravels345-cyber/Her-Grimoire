@@ -45,7 +45,9 @@ function AnimatedStar({ star }: { star: StarData }) {
 }
 
 function ShootingStar() {
-  const { width: screenW, height: screenH } = Dimensions.get('window');
+  const win = Dimensions.get('window');
+  const screenW = Math.min(win.width, 600);
+  const screenH = win.height;
   const translateX = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(0)).current;
   const opacity = useRef(new Animated.Value(0)).current;

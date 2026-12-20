@@ -88,6 +88,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
           @media (min-width: 700px) {
             #root {
               max-width: 600px;
+              overflow-x: clip;
               margin-left: auto;
               margin-right: auto;
             }

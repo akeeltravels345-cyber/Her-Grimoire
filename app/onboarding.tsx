@@ -16,7 +16,9 @@ import { useApp } from '../contexts/AppContext';
 import { DEFAULT_CATEGORIES, DEFAULT_CATEGORY_COLORS, DEFAULT_DEITY_COLORS, AVAILABLE_ICONS, AVAILABLE_COLORS } from '../constants/config';
 import { F, C, Moon } from '../components/rd';
 
-const { width: SCREEN_W } = Dimensions.get('window');
+// Capped to the 600px desktop column so stars never overflow #root (which
+// let the page pan sideways when an input was focused).
+const SCREEN_W = Math.min(Dimensions.get('window').width, 600);
 const PROFILE_KEY = 'grimoire_profile';
 const DRAFT_KEY = 'grimoire_onboarding_draft';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -411,23 +413,7 @@ export default function OnboardingScreen() {
                 <AnimatedMoon />
                 <Text style={styles.appName}>Grimoire</Text>
                 <Text style={styles.tagline}>Your witchcraft practice,{'\n'}illuminated.</Text>
-                <Text style={styles.body}>
-                  Track rituals, set intentions, cast your spells, and watch your work unfold. All in one sacred space.
-                </Text>
-
-                <View style={styles.featureList}>
-                  {[
-                    { icon: 'auto-fix-high', text: 'Ritual tracking & scheduling' },
-                    { icon: 'stars',         text: 'Monthly intentions & review' },
-                    { icon: 'auto-awesome',  text: 'Manifestation journaling' },
-                    { icon: 'nightlight-round', text: 'Moon phase awareness' },
-                  ].map(f => (
-                    <View key={f.text} style={styles.featureRow}>
-                      <MaterialIcons name={f.icon as any} size={18} color={theme.primary} />
-                      <Text style={styles.featureText}>{f.text}</Text>
-                    </View>
-                  ))}
-                </View>
+                <View style={{ height: 28 }} />
 
                 <Pressable style={styles.btn} onPress={next}>
                   <LinearGradient colors={['#D9C2E8', '#D9C2E8']}
@@ -437,7 +423,7 @@ export default function OnboardingScreen() {
                 </Pressable>
 
                 <Text style={styles.finePrint}>
-                  Free to start. You'll create an account at the end to save your grimoire.
+                  Free to start. You'll create your account at the end.
                 </Text>
                 <Pressable onPress={() => router.push('/sign-in' as any)} hitSlop={10} style={{ marginTop: 12 }}>
                   <Text style={styles.authLink}>Already have an account? Sign in</Text>
@@ -765,7 +751,7 @@ export default function OnboardingScreen() {
                   ) : null}
                 </View>
 
-                <Pressable style={[styles.btn, securing && { opacity: 0.45 }]} onPress={handleSecure} disabled={securing}>
+                <Pressable style={[styles.btn, { marginTop: 18 }, securing && { opacity: 0.45 }]} onPress={handleSecure} disabled={securing}>
                   <LinearGradient colors={['#D9C2E8', '#D9C2E8']}
                     start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.btnGrad}>
                     <Text style={styles.btnText}>{securing ? 'Securing…' : 'Secure my grimoire'}</Text>
@@ -773,7 +759,7 @@ export default function OnboardingScreen() {
                 </Pressable>
 
                 <Text style={{ fontFamily: F.sans, fontSize: 12, color: theme.textMuted, textAlign: 'center', marginTop: 14, lineHeight: 18 }}>
-                  This email and password are how you sign back in on a new device. We'll send a confirmation email; you can verify it whenever suits, it doesn't block anything here.
+                  Use these to sign in on any device.
                 </Text>
 
                 <Text style={{ fontFamily: F.sans, fontSize: 12, color: theme.textMuted, textAlign: 'center', marginTop: 12 }}>
