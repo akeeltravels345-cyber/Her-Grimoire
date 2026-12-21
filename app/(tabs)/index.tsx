@@ -17,6 +17,7 @@ import { LUNAR_CYCLES_ENABLED } from '../../constants/featureFlags';
 import { formatMonthLong, formatShortDate } from '../../utils/dateHelpers';
 import { moonPhaseIndex, nextFullMoon } from '../../utils/moonPhase';
 import StarField from '../../components/StarField';
+import NotificationBell from '../../components/NotificationBell';
 import PlanetVisual from '../../components/PlanetVisual';
 import { resolveCategoryColor } from '../../utils/categoryHelpers';
 import SwipeableRow from '../../components/SwipeableRow';
@@ -233,6 +234,7 @@ export default function DashboardScreen() {
               <Pressable accessibilityLabel="Add ritual" onPress={() => router.push('/add-ritual')} style={[s.ghostBtn, s.solidBtn]}>
                 <MaterialIcons name="add" size={21} color={C.ink} />
               </Pressable>
+              <NotificationBell style={s.ghostBtn} />
               <Pressable accessibilityLabel="Profile" onPress={() => router.push('/profile')} style={s.ghostBtn}>
                 <MaterialIcons name="person-outline" size={19} color="#CDBEDB" />
               </Pressable>

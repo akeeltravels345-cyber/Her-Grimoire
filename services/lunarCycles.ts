@@ -148,10 +148,12 @@ const SEASON_TABLE: SeasonGate[] = [
   { date: '2030-12-21', name: 'Winter solstice' },
 ];
 
-/** The next solstice or equinox strictly after `after`. */
+/** The next solstice or equinox on or after the local calendar day of `after`
+ *  (so the turning stays listed through the day it happens). */
 export function getNextSeasonGate(after: Date): SeasonGate | undefined {
-  const from = after.toISOString().slice(0, 10);
-  return SEASON_TABLE.find(g => g.date > from);
+  const p = (n: number) => String(n).padStart(2, '0');
+  const from = `${after.getFullYear()}-${p(after.getMonth() + 1)}-${p(after.getDate())}`;
+  return SEASON_TABLE.find(g => g.date >= from);
 }
 
 /**

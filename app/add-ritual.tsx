@@ -1,3 +1,4 @@
+import RitualReminderField from '../components/RitualReminderField';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   View, Text, ScrollView, Pressable, TextInput, StyleSheet,
@@ -93,6 +94,7 @@ export default function AddRitualScreen() {
     consecutiveDays: 1,
     moonPhaseSelection: null as number | null,
     imageUrl: undefined as string | undefined,
+    reminderLeads: undefined as Array<'3d' | '1d' | 'dayof'> | undefined,
   };
 
   const form = useForm({
@@ -189,6 +191,7 @@ export default function AddRitualScreen() {
         consecutiveDays: form.values.consecutiveDays > 1 ? form.values.consecutiveDays : undefined,
         status: 'scheduled' as const,
         imageUrl: form.values.imageUrl,
+        reminderLeads: form.values.reminderLeads,
       };
 
       console.log('[handleSaveRitual] Ritual data prepared:', ritualData);
@@ -529,6 +532,14 @@ export default function AddRitualScreen() {
                 )}
               </>
             )}
+
+            {/* Reminders: defaults to the global setting, can be overridden per ritual */}
+            <Text style={styles.label}>Reminders</Text>
+            <RitualReminderField
+              value={form.values.reminderLeads}
+              onChange={(v) => { form.setFieldValue('reminderLeads', v); Haptics.selectionAsync(); }}
+              scheduledDate={form.values.scheduledDate ? form.values.scheduledDate.toISOString() : undefined}
+            />
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>

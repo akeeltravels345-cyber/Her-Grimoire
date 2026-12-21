@@ -17,6 +17,8 @@ import { F, C, Moon, Ornament } from '../../components/rd';
 import { TopBar, CircleBtn, Chip, Candle, Quill, nightOf, shortDate, phaseName, dayPlanet, WEEKDAYS } from '../../components/rd/kit';
 import PlanetVisual from '../../components/PlanetVisual';
 import { findAskForRitual } from '../../services/asks';
+import { getRecentActivity } from '../../services/mockData';
+import { pinned, HeaderFade, skyParts } from '../../components/journal/shared';
 
 const MOOD_COLORS: Record<string, string> = {
   Empowered: '#7B337E', Aligned: '#5EBDAA', Renewed: '#6667AB',
@@ -144,7 +146,20 @@ export default function JournalEntryDetailScreen() {
   // ─── Redesign ──────────────────────────────────────────────────────────────
   const allMoods = (entry.moods && entry.moods.length > 0 ? entry.moods : (entry.mood ? [entry.mood] : []));
   const d = new Date(entry.date);
-  const stamp = ('cosmicContext' in entry && (entry as any).cosmicContext) ? String((entry as any).cosmicContext).split(' · ') : [phaseName(nightOf(d)), `${dayPlanet(d).name}'s day`];
+  const stamp = skyParts(entry.date, 'cosmicContext' in entry ? (entry as any).cosmicContext : null);
+
+  // Neighbours in the same order the journal lists them (newest first).
+  const ordered = [
+    ...getRecentActivity(rituals).map(e => ({ id: e.id, ritualId: e.ritualId as string | undefined, title: e.ritualName, date: e.date })),
+    ...standaloneEntries.map(e => ({ id: e.id, ritualId: undefined as string | undefined, title: e.title, date: e.date })),
+  ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  const at = ordered.findIndex(e => e.id === id && (e.ritualId || undefined) === (isRitual ? ritualId : undefined));
+  const newer = at > 0 ? ordered[at - 1] : undefined;
+  const older = at >= 0 && at < ordered.length - 1 ? ordered[at + 1] : undefined;
+  const goTo = (e: { id: string; ritualId?: string }) => {
+    Haptics.selectionAsync();
+    router.replace({ pathname: '/journal-entry/[id]' as any, params: e.ritualId ? { id: e.id, ritualId: e.ritualId } : { id: e.id } });
+  };
   const askLink = findAskForRitual(ritual, manifestations);
   const kindLabel = isRitual ? 'Ritual' : (typeInfo?.label || 'Note');
   const kindIcon = isRitual ? <Candle size={13} />
@@ -165,17 +180,17 @@ export default function JournalEntryDetailScreen() {
       />
       <StarField starCount={30} showShootingStar={false} />
       <TopBar
-        style={{ paddingTop: insets.top + 6 }}
+        style={[pinned, { paddingTop: insets.top + 6 }]}
         left={<CircleBtn icon={isEditing ? 'close' : 'chevron-left'} onPress={isEditing ? () => setIsEditing(false) : () => router.back()} label={isEditing ? 'Cancel' : 'Back'} />}
         title="Book of nights"
         right={isEditing
           ? <Pressable onPress={saveEdits} style={je.save}><Text style={je.saveText}>Save</Text></Pressable>
-          : <>
-              <CircleBtn icon="delete-outline" color={C.rose} onPress={handleDelete} label="Delete" />
-              <CircleBtn icon="edit" onPress={startEditing} label="Edit" />
-            </>}
+          : <Pressable onPress={startEditing} style={je.edit} accessibilityRole="button" accessibilityLabel="Edit this entry">
+              <MaterialIcons name="edit" size={15} color={C.ink} /><Text style={je.saveText}>Edit</Text>
+            </Pressable>}
       />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: insets.bottom + 40 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <HeaderFade />
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 22, paddingBottom: insets.bottom + 40, flexGrow: 1 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={je.metaRow}>
           <Pressable disabled={!isRitual} onPress={() => ritualId && router.push(`/ritual/${ritualId}`)} style={[je.kind, { borderColor: catColor + '88', backgroundColor: catColor + '1F' }]}>
             {kindIcon}<Text style={je.kindText}>{kindLabel}</Text>
@@ -195,6 +210,7 @@ export default function JournalEntryDetailScreen() {
             <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               {i > 0 ? <PlanetVisual planetKey={planetKeyIn(p) || dayPlanet(d).key} size={15} showGlow={false} /> : null}
               <Text style={je.stampText}>{p}</Text>
+              {i < stamp.length - 1 ? <Text style={je.stampDot}>·</Text> : null}
             </View>
           ))}
         </View>
@@ -240,6 +256,37 @@ export default function JournalEntryDetailScreen() {
             </View>
             <MaterialIcons name="chevron-right" size={20} color={C.textMuted} />
           </Pressable>
+        ) : null}
+
+        {!isEditing ? (
+          <View style={je.footer}>
+            <View style={je.navRow}>
+              {older ? (
+                <Pressable style={je.nav} onPress={() => goTo(older)} accessibilityRole="link" accessibilityLabel={`Earlier entry: ${older.title}`}>
+                  <MaterialIcons name="chevron-left" size={18} color={C.goldDeep} />
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={je.navCap}>EARLIER · {shortDate(older.date).toUpperCase()}</Text>
+                    <Text style={je.navTitle} numberOfLines={1}>{older.title}</Text>
+                  </View>
+                </Pressable>
+              ) : <View style={{ flex: 1 }} />}
+              {newer ? (
+                <Pressable style={[je.nav, { justifyContent: 'flex-end' }]} onPress={() => goTo(newer)} accessibilityRole="link" accessibilityLabel={`Later entry: ${newer.title}`}>
+                  <View style={{ flex: 1, minWidth: 0, alignItems: 'flex-end' }}>
+                    <Text style={je.navCap}>LATER · {shortDate(newer.date).toUpperCase()}</Text>
+                    <Text style={je.navTitle} numberOfLines={1}>{newer.title}</Text>
+                  </View>
+                  <MaterialIcons name="chevron-right" size={18} color={C.goldDeep} />
+                </Pressable>
+              ) : <View style={{ flex: 1 }} />}
+            </View>
+            <Pressable style={je.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/journal' as any))} accessibilityRole="link">
+              <Quill size={13} color={C.goldPale} /><Text style={je.backText}>Back to the journal</Text>
+            </Pressable>
+            <Pressable style={je.del} onPress={handleDelete} hitSlop={8} accessibilityRole="button" accessibilityLabel="Delete this entry">
+              <MaterialIcons name="delete-outline" size={15} color={C.textMuted} /><Text style={je.delText}>Delete this entry</Text>
+            </Pressable>
+          </View>
         ) : null}
       </ScrollView>
 
@@ -354,8 +401,19 @@ const je = StyleSheet.create({
   when: { fontFamily: F.sans, fontSize: 13.5, color: C.textSoft },
   title: { fontFamily: F.display, fontSize: 42, lineHeight: 48, color: C.textStrong, marginTop: 20 },
   titleInput: { fontFamily: F.display, fontSize: 36, color: C.textStrong, marginTop: 18, paddingVertical: 6, borderBottomWidth: 1, borderColor: C.hair },
-  stamp: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginTop: 18, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 18, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: 'rgba(30,15,60,0.55)' },
+  stamp: { alignSelf: 'flex-start', maxWidth: '100%', flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 18, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 18, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: 'rgba(30,15,60,0.55)' },
   stampText: { fontFamily: F.sans, fontSize: 13.5, color: C.text },
+  stampDot: { fontFamily: F.sans, fontSize: 13.5, color: C.textMuted, marginLeft: 2 },
+  edit: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.lavender, borderRadius: 999, paddingHorizontal: 16, height: 40 },
+  footer: { marginTop: 'auto', paddingTop: 40 },
+  navRow: { flexDirection: 'row', gap: 12, borderTopWidth: 1, borderBottomWidth: 1, borderColor: 'rgba(227,201,138,0.20)', paddingVertical: 14 },
+  nav: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  navCap: { fontFamily: F.sansMedium, fontSize: 10, letterSpacing: 1.4, color: C.goldDeep },
+  navTitle: { fontFamily: F.display, fontSize: 17, color: C.textStrong, marginTop: 2 },
+  back: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 18, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(227,201,138,0.5)', backgroundColor: 'rgba(227,201,138,0.08)', height: 44 },
+  backText: { fontFamily: F.sansMedium, fontSize: 14, color: C.goldPale },
+  del: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 18 },
+  delText: { fontFamily: F.sans, fontSize: 12.5, color: C.textMuted },
   notes: { fontFamily: F.display, fontSize: 21, lineHeight: 33, color: C.textStrong, marginTop: 26 },
   notesInput: { fontFamily: F.display, fontSize: 20, lineHeight: 31, color: C.textStrong, marginTop: 24, minHeight: 220 },
   orn: { marginTop: 32, marginBottom: 14 },
@@ -363,7 +421,7 @@ const je = StyleSheet.create({
   mood: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
   moodText: { fontFamily: F.sansMedium, fontSize: 14, color: C.textStrong },
   quiet: { fontFamily: F.displayItalic, fontSize: 16, color: C.textMuted },
-  tag: { borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(227,201,138,0.45)', borderRadius: 12, paddingHorizontal: 11, paddingVertical: 6 },
+  tag: { borderWidth: 1, borderColor: 'rgba(227,201,138,0.40)', backgroundColor: 'rgba(227,201,138,0.12)', borderRadius: 10, paddingHorizontal: 11, paddingVertical: 6 },
   tagText: { fontFamily: F.sans, fontSize: 14, color: C.goldPale },
   tagsInput: { fontFamily: F.displayItalic, fontSize: 17, color: C.textStrong, borderWidth: 1, borderColor: C.cardBorder, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12 },
   link: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 30, padding: 18, borderRadius: 22, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: 'rgba(30,15,60,0.55)' },

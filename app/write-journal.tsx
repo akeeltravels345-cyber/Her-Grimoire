@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   View, Text, ScrollView, Pressable, TextInput, StyleSheet,
   KeyboardAvoidingView, Platform, Modal,
@@ -15,7 +16,12 @@ import { useAlert } from '@/template';
 import GradientScreen from '../components/GradientScreen';
 import ImageField from '../components/ImageField';
 import { F, C, Moon, Ornament } from '../components/rd';
-import { TopBar, CircleBtn, Chip, Quill, nightOf, longDate, phaseName, dayPlanet } from '../components/rd/kit';
+import { TopBar, CircleBtn, Chip, Quill, Candle, nightOf, longDate } from '../components/rd/kit';
+import { pinned, HEADER_BG, HeaderFade, FieldLabel, skyParts } from '../components/journal/shared';
+
+// A new entry in progress is kept on this device until it is saved or discarded.
+const DRAFT_KEY = 'grimoire_journal_draft';
+const MOODS_SHOWN = 6;
 
 const SPIRITUAL_EMOJIS = [
   '🌀', '✨', '🔮', '💫', '🌊', '🔥', '🌿', '⚡',
@@ -26,7 +32,7 @@ const SPIRITUAL_EMOJIS = [
 const DEFAULT_TYPE_IDS = ['reflection', 'dream', 'encounter', 'insight'];
 
 export default function WriteJournalScreen() {
-  const { editId, type: typeParam } = useLocalSearchParams<{ editId?: string; type?: string }>();
+  const { editId, type: typeParam, prompt: promptParam } = useLocalSearchParams<{ editId?: string; type?: string; prompt?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { standaloneEntries, addStandaloneEntry, updateStandaloneEntry, journalEntryTypes, addJournalEntryType, deleteJournalEntryType, moods, addMood, deleteMood } = useApp();
@@ -50,8 +56,57 @@ export default function WriteJournalScreen() {
   const [newTypeLabel, setNewTypeLabel] = useState('');
   const [newTypeEmoji, setNewTypeEmoji] = useState('✨');
 
+  const [prompt, setPrompt] = useState<string>(typeof promptParam === 'string' ? promptParam : '');
+  const [focus, setFocus] = useState<'title' | 'notes' | 'tags' | null>(null);
+  const [showAllMoods, setShowAllMoods] = useState(false);
+  const [draftState, setDraftState] = useState<'idle' | 'restored' | 'saved'>('idle');
+  const draftReady = useRef(false);
+
   const entryDate = editEntry ? new Date(editEntry.date) : new Date();
-  const canSave = title.trim().length > 0 && notes.trim().length > 0 && selectedMoods.length > 0;
+  const missing = [
+    title.trim().length === 0 ? 'a title' : null,
+    notes.trim().length === 0 ? 'your words' : null,
+    selectedMoods.length === 0 ? 'one mood' : null,
+  ].filter(Boolean) as string[];
+  const canSave = missing.length === 0;
+
+  // Restore an unfinished new entry, then keep it saved as the user writes.
+  useEffect(() => {
+    if (editEntry) { draftReady.current = true; return; }
+    let alive = true;
+    AsyncStorage.getItem(DRAFT_KEY).then(raw => {
+      if (!alive) return;
+      try {
+        const d = raw ? JSON.parse(raw) : null;
+        // A whisper tap opens a fresh page for that question; otherwise pick up where they left off.
+        if (d && (d.title || d.notes) && (!promptParam || d.prompt === promptParam)) {
+          setTitle(d.title || ''); setNotes(d.notes || '');
+          if (d.type && !typeParam) setType(d.type);
+          if (Array.isArray(d.moods)) setSelectedMoods(d.moods);
+          if (d.tags) setTags(d.tags);
+          if (d.prompt && !promptParam) setPrompt(d.prompt);
+          setDraftState('restored');
+        }
+      } catch {}
+      draftReady.current = true;
+    }).catch(() => { draftReady.current = true; });
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(() => {
+    if (editEntry || !draftReady.current) return;
+    const t = setTimeout(() => {
+      if (!title.trim() && !notes.trim()) { AsyncStorage.removeItem(DRAFT_KEY).catch(() => {}); return; }
+      AsyncStorage.setItem(DRAFT_KEY, JSON.stringify({ title, notes, type, moods: selectedMoods, tags, prompt }))
+        .then(() => setDraftState(s => (s === 'restored' ? s : 'saved'))).catch(() => {});
+    }, 600);
+    return () => clearTimeout(t);
+  }, [title, notes, type, selectedMoods, tags, prompt]);
+
+  const discardDraft = () => {
+    AsyncStorage.removeItem(DRAFT_KEY).catch(() => {});
+    setTitle(''); setNotes(''); setSelectedMoods([]); setTags(''); setDraftState('idle');
+  };
 
   const handleSave = () => {
     if (!canSave) return;
@@ -76,6 +131,7 @@ export default function WriteJournalScreen() {
         imageUrl,
       });
     }
+    if (!editEntry) AsyncStorage.removeItem(DRAFT_KEY).catch(() => {});
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     router.back();
   };
@@ -110,23 +166,64 @@ export default function WriteJournalScreen() {
     currentHour ? `${currentHour.planet.emoji} Hour of ${currentHour.planet.name}` : null,
   ].filter(Boolean).join('  ·  ');
 
+  const sky = [
+    ...skyParts(entryDate),
+    !editEntry && currentHour ? `${currentHour.planet.name} hour` : null,
+    !editEntry ? entryDate.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : null,
+  ].filter(Boolean).join('  ·  ');
+  const visibleMoods = showAllMoods ? moods : moods.filter((m, i) => i < MOODS_SHOWN || selectedMoods.includes(m));
+  const hiddenMoods = moods.length - visibleMoods.length;
+
   return (
     <GradientScreen>
       <TopBar
+        style={{ backgroundColor: HEADER_BG, zIndex: 5 }}
         left={<CircleBtn icon="close" onPress={() => router.back()} label="Close" />}
         title={editEntry ? 'Edit entry' : 'New entry'}
-        right={<Pressable onPress={handleSave} disabled={!canSave} style={[wj.save, !canSave ? { opacity: 0.4 } : null]}><Text style={wj.saveText}>{editEntry ? 'Update' : 'Save'}</Text></Pressable>}
+        right={
+          <Pressable onPress={handleSave} disabled={!canSave} accessibilityRole="button"
+            accessibilityState={{ disabled: !canSave }}
+            accessibilityLabel={canSave ? (editEntry ? 'Update entry' : 'Save entry') : `Save, still needs ${missing.join(', ')}`}
+            style={[wj.save, !canSave ? wj.saveOff : null]}>
+            <Text style={[wj.saveText, !canSave ? wj.saveTextOff : null]}>{editEntry ? 'Update' : 'Save'}</Text>
+          </Pressable>
+        }
       />
+      <View style={[wj.status, pinned]} accessibilityLiveRegion="polite">
+        <MaterialIcons name={canSave ? 'check-circle-outline' : 'info-outline'} size={14} color={canSave ? C.done : C.goldDeep} />
+        <Text style={[wj.statusText, canSave ? { color: C.done } : null]} numberOfLines={1}>
+          {canSave ? 'Ready to save' : `To save, add ${missing.join(', ')}`}
+        </Text>
+        {!editEntry && draftState !== 'idle' ? (
+          <>
+            <Text style={wj.statusDraft} numberOfLines={1}>{draftState === 'restored' ? 'Draft restored' : 'Draft kept on this device'}</Text>
+            <Pressable onPress={discardDraft} hitSlop={8} accessibilityRole="button" accessibilityLabel="Discard this draft"><Text style={wj.statusLink}>Discard</Text></Pressable>
+          </>
+        ) : null}
+      </View>
+      <HeaderFade />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: Math.max(insets.bottom + 200, 300) }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <View style={wj.scrim} pointerEvents="none" />
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: Math.max(insets.bottom + 120, 160) }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <View style={wj.dateRow}>
-            <Moon size={38} date={nightOf(entryDate)} />
+            <Moon size={34} date={nightOf(entryDate)} />
             <View style={{ flex: 1 }}>
               <Text style={wj.date}>{longDate(entryDate)}</Text>
-              <Text style={wj.sky}>{phaseName(nightOf(entryDate))} · {dayPlanet(entryDate).name}{!editEntry && currentHour ? ` · ${currentHour.planet.name} hour` : ''}{!editEntry ? ` · ${entryDate.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}</Text>
+              <Text style={wj.sky}>{sky}</Text>
             </View>
           </View>
 
+          {prompt ? (
+            <View style={wj.prompt}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+                <Quill size={13} color={C.gold} />
+                <Text style={wj.promptCap}>TONIGHT'S WHISPER</Text>
+              </View>
+              <Text style={wj.promptQ}>{prompt}</Text>
+            </View>
+          ) : null}
+
+          <FieldLabel style={{ marginTop: prompt ? 20 : 4 }}>Type</FieldLabel>
           <View style={wj.wrap}>
             {journalEntryTypes.map(et => (
               <Chip key={et.id} label={et.label} on={type === et.id} color={C.gold}
@@ -136,41 +233,69 @@ export default function WriteJournalScreen() {
             ))}
             <Chip dashed label="+ New type" onPress={() => setShowNewTypeModal(true)} />
           </View>
+          {!editEntry ? (
+            <Pressable style={wj.ritualNote} accessibilityRole="link" onPress={() => router.push('/(tabs)/rituals')}>
+              <Candle size={13} />
+              <Text style={wj.ritualNoteText}>Ritual pages are written when you log a ritual. <Text style={wj.ritualNoteLink}>Open your schedule</Text></Text>
+            </Pressable>
+          ) : null}
 
-          <TextInput style={wj.title} value={title} onChangeText={setTitle} placeholder="Give it a title…" placeholderTextColor={C.placeholder} returnKeyType="next" />
-          <View style={wj.lined}>
-            <TextInput style={wj.notes} value={notes} onChangeText={setNotes} placeholder="Write your thoughts, dreams, observations, insights…" placeholderTextColor={C.placeholder} multiline textAlignVertical="top" />
-            <View style={{ position: 'absolute', right: 4, bottom: 10 }} pointerEvents="none"><Quill size={26} color="rgba(227,201,138,0.55)" /></View>
+          <FieldLabel note="required">Title</FieldLabel>
+          <TextInput style={[wj.field, wj.title, focus === 'title' ? wj.fieldFocus : null]} value={title} onChangeText={setTitle}
+            onFocus={() => setFocus('title')} onBlur={() => setFocus(null)} accessibilityLabel="Title, required"
+            placeholder="Give it a title" placeholderTextColor={C.placeholder} returnKeyType="next" />
+
+          <FieldLabel note="required">Your words</FieldLabel>
+          <View style={[wj.field, wj.lined, focus === 'notes' ? wj.fieldFocus : null]}>
+            <TextInput style={wj.notes} value={notes} onChangeText={setNotes}
+              onFocus={() => setFocus('notes')} onBlur={() => setFocus(null)} accessibilityLabel="Your words, required"
+              placeholder={prompt || 'What happened, and how did it feel?'} placeholderTextColor={C.placeholder} multiline textAlignVertical="top" />
+            <View style={{ position: 'absolute', right: 12, bottom: 12 }} pointerEvents="none"><Quill size={22} color="rgba(227,201,138,0.45)" /></View>
           </View>
 
-          <Ornament label="How do you feel?" style={wj.orn} />
-          <View style={wj.wrap}>
-            {moods.map(m => {
+          <FieldLabel note="pick at least one">Mood</FieldLabel>
+          <View style={wj.moodWrap}>
+            {visibleMoods.map(m => {
               const on = selectedMoods.includes(m);
               return (
-                <Chip key={m} label={m} on={on}
+                <Pressable key={m} style={[wj.moodChip, on ? wj.moodChipOn : null]} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={m}
                   onPress={() => { setSelectedMoods(on ? selectedMoods.filter(x => x !== m) : [...selectedMoods, m]); Haptics.selectionAsync(); }}
+                  delayLongPress={500}
                   onLongPress={() => showAlert('Remove this mood?', `"${m}" will no longer be offered.`, [
                     { text: 'Cancel', style: 'cancel' },
                     { text: 'Remove', style: 'destructive', onPress: () => { deleteMood(m); setSelectedMoods(selectedMoods.filter(x => x !== m)); } },
-                  ])} />
+                  ])}>
+                  <Text style={[wj.moodText, on ? wj.moodTextOn : null]}>{m}</Text>
+                </Pressable>
               );
             })}
+            {hiddenMoods > 0 ? (
+              <Pressable style={[wj.moodChip, wj.moodChipGhost]} accessibilityRole="button" accessibilityLabel={`Show ${hiddenMoods} more moods`} onPress={() => setShowAllMoods(true)}>
+                <Text style={wj.moodText}>+{hiddenMoods} more</Text>
+              </Pressable>
+            ) : null}
             {isAddingMood ? (
               <View style={wj.addMood}>
-                <TextInput style={wj.addMoodInput} value={newMoodText} onChangeText={setNewMoodText} placeholder="New mood…" placeholderTextColor={C.placeholder} autoFocus returnKeyType="done"
+                <TextInput style={wj.addMoodInput} value={newMoodText} onChangeText={setNewMoodText} placeholder="New mood" placeholderTextColor={C.placeholder} autoFocus returnKeyType="done"
                   onSubmitEditing={() => { if (newMoodText.trim()) { addMood(newMoodText.trim()); setNewMoodText(''); } setIsAddingMood(false); }} />
-                <Pressable onPress={() => { if (newMoodText.trim()) { addMood(newMoodText.trim()); setNewMoodText(''); } setIsAddingMood(false); }} hitSlop={8}><MaterialIcons name="check" size={18} color={C.done} /></Pressable>
-                <Pressable onPress={() => { setIsAddingMood(false); setNewMoodText(''); }} hitSlop={8}><MaterialIcons name="close" size={18} color={C.textMuted} /></Pressable>
+                <Pressable onPress={() => { if (newMoodText.trim()) { addMood(newMoodText.trim()); setNewMoodText(''); } setIsAddingMood(false); }} hitSlop={8} accessibilityLabel="Add mood"><MaterialIcons name="check" size={17} color={C.done} /></Pressable>
+                <Pressable onPress={() => { setIsAddingMood(false); setNewMoodText(''); }} hitSlop={8} accessibilityLabel="Cancel"><MaterialIcons name="close" size={17} color={C.textMuted} /></Pressable>
               </View>
-            ) : <Chip dashed label="+ New mood" onPress={() => { setIsAddingMood(true); Haptics.selectionAsync(); }} />}
+            ) : (showAllMoods || hiddenMoods === 0) ? (
+              <Pressable style={[wj.moodChip, wj.moodChipGhost]} accessibilityRole="button" onPress={() => { setIsAddingMood(true); Haptics.selectionAsync(); }}>
+                <Text style={wj.moodText}>+ New mood</Text>
+              </Pressable>
+            ) : null}
           </View>
 
-          <Text style={wj.label}>TAGS</Text>
-          <TextInput style={wj.tags} value={tags} onChangeText={setTags} placeholder="moon, dream, breakthrough…" placeholderTextColor={C.placeholder} autoCapitalize="none" />
+          <FieldLabel note="optional, separated by commas">Tags</FieldLabel>
+          <TextInput style={[wj.field, wj.tags, focus === 'tags' ? wj.fieldFocus : null]} value={tags} onChangeText={setTags}
+            onFocus={() => setFocus('tags')} onBlur={() => setFocus(null)} accessibilityLabel="Tags, optional"
+            placeholder="moon, dream, breakthrough" placeholderTextColor={C.placeholder} autoCapitalize="none" />
 
-          <View style={{ marginTop: 22 }}>
-            <ImageField imageUrl={imageUrl} onImageChange={setImageUrl} fieldLabel="A photo" hint="Optional: a sketch, a sky, a sign" uploadLabel="+ Add a photo" showCameraOption={true} previewSize={200} />
+          <FieldLabel note="optional: a sketch, a sky, a sign">Photo</FieldLabel>
+          <View>
+            <ImageField imageUrl={imageUrl} onImageChange={setImageUrl} uploadLabel="+ Add a photo" showCameraOption={true} previewSize={200} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -346,18 +471,39 @@ const TYPE_ICON: Record<string, React.ReactNode> = {
 };
 
 const wj = StyleSheet.create({
-  save: { backgroundColor: C.lavender, borderRadius: 999, paddingHorizontal: 20, height: 40, justifyContent: 'center' },
+  save: { backgroundColor: C.lavender, borderRadius: 999, paddingHorizontal: 20, height: 40, justifyContent: 'center', borderWidth: 1, borderColor: C.lavender },
+  saveOff: { backgroundColor: 'transparent', borderColor: 'rgba(217,194,232,0.55)' },
   saveText: { fontFamily: F.sansSemi, fontSize: 14, color: C.ink },
-  dateRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 6, marginBottom: 20 },
-  date: { fontFamily: F.display, fontSize: 25, color: C.textStrong },
-  sky: { fontFamily: F.sans, fontSize: 12.5, color: C.textSoft, marginTop: 2 },
+  saveTextOff: { color: C.textSoft },
+  status: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 20, paddingTop: 2, paddingBottom: 10 },
+  statusText: { flex: 1, fontFamily: F.sans, fontSize: 12.5, color: C.goldPale },
+  statusDraft: { flexShrink: 1, fontFamily: F.sans, fontSize: 12, color: C.textMuted },
+  statusLink: { fontFamily: F.sansMedium, fontSize: 12, color: C.textSoft, textDecorationLine: 'underline' },
+  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(30,14,60,0.62)' },
+  dateRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 14 },
+  date: { fontFamily: F.display, fontSize: 24, color: C.textStrong },
+  sky: { fontFamily: F.sans, fontSize: 12, color: C.goldDeep, marginTop: 2, letterSpacing: 0.2 },
+  prompt: { paddingHorizontal: 16, paddingVertical: 14, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(227,201,138,0.32)', backgroundColor: 'rgba(66,36,104,0.85)' },
+  promptCap: { fontFamily: F.sansMedium, fontSize: 10.5, letterSpacing: 1.6, color: C.gold },
+  promptQ: { fontFamily: F.displayItalic, fontSize: 21, lineHeight: 27, color: C.textStrong, marginTop: 7 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  title: { fontFamily: F.display, fontSize: 34, color: C.textStrong, marginTop: 26, paddingVertical: 10, borderBottomWidth: 1, borderColor: C.hair },
-  lined: { minHeight: 260, marginTop: 4 },
-  notes: { fontFamily: F.displayItalic, fontSize: 19, lineHeight: 34, color: C.textStrong, minHeight: 260, paddingTop: 10 },
-  orn: { marginTop: 26, marginBottom: 14 },
-  addMood: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(217,194,232,0.5)', paddingHorizontal: 12, paddingVertical: 6 },
-  addMoodInput: { fontFamily: F.sans, fontSize: 14, color: C.textStrong, minWidth: 90, padding: 0 },
-  label: { fontFamily: F.sansMedium, fontSize: 11, letterSpacing: 1.8, color: C.cap, marginTop: 26, marginBottom: 10 },
-  tags: { fontFamily: F.displayItalic, fontSize: 17, color: C.textStrong, borderWidth: 1, borderColor: C.cardBorder, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 13, backgroundColor: 'rgba(30,15,60,0.45)' },
+  ritualNote: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
+  ritualNoteText: { flex: 1, fontFamily: F.sans, fontSize: 12.5, lineHeight: 18, color: C.textSoft },
+  ritualNoteLink: { fontFamily: F.sansMedium, color: C.goldPale, textDecorationLine: 'underline' },
+  // One field surface for title, words, tags and photo.
+  field: { borderWidth: 1, borderColor: 'rgba(239,228,242,0.22)', borderRadius: 16, backgroundColor: 'rgba(22,10,46,0.60)' },
+  fieldFocus: { borderColor: C.gold, backgroundColor: 'rgba(22,10,46,0.78)' },
+  title: { fontFamily: F.display, fontSize: 26, color: C.textStrong, paddingHorizontal: 16, paddingVertical: 12 },
+  lined: { minHeight: 200 },
+  notes: { fontFamily: F.display, fontSize: 19, lineHeight: 29, color: C.textStrong, minHeight: 200, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 34 },
+  moodWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  moodChip: { borderRadius: 999, borderWidth: 1, borderColor: 'rgba(239,228,242,0.20)', paddingHorizontal: 11, paddingVertical: 5 },
+  moodChipOn: { borderColor: C.lavender, backgroundColor: 'rgba(217,194,232,0.20)' },
+  moodChipGhost: { borderStyle: 'dashed' },
+  moodText: { fontFamily: F.sans, fontSize: 12.5, color: C.textSoft },
+  moodTextOn: { fontFamily: F.sansMedium, color: C.textStrong },
+  addMood: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(217,194,232,0.5)', paddingHorizontal: 11, paddingVertical: 4 },
+  addMoodInput: { fontFamily: F.sans, fontSize: 12.5, color: C.textStrong, minWidth: 90, padding: 0 },
+  tags: { fontFamily: F.sans, fontSize: 15, color: C.textStrong, paddingHorizontal: 16, paddingVertical: 12 },
+  photo: { paddingHorizontal: 12, paddingVertical: 4 },
 });

@@ -77,10 +77,17 @@ export default function Root({ children }: { children: React.ReactNode }) {
             /* Off-screen content (swipe rows, sheets) must never let the page
                itself pan sideways, e.g. when a focused input auto-scrolls. */
             overflow-x: hidden;
+            /* clip (not just hidden) also blocks focus and scroll-into-view
+               from panning the page sideways on phones. */
+            overflow-x: clip;
           }
           #root {
             display: flex;
             flex-direction: column;
+            /* Decorative layers (the slow-turning constellation) extend past
+               the screen; clip them so focusing a field can never scroll the
+               whole page and push a pinned header out of view. */
+            overflow-y: clip;
           }
           /* Desktop: the app renders as one centered column; the dark
              background stays full-bleed. Width consumers in the app (month
@@ -98,7 +105,44 @@ export default function Root({ children }: { children: React.ReactNode }) {
                 #140A2E;
             }
             #root {
-              box-shadow: 0 0 80px rgba(0,0,0,0.45);
+              position: relative;
+              z-index: 1;
+              box-shadow:
+                0 0 0 1px rgba(227,201,138,0.16),
+                0 0 80px rgba(0,0,0,0.45),
+                0 0 160px rgba(155,109,181,0.10);
+            }
+            /* Atmospheric framing: the column sits in a night sky instead of
+               an empty plum void. A low moon glow on one side, a faint
+               horizon glow on the other, and a fixed scatter of stars. */
+            body::before, body::after {
+              content: "";
+              position: fixed;
+              inset: 0;
+              pointer-events: none;
+              z-index: 0;
+            }
+            body::before {
+              background:
+                radial-gradient(circle at calc(50% + 560px) 22%, rgba(246,231,192,0.20) 0, rgba(246,231,192,0.09) 90px, rgba(201,160,220,0.05) 190px, rgba(201,160,220,0) 330px),
+                radial-gradient(520px 380px at calc(50% - 600px) 88%, rgba(123,51,126,0.20), rgba(123,51,126,0) 70%);
+            }
+            body::after {
+              background-image:
+                radial-gradient(1.8px 1.8px at 9% 14%, rgba(247,238,249,0.75), transparent 60%),
+                radial-gradient(1.8px 1.8px at 17% 61%, rgba(247,238,249,0.55), transparent 60%),
+                radial-gradient(1.8px 1.8px at 24% 33%, rgba(244,228,190,0.70), transparent 60%),
+                radial-gradient(1.8px 1.8px at 6% 82%, rgba(247,238,249,0.50), transparent 60%),
+                radial-gradient(1.8px 1.8px at 13% 42%, rgba(217,194,232,0.60), transparent 60%),
+                radial-gradient(1.8px 1.8px at 21% 90%, rgba(247,238,249,0.55), transparent 60%),
+                radial-gradient(1.8px 1.8px at 3% 49%, rgba(244,228,190,0.50), transparent 60%),
+                radial-gradient(1.8px 1.8px at 78% 12%, rgba(247,238,249,0.70), transparent 60%),
+                radial-gradient(1.8px 1.8px at 86% 47%, rgba(217,194,232,0.60), transparent 60%),
+                radial-gradient(1.8px 1.8px at 93% 71%, rgba(244,228,190,0.70), transparent 60%),
+                radial-gradient(1.8px 1.8px at 81% 84%, rgba(247,238,249,0.50), transparent 60%),
+                radial-gradient(1.8px 1.8px at 96% 26%, rgba(247,238,249,0.55), transparent 60%),
+                radial-gradient(1.8px 1.8px at 74% 58%, rgba(247,238,249,0.50), transparent 60%),
+                radial-gradient(1.8px 1.8px at 89% 93%, rgba(217,194,232,0.55), transparent 60%);
             }
           }
           /* Follow the phone browser's toolbar as it shows and hides, so the

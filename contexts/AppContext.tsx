@@ -1,8 +1,9 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef, ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
+import { Platform, AppState } from 'react-native';
 import { buildStarterRituals } from '../services/starterRituals';
+import { loadNotifSettings, getPermission, planUpcoming, subscribeReminders } from '../services/reminders';
 import { DeletedRitualBundle, Ritual, JournalEntry, ManifestationRecord, ManifestationResult, StandaloneJournalEntry, LibraryRitual, Deity, Essence, Cycle, CycleSign, EssencePolarity, SignType, inferRitualType } from '../services/mockData';
 import { getCycleWindow, getSeasonGateInWindow, toCycleId } from '../services/lunarCycles';
 import { maybeSeedDemoPractice } from '../services/demoSeed';
@@ -585,12 +586,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [isLoaded, setIsLoaded] = useState(false);
   const hasRequestedPermissions = useRef(false);
 
-  useEffect(() => {
-    if (!hasRequestedPermissions.current) {
-      hasRequestedPermissions.current = true;
-      requestNotificationPermissions();
-    }
-  }, []);
+  // Notification permission is never requested at startup. It is asked only
+  // when the user taps enable in Profile (see components/NotificationSettings).
 
   useEffect(() => {
     (async () => {
@@ -746,27 +743,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const scheduleAllReminders = useCallback(async () => {
     // Serialized: rapid ritual edits must not interleave schedule/cancel calls.
     const run = async () => {
-      // The profile's Ritual Reminders switch governs scheduling.
-      let remindersOn = true;
-      try {
-        const raw = await AsyncStorage.getItem('grimoire_settings');
-        if (raw && JSON.parse(raw).ritualReminders === false) remindersOn = false;
-      } catch {}
-      if (!remindersOn) {
-        for (const r of rituals) await cancelNotificationsForRitual(r.id);
-        return;
+      // Web delivers from the open app (components/ReminderEngine); only the
+      // native builds hand reminders to the OS scheduler.
+      if (Platform.OS === 'web') return;
+      const stored = await getStoredNotifIds();
+      const cadenceKeys = new Set<string>(Object.values(CADENCE_KEYS));
+      const next: Record<string, string[]> = {};
+      for (const [key, ids] of Object.entries(stored)) {
+        if (cadenceKeys.has(key)) { next[key] = ids; continue; } // cadence alerts manage themselves
+        for (const nId of ids) await Notifications.cancelScheduledNotificationAsync(nId).catch(() => {});
       }
-      // iOS keeps at most 64 pending notifications; each ritual schedules up
-      // to 3. Arm only the 20 soonest upcoming rituals and release the rest.
-      const now = Date.now();
-      const upcoming = rituals
-        .filter(r => r.scheduledDate && new Date(r.scheduledDate).getTime() >= now - 86400000 && r.status !== 'completed' && r.status !== 'dismissed')
-        .sort((a, b) => new Date(a.scheduledDate!).getTime() - new Date(b.scheduledDate!).getTime());
-      const armed = new Set(upcoming.slice(0, 20).map(r => r.id));
-      for (const r of rituals) {
-        if (armed.has(r.id)) await scheduleRemindersForRitual(r);
-        else await cancelNotificationsForRitual(r.id);
+      const settings = await loadNotifSettings();
+      const perm = await getPermission();
+      if (perm === 'granted') {
+        // Combined per-day reminders, content frozen now and re-planned on
+        // every ritual change, so completing a ritual removes its evening check.
+        const planned = planUpcoming(rituals, settings);
+        const ids: string[] = [];
+        for (const m of planned) {
+          try {
+            const id = await Notifications.scheduleNotificationAsync({
+              content: { title: m.title, body: m.body, data: { url: m.url } },
+              trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: m.fireAt },
+            });
+            ids.push(id);
+          } catch {}
+        }
+        if (ids.length) next.__plan = ids;
       }
+      await setStoredNotifIds(next);
     };
     scheduleChainRef.current = scheduleChainRef.current.then(run).catch(() => {});
     return scheduleChainRef.current;
@@ -778,6 +783,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       scheduleAllReminders();
     }
   }, [rituals, isLoaded]);
+  // Re-plan when notification settings change, and when the app returns to
+  // the foreground (covers travel to a new timezone: slots are local time).
+  useEffect(() => {
+    if (!isLoaded || Platform.OS === 'web') return;
+    const unsub = subscribeReminders(() => { scheduleAllReminders(); });
+    const sub = AppState.addEventListener('change', st => { if (st === 'active') scheduleAllReminders(); });
+    return () => { unsub(); sub.remove(); };
+  }, [isLoaded, scheduleAllReminders]);
   useEffect(() => { if (isLoaded) syncedSetItem(CATEGORIES_KEY, JSON.stringify(categories)); }, [categories, isLoaded]);
   useEffect(() => { if (isLoaded) syncedSetItem(COLORS_KEY, JSON.stringify(categoryColors)); }, [categoryColors, isLoaded]);
   useEffect(() => { if (isLoaded) syncedSetItem(DEITIES_KEY, JSON.stringify(deities)); }, [deities, isLoaded]);

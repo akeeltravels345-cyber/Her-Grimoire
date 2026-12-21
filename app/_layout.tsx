@@ -7,6 +7,7 @@ import { ToastProvider } from '../contexts/ToastContext';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import InstallPrompt from '../components/InstallPrompt';
 import DemoBanner from '../components/DemoBanner';
+import ReminderEngine from '../components/ReminderEngine';
 import { useEffect, type ReactNode } from 'react';
 import { useCircle } from '../services/communityStore';
 import { Platform } from 'react-native';
@@ -122,6 +123,7 @@ export default function RootLayout() {
               </Head>
               <InstallPrompt />
               <DemoBanner />
+              <ReminderEngine />
               <OnboardingGate>
               <Stack screenOptions={{ headerShown: false, title: 'Grimoire · Your witchcraft practice, illuminated' }}>
                 <Stack.Screen name="(tabs)" />
@@ -162,6 +164,7 @@ export default function RootLayout() {
                 <Stack.Screen name="privacy-policy" options={{ presentation: 'card' }} />
                 <Stack.Screen name="terms-of-service" options={{ presentation: 'card' }} />
                 <Stack.Screen name="support" options={{ presentation: 'card' }} />
+                <Stack.Screen name="notifications" options={{ presentation: 'card' }} />
                 <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
                 <Stack.Screen name="forgot-password" options={{ presentation: 'card' }} />
                 <Stack.Screen name="reset-password" options={{ presentation: 'card' }} />

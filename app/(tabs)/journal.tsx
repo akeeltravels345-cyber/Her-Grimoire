@@ -9,7 +9,9 @@ import GradientScreen from '../../components/GradientScreen';
 import { useApp } from '../../contexts/AppContext';
 import { getRecentActivity } from '../../services/mockData';
 import SwipeableRow from '../../components/SwipeableRow';
-import { F, C, Cap, Spark, Moon, moonLight } from '../../components/rd';
+import { F, C, Cap, Spark, Moon } from '../../components/rd';
+import { tonightsWhisper, whisperPhaseIndex } from '../../utils/whispers';
+import { pinned, HeaderFade, IconBtn, skyParts } from '../../components/journal/shared';
 
 // Filter chips: All, Rituals, then one per personal entry type (Dream, Reflection…).
 type Filter = 'all' | 'rituals' | `type:${string}`;
@@ -18,29 +20,22 @@ type ViewMode = 'timeline' | 'calendar';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const WD = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
-// A question for tonight, by the moon's phase.
-const WHISPERS = [
-  'What would you plant if nothing could stop it growing?',
-  'What small thing is already reaching toward the light?',
-  'Where do you need to choose, and choose today?',
-  'What is the waxing moon asking you to notice?',
-  'What is fully in bloom in your life right now?',
-  'What are you grateful the season gave you?',
-  'What are you ready to set down?',
-  'What does rest look like for you tonight?',
-];
-
-function phaseIndex(d: Date): number {
-  const { frac, waxing } = moonLight(d);
-  if (frac <= 0.03) return 0;
-  if (frac >= 0.97) return 4;
-  if (waxing) return frac < 0.4 ? 1 : frac < 0.6 ? 2 : 3;
-  return frac > 0.6 ? 5 : frac > 0.4 ? 6 : 7;
-}
 function moonMood(d: Date): string {
-  const i = phaseIndex(d);
+  const i = whisperPhaseIndex(d);
   return i === 0 ? 'the moon is new' : i === 4 ? 'the moon is full' : i < 4 ? 'the moon is waxing' : 'the moon is waning';
 }
+
+// One accent colour per entry type; every row shares the same structure.
+const TYPE_ACCENT: Record<string, string> = { ritual: C.gold, dream: C.lavender, encounter: C.rose, insight: C.goldPale, reflection: C.textSoft };
+const accentFor = (kind: 'ritual' | 'personal', type?: string) => kind === 'ritual' ? TYPE_ACCENT.ritual : (TYPE_ACCENT[type || ''] || C.textSoft);
+
+// Copy for an empty category, so each one explains itself.
+const EMPTY_COPY: Record<string, string> = {
+  reflection: 'A quiet page for what the day left behind.',
+  dream: 'Dreams fade by breakfast. Catch the next one here.',
+  encounter: 'A sign, a synchronicity, a crow at the window. Note the next one here.',
+  insight: 'When something clicks into place, keep it here.',
+};
 
 // Small line icons for entry kinds.
 function Feather({ size = 12, color = C.textSoft }: { size?: number; color?: string }) {
@@ -62,8 +57,8 @@ function KindIcon({ kind, type }: { kind: 'ritual' | 'personal'; type?: string }
   if (kind === 'ritual') return <Candle />;
   if (type === 'dream') return <MaterialIcons name="nightlight-round" size={12} color={C.lavender} />;
   if (type === 'encounter') return <MaterialIcons name="visibility" size={12} color={C.rose} />;
-  if (type === 'insight') return <Spark size={10} color={C.gold} />;
-  return <Feather />;
+  if (type === 'insight') return <Spark size={10} color={C.goldPale} />;
+  return <Feather color={C.textSoft} />;
 }
 
 // ─── Calendar view ───────────────────────────────────────────────────────────
@@ -194,27 +189,23 @@ export default function JournalScreen() {
 
   const renderEntry = (it: Item, i: number, last: boolean) => {
     const d = new Date(it.date);
-    const dream = it.kind === 'personal' && it.type === 'dream';
+    const accent = accentFor(it.kind, it.type);
     const catColor = it.category ? (categoryColors[it.category] || C.lavender) : C.lavender;
+    const sky = skyParts(it.date, it.cosmic);
     const body = (
-      <Pressable onPress={() => openEntry(it)} style={[s.entryBody, dream ? s.dreamCard : null]}>
-        {dream ? <View style={s.bookmark} /> : null}
+      <Pressable onPress={() => openEntry(it)} style={s.entryBody} accessibilityRole="button" accessibilityLabel={`${it.title}, ${it.kind === 'ritual' ? 'ritual' : typeLabel(it.type)} entry`}>
         <View style={s.kindRow}>
           <KindIcon kind={it.kind} type={it.type} />
-          <Text style={[s.kindText, it.kind === 'ritual' ? { color: C.goldDeep } : null]}>{it.kind === 'ritual' ? 'RITUAL' : typeLabel(it.type).toUpperCase()}</Text>
+          <Text style={[s.kindText, { color: accent }]}>{it.kind === 'ritual' ? 'RITUAL' : typeLabel(it.type).toUpperCase()}</Text>
           {it.kind === 'ritual' ? <View style={[s.catDot, { backgroundColor: catColor }]} /> : null}
         </View>
-        <Text style={[s.entryTitle, dream ? { fontFamily: F.displayItalic } : null]} numberOfLines={2}>{it.title}</Text>
-        {it.notes ? <Text style={[s.entryNotes, dream ? { fontFamily: F.displayItalic } : null]} numberOfLines={3}>{it.notes}</Text> : null}
-        {it.moods.length > 0 ? (
-          <View style={s.moodRow}>{it.moods.slice(0, 3).map(m => <Text key={m} style={s.mood}>{m}</Text>)}</View>
-        ) : null}
+        <Text style={s.entryTitle} numberOfLines={2}>{it.title}</Text>
+        {it.notes ? <Text style={s.entryNotes} numberOfLines={3}>{it.notes}</Text> : null}
+        {it.moods.length > 0 ? <Text style={s.mood} numberOfLines={1}>{it.moods.slice(0, 3).join('  ·  ')}</Text> : null}
         {it.tags && it.tags.length > 0 ? (
-          <View style={s.moodRow}>{it.tags.slice(0, 3).map(t => <Text key={t} style={s.tag}>#{t}</Text>)}</View>
+          <View style={s.tagRow}>{it.tags.slice(0, 3).map(t => <View key={t} style={s.tag}><Text style={s.tagText}>#{t}</Text></View>)}</View>
         ) : null}
-        {it.cosmic ? (
-          <View style={s.stamp}><Spark size={7} /><Text style={s.stampText} numberOfLines={1}>{it.cosmic}</Text></View>
-        ) : null}
+        <View style={s.stamp}><Spark size={7} color={C.goldDeep} /><Text style={s.stampText} numberOfLines={1}>{sky.join('  ·  ')}</Text></View>
       </Pressable>
     );
     return (
@@ -222,39 +213,42 @@ export default function JournalScreen() {
         <View style={s.gutter}>
           <Text style={s.gNum}>{d.getDate()}</Text>
           <Text style={s.gDay}>{WD[d.getDay()]}</Text>
-          <Moon size={14} date={new Date(d.getFullYear(), d.getMonth(), d.getDate(), 21)} style={{ marginTop: 6 }} />
+          <Moon size={17} date={new Date(d.getFullYear(), d.getMonth(), d.getDate(), 21)} style={{ marginTop: 6 }} />
           {!last ? <View style={s.thread} /> : null}
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           {it.kind === 'personal'
             ? <SwipeableRow onDelete={() => { deleteStandaloneEntry(it.id); Haptics.selectionAsync(); }} style={{ marginBottom: 0, borderRadius: 18 }} contentStyle={{ backgroundColor: 'transparent' }}>{body}</SwipeableRow>
             : body}
-          {!last && !dream ? <View style={s.rule} /> : null}
+          {!last ? <View style={s.rule} /> : null}
         </View>
       </View>
     );
   };
 
+  const whisperQ = tonightsWhisper(today);
+  const beginWhisper = () => { Haptics.selectionAsync(); router.push({ pathname: '/write-journal', params: { prompt: whisperQ } }); };
+
   const header = (
-    <View style={s.header}>
-      <Cap>Book of nights · {everything.length} {everything.length === 1 ? 'entry' : 'entries'}</Cap>
-      <View style={s.titleRow}>
-        <Text style={s.title}>Journal</Text>
-        <View style={s.headerBtns}>
-          <Pressable style={[s.circle, showSearch ? s.circleOn : null]} hitSlop={6} onPress={() => { setShowSearch(v => !v); if (showSearch) setSearchQuery(''); Haptics.selectionAsync(); }}>
-            <MaterialIcons name="search" size={19} color={C.text} />
-          </Pressable>
-          <Pressable style={[s.circle, viewMode === 'calendar' ? s.circleOn : null]} hitSlop={6} onPress={() => { setViewMode(v => v === 'timeline' ? 'calendar' : 'timeline'); Haptics.selectionAsync(); }}>
-            <MaterialIcons name="calendar-month" size={18} color={viewMode === 'calendar' ? C.gold : C.text} />
-          </Pressable>
-          <Pressable style={s.write} onPress={() => { router.push('/write-journal'); Haptics.selectionAsync(); }}>
-            <Feather size={14} color={C.ink} />
-            <Text style={s.writeText}>Write</Text>
-          </Pressable>
+    <>
+      <View style={[s.header, pinned]}>
+        <Cap>Book of nights · {everything.length} {everything.length === 1 ? 'entry' : 'entries'}</Cap>
+        <View style={s.titleRow}>
+          <Text style={s.title} numberOfLines={1}>Journal</Text>
+          <View style={s.headerBtns}>
+            <IconBtn icon="search" label={showSearch ? 'Close search' : 'Search entries'} active={showSearch}
+              onPress={() => { setShowSearch(v => !v); if (showSearch) setSearchQuery(''); Haptics.selectionAsync(); }} />
+            <IconBtn icon={viewMode === 'calendar' ? 'view-agenda' : 'calendar-month'} label={viewMode === 'calendar' ? 'Back to timeline' : 'Month of nights written'} active={viewMode === 'calendar'}
+              onPress={() => { setViewMode(v => v === 'timeline' ? 'calendar' : 'timeline'); Haptics.selectionAsync(); }} />
+            <Pressable style={s.write} accessibilityRole="button" accessibilityLabel="Write a new entry" onPress={() => { router.push('/write-journal'); Haptics.selectionAsync(); }}>
+              <Feather size={14} color={C.ink} />
+              <Text style={s.writeText}>Write</Text>
+            </Pressable>
+          </View>
         </View>
       </View>
-      <Text style={s.subtitle}>Whispers, dreams & small magics</Text>
-    </View>
+      <HeaderFade />
+    </>
   );
 
   // Whole journal empty.
@@ -283,6 +277,8 @@ export default function JournalScreen() {
   return (
     <GradientScreen>
       {header}
+      <View style={{ flex: 1 }}>
+      <View style={s.scrim} pointerEvents="none" />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 90 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {showSearch ? (
           <View style={s.search}>
@@ -292,28 +288,36 @@ export default function JournalScreen() {
           </View>
         ) : null}
 
-        {!showSearch && viewMode === 'timeline' && shown.length > 0 ? (
-          <Pressable style={s.whisper} onPress={() => router.push('/write-journal')}>
-            <View style={s.whisperIcon}><Feather size={15} color={C.gold} /></View>
-            <View style={{ flex: 1 }}>
+        <Text style={s.subtitle}>Whispers, dreams & small magics</Text>
+
+        {/* Stays put across filters and empty categories, so the page never jumps. */}
+        {!showSearch && viewMode === 'timeline' ? (
+          <View style={s.whisper}>
+            <View style={s.whisperTop}>
+              <Feather size={13} color={C.gold} />
               <Text style={s.whisperCap}>TONIGHT'S WHISPER</Text>
-              <Text style={s.whisperQ}>{WHISPERS[phaseIndex(today)]}</Text>
-              <Text style={s.whisperGo}>Begin writing →</Text>
             </View>
-          </Pressable>
+            <View style={s.whisperRow}>
+            <Text style={s.whisperQ}>{whisperQ}</Text>
+            <Pressable style={s.whisperBtn} accessibilityRole="button" accessibilityLabel={`Answer tonight's whisper: ${whisperQ}`} onPress={beginWhisper}>
+              <Text style={s.whisperBtnText}>Answer in your journal</Text>
+              <MaterialIcons name="arrow-forward" size={15} color={C.ink} />
+            </Pressable>
+            </View>
+          </View>
         ) : null}
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips} style={{ flexGrow: 0 }}>
+        <View style={s.chips} accessibilityRole="tablist">
           {chips.map(c => {
             const on = filter === c.key;
             return (
-              <Pressable key={c.key} style={[s.chip, on ? s.chipOn : null]} onPress={() => { setFilter(c.key); Haptics.selectionAsync(); }}>
-                {c.key === 'all' ? <Spark size={8} color={on ? C.gold : C.textMuted} /> : c.key === 'rituals' ? <Candle size={11} /> : <KindIcon kind="personal" type={(c as any).type} />}
-                <Text style={[s.chipText, on ? s.chipTextOn : null]}>{c.label}{c.n ? ` · ${c.n}` : ''}</Text>
+              <Pressable key={c.key} style={[s.chip, on ? s.chipOn : null]} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={`${c.label}, ${c.n} ${c.n === 1 ? 'entry' : 'entries'}`} onPress={() => { setFilter(c.key); Haptics.selectionAsync(); }}>
+                {c.key === 'all' ? <Spark size={8} color={on ? C.ink : C.textMuted} /> : c.key === 'rituals' ? <Candle size={11} /> : on ? null : <KindIcon kind="personal" type={(c as any).type} />}
+                <Text style={[s.chipText, on ? s.chipTextOn : null]}>{c.label} · {c.n}</Text>
               </Pressable>
             );
           })}
-        </ScrollView>
+        </View>
 
         <View style={{ paddingHorizontal: 18 }}>
           {viewMode === 'calendar' ? <CalendarView entryDates={everything.map(i => i.date)} /> : null}
@@ -326,18 +330,14 @@ export default function JournalScreen() {
             const article = /^[aeiou]/.test(word) ? 'an' : 'a';
             return (
               <View style={s.filterEmpty}>
-                <View style={s.emptyMoon}>
-                  <Moon size={150} hero phaseIndex={1} />
-                  <View style={{ position: 'absolute', right: 2, top: 14 }}><Spark size={12} color="#F7EEF9" /></View>
-                  <View style={{ position: 'absolute', left: -6, bottom: 26 }}><Spark size={9} color={C.gold} /></View>
-                </View>
-                <Text style={s.emptyTitle}>
+                <Moon size={64} phaseIndex={1} />
+                <Text style={s.filterEmptyTitle}>
                   {q ? 'Nothing matches' : filter === 'rituals' ? 'No rituals logged yet' : `No ${plural} written yet`}
                 </Text>
-                <Text style={s.emptyText}>
+                <Text style={s.filterEmptyText}>
                   {q ? `Nothing in your pages holds "${q}".`
                     : filter === 'rituals' ? 'When you log a ritual, its page is kept here.'
-                    : 'Nothing here yet. Switch tabs, or catch the next one before it fades.'}
+                    : (t && EMPTY_COPY[t.id]) || `Nothing filed under ${plural} yet. The next one starts here.`}
                 </Text>
                 {!q ? (
                   filter === 'rituals' ? (
@@ -365,67 +365,72 @@ export default function JournalScreen() {
           )) : shown.slice(0, 30).map((it, i, arr) => renderEntry(it, i, i === arr.length - 1))}
         </View>
       </ScrollView>
+      </View>
     </GradientScreen>
   );
 }
 
 const s = StyleSheet.create({
-  header: { paddingHorizontal: 18, paddingTop: 14, paddingBottom: 6 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 },
-  title: { fontFamily: F.display, fontSize: 44, lineHeight: 50, color: C.textStrong },
-  subtitle: { fontFamily: F.displayItalic, fontSize: 16, color: C.textSoft, marginTop: -2 },
-  headerBtns: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  circle: { width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: C.cardBg, alignItems: 'center', justifyContent: 'center' },
-  circleOn: { borderColor: 'rgba(227,201,138,0.5)', backgroundColor: 'rgba(227,201,138,0.10)' },
+  header: { paddingHorizontal: 18, paddingTop: 10, paddingBottom: 12 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 2 },
+  title: { flexShrink: 1, fontFamily: F.display, fontSize: 36, lineHeight: 42, color: C.textStrong },
+  subtitle: { fontFamily: F.displayItalic, fontSize: 16, color: C.textSoft, marginHorizontal: 18, marginTop: 18 },
+  headerBtns: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 0 },
   write: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.lavender, borderRadius: 999, paddingHorizontal: 14, height: 38 },
   writeText: { fontFamily: F.sansSemi, fontSize: 13.5, color: C.ink },
 
-  search: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 18, marginTop: 10, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: C.cardSolid },
+  // Dims the starfield and constellation lines behind the reading column.
+  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(30,14,60,0.62)' },
+
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 18, marginTop: 18, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: C.cardSolid },
   searchInput: { flex: 1, fontFamily: F.sans, fontSize: 14, color: C.text, padding: 0 },
 
-  whisper: { flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: 18, marginTop: 14, padding: 16, borderRadius: 20, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(227,201,138,0.38)', backgroundColor: 'rgba(60,32,92,0.55)' },
-  whisperIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(227,201,138,0.12)', alignItems: 'center', justifyContent: 'center' },
-  whisperCap: { fontFamily: F.sansMedium, fontSize: 9.5, letterSpacing: 1.6, color: C.goldDeep },
-  whisperQ: { fontFamily: F.displayItalic, fontSize: 19, lineHeight: 24, color: C.textStrong, marginTop: 4 },
-  whisperGo: { fontFamily: F.sansMedium, fontSize: 12.5, color: C.gold, marginTop: 8 },
+  whisper: { marginHorizontal: 18, marginTop: 14, paddingHorizontal: 18, paddingVertical: 16, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(227,201,138,0.32)', backgroundColor: 'rgba(66,36,104,0.85)' },
+  whisperTop: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  whisperCap: { fontFamily: F.sansMedium, fontSize: 10.5, letterSpacing: 1.6, color: C.gold },
+  whisperRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 16, rowGap: 12, marginTop: 8 },
+  whisperQ: { flexGrow: 1, flexShrink: 1, flexBasis: 230, fontFamily: F.displayItalic, fontSize: 21, lineHeight: 27, color: C.textStrong },
+  whisperBtn: { flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: C.gold, borderRadius: 999, paddingHorizontal: 16, height: 36 },
+  whisperBtnText: { fontFamily: F.sansSemi, fontSize: 13, color: C.ink },
 
-  chips: { paddingHorizontal: 18, gap: 8, paddingTop: 16, paddingBottom: 6 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, borderWidth: 1, borderColor: C.cardBorder, backgroundColor: C.cardBg, paddingHorizontal: 12, paddingVertical: 7 },
-  chipOn: { borderColor: 'rgba(227,201,138,0.6)', backgroundColor: 'rgba(227,201,138,0.10)' },
-  chipText: { fontFamily: F.sans, fontSize: 13, color: C.textSoft },
-  chipTextOn: { fontFamily: F.sansMedium, color: C.goldPale },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 18, gap: 8, paddingTop: 16, paddingBottom: 6 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(239,228,242,0.20)', backgroundColor: 'rgba(239,228,242,0.05)', paddingHorizontal: 12, paddingVertical: 7 },
+  chipOn: { borderColor: C.lavender, backgroundColor: C.lavender },
+  chipText: { fontFamily: F.sans, fontSize: 13, color: C.textSoft, fontVariant: ['lining-nums'] },
+  chipTextOn: { fontFamily: F.sansSemi, color: C.ink },
 
   orn: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 22, marginBottom: 16 },
   ornText: { fontFamily: F.sansMedium, fontSize: 11, letterSpacing: 1.7, color: C.goldDeep },
   ornLine: { flex: 1, height: 1, backgroundColor: 'rgba(227,201,138,0.22)' },
 
   entry: { flexDirection: 'row', gap: 12 },
-  gutter: { width: 36, alignItems: 'center', paddingTop: 2 },
+  gutter: { width: 38, alignItems: 'center', paddingTop: 2 },
   gNum: { fontFamily: F.display, fontSize: 26, lineHeight: 28, color: C.textStrong, fontVariant: ['lining-nums'] },
-  gDay: { fontFamily: F.sansMedium, fontSize: 9, letterSpacing: 1.2, color: C.cap, marginTop: 1 },
+  gDay: { fontFamily: F.sansMedium, fontSize: 10.5, letterSpacing: 1.2, color: C.textSoft, marginTop: 1 },
   thread: { flex: 1, width: 1, marginTop: 6, borderLeftWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(239,228,242,0.18)' },
   entryBody: { paddingBottom: 4 },
-  dreamCard: { padding: 16, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(217,194,232,0.35)', backgroundColor: 'rgba(66,44,120,0.62)', marginBottom: 18 },
-  bookmark: { position: 'absolute', top: -1, right: 16, width: 12, height: 20, backgroundColor: C.lavender, opacity: 0.85, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 },
   kindRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  kindText: { fontFamily: F.sansMedium, fontSize: 9.5, letterSpacing: 1.5, color: C.cap },
-  catDot: { width: 5, height: 5, borderRadius: 3, marginLeft: 2 },
+  kindText: { fontFamily: F.sansSemi, fontSize: 10.5, letterSpacing: 1.5 },
+  catDot: { width: 6, height: 6, borderRadius: 3, marginLeft: 2 },
   entryTitle: { fontFamily: F.display, fontSize: 23, lineHeight: 28, color: C.textStrong, marginTop: 5 },
   entryNotes: { fontFamily: F.display, fontSize: 16.5, lineHeight: 23, color: C.textSoft, marginTop: 5 },
-  moodRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 10 },
-  mood: { fontFamily: F.displayItalic, fontSize: 15, color: C.textSoft, textDecorationLine: 'underline', textDecorationColor: 'rgba(239,228,242,0.35)' },
-  tag: { fontFamily: F.sans, fontSize: 12, color: C.lavender },
-  stamp: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, marginTop: 10, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(227,201,138,0.45)' },
-  stampText: { fontFamily: F.sans, fontSize: 10.5, color: C.gold, letterSpacing: 0.3 },
-  rule: { height: 1, backgroundColor: C.hair, marginTop: 18, marginBottom: 18 },
+  mood: { fontFamily: F.displayItalic, fontSize: 15.5, color: C.textSoft, marginTop: 9 },
+  tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 9 },
+  tag: { borderRadius: 8, backgroundColor: 'rgba(217,194,232,0.12)', paddingHorizontal: 8, paddingVertical: 3 },
+  tagText: { fontFamily: F.sans, fontSize: 12, color: C.lavender },
+  stamp: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 10 },
+  stampText: { flexShrink: 1, fontFamily: F.sans, fontSize: 12, color: C.goldDeep, letterSpacing: 0.2 },
+  rule: { height: 1, backgroundColor: 'rgba(239,228,242,0.12)', marginTop: 18, marginBottom: 18 },
 
   emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 30, paddingBottom: 110, gap: 10 },
-  filterEmpty: { alignItems: 'center', paddingTop: 56, gap: 10, paddingHorizontal: 12 },
   emptyMoon: { width: 150, height: 150, marginBottom: 18 },
   emptyTitle: { fontFamily: F.displayItalic, fontSize: 30, color: C.textStrong, textAlign: 'center', marginTop: 14 },
   emptyText: { fontFamily: F.displayItalic, fontSize: 18, lineHeight: 25, color: C.textSoft, textAlign: 'center' },
   emptyBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(227,201,138,0.55)', backgroundColor: 'rgba(227,201,138,0.08)', paddingHorizontal: 20, paddingVertical: 12 },
   emptyBtnText: { fontFamily: F.sansMedium, fontSize: 14.5, color: C.goldPale },
+  filterEmpty: { alignItems: 'center', paddingTop: 34, gap: 8, paddingHorizontal: 12 },
+  filterEmptyTitle: { fontFamily: F.displayItalic, fontSize: 24, color: C.textStrong, textAlign: 'center', marginTop: 12 },
+  filterEmptyText: { fontFamily: F.display, fontSize: 17, lineHeight: 24, color: C.textSoft, textAlign: 'center', maxWidth: 360 },
 });
 
 const cal = StyleSheet.create({

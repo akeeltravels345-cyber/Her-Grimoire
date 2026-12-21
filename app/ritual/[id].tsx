@@ -1,3 +1,4 @@
+import RitualReminderField from '../../components/RitualReminderField';
 import React, { useState, useMemo } from 'react';
 import { View, Text, ScrollView, Pressable, TextInput, StyleSheet, KeyboardAvoidingView, Platform, Modal } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -545,6 +546,18 @@ export default function RitualDetailScreen() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
             {ritual.referenceImages.map((u, i) => <ImageDisplay key={i} imageUri={u} size={110} />)}
           </View>
+        </>
+      ) : null}
+
+      {ritual.scheduledDate && computedStatus !== 'completed' ? (
+        <>
+          <Ornament label="Reminders" style={rv.orn} />
+          <RitualReminderField
+            value={ritual.reminderLeads}
+            onChange={(v) => updateRitual(ritual.id, { reminderLeads: v })}
+            scheduledDate={ritual.scheduledDate}
+            status={ritual.status}
+          />
         </>
       ) : null}
 

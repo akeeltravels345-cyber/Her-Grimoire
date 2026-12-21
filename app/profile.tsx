@@ -8,7 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { syncedSetItem, secureWithEmail } from '../services/practiceSync';
 import { supabase } from '../services/supabaseClient';
 import * as Haptics from 'expo-haptics';
-import * as Notifications from 'expo-notifications';
+import NotificationSettings from '../components/NotificationSettings';
 import { useAlert } from '@/template';
 import { theme } from '../constants/theme';
 import GradientScreen from '../components/GradientScreen';
@@ -435,43 +435,7 @@ export default function ProfileScreen() {
 
         {/* Notification Settings */}
         <Text style={styles.sectionTitle}>Notifications</Text>
-        <View style={styles.settingsCard}>
-          <View style={styles.settingRow}>
-            <View style={styles.settingInfo}>
-              <MaterialIcons name="event-available" size={20} color={theme.success} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.settingLabel}>Ritual Reminders</Text>
-                <Text style={styles.settingDesc}>3-day and day-of scheduled ritual alerts</Text>
-              </View>
-            </View>
-            <Switch
-              value={settings.ritualReminders}
-              onValueChange={async (v) => {
-                if (v) {
-                  try {
-                    const { status } = await Notifications.getPermissionsAsync();
-                    if (status !== 'granted') {
-                      const { status: newStatus } = await Notifications.requestPermissionsAsync();
-                      if (newStatus !== 'granted') return;
-                    }
-                  } catch (error) {
-                    console.error('[profile] Error requesting notification permissions:', error);
-                    return;
-                  }
-                }
-                // Only update if component is still mounted
-                if (isMountedRef.current) {
-                  updateSetting('ritualReminders', v);
-                }
-                // Apply immediately: cancel or rebuild the scheduled alerts
-                setTimeout(() => { rescheduleReminders().catch(() => {}); }, 300);
-              }}
-              trackColor={{ false: theme.surfaceLight, true: theme.success + '50' }}
-              thumbColor={settings.ritualReminders ? theme.success : theme.textMuted}
-            />
-          </View>
-
-        </View>
+        <NotificationSettings />
 
         {/* Account — practice data is tied to this identity */}
         <Text style={styles.sectionTitle}>Account</Text>

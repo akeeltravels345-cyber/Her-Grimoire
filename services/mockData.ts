@@ -167,6 +167,8 @@ export interface Ritual {
   libraryId?: string; // Links this practice instance back to its Library source
   imageUrl?: string; // Featured image for the spell
   referenceImages?: string[]; // Multiple reference images (sigils, altar setups, inspiration, etc.)
+  /** Per-ritual reminder override. Undefined = follow the global setting; [] = no reminders. */
+  reminderLeads?: Array<'3d' | '1d' | 'dayof'>;
 }
 
 /**

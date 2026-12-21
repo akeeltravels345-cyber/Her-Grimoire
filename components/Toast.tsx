@@ -108,7 +108,7 @@ export default function Toast({
         <View style={[styles.glyph, { backgroundColor: tint + '1F', borderColor: tint + '44' }]}>{glyph}</View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.title} numberOfLines={2}>{title}</Text>
-          {detail ? <Text style={styles.detail} numberOfLines={1}>{detail}</Text> : null}
+          {detail ? <Text style={styles.detail} numberOfLines={3}>{detail}</Text> : null}
         </View>
         <Pressable onPress={onDismiss} style={styles.dismissButton} hitSlop={8} accessibilityLabel="Dismiss">
           <MaterialIcons name="close" size={16} color="#8E80A8" />
@@ -128,6 +128,6 @@ const styles = StyleSheet.create({
   },
   glyph: { width: 34, height: 34, borderRadius: 17, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: 'CormorantGaramond_500Medium', fontSize: 19, lineHeight: 22, color: '#F7EEF9' },
-  detail: { fontFamily: F.sans, fontSize: 12, color: '#A898BE', marginTop: 2 },
+  detail: { fontFamily: F.sans, fontSize: 12.5, lineHeight: 17, color: '#CFC3E6', marginTop: 3 },
   dismissButton: { padding: 4 },
 });

@@ -58,11 +58,17 @@ Your practice data is not sent to our servers.`}
 
 Posts and comments in The Circle are visible to other members. Your private practice data (rituals, journals, intentions, manifestations) is never uploaded to The Circle or anywhere else.
 
-If you enable community push notifications on a phone build, a push token is stored so the service can deliver them; you can switch this off in Circle settings.`}
+The Circle is not open in this version of Grimoire, so no community notifications are sent. If it opens later, a control for them will be added to Profile, under Notifications, and this policy will be updated.`}
         </Section>
 
         <Section title="Notifications">
-          {`If you enable ritual reminders, Grimoire schedules local notifications on your device. These are generated entirely on-device; no external service receives your practice data for them. Community notifications from The Circle, if you turn them on, are described above.`}
+          {`Notifications are off until you switch them on. All controls are in Profile, under Notifications, and nowhere else:
+
+Ritual reminders: 3 days before, the day before, the morning of a ritual, and one last reminder that evening if the ritual is still not marked completed. Each can be switched on or off, and you choose the morning and evening times.
+Moon phase alerts: on the day of each full and new moon.
+Journal prompts: Tonight's Whisper, each evening at the time you choose.
+
+Your browser or phone asks for permission only when you switch one of these on. Reminders are worked out on your device from your own practice data; no outside service receives that data in order to send them. On the web, alerts arrive while Grimoire is open in a browser tab or installed app. Every reminder is also kept in the in-app inbox (the bell on Home) on your device. You can switch any of them off at any time, or block notifications for Grimoire in your browser or phone settings.`}
         </Section>
 
         <Section title="Analytics & Tracking">
