@@ -3,6 +3,20 @@ import { Platform } from 'react-native';
 import type { Ritual } from './mockData';
 import { nextFullMoon, nextNewMoon, localDayKey } from '../utils/moonPhase';
 import { tonightsWhisper } from '../utils/whispers';
+import { getNextSeasonGate } from './lunarCycles';
+
+// Phone notifications have three looks: 🕯 ritual reminders, 🌕🌑☀️ moon and
+// sky, and 🪶 journal prompts in quotation marks.
+const MOON_NAMES = [
+  'Wolf Moon', 'Snow Moon', 'Worm Moon', 'Pink Moon', 'Flower Moon', 'Strawberry Moon',
+  'Thunder Moon', 'Sturgeon Moon', 'Harvest Moon', "Hunter's Moon", 'Beaver Moon', 'Cold Moon',
+];
+const SEASON_LINE: Record<string, string> = {
+  'Winter solstice': 'The longest night. The light returns.',
+  'Spring equinox': 'Day and night stand equal. Plant what you want to bloom.',
+  'Summer solstice': 'The longest day. The sun at its height.',
+  'Autumn equinox': 'Balance returns. A night for gratitude.',
+};
 
 /**
  * Reminders: one planner for every platform.
@@ -205,11 +219,9 @@ export function slotsForDay(day: Date, s: NotifSettings): Slot[] {
         build: rituals => {
           const rs = rituals.filter(r => isOpen(r) && sameLocalDay(r.scheduledDate, day) && leadsFor(r, s).includes('dayof'));
           if (!rs.length) return null;
-          return {
-            title: rs.length === 1 ? 'You have a ritual scheduled today' : `You have ${rs.length} rituals scheduled today`,
-            body: nameList(rs),
-            url: urlFor(rs),
-          };
+          return rs.length === 1
+            ? { title: `\u{1F56F} Reminder \u00B7 ${cleanName(rs[0].name)}`, body: 'Tonight, after dark.', url: urlFor(rs) }
+            : { title: `\u{1F56F} Reminder \u00B7 ${rs.length} rituals tonight`, body: `${nameList(rs)}.`, url: urlFor(rs) };
         },
       });
     }
@@ -219,11 +231,9 @@ export function slotsForDay(day: Date, s: NotifSettings): Slot[] {
         build: rituals => {
           const rs = rituals.filter(r => isOpen(r) && sameLocalDay(r.scheduledDate, day) && leadsFor(r, s).includes('dayof'));
           if (!rs.length) return null;
-          return {
-            title: rs.length === 1 ? 'This is your last reminder for your ritual today' : 'This is your last reminder for your rituals today',
-            body: nameList(rs),
-            url: urlFor(rs),
-          };
+          return rs.length === 1
+            ? { title: `\u{1F56F} Reminder \u00B7 ${cleanName(rs[0].name)}`, body: 'Still to do tonight.', url: urlFor(rs) }
+            : { title: `\u{1F56F} Reminder \u00B7 ${rs.length} rituals still open`, body: `${nameList(rs)}.`, url: urlFor(rs) };
         },
       });
     }
@@ -234,11 +244,19 @@ export function slotsForDay(day: Date, s: NotifSettings): Slot[] {
         const in3 = rituals.filter(r => isOpen(r) && sameLocalDay(r.scheduledDate, addDays(day, 3)) && leadsFor(r, s).includes('3d'));
         const in1 = rituals.filter(r => isOpen(r) && sameLocalDay(r.scheduledDate, addDays(day, 1)) && leadsFor(r, s).includes('1d'));
         if (!in3.length && !in1.length) return null;
+        const all = [...in1, ...in3];
+        const weekday = new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(addDays(day, 3));
+        if (all.length === 1) {
+          return {
+            title: `\u{1F56F} Reminder \u00B7 ${cleanName(all[0].name)}`,
+            body: in1.length ? 'Scheduled for tomorrow night.' : `In three nights, on ${weekday}.`,
+            url: urlFor(all),
+          };
+        }
         const parts: string[] = [];
         if (in1.length) parts.push(`Tomorrow: ${nameList(in1)}.`);
-        if (in3.length) parts.push(`In 3 days: ${nameList(in3)}.`);
-        const all = [...in1, ...in3];
-        return { title: all.length === 1 ? 'A ritual is coming up' : 'Rituals are coming up', body: parts.join(' '), url: urlFor(all) };
+        if (in3.length) parts.push(`${weekday}: ${nameList(in3)}.`);
+        return { title: '\u{1F56F} Reminder \u00B7 Rituals ahead', body: parts.join(' '), url: urlFor(all) };
       },
     });
   }
@@ -252,8 +270,11 @@ export function slotsForDay(day: Date, s: NotifSettings): Slot[] {
         const full = nextFullMoon(probe);
         const neu = nextNewMoon(probe);
         const clock = (d: Date) => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(d);
-        if (localDayKey(full) === dk) return { title: 'Full moon today', body: `The moon is full at ${clock(full)}. A night for release and gratitude.`, url: '/(tabs)/planetary' };
-        if (localDayKey(neu) === dk) return { title: 'New moon today', body: `The moon is new at ${clock(neu)}. A night for planting intentions.`, url: '/(tabs)/planetary' };
+        if (localDayKey(full) === dk) return { title: '\u{1F315} Full moon tonight', body: `The ${MOON_NAMES[full.getMonth()]} rises at ${clock(full)}.`, url: '/(tabs)/planetary' };
+        if (localDayKey(neu) === dk) return { title: '\u{1F311} New moon', body: 'Plant one intention tonight.', url: '/(tabs)/planetary' };
+        const gate = getNextSeasonGate(probe);
+        const gateDay = gate ? (([y, m, d]) => new Date(y, m - 1, d))(gate.date.split('-').map(Number)) : null;
+        if (gate && gateDay && localDayKey(gateDay) === dk) return { title: `\u2600\uFE0F ${gate.name}`, body: SEASON_LINE[gate.name] || 'The wheel turns tonight.', url: '/(tabs)/planetary' };
         return null;
       },
     });
@@ -262,7 +283,7 @@ export function slotsForDay(day: Date, s: NotifSettings): Slot[] {
   if (s.journalPrompts) {
     slots.push({
       key: `whisper:${dk}`, kind: 'whisper', fireAt: atLocalTime(day, s.journalTime),
-      build: () => ({ title: "Tonight's Whisper", body: tonightsWhisper(atLocalTime(day, s.journalTime)), url: '/(tabs)/journal' }),
+      build: () => ({ title: "\u{1FAB6} Tonight's whisper", body: `\u201C${tonightsWhisper(atLocalTime(day, s.journalTime)).replace(/^[\u201C"]|[\u201D"]$/g, '')}\u201D`, url: '/(tabs)/journal' }),
     });
   }
 
@@ -360,9 +381,9 @@ export async function seedSampleInbox(): Promise<void> {
     id: `sample_${n}`, kind, at: atLocalTime(addDays(now, -daysAgo), hhmm).toISOString(), title, body, url: '/(tabs)/rituals', read, sample: true,
   });
   await setInbox([
-    mk(1, 'morning', '09:00', 0, 'You have a ritual scheduled today', 'Honey Jar Sweetening', false),
-    mk(2, 'advance', '09:00', 1, 'A ritual is coming up', 'In 3 days: Full Moon Release.', true),
-    mk(3, 'evening', '18:30', 2, 'This is your last reminder for your ritual today', 'Florida Water Cleanse', true),
+    mk(1, 'morning', '09:00', 0, '\u{1F56F} Reminder \u00B7 Honey Jar Sweetening', 'Tonight, after dark.', false),
+    mk(2, 'advance', '09:00', 1, '\u{1F56F} Reminder \u00B7 Full Moon Release', 'In three nights, on Thursday.', true),
+    mk(3, 'evening', '18:30', 2, '\u{1F56F} Reminder \u00B7 Florida Water Cleanse', 'Still to do tonight.', true),
   ]);
 }
 
