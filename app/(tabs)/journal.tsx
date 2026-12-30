@@ -5,6 +5,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import Svg, { Path } from 'react-native-svg';
+import { LinearGradient } from 'expo-linear-gradient';
 import GradientScreen from '../../components/GradientScreen';
 import { useApp } from '../../contexts/AppContext';
 import { getRecentActivity } from '../../services/mockData';
@@ -104,6 +105,62 @@ function CalendarView({ entryDates }: { entryDates: string[] }) {
   );
 }
 
+// ─── The month in moons: every night of this month on an arc; nights with an
+// entry show that night's moon, glowing. The count and streak sit inside.
+function MoonArc({ entryDates }: { entryDates: string[] }) {
+  const now = new Date();
+  const year = now.getFullYear(), month = now.getMonth();
+  const days = new Date(year, month + 1, 0).getDate();
+  const filled = new Set<number>();
+  entryDates.forEach(d => { const x = new Date(d); if (x.getFullYear() === year && x.getMonth() === month) filled.add(x.getDate()); });
+  let streak = 0;
+  for (let i = now.getDate(); i >= 1; i--) { if (filled.has(i)) streak++; else if (i !== now.getDate()) break; }
+  const W = 330, R = 124, cx = W / 2, cy = 150, H = 176;
+  return (
+    <View style={arcS.wrap} accessibilityLabel={`${filled.size} of ${days} nights written in ${MONTHS[month]}`}>
+      <View style={{ width: W, height: H }}>
+        <Svg width={W} height={H} style={StyleSheet.absoluteFill}>
+          <Path d={`M${cx - R} ${cy} A${R} ${R} 0 0 1 ${cx + R} ${cy}`} stroke="rgba(227,201,138,0.22)" strokeDasharray="2 5" fill="none" />
+        </Svg>
+        {Array.from({ length: days }, (_, i) => {
+          const day = i + 1;
+          const a = Math.PI * (1 - i / (days - 1));
+          const x = cx + R * Math.cos(a), y = cy - R * Math.sin(a);
+          const has = filled.has(day), isToday = day === now.getDate();
+          if (has || isToday) {
+            return (
+              <View key={day} style={[arcS.moon, { left: x - 8, top: y - 8 }, has ? arcS.glow : arcS.today]}>
+                <Moon size={16} date={new Date(year, month, day, 21)} />
+              </View>
+            );
+          }
+          return <View key={day} style={[arcS.dot, { left: x - 1.5, top: y - 1.5 }]} />;
+        })}
+        <View style={[arcS.center, { top: cy - 78 }]}>
+          <Text style={arcS.count}>{filled.size}</Text>
+          <Text style={arcS.cap}>{filled.size === 1 ? 'NIGHT' : 'NIGHTS'} WRITTEN · {MONTHS[month].toUpperCase()}</Text>
+          {streak > 1 ? <View style={arcS.streak}><Candle size={10} /><Text style={arcS.streakText}>{streak} in a row</Text></View> : null}
+        </View>
+        <Text style={[arcS.end, { left: cx - R - 6, top: cy + 8 }]}>1</Text>
+        <Text style={[arcS.end, { left: cx + R - 14, top: cy + 8, color: C.gold }]}>{days}</Text>
+      </View>
+    </View>
+  );
+}
+const arcS = StyleSheet.create({
+  wrap: { alignItems: 'center', marginTop: 10 },
+  moon: { position: 'absolute', width: 16, height: 16 },
+  glow: { shadowColor: '#E3C98A', shadowOpacity: 0.9, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
+  today: { borderRadius: 8, borderWidth: 1, borderColor: C.gold },
+  dot: { position: 'absolute', width: 3, height: 3, borderRadius: 2, backgroundColor: 'rgba(239,228,242,0.3)' },
+  center: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  count: { fontFamily: F.display, fontSize: 44, lineHeight: 46, color: '#FBF4FD' },
+  cap: { fontFamily: F.sansMedium, fontSize: 9.5, letterSpacing: 1.6, color: C.gold, marginTop: 2 },
+  streak: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 5 },
+  streakText: { fontFamily: F.sans, fontSize: 11, color: C.textSoft },
+  end: { position: 'absolute', fontFamily: F.sans, fontSize: 10, color: C.cap },
+});
+
 // ─── Main screen ─────────────────────────────────────────────────────────────
 export default function JournalScreen() {
   const insets = useSafeAreaInsets();
@@ -192,36 +249,42 @@ export default function JournalScreen() {
     const accent = accentFor(it.kind, it.type);
     const catColor = it.category ? (categoryColors[it.category] || C.lavender) : C.lavender;
     const sky = skyParts(it.date, it.cosmic);
-    const body = (
-      <Pressable onPress={() => openEntry(it)} style={s.entryBody} accessibilityRole="button" accessibilityLabel={`${it.title}, ${it.kind === 'ritual' ? 'ritual' : typeLabel(it.type)} entry`}>
-        <View style={s.kindRow}>
-          <KindIcon kind={it.kind} type={it.type} />
-          <Text style={[s.kindText, { color: accent }]}>{it.kind === 'ritual' ? 'RITUAL' : typeLabel(it.type).toUpperCase()}</Text>
-          {it.kind === 'ritual' ? <View style={[s.catDot, { backgroundColor: catColor }]} /> : null}
-        </View>
-        <Text style={s.entryTitle} numberOfLines={2}>{it.title}</Text>
-        {it.notes ? <Text style={s.entryNotes} numberOfLines={3}>{it.notes}</Text> : null}
-        {it.moods.length > 0 ? <Text style={s.mood} numberOfLines={1}>{it.moods.slice(0, 3).join('  ·  ')}</Text> : null}
-        {it.tags && it.tags.length > 0 ? (
-          <View style={s.tagRow}>{it.tags.slice(0, 3).map(t => <View key={t} style={s.tag}><Text style={s.tagText}>#{t}</Text></View>)}</View>
-        ) : null}
-        <View style={s.stamp}><Spark size={7} color={C.goldDeep} /><Text style={s.stampText} numberOfLines={1}>{sky.join('  ·  ')}</Text></View>
+    const notes = (it.notes || '').trim();
+    const kindLabel = it.kind === 'ritual' ? 'RITUAL' : typeLabel(it.type).toUpperCase();
+    const page = (
+      <Pressable onPress={() => openEntry(it)} accessibilityRole="button" accessibilityLabel={`${it.title}, ${it.kind === 'ritual' ? 'ritual' : typeLabel(it.type)} entry`}>
+        <LinearGradient colors={['#F6E9CC', '#E9D5A8', '#D2B783']} locations={[0, 0.6, 1]} start={{ x: 0.2, y: 0 }} end={{ x: 0.9, y: 1 }}
+          style={[pg.page, { transform: [{ rotate: i % 2 === 0 ? '-0.5deg' : '0.45deg' }] }]}>
+          <View style={pg.top}>
+            <Text style={pg.when} numberOfLines={1}>{WD[d.getDay()]}, {MONTHS[d.getMonth()].slice(0, 3).toUpperCase()} {d.getDate()} · {kindLabel}</Text>
+            {it.kind === 'ritual' ? <View style={[pg.catDot, { backgroundColor: catColor }]} /> : null}
+            <View style={{ flex: 1 }} />
+            <Moon size={18} date={new Date(d.getFullYear(), d.getMonth(), d.getDate(), 21)} />
+          </View>
+          <Text style={pg.title} numberOfLines={2}>{it.title}</Text>
+          <LinearGradient colors={['rgba(90,60,20,0.45)', 'rgba(90,60,20,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={pg.rule} />
+          {notes ? (
+            <Text style={pg.notes} numberOfLines={3}>
+              <Text style={pg.dropCap}>{notes.charAt(0)}</Text>{notes.slice(1)}
+            </Text>
+          ) : null}
+          {it.moods.length > 0 ? <Text style={pg.mood} numberOfLines={1}>{it.moods.slice(0, 3).join(' · ')}</Text> : null}
+          <View style={[pg.foot, it.kind === 'ritual' ? { paddingRight: 26 } : null]}>
+            {it.tags && it.tags.length > 0 ? <Text style={pg.tags} numberOfLines={1}>{it.tags.slice(0, 3).map(t => `#${t}`).join('  ')}</Text> : null}
+            <View style={{ flex: 1 }} />
+            <Text style={pg.sky} numberOfLines={1}>✦ {sky.join(' · ')}</Text>
+          </View>
+          {it.kind === 'ritual' ? (
+            <View style={pg.seal}><Spark size={13} color="#F7D9D9" /></View>
+          ) : null}
+        </LinearGradient>
       </Pressable>
     );
     return (
-      <View key={it.id} style={s.entry}>
-        <View style={s.gutter}>
-          <Text style={s.gNum}>{d.getDate()}</Text>
-          <Text style={s.gDay}>{WD[d.getDay()]}</Text>
-          <Moon size={17} date={new Date(d.getFullYear(), d.getMonth(), d.getDate(), 21)} style={{ marginTop: 6 }} />
-          {!last ? <View style={s.thread} /> : null}
-        </View>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          {it.kind === 'personal'
-            ? <SwipeableRow onDelete={() => { deleteStandaloneEntry(it.id); Haptics.selectionAsync(); }} style={{ marginBottom: 0, borderRadius: 18 }} contentStyle={{ backgroundColor: 'transparent' }}>{body}</SwipeableRow>
-            : body}
-          {!last ? <View style={s.rule} /> : null}
-        </View>
+      <View key={it.id} style={{ marginBottom: last ? 4 : 18 }}>
+        {it.kind === 'personal'
+          ? <SwipeableRow onDelete={() => { deleteStandaloneEntry(it.id); Haptics.selectionAsync(); }} style={{ marginBottom: 0, borderRadius: 8 }} contentStyle={{ backgroundColor: 'transparent' }}>{page}</SwipeableRow>
+          : page}
       </View>
     );
   };
@@ -293,6 +356,7 @@ export default function JournalScreen() {
         ) : null}
 
         <Text style={s.subtitle}>Whispers, dreams & small magics</Text>
+        {!showSearch && viewMode === 'timeline' ? <MoonArc entryDates={everything.map(i => i.date)} /> : null}
 
         {/* Stays put across filters and empty categories, so the page never jumps. */}
         {!showSearch && viewMode === 'timeline' ? (
@@ -320,7 +384,7 @@ export default function JournalScreen() {
           )
         ) : null}
 
-        <View style={s.chips} accessibilityRole="tablist">
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={s.chips} accessibilityRole="tablist">
           {chips.map(c => {
             const on = filter === c.key;
             return (
@@ -330,7 +394,7 @@ export default function JournalScreen() {
               </Pressable>
             );
           })}
-        </View>
+        </ScrollView>
 
         <View style={{ paddingHorizontal: 18 }}>
           {viewMode === 'calendar' ? <CalendarView entryDates={everything.map(i => i.date)} /> : null}
@@ -406,7 +470,7 @@ const s = StyleSheet.create({
   whisperBtn: { flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: C.gold, borderRadius: 999, paddingHorizontal: 16, height: 36 },
   whisperBtnText: { fontFamily: F.sansSemi, fontSize: 13, color: C.ink },
 
-  chips: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 18, gap: 8, paddingTop: 16, paddingBottom: 6 },
+  chips: { flexDirection: 'row', paddingHorizontal: 18, gap: 8, paddingTop: 16, paddingBottom: 6 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(239,228,242,0.20)', backgroundColor: 'rgba(239,228,242,0.05)', paddingHorizontal: 12, paddingVertical: 7 },
   chipOn: { borderColor: C.lavender, backgroundColor: C.lavender },
   chipText: { fontFamily: F.sans, fontSize: 13, color: C.textSoft, fontVariant: ['lining-nums'] },
@@ -444,6 +508,23 @@ const s = StyleSheet.create({
   filterEmpty: { alignItems: 'center', paddingTop: 34, gap: 8, paddingHorizontal: 12 },
   filterEmptyTitle: { fontFamily: F.displayItalic, fontSize: 24, color: C.textStrong, textAlign: 'center', marginTop: 12 },
   filterEmptyText: { fontFamily: F.display, fontSize: 17, lineHeight: 24, color: C.textSoft, textAlign: 'center', maxWidth: 360 },
+});
+
+// Parchment pages (Journal design D+E)
+const pg = StyleSheet.create({
+  page: { borderRadius: 6, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 16, shadowColor: '#0A0419', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 12 }, elevation: 6 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  when: { fontFamily: F.sansSemi, fontSize: 10, letterSpacing: 1.6, color: '#8A6A3A', flexShrink: 1 },
+  catDot: { width: 6, height: 6, borderRadius: 3 },
+  title: { fontFamily: F.display, fontSize: 26, lineHeight: 30, color: '#3A2410', marginTop: 8 },
+  rule: { height: 1, marginTop: 10, marginBottom: 10 },
+  notes: { fontFamily: F.display, fontSize: 16.5, lineHeight: 23, color: '#5A3E1C' },
+  dropCap: { fontFamily: F.displaySemi, fontSize: 34, lineHeight: 34, color: '#8A2440' },
+  mood: { fontFamily: F.displayItalic, fontSize: 14.5, color: '#7A5A2E', marginTop: 10 },
+  foot: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
+  tags: { fontFamily: F.sans, fontSize: 11, color: '#8A6A3A', flexShrink: 1 },
+  sky: { fontFamily: F.sans, fontSize: 10.5, color: '#8A6A3A', flexShrink: 1, textAlign: 'right' },
+  seal: { position: 'absolute', right: -9, bottom: -11, width: 38, height: 38, borderRadius: 19, backgroundColor: '#8A2440', borderWidth: 2, borderColor: '#6A1630', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 5, shadowOffset: { width: 0, height: 3 } },
 });
 
 const cal = StyleSheet.create({
