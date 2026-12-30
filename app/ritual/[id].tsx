@@ -9,6 +9,7 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '../../constants/theme';
+import { StepsList } from '../../components/StepsEditor';
 import { useApp } from '../../contexts/AppContext';
 import { useAlert } from '@/template';
 import { getComputedStatus, getDaysUntil as getDaysUntilCount, Ritual } from '../../services/mockData';
@@ -24,7 +25,7 @@ import { F, C, Moon, Spark, Ornament } from '../../components/rd';
 import { kit, TopBar, CircleBtn, PrimaryBtn, GhostBtn, Eyebrow, Candle, nightOf, shortDate, longDate, phaseName, moonDrift, dayPlanet } from '../../components/rd/kit';
 import PlanetVisual from '../../components/PlanetVisual';
 import RescheduleSheet from '../../components/rd/RescheduleSheet';
-import { findAskForRitual } from '../../services/asks';
+import { findAskForRitual, findAsksForRitual } from '../../services/asks';
 
 const scheduleLabels: Record<string, string> = {
   daily: 'Daily', weekly: 'Weekly', moon_phase: 'Moon Phase', as_needed: 'As Needed', monthly: 'Monthly',
@@ -91,8 +92,9 @@ export default function RitualDetailScreen() {
   const category = resolveCategory(primaryCategoryId, categories);
   const catColor = resolveCategoryColor(primaryCategoryId, categoryColors, categories);
   const allCategories = categoryIds.map(cid => resolveCategory(cid, categories)).filter(Boolean);
-  // The ask this ritual is cast toward (series/group, its own, or the open ask with the same words)
+  // The asks this ritual is cast toward (series/group, its own, or open asks with the same words)
   const manif = findAskForRitual(ritual, manifestations);
+  const allAsks = findAsksForRitual(ritual, manifestations);
 
   const computedStatus = getComputedStatus(ritual);
   const csColor = computedStatus === 'completed' ? theme.success
@@ -491,24 +493,29 @@ export default function RitualDetailScreen() {
 
       {ritual.imageUrl ? <View style={{ alignItems: 'center', marginTop: 22 }}><ImageDisplay imageUri={ritual.imageUrl} size={220} /></View> : null}
 
-      {manif ? (
+      {allAsks.length > 0 ? (
         <>
-          <Ornament label="The ask" style={rv.orn} />
-          <Pressable style={[kit.card, { paddingVertical: 16 }]} onPress={() => router.push(`/manifestation/${manif.id}`)}>
-            <Text style={rv.askQuote}>“{manif.intention}”</Text>
-            <View style={rv.askLine}>
-              <View style={rv.askDash} />
-              {manif.results.filter(r => r.type === 'sign').slice(0, 5).map((r, i, a) => (
-                <View key={r.id} style={[rv.askTick, { left: `${(18 + (i + 1) * 64 / (a.length + 1))}%` }]}><Spark size={8} color={C.goldPale} /></View>
-              ))}
-              {manif.status === 'spilled' ? <Spark size={16} color={C.gold} /> : <Moon size={16} />}
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' }}>
-              <Text style={rv.askMeta}>Asked {shortDate(manif.createdAt)} · {manif.status === 'spilled' ? 'came to pass' : `${signCount} sign${signCount === 1 ? '' : 's'} so far`} · </Text>
-              <Text style={[rv.askMeta, { color: C.gold }]}>see the ask →</Text>
-            </View>
-          </Pressable>
-          {manif.status !== 'spilled' ? (
+          <Ornament label={allAsks.length === 1 ? 'The ask' : 'The asks'} style={rv.orn} />
+          {allAsks.map(a => {
+            const aSigns = a.results.filter(r => r.type === 'sign').length;
+            return (
+              <Pressable key={a.id} style={[kit.card, { paddingVertical: 16, marginBottom: 10 }]} onPress={() => router.push(`/manifestation/${a.id}`)}>
+                <Text style={rv.askQuote}>“{a.intention}”</Text>
+                <View style={rv.askLine}>
+                  <View style={rv.askDash} />
+                  {a.results.filter(r => r.type === 'sign').slice(0, 5).map((r, i, arr) => (
+                    <View key={r.id} style={[rv.askTick, { left: `${(18 + (i + 1) * 64 / (arr.length + 1))}%` }]}><Spark size={8} color={C.goldPale} /></View>
+                  ))}
+                  {a.status === 'spilled' ? <Spark size={16} color={C.gold} /> : <Moon size={16} />}
+                </View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <Text style={rv.askMeta}>Asked {shortDate(a.createdAt)} · {a.status === 'spilled' ? 'came to pass' : `${aSigns} sign${aSigns === 1 ? '' : 's'} so far`} · </Text>
+                  <Text style={[rv.askMeta, { color: C.gold }]}>see the ask →</Text>
+                </View>
+              </Pressable>
+            );
+          })}
+          {allAsks.some(a => a.status !== 'spilled') ? (
             <Pressable style={rv.inlineLink} onPress={() => router.push({ pathname: '/add-manifestation', params: { ritualId: ritual.id } })}>
               <Text style={rv.inlineLinkText}>+ Log a sign</Text>
             </Pressable>
@@ -524,7 +531,7 @@ export default function RitualDetailScreen() {
       {ritual.description ? (
         <>
           <Ornament label="The working" style={rv.orn} />
-          <Text style={kit.body}>{ritual.description}</Text>
+          <StepsList value={ritual.description} bodyStyle={kit.body} />
         </>
       ) : null}
 

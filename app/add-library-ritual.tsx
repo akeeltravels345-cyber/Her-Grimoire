@@ -10,6 +10,7 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '../constants/theme';
+import StepsEditor from '../components/StepsEditor';
 import { useApp } from '../contexts/AppContext';
 import { useToast } from '../contexts/ToastContext';
 import { useAlert } from '@/template';
@@ -281,27 +282,8 @@ export default function AddLibraryRitualScreen() {
             {/* Optional fields */}
             <Text style={styles.sectionDivider}>OPTIONAL DETAILS</Text>
 
-            <Text style={styles.label}>Intention</Text>
-            <TextInput
-              style={[styles.input, styles.textArea]}
-              value={form.values.intention}
-              onChangeText={form.handleChange('intention')}
-              placeholder="What is the purpose of this spell?"
-              placeholderTextColor={theme.textMuted}
-              multiline
-              textAlignVertical="top"
-            />
-
-            <Text style={styles.label}>Ritual Instructions</Text>
-            <TextInput
-              style={[styles.input, styles.textArea]}
-              value={form.values.description}
-              onChangeText={form.handleChange('description')}
-              placeholder="Steps, process, special notes..."
-              placeholderTextColor={theme.textMuted}
-              multiline
-              textAlignVertical="top"
-            />
+            <Text style={styles.label}>Steps</Text>
+            <StepsEditor value={form.values.description} onChange={form.handleChange('description')} />
 
             <Text style={styles.label}>Ingredients & Tools</Text>
             <TextInput

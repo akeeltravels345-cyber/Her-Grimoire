@@ -10,6 +10,7 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '../../constants/theme';
+import { StepsList } from '../../components/StepsEditor';
 import { EFFECTIVENESS_STATS_ENABLED } from '../../constants/featureFlags';
 import { useApp } from '../../contexts/AppContext';
 import { useAlert } from '@/template';
@@ -219,7 +220,7 @@ export default function LibraryRitualDetailScreen() {
       {libRitual.description ? (
         <>
           <Text style={sv.label}>THE WORKING</Text>
-          <Text style={[kit.body, { fontSize: 20, lineHeight: 29 }]}>{libRitual.description}</Text>
+          <StepsList value={libRitual.description} bodyStyle={[kit.body, { fontSize: 20, lineHeight: 29 }]} />
         </>
       ) : null}
 
@@ -491,7 +492,7 @@ export default function LibraryRitualDetailScreen() {
             {editing ? (
   <TextInput style={[styles.descriptionText, { borderBottomWidth: 1, borderBottomColor: theme.border, minHeight: 80 }]} value={editDescription} onChangeText={setEditDescription} placeholder="Steps, process, special notes..." placeholderTextColor={theme.textMuted} multiline />
 ) : (
-  <Text style={styles.descriptionText}>{libRitual.description}</Text>
+  <StepsList value={libRitual.description} bodyStyle={styles.descriptionText} />
 )}
           </View>
         ) : null}

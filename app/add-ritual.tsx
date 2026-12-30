@@ -12,6 +12,7 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '../constants/theme';
+import StepsEditor from '../components/StepsEditor';
 import { useApp } from '../contexts/AppContext';
 import { useToast } from '../contexts/ToastContext';
 import { useAlert } from '@/template';
@@ -177,13 +178,15 @@ export default function AddRitualScreen() {
       });
 
       // Build ritual object with all necessary fields
+      const askLines = form.values.tangibleOutcome.split('\n').map(a => a.trim()).filter(Boolean);
       const ritualData = {
         name: form.values.name.trim(),
         categories: form.values.selectedCategories,
         deities: form.values.selectedDeities.length > 0 ? form.values.selectedDeities : undefined,
         description: form.values.description.trim(),
         intention: form.values.intention.trim(),
-        tangibleOutcome: form.values.tangibleOutcome.trim(),
+        tangibleOutcome: askLines[0] || '',
+        extraAsks: askLines.length > 1 ? askLines.slice(1) : undefined,
         ingredients: form.values.ingredients.trim() ? form.values.ingredients.split(',').map(i => i.trim()).filter(Boolean) : undefined,
         schedule: form.values.schedule,
         scheduleDetail: form.values.schedule === 'moon_phase' && form.values.moonPhaseSelection !== null ? String(form.values.moonPhaseSelection) : undefined,
@@ -234,8 +237,8 @@ export default function AddRitualScreen() {
       categories: form.values.selectedCategories,
       deities: form.values.selectedDeities.length > 0 ? form.values.selectedDeities : undefined,
       description: form.values.description.trim(),
-      intention: form.values.intention.trim(),
-      tangibleOutcome: form.values.tangibleOutcome.trim(),
+      intention: '',
+      tangibleOutcome: '',
       ingredients: form.values.ingredients.trim() ? form.values.ingredients.split(',').map(i => i.trim()).filter(Boolean) : undefined,
       schedule: form.values.schedule,
       imageUrl: form.values.imageUrl,
@@ -399,23 +402,25 @@ export default function AddRitualScreen() {
             <TextInput style={[styles.input, styles.textArea]} value={form.values.intention} onChangeText={form.handleChange('intention')} placeholder="What is the purpose of this ritual?" placeholderTextColor={theme.textMuted} multiline textAlignVertical="top" />
             {form.getFieldError('intention') && <Text style={styles.errorText}>{form.getFieldError('intention')}</Text>}
 
-            {/* Tangible Outcome — optional, auto-creates manifestation entry */}
-            <Text style={styles.label}>Tangible Outcome</Text>
-            <TextInput style={[styles.input, styles.textArea]} value={form.values.tangibleOutcome} onChangeText={form.handleChange('tangibleOutcome')} placeholder="Optional: a specific measurable result. e.g. Receive $5,000 within 30 days" placeholderTextColor={theme.textMuted} multiline textAlignVertical="top" />
-            <Text style={styles.hint}>If set, this becomes an ask tracked in Results</Text>
-
-            {/* Description */}
-            <Text style={styles.label}>Steps & Description</Text>
-            <TextInput
-              style={[styles.input, styles.textArea]}
-              value={form.values.description}
-              onChangeText={form.handleChange('description')}
-              placeholder={"Step 1: Light the candle\nStep 2: Hold the crystal...\n\nOr describe freely, whatever works for you."}
-              placeholderTextColor={theme.textMuted}
-              multiline
-              textAlignVertical="top"
+            {/* Tangible outcomes — each line is its own tracked ask */}
+            <Text style={styles.label}>Tangible Outcomes</Text>
+            <StepsEditor
+              value={form.values.tangibleOutcome}
+              onChange={form.handleChange('tangibleOutcome')}
+              placeholder="A specific measurable result, e.g. Receive $5,000 within 30 days"
+              addLabel="Add another outcome"
+              rowPlaceholder={(i) => `Outcome ${i + 1}`}
             />
-            <Text style={styles.hint}>List steps line by line, or write freely</Text>
+            <Text style={styles.hint}>Optional. Each outcome is tracked as its own ask in Results.</Text>
+
+            {/* Steps */}
+            <Text style={styles.label}>Steps</Text>
+            <StepsEditor
+              value={form.values.description}
+              onChange={form.handleChange('description')}
+              placeholder="Light the candle…"
+            />
+            <Text style={styles.hint}>One step per row. Add as many as the working needs.</Text>
 
             {/* Ingredients */}
             <Text style={styles.label}>Ingredients & Tools</Text>

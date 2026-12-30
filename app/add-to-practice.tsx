@@ -9,10 +9,12 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { nextPhaseIndexDate } from '../utils/moonPhase';
 import * as Haptics from 'expo-haptics';
 import { theme } from '../constants/theme';
+import type { LibraryRitual } from '../services/mockData';
 import { useApp } from '../contexts/AppContext';
 import { resolveCategoryColor, resolveCategory } from '../utils/categoryHelpers';
 import { useAlert } from '@/template';
 import GradientScreen from '../components/GradientScreen';
+import StepsEditor from '../components/StepsEditor';
 import ImageDisplay from '../components/ImageDisplay';
 import SimpleCalendarPicker from '../components/SimpleCalendarPicker';
 import { formatDateWithLongDay } from '../utils/dateHelpers';
@@ -65,7 +67,7 @@ export default function AddToPracticeScreen() {
 
   const libRitual = libraryRituals.find(r => r.id === libraryId);
 
-  const [schedule, setSchedule] = useState<'daily' | 'weekly' | 'monthly' | 'moon_phase' | 'as_needed'>(
+  const [schedule, setSchedule] = useState<LibraryRitual['schedule']>(
     libRitual?.schedule || 'as_needed'
   );
   const [scheduledDate, setScheduledDate] = useState<Date | null>(() => {
@@ -80,6 +82,7 @@ export default function AddToPracticeScreen() {
       : null
   );
   const [tangibleOutcome, setTangibleOutcome] = useState(libRitual?.tangibleOutcome || '');
+  const [castIntention, setCastIntention] = useState(libRitual?.intention || '');
 
   const todayDateString = useMemo(() => new Date().toDateString(), []);
 
@@ -99,12 +102,15 @@ export default function AddToPracticeScreen() {
 
   const handleSave = () => {
     if (!canSave || !libraryId) return;
+    const askLines = tangibleOutcome.split('\n').map(a => a.trim()).filter(Boolean);
     addToPractice(libraryId, {
       scheduledDate: scheduledDate!.toISOString(),
       schedule,
       scheduleDetail: isMoonPhase && moonPhaseSelection !== null ? String(moonPhaseSelection) : undefined,
       consecutiveDays: consecutiveDays > 1 ? consecutiveDays : undefined,
-      tangibleOutcome: tangibleOutcome.trim(),
+      tangibleOutcome: askLines[0] || '',
+      extraAsks: askLines.length > 1 ? askLines.slice(1) : undefined,
+      intention: castIntention.trim(),
     });
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     showAlert('Added to Practice!', `${libRitual?.name || 'Ritual'} has been scheduled.`);
@@ -176,18 +182,28 @@ export default function AddToPracticeScreen() {
             ) : null}
           </View>
 
-          {/* Tangible Outcome */}
-          <Text style={styles.label}>What does success look like?</Text>
+          {/* This casting's intention — the template holds none of its own */}
+          <Text style={styles.label}>Intention for this casting</Text>
           <TextInput
             style={[styles.input, styles.textArea]}
-            value={tangibleOutcome}
-            onChangeText={setTangibleOutcome}
-            placeholder="e.g., Receive $5,000 within 30 days, land a new client this month..."
+            value={castIntention}
+            onChangeText={setCastIntention}
+            placeholder="Why are you casting it this time?"
             placeholderTextColor={theme.textMuted}
             multiline
             textAlignVertical="top"
           />
-          <Text style={styles.hint}>Be specific. This becomes your ask, tracked in Results</Text>
+
+          {/* Tangible outcomes — one tracked ask per row */}
+          <Text style={styles.label}>What does success look like?</Text>
+          <StepsEditor
+            value={tangibleOutcome}
+            onChange={setTangibleOutcome}
+            placeholder="e.g. Receive $5,000 within 30 days"
+            addLabel="Add another outcome"
+            rowPlaceholder={(i) => `Outcome ${i + 1}`}
+          />
+          <Text style={styles.hint}>Be specific. Each outcome is tracked as its own ask in Results.</Text>
 
           {/* Schedule */}
           <Text style={styles.label}>Schedule</Text>

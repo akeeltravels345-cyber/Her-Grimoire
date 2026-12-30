@@ -129,6 +129,7 @@ export default function WriteJournalScreen() {
         tags: parsedTags,
         type,
         imageUrl,
+        prompt: prompt || undefined,
       });
     }
     if (!editEntry) AsyncStorage.removeItem(DRAFT_KEY).catch(() => {});

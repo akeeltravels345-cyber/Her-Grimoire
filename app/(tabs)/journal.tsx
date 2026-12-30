@@ -228,6 +228,10 @@ export default function JournalScreen() {
 
   const whisperQ = tonightsWhisper(today);
   const beginWhisper = () => { Haptics.selectionAsync(); router.push({ pathname: '/write-journal', params: { prompt: whisperQ } }); };
+  // Once tonight's whisper has an entry, the question steps aside.
+  const whisperAnswered = standaloneEntries.some(e =>
+    e.prompt === whisperQ && new Date(e.date).toDateString() === today.toDateString()
+  );
 
   const header = (
     <>
@@ -292,6 +296,14 @@ export default function JournalScreen() {
 
         {/* Stays put across filters and empty categories, so the page never jumps. */}
         {!showSearch && viewMode === 'timeline' ? (
+          whisperAnswered ? (
+            <View style={[s.whisper, { paddingVertical: 12 }]}>
+              <View style={s.whisperTop}>
+                <MaterialIcons name="check" size={13} color={C.gold} />
+                <Text style={s.whisperCap}>TONIGHT'S WHISPER · ANSWERED</Text>
+              </View>
+            </View>
+          ) : (
           <View style={s.whisper}>
             <View style={s.whisperTop}>
               <Feather size={13} color={C.gold} />
@@ -305,6 +317,7 @@ export default function JournalScreen() {
             </Pressable>
             </View>
           </View>
+          )
         ) : null}
 
         <View style={s.chips} accessibilityRole="tablist">

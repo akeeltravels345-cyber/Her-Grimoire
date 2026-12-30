@@ -115,7 +115,7 @@ interface AppContextType {
   addLibraryRitual: (ritual: Omit<LibraryRitual, 'id' | 'createdAt' | 'timesPerformed'>) => string;
   updateLibraryRitual: (id: string, updates: Partial<LibraryRitual>) => void;
   deleteLibraryRitual: (id: string) => void;
-  addToPractice: (libraryId: string, overrides?: { scheduledDate?: string; schedule?: LibraryRitual['schedule']; consecutiveDays?: number; tangibleOutcome?: string; scheduleDetail?: string }) => void;
+  addToPractice: (libraryId: string, overrides?: { scheduledDate?: string; schedule?: LibraryRitual['schedule']; consecutiveDays?: number; tangibleOutcome?: string; extraAsks?: string[]; intention?: string; scheduleDetail?: string }) => void;
   journalEntryTypes: JournalEntryType[];
   addJournalEntryType: (type: JournalEntryType) => void;
   deleteJournalEntryType: (id: string) => void;
@@ -1040,6 +1040,38 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
       setManifestations(prev => [...newManifests, ...prev]);
     }
+
+    // Second pass: extra asks. A ritual can carry more than one tangible
+    // outcome; each distinct wording beyond the first gets its own ask.
+    const extraManifests: ManifestationRecord[] = [];
+    const extraWords = new Set<string>();
+    rituals.forEach(ritual => {
+      if (ritual.type === 'standing' || !ritual.scheduledDate) return;
+      const d = new Date(ritual.scheduledDate);
+      if (d.getFullYear() !== currentYear || d.getMonth() !== currentMonth) return;
+      (ritual.extraAsks || []).forEach((words, i) => {
+        const key = askKey(words);
+        if (!key || extraWords.has(key)) return;
+        if (findOpenAskByWords(words, manifestations)) return;
+        extraWords.add(key);
+        const w = getCycleWindow(new Date());
+        const cycleId = toCycleId(w.newMoonAt);
+        extraManifests.push({
+          id: 'mf_x_' + ritual.id + '_' + i,
+          ritualId: ritual.id,
+          ritualName: ritual.name,
+          intention: words.trim(),
+          categories: ritual.categories && ritual.categories.length > 0 ? ritual.categories : (ritual.category ? [ritual.category] : []),
+          deities: ritual.deities || [],
+          status: 'brewing' as const,
+          results: [],
+          createdAt: new Date().toISOString(),
+          essenceId: cycles.find(c => c.id === cycleId)?.essenceId,
+          askedInCycleId: cycleId,
+        });
+      });
+    });
+    if (extraManifests.length > 0) setManifestations(prev => [...extraManifests, ...prev]);
   }, [isLoaded, rituals, manifestations, cycles]);
 
   // Clean up orphaned manifestations (ones whose ritualId no longer exists, or old duplicates from groups/series)
@@ -1808,7 +1840,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     s.coreCategoryResults.every(c => c.completed)
   ).length;
 
-  const addToPractice = (libraryId: string, overrides?: { scheduledDate?: string; schedule?: LibraryRitual['schedule']; consecutiveDays?: number; tangibleOutcome?: string; scheduleDetail?: string }) => {
+  const addToPractice = (libraryId: string, overrides?: { scheduledDate?: string; schedule?: LibraryRitual['schedule']; consecutiveDays?: number; tangibleOutcome?: string; extraAsks?: string[]; intention?: string; scheduleDetail?: string }) => {
     const libRitual = libraryRituals.find(r => r.id === libraryId);
     if (!libRitual) return;
     // Handle both legacy (category) and new (categories) formats
@@ -1819,8 +1851,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       categories: categoryIds,
       deities: libRitual.deities || [],
       description: libRitual.description,
-      intention: libRitual.intention,
+      intention: overrides?.intention ?? libRitual.intention,
       tangibleOutcome: overrides?.tangibleOutcome ?? libRitual.tangibleOutcome,
+      extraAsks: overrides?.extraAsks,
       ingredients: libRitual.ingredients,
       imageUrl: libRitual.imageUrl,
       referenceImages: libRitual.referenceImages,

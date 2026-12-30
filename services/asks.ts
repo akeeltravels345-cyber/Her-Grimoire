@@ -79,3 +79,32 @@ export function mergeDuplicateOpenAsks(manifestations: ManifestationRecord[]): M
   if (drop.size === 0) return manifestations;
   return manifestations.filter(m => !drop.has(m.id)).map(m => replace.get(m.id) || m);
 }
+
+/** Every tangible outcome a ritual carries: the primary ask plus any extras. */
+export function ritualAskWords(ritual: Pick<Ritual, 'tangibleOutcome' | 'extraAsks'>): string[] {
+  const all = [ritual.tangibleOutcome, ...(ritual.extraAsks || [])];
+  const seen = new Set<string>();
+  return all.filter(w => {
+    const k = askKey(w);
+    if (!k || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  }) as string[];
+}
+
+/**
+ * All asks a ritual is cast toward, primary first. Resolves each wording by
+ * words (so extras are found individually), then falls back to the ritual's
+ * series/group/own ask for anything words-matching missed — which also keeps
+ * a spilled ask visible on the ritual page after it came to pass.
+ */
+export function findAsksForRitual(ritual: Ritual, manifestations: ManifestationRecord[]): ManifestationRecord[] {
+  const out: ManifestationRecord[] = [];
+  for (const words of ritualAskWords(ritual)) {
+    const m = findOpenAskByWords(words, manifestations);
+    if (m && !out.some(x => x.id === m.id)) out.push(m);
+  }
+  const fallback = findAskForRitual(ritual, manifestations);
+  if (fallback && !out.some(x => x.id === fallback.id)) out.push(fallback);
+  return out;
+}

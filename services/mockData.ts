@@ -112,6 +112,7 @@ export interface StandaloneJournalEntry {
   tags: string[];
   type: string; // Dynamic — managed via journalEntryTypes in AppContext
   imageUrl?: string; // Journal entry image
+  prompt?: string;  // The whisper/prompt this entry answered, if any
 }
 
 export interface LibraryRitual {
@@ -152,6 +153,7 @@ export interface Ritual {
   description: string;
   intention: string;
   tangibleOutcome: string;
+  extraAsks?: string[]; // further tangible outcomes beyond the first — each becomes its own tracked ask
   ingredients?: string[];
   schedule: 'daily' | 'weekly' | 'moon_phase' | 'as_needed' | 'monthly' | 'per_cycle';
   scheduleDetail?: string;
