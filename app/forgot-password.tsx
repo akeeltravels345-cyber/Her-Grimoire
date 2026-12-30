@@ -7,6 +7,7 @@ import { useRouter } from 'expo-router';
 import { theme } from '../constants/theme';
 import { F, Moon } from '../components/rd';
 import { supabase, supabaseReady } from '../services/supabaseClient';
+import { REAL_APP_URL } from '../constants/featureFlags';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -25,7 +26,7 @@ export default function ForgotPasswordScreen() {
     try {
       const redirectTo = Platform.OS === 'web' && typeof location !== 'undefined'
         ? `${location.origin}/reset-password`
-        : undefined;
+        : `${REAL_APP_URL}/reset-password`; // the phone app has no web address of its own
       const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
       if (err) { setError(err.message); setBusy(false); return; }
       setSent(true);

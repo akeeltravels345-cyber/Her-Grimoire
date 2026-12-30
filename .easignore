@@ -1,0 +1,14 @@
+node_modules/
+.expo/
+dist/
+web-build/
+/ios
+/android
+.vercel
+.env*.local
+*.zip
+marketing/
+docs/
+Claude outputs/
+*.md
+.DS_Store

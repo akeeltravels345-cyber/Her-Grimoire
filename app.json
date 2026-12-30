@@ -13,11 +13,10 @@
       "bundleIdentifier": "com.akeel.grimoire",
       "buildNumber": "1",
       "infoPlist": {
-        "NSUserNotificationsUsageDescription": "Grimoire reminds you of upcoming rituals and lets you know when the circle replies or lights a candle.",
-        "NSCalendarsUsageDescription": "Grimoire uses the calendar to help schedule your rituals.",
+        "NSUserNotificationsUsageDescription": "Grimoire reminds you of your scheduled rituals and, if you choose, moon phases and journal prompts.",
         "ITSAppUsesNonExemptEncryption": false,
-        "NSPhotoLibraryUsageDescription": "Choose a photo for your profile or a post.",
-        "NSCameraUsageDescription": "Take a photo for your post."
+        "NSPhotoLibraryUsageDescription": "Choose a photo to add to your profile or a post.",
+        "NSCameraUsageDescription": "Take a photo to add to your profile or a post."
       }
     },
     "android": {
@@ -31,7 +30,14 @@
       "permissions": [
         "android.permission.RECEIVE_BOOT_COMPLETED",
         "android.permission.VIBRATE",
-        "android.permission.POST_NOTIFICATIONS"
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.VIBRATE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
       ]
     },
     "web": {
@@ -40,7 +46,12 @@
       "favicon": "./assets/images/icon.png"
     },
     "plugins": [
-      "expo-router",
+      [
+        "expo-router",
+        {
+          "origin": "https://grimoire-circle.vercel.app"
+        }
+      ],
       [
         "expo-splash-screen",
         {
@@ -53,7 +64,7 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/images/circle-icon-fg.png",
+          "icon": "./assets/images/notification-moon.png",
           "color": "#E8C88A",
           "sounds": []
         }
@@ -71,10 +82,18 @@
       "typedRoutes": true
     },
     "extra": {
-      "privacyPolicyUrl": "https://grimoire-circle.vercel.app",
+      "privacyPolicyUrl": "https://grimoire-circle.vercel.app/privacy-policy",
+      "router": {},
       "eas": {
-        "projectId": "SET-BY-EAS-INIT"
+        "projectId": "76cbfc9e-f35f-4185-b165-5744dc79fc84"
       }
+    },
+    "owner": "grimoire345",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/76cbfc9e-f35f-4185-b165-5744dc79fc84"
     }
   }
 }

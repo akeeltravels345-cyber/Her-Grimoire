@@ -41,3 +41,7 @@ app-example
 .env*
 Grimpore app modern redesign.zip
 Claude outputs/
+
+# Native projects are generated from app.json at build time
+/ios
+/android

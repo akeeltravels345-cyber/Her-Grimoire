@@ -5,7 +5,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { syncedSetItem, secureWithEmail } from '../services/practiceSync';
+import { syncedSetItem, secureWithEmail, deleteAccount } from '../services/practiceSync';
 import { supabase } from '../services/supabaseClient';
 import * as Haptics from 'expo-haptics';
 import NotificationSettings from '../components/NotificationSettings';
@@ -215,6 +215,29 @@ export default function ProfileScreen() {
             clearAllData();
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
             showAlert('Cleared', 'All practice data has been removed. You can start fresh.');
+          },
+        },
+      ]
+    );
+  };
+
+  const handleDeleteAccount = () => {
+    showAlert(
+      'Delete your account?',
+      'This permanently deletes your account, your sign-in, and everything in your practice: rituals, manifestations, journal entries and settings. This cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete my account',
+          style: 'destructive',
+          onPress: async () => {
+            const err = await deleteAccount();
+            if (err) { showAlert('Account not deleted', err); return; }
+            await clearAllData();
+            await AsyncStorage.multiRemove([PROFILE_KEY, SETTINGS_KEY]).catch(() => {});
+            setAccountEmail(null);
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+            router.replace('/onboarding' as any);
           },
         },
       ]
@@ -533,6 +556,19 @@ export default function ProfileScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={[styles.settingLabel, { color: theme.error }]}>Clear All Practice Data</Text>
                 <Text style={styles.settingDesc}>Remove all rituals, manifestations, and journal entries</Text>
+              </View>
+            </View>
+            <MaterialIcons name="chevron-right" size={24} color={theme.error + '60'} />
+          </Pressable>
+
+          <View style={styles.settingDivider} />
+
+          <Pressable style={styles.settingRow} onPress={handleDeleteAccount} accessibilityRole="button" accessibilityLabel="Delete account">
+            <View style={styles.settingInfo}>
+              <MaterialIcons name="person-remove" size={20} color={theme.error} />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.settingLabel, { color: theme.error }]}>Delete Account</Text>
+                <Text style={styles.settingDesc}>Permanently delete your account and all of your data</Text>
               </View>
             </View>
             <MaterialIcons name="chevron-right" size={24} color={theme.error + '60'} />

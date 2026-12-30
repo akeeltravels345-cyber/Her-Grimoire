@@ -118,9 +118,11 @@ export default function RootLayout() {
             <ToastProvider>
               <NotificationTapRouter />
               {CIRCLE_ENABLED ? <CircleBoot /> : <CircleHiddenGate />}
-              <Head>
-                <title>Grimoire · Your witchcraft practice, illuminated</title>
-              </Head>
+              {Platform.OS === 'web' ? (
+                <Head>
+                  <title>Grimoire · Your witchcraft practice, illuminated</title>
+                </Head>
+              ) : null}
               <InstallPrompt />
               <DemoBanner />
               <ReminderEngine />

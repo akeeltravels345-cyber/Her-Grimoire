@@ -34,6 +34,12 @@ export default function Root({ children }: { children: React.ReactNode }) {
         <meta name="apple-mobile-web-app-title" content={GRIMOIRE ? 'Grimoire' : 'The Circle'} />
         <link rel="apple-touch-icon" href={GRIMOIRE ? '/grimoire-touch-icon.png' : '/apple-touch-icon.png'} />
         <link rel="icon" type="image/png" sizes="192x192" href={GRIMOIRE ? '/grimoire-icon-192.png' : '/icon-192.png'} />
+        {/* Password reset emails can land on any page (the site root when the
+            link's own address is not allow-listed). Send them to the reset page,
+            keeping the one-time tokens in the hash. */}
+        <script dangerouslySetInnerHTML={{ __html: `
+          (function(){try{var h=location.hash||'';if(h.indexOf('type=recovery')>-1&&location.pathname.indexOf('/reset-password')!==0){location.replace('/reset-password'+h);}}catch(e){}})();
+        ` }} />
         <script dangerouslySetInnerHTML={{ __html: `
           (function(){
             if (!Object.hasOwn) { Object.hasOwn = function(o, k){ return Object.prototype.hasOwnProperty.call(o, k); }; }
@@ -200,7 +206,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
             <div className="orbit"><svg width="14" height="14" viewBox="-5 -5 10 10"><path d="M0 -5C0 -1 1 0 5 0C1 0 0 1 0 5C0 1 -1 0 -5 0C-1 0 0 -1 0 -5z" fill="#E3C98A" /></svg></div>
           </div>
           <div className="title">{GRIMOIRE ? 'Grimoire' : 'The Circle'}</div>
-          <div className="cap">CONSULTING THE MOON…</div>
+          <div className="cap">OPENING THE SPIRITUAL REALMS…</div>
         </div>
       </body>
     </html>

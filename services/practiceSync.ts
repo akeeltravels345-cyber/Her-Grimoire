@@ -197,6 +197,29 @@ export async function clearRemotePracticeData(): Promise<void> {
 }
 
 /**
+ * Permanently delete the signed-in account and its cloud data (Supabase RPC
+ * delete_my_account, see supabase/delete-account.sql), then sign out.
+ * Returns an error message, or null on success. The caller clears local data.
+ */
+export async function deleteAccount(): Promise<string | null> {
+  if (!syncEnabled()) return 'Accounts are not available in this build.';
+  try {
+    const userId = await currentUserId();
+    if (userId) {
+      const { error } = await supabase.rpc('delete_my_account');
+      if (error) return 'We could not delete your account just now. Check your connection and try again.';
+    }
+    meta = {};
+    lastPushed = {};
+    saveMeta();
+    try { await supabase.auth.signOut(); } catch {}
+    return null;
+  } catch {
+    return 'We could not delete your account just now. Check your connection and try again.';
+  }
+}
+
+/**
  * "Secure your grimoire": attach an email + password to the CURRENT identity.
  * updateUser keeps the same user id, so all practice data and Circle activity
  * stay attached. Returns an error message, or null on success.

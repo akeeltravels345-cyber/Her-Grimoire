@@ -46,17 +46,19 @@ export default function PrivacyPolicyScreen() {
         </Text>
 
         <Section title="What We Collect">
-          {`Grimoire stores all your practice data (rituals, journal entries, intentions, and manifestations) locally on your device using secure on-device storage (AsyncStorage). This data never leaves your phone unless you explicitly export it.
+          {`Grimoire keeps your practice data (rituals, journal entries, intentions, and manifestations) on your device, and also saves a private copy to your account so it is safe if you lose your device and follows you when you sign in elsewhere. That copy is stored with Supabase (a cloud database service) and can only be read by your own account.
 
-When you set up your profile, we ask for your name, spiritual tradition, and experience level. This information is stored locally on your device only.
+If you add an email and password to secure your grimoire, we store that email address so you can sign in and reset your password.
 
-Your practice data is not sent to our servers.`}
+When you set up your profile, we ask for your name, spiritual tradition, and experience level. This is saved the same way as the rest of your practice.
+
+We do not sell your data, show ads, or track you across other apps or websites.`}
         </Section>
 
         <Section title="The Circle (Community)">
           {`Grimoire includes an optional community space called The Circle, hosted on Supabase (a cloud database service). If you take part in The Circle, the following is stored on those servers: a community identity created for you, your chosen display name (taken from the first name on your Grimoire profile unless you change it), and anything you choose to post, comment, or share there, along with any community profile details you add.
 
-Posts and comments in The Circle are visible to other members. Your private practice data (rituals, journals, intentions, manifestations) is never uploaded to The Circle or anywhere else.
+Posts and comments in The Circle are visible to other members. Your private practice data (rituals, journals, intentions, manifestations) is never shown in The Circle or shared with other members.
 
 The Circle is not open in this version of Grimoire, so no community notifications are sent. If it opens later, a control for them will be added to Profile, under Notifications, and this policy will be updated.`}
         </Section>
@@ -84,9 +86,11 @@ Your browser or phone asks for permission only when you switch one of these on. 
         </Section>
 
         <Section title="Data Deletion">
-          {`You can delete all your practice data at any time from the app: go to Profile → Clear All Practice Data. This permanently removes everything stored by Grimoire on your device. Uninstalling the app also removes all locally stored data.
+          {`You can delete everything at any time from inside the app.
 
-To remove your Circle posts or community identity, delete them in the app or contact us and we will remove them from the community servers.`}
+Profile, then Clear All Practice Data: removes your rituals, manifestations and journal entries from your device and from your account, and keeps the account itself.
+
+Profile, then Delete Account: permanently deletes your account, your sign-in, and all data tied to it, on your device and on our servers. This cannot be undone.`}
         </Section>
 
         <Section title="Changes to This Policy">
