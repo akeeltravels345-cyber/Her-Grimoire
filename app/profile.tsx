@@ -586,7 +586,9 @@ export default function ProfileScreen() {
                 <Text style={styles.settingDesc}>Your Witchcraft Practice Companion</Text>
               </View>
             </View>
-            <Text style={{ fontFamily: F.sansMedium, fontSize: 12, color: theme.textMuted }}>v1.0</Text>
+            <Pressable onLongPress={() => router.push('/director' as any)} delayLongPress={1200} hitSlop={10}>
+              <Text style={{ fontFamily: F.sansMedium, fontSize: 12, color: theme.textMuted }}>v1.0</Text>
+            </Pressable>
           </View>
 
           <View style={styles.settingDivider} />

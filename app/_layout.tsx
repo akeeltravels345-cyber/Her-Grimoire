@@ -163,6 +163,7 @@ export default function RootLayout() {
                 <Stack.Screen name="month-review" options={{ presentation: 'card' }} />
                 <Stack.Screen name="month-history" options={{ presentation: 'card' }} />
                 <Stack.Screen name="deleted-rituals" options={{ presentation: 'card' }} />
+                <Stack.Screen name="director" options={{ presentation: 'card' }} />
                 <Stack.Screen name="privacy-policy" options={{ presentation: 'card' }} />
                 <Stack.Screen name="terms-of-service" options={{ presentation: 'card' }} />
                 <Stack.Screen name="support" options={{ presentation: 'card' }} />
