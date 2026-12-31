@@ -253,16 +253,16 @@ export default function JournalScreen() {
     const kindLabel = it.kind === 'ritual' ? 'RITUAL' : typeLabel(it.type).toUpperCase();
     const page = (
       <Pressable onPress={() => openEntry(it)} accessibilityRole="button" accessibilityLabel={`${it.title}, ${it.kind === 'ritual' ? 'ritual' : typeLabel(it.type)} entry`}>
-        <LinearGradient colors={['#F6E9CC', '#E9D5A8', '#D2B783']} locations={[0, 0.6, 1]} start={{ x: 0.2, y: 0 }} end={{ x: 0.9, y: 1 }}
-          style={[pg.page, { transform: [{ rotate: i % 2 === 0 ? '-0.5deg' : '0.45deg' }] }]}>
+        <LinearGradient colors={['#2E1957', '#22113F']} start={{ x: 0.2, y: 0 }} end={{ x: 0.9, y: 1 }} style={pg.page}>
+          <View style={pg.inner} pointerEvents="none" />
           <View style={pg.top}>
-            <Text style={pg.when} numberOfLines={1}>{WD[d.getDay()]}, {MONTHS[d.getMonth()].slice(0, 3).toUpperCase()} {d.getDate()} · {kindLabel}</Text>
+            <Text style={[pg.when, { color: accent }]} numberOfLines={1}>{WD[d.getDay()]}, {MONTHS[d.getMonth()].slice(0, 3).toUpperCase()} {d.getDate()} · {kindLabel}</Text>
             {it.kind === 'ritual' ? <View style={[pg.catDot, { backgroundColor: catColor }]} /> : null}
             <View style={{ flex: 1 }} />
             <Moon size={18} date={new Date(d.getFullYear(), d.getMonth(), d.getDate(), 21)} />
           </View>
           <Text style={pg.title} numberOfLines={2}>{it.title}</Text>
-          <LinearGradient colors={['rgba(90,60,20,0.45)', 'rgba(90,60,20,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={pg.rule} />
+          <LinearGradient colors={['rgba(227,201,138,0.5)', 'rgba(227,201,138,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={pg.rule} />
           {notes ? (
             <Text style={pg.notes} numberOfLines={3}>
               <Text style={pg.dropCap}>{notes.charAt(0)}</Text>{notes.slice(1)}
@@ -510,21 +510,23 @@ const s = StyleSheet.create({
   filterEmptyText: { fontFamily: F.display, fontSize: 17, lineHeight: 24, color: C.textSoft, textAlign: 'center', maxWidth: 360 },
 });
 
-// Parchment pages (Journal design D+E)
+// Entry pages (Journal design: moon arc + night-ink pages)
 const pg = StyleSheet.create({
-  page: { borderRadius: 6, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 16, shadowColor: '#0A0419', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 12 }, elevation: 6 },
+  // Night-ink pages: plum paper, gold ink, a thin gold double border.
+  page: { borderRadius: 18, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 16, borderWidth: 1, borderColor: 'rgba(227,201,138,0.28)' },
+  inner: { position: 'absolute', left: 4, right: 4, top: 4, bottom: 4, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(227,201,138,0.14)' },
   top: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  when: { fontFamily: F.sansSemi, fontSize: 10, letterSpacing: 1.6, color: '#8A6A3A', flexShrink: 1 },
+  when: { fontFamily: F.sansMedium, fontSize: 10, letterSpacing: 1.6, flexShrink: 1 },
   catDot: { width: 6, height: 6, borderRadius: 3 },
-  title: { fontFamily: F.display, fontSize: 26, lineHeight: 30, color: '#3A2410', marginTop: 8 },
+  title: { fontFamily: F.display, fontSize: 26, lineHeight: 30, color: '#FBF4FD', marginTop: 8 },
   rule: { height: 1, marginTop: 10, marginBottom: 10 },
-  notes: { fontFamily: F.display, fontSize: 16.5, lineHeight: 23, color: '#5A3E1C' },
-  dropCap: { fontFamily: F.displaySemi, fontSize: 34, lineHeight: 34, color: '#8A2440' },
-  mood: { fontFamily: F.displayItalic, fontSize: 14.5, color: '#7A5A2E', marginTop: 10 },
+  notes: { fontFamily: F.display, fontSize: 16.5, lineHeight: 23, color: C.textSoft },
+  dropCap: { fontFamily: F.displaySemi, fontSize: 34, lineHeight: 34, color: C.gold },
+  mood: { fontFamily: F.displayItalic, fontSize: 14.5, color: '#B9AACB', marginTop: 10 },
   foot: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
-  tags: { fontFamily: F.sans, fontSize: 11, color: '#8A6A3A', flexShrink: 1 },
-  sky: { fontFamily: F.sans, fontSize: 10.5, color: '#8A6A3A', flexShrink: 1, textAlign: 'right' },
-  seal: { position: 'absolute', right: -9, bottom: -11, width: 38, height: 38, borderRadius: 19, backgroundColor: '#8A2440', borderWidth: 2, borderColor: '#6A1630', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 5, shadowOffset: { width: 0, height: 3 } },
+  tags: { fontFamily: F.sans, fontSize: 11, color: C.goldDeep, flexShrink: 1 },
+  sky: { fontFamily: F.sans, fontSize: 10.5, color: C.goldDeep, flexShrink: 1, textAlign: 'right' },
+  seal: { position: 'absolute', right: -8, bottom: -10, width: 36, height: 36, borderRadius: 18, backgroundColor: '#8A2440', borderWidth: 2, borderColor: '#6A1630', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 5, shadowOffset: { width: 0, height: 3 } },
 });
 
 const cal = StyleSheet.create({
