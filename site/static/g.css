@@ -333,3 +333,4 @@ tr.now td:first-child{box-shadow:inset 2px 0 0 var(--gold)}
 .testband-cta{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .testband-cta span{font-size:12px;color:var(--muted)}
 @media(min-width:820px){.testband{grid-template-columns:.82fr 1fr;padding:0;gap:0}.testband-art{min-height:100%}.testband-text{padding:46px 48px}}
+.testband li{padding-left:118px}

@@ -6,9 +6,9 @@
 // Every answer scores 3 (strong) down to 0. Four questions per area.
 
 const AREAS = {
-  K: { name: 'Keeping', full: 'Keeping your practice', blurb: 'Whether your rituals, messages and dreams live somewhere you can find them again.' },
-  R: { name: 'Rhythm', full: 'Keeping your rhythm', blurb: 'Whether the work gets done on time: the moons, the altar, the workings that were due.' },
-  P: { name: 'Proof', full: 'Seeing your proof', blurb: 'Whether you can see what your work has brought to pass, and what is working best.' },
+  K: { name: 'Records', full: 'Your records', blurb: 'Is it written down? Whether your rituals, messages and dreams are recorded somewhere you can find them again.' },
+  R: { name: 'Consistency', full: 'Your consistency', blurb: 'Do you do it on time? The moons, the altar, the workings that were due.' },
+  P: { name: 'Results', full: 'Your results', blurb: 'Can you see it working? What your work has brought to pass, and which workings deliver.' },
 };
 
 const QUESTIONS = [
@@ -24,7 +24,7 @@ const QUESTIONS = [
   { id: 'moons', a: 'R', q: 'Think of the last three new moons. How many did you actually work?', o: [
     'All three', 'Two', 'One', 'None. They passed before I noticed'] },
   { id: 'altar', a: 'R', q: 'How is your altar tended?', o: [
-    'On a rhythm I keep', 'When I remember', 'When I start to feel guilty', 'It has been a while'] },
+    'Regularly, on a schedule', 'When I remember', 'When I start to feel guilty', 'It has been a while'] },
   { id: 'ontime', a: 'R', q: 'Your money work, love work and protection work. Are they done on time?', o: [
     'Yes, on a schedule', 'Mostly', 'I fall behind', 'Only when something goes wrong'] },
   { id: 'promises', a: 'R', q: 'The promises and offerings you have made in your practice:', o: [
@@ -52,15 +52,15 @@ const GRADES = [
 ];
 
 const FIX = {
-  K: { head: 'Your weakest point: keeping',
+  K: { head: 'Your weakest point: your records',
     cost: 'Messages received and lost. Workings you cannot repeat because the recipe is gone. Dreams that mattered, forgotten by noon. Nothing builds, because nothing is in one place to be read back.',
     first: 'Start tonight: write one complete record of the working that matters most this cycle. What you asked, what you used, the date and the moon. One full record is worth ten scattered ones.',
     grimoire: 'Grimoire is the one place: a searchable library for every ritual, and a journal for the messages, dreams and signs, each stamped with the date and the moon.' },
-  R: { head: 'Your weakest point: rhythm',
+  R: { head: 'Your weakest point: consistency',
     cost: 'New moons noticed three days late. Money work that was due last week. An altar that waits. Promises you meant to keep. Work that is never given a full cycle cannot land.',
     first: 'Start tonight: put two nights in your calendar for this cycle. The new moon to ask and the full moon to read back. Two kept nights do more than ten intended ones.',
-    grimoire: 'Grimoire keeps the rhythm for you: schedule any ritual, get a reminder before it is due, and see the new moon, the full moon and the planetary hours without doing the math.' },
-  P: { head: 'Your weakest point: proof',
+    grimoire: 'Grimoire keeps you consistent: schedule any ritual, get a reminder before it is due, and see the new moon, the full moon and the planetary hours without doing the math.' },
+  P: { head: 'Your weakest point: your results',
     cost: 'Your work answers you, and you are the only one who never sees it add up. Without a record, every result looks like coincidence, and doubt fills the space where your evidence should be.',
     first: 'Start tonight: for one cycle, write down every sign the moment it arrives, next to the ask it answers. At the full moon, read the list back. That is the night the doubt gets quieter.',
     grimoire: 'Grimoire ties every ask to the working behind it and the signs along the way, so when it comes to pass you can see exactly what brought it.' },
@@ -79,7 +79,7 @@ export function quizPage(WAITLIST = false, ctaBlock = null) {
   return {
     path: '/quiz/', tool: false,
     title: 'The Practice Strength Test: how strong is your witchcraft practice?',
-    desc: 'Twelve honest questions. Get a score out of 100 and see exactly where your practice holds and where it leaks: keeping, rhythm and proof.',
+    desc: 'Twelve honest questions. Get a score out of 100 and see exactly where your practice holds and where it leaks: your records, your consistency and your results.',
     body: `
 <main class="q-wrap">
   <div class="q-bar"><i id="qBar"></i></div>

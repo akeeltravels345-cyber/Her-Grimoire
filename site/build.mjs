@@ -144,7 +144,7 @@ add({
     <img class="mark" src="/img/icon-192.png" alt="Grimoire" width="56" height="56">
     <p class="eyebrow">Grimoire · For the witch who practices alone</p>
     <h1>Your practice deserves a home. <em>Your work deserves proof.</em></h1>
-    <p class="sub">Grimoire is the app that houses every ritual you do, keeps you on rhythm when life gets busy, and shows you what your work has brought to pass.</p>
+    <p class="sub">Grimoire is the app that houses every ritual you do, reminds you when the work is due, and shows you what your work has brought to pass.</p>
     ${ctaBlock('hero')}
     <a class="textlink" href="/quiz/">Or find out how strong your practice is <span>→</span></a>
   </div>
@@ -156,9 +156,9 @@ add({
 </header>
 
 <section class="promises">
-  <div><i>I</i><b>House it</b><span>Every ritual, message and dream in one place you can search.</span></div>
-  <div><i>II</i><b>Keep it</b><span>A schedule and reminders, so the work gets done on time.</span></div>
-  <div><i>III</i><b>See it work</b><span>What you asked, what you did, and what came to pass.</span></div>
+  <div><i>I</i><b>Record it all</b><span>Every ritual, message and dream in one place you can search.</span></div>
+  <div><i>II</i><b>Stay consistent</b><span>A schedule and reminders, so the work gets done on time.</span></div>
+  <div><i>III</i><b>See what works</b><span>What you asked, what you did, and what came to pass.</span></div>
 </section>
 
 <section class="vibe" aria-label="The practice">
@@ -191,7 +191,7 @@ add({
     <div class="testband-art" style="background-image:url('${U(PHOTO.wheel, 900, 1100)}')">
       <div class="scorecard" aria-hidden="true">
         <div class="dial"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="track"/><circle cx="60" cy="60" r="52" class="arc demo"/></svg><div class="dial-num"><b>?</b><span>out of 100</span></div></div>
-        <div class="bars mini"><div class="bar"><div class="bar-top"><b>Keeping</b></div><div class="bar-track"><i style="width:62%"></i></div></div><div class="bar weak"><div class="bar-top"><b>Rhythm</b></div><div class="bar-track"><i style="width:34%"></i></div></div><div class="bar"><div class="bar-top"><b>Proof</b></div><div class="bar-track"><i style="width:48%"></i></div></div></div>
+        <div class="bars mini"><div class="bar"><div class="bar-top"><b>Records</b></div><div class="bar-track"><i style="width:62%"></i></div></div><div class="bar weak"><div class="bar-top"><b>Consistency</b></div><div class="bar-track"><i style="width:34%"></i></div></div><div class="bar"><div class="bar-top"><b>Results</b></div><div class="bar-track"><i style="width:48%"></i></div></div></div>
       </div>
     </div>
     <div class="testband-text">
@@ -199,9 +199,9 @@ add({
       <h2>How strong is your practice, <em>really?</em></h2>
       <p>Twelve honest questions. One score out of 100, and a clear look at where your practice holds and where it leaks.</p>
       <ul>
-        <li><b>Keeping</b>Are your rituals and messages written where you can find them?</li>
-        <li><b>Rhythm</b>Are the moons, your altar and your workings kept on time?</li>
-        <li><b>Proof</b>Can you see what your work has brought to pass?</li>
+        <li><b>Records</b>Is everything written down where you can find it again?</li>
+        <li><b>Consistency</b>Do the moons, your altar and your workings get done on time?</li>
+        <li><b>Results</b>Can you see what your work has brought to pass?</li>
       </ul>
       <div class="testband-cta"><a class="btn" href="/quiz/">Test my practice</a><span>2 minutes. Only you see your answers.</span></div>
     </div>
@@ -218,10 +218,10 @@ add({
       <p class="tr">Every ritual, written once and kept: the words, the ingredients, the timing. Every message that came through, every dream, every promise, dated and stamped with the moon. Found again in seconds.</p>
       <ul><li>A searchable library of your rituals and workings</li><li>A journal for channelings, dreams, signs and revelations</li><li>Private to you. No followers, no feed.</li></ul></div></div>
     <div class="frow flip">${duo('app-schedule', 'app-planets', 'moon', 'Grimoire schedule of upcoming rituals, with planetary timing behind it')}
-      <div class="ftext"><span class="kill"><i>II</i> A practice you actually keep</span>
+      <div class="ftext"><span class="kill"><i>II</i> A practice you stay consistent with</span>
       <h3>Grounded, even when life gets busy.</h3>
       <p class="tr">Put your rituals on a schedule and Grimoire reminds you before they are due. Money work, love work, altar tending, the new moon: done on time, not remembered three days late.</p>
-      <ul><li>Schedule any ritual, once or on a rhythm</li><li>Reminders before each one is due</li><li>New moons, full moons and planetary hours, kept for you</li></ul></div></div>
+      <ul><li>Schedule any ritual, once or repeating</li><li>Reminders before each one is due</li><li>New moons, full moons and planetary hours, tracked for you</li></ul></div></div>
     <div class="frow">${duo('app-results', 'app-home', 'tealights', 'Grimoire results: each ask with its signs and what came to pass')}
       <div class="ftext"><span class="kill"><i>III</i> Proof that your work works</span>
       <h3>See what your work has brought to pass.</h3>
