@@ -195,7 +195,7 @@ add({
       'You made a promise in your practice, and now you cannot remember exactly what you promised.',
       'You woke from a dream that mattered. By noon it was gone.',
       'You have practiced for years, and you could not say which of your workings actually delivered.',
-    ].map(x => `<div class="pain"><span>✦</span><p>${x}</p></div>`).join('\n    ')}
+    ].map(x => `<div class="pain"><span>✧</span><p>${x}</p></div>`).join('\n    ')}
   </div>
   <div class="cost">
     <p class="eyebrow">What scattered really costs you</p>
