@@ -562,27 +562,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Notification permission is never requested at startup. It is asked only
   // when the user taps enable in Profile (see components/NotificationSettings).
 
-  useEffect(() => {
-    (async () => {
-      try {
-        await maybeSeedDemoPractice(DEMO_SEED_ENABLED);
-        // Hydrate from the user's profile before reading local storage, so a
-        // fresh device (or cleared browser) restores the practice. No-op in
-        // demo builds or when offline.
-        try { await pullPracticeData(); } catch {}
-        // Image refs resolve synchronously during render; prime the synced
-        // filename -> cloud URL map first, then retry any pending uploads.
-        try { await initImageResolver(); } catch {}
-        flushImageUploads().catch(() => {});
-        const storedVersion = await AsyncStorage.getItem(DATA_VERSION_KEY);
-
-        if (storedVersion !== CURRENT_DATA_VERSION) {
-          // Never delete user data on a version change. The per-field
-          // migrations in the normal load path below normalize old shapes;
-          // stamping the new version here just records that they ran.
-          await AsyncStorage.setItem(DATA_VERSION_KEY, CURRENT_DATA_VERSION);
-        }
-
+  // Read every stored key into React state. Used at boot and again after a
+  // foreground pull applies changes from another device. Idempotent: the
+  // collapse/normalize migrations are cheap no-ops once applied.
+  const hydrateFromStorage = useCallback(async () => {
+    try {
         const [ritualData, catData, colorData, deityData, deityColorData, manifData, standaloneData, libraryData] = await Promise.all([
           AsyncStorage.getItem(STORAGE_KEY),
           AsyncStorage.getItem(CATEGORIES_KEY),
@@ -728,6 +712,31 @@ export function AppProvider({ children }: { children: ReactNode }) {
         // A fresh install (flag missing) goes through onboarding.
         const onboardedFlag = await AsyncStorage.getItem(ONBOARDED_KEY);
         setIsOnboarded(onboardedFlag === 'true');
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        await maybeSeedDemoPractice(DEMO_SEED_ENABLED);
+        // Hydrate from the user's profile before reading local storage, so a
+        // fresh device (or cleared browser) restores the practice. No-op in
+        // demo builds or when offline.
+        try { await pullPracticeData(); } catch {}
+        // Image refs resolve synchronously during render; prime the synced
+        // filename -> cloud URL map first, then retry any pending uploads.
+        try { await initImageResolver(); } catch {}
+        flushImageUploads().catch(() => {});
+        const storedVersion = await AsyncStorage.getItem(DATA_VERSION_KEY);
+
+        if (storedVersion !== CURRENT_DATA_VERSION) {
+          // Never delete user data on a version change. The per-field
+          // migrations in the normal load path below normalize old shapes;
+          // stamping the new version here just records that they ran.
+          await AsyncStorage.setItem(DATA_VERSION_KEY, CURRENT_DATA_VERSION);
+        }
+
+        await hydrateFromStorage();
       } catch {}
       setIsLoaded(true);
       // Baseline-stamp anything that existed before sync shipped, then push
@@ -801,6 +810,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [rituals, isLoaded]);
   // Re-plan when notification settings change, and when the app returns to
   // the foreground (covers travel to a new timezone: slots are local time).
+  // Coming back to the foreground: pull what other devices pushed while we
+  // were away and rehydrate if anything landed. Throttled; never at boot
+  // (the load effect already pulled).
+  const lastForegroundPullRef = useRef(Date.now());
+  const foregroundSync = useCallback(async () => {
+    if (Date.now() - lastForegroundPullRef.current < 60 * 1000) return;
+    lastForegroundPullRef.current = Date.now();
+    try {
+      const changed = await pullPracticeData();
+      if (changed.length > 0) {
+        await initImageResolver();
+        await hydrateFromStorage();
+      }
+    } catch {}
+  }, [hydrateFromStorage]);
+
   useEffect(() => {
     if (!isLoaded || Platform.OS === 'web') return;
     const unsub = subscribeReminders(() => { scheduleAllReminders(); });
@@ -819,9 +844,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
       });
       scheduleAllReminders();
       flushImageUploads().catch(() => {});
+      foregroundSync();
     });
     return () => { unsub(); sub.remove(); };
-  }, [isLoaded, scheduleAllReminders]);
+  }, [isLoaded, scheduleAllReminders, foregroundSync]);
+
+  // Web: the equivalent foreground moment is the tab regaining focus.
+  useEffect(() => {
+    if (!isLoaded || Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const onFocus = () => { foregroundSync(); };
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [isLoaded, foregroundSync]);
   useEffect(() => { if (isLoaded) syncedSetItem(CATEGORIES_KEY, JSON.stringify(categories)); }, [categories, isLoaded]);
   useEffect(() => { if (isLoaded) syncedSetItem(COLORS_KEY, JSON.stringify(categoryColors)); }, [categoryColors, isLoaded]);
   useEffect(() => { if (isLoaded) syncedSetItem(DEITIES_KEY, JSON.stringify(deities)); }, [deities, isLoaded]);

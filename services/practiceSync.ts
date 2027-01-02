@@ -13,6 +13,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase, supabaseReady } from './supabaseClient';
 import { trackGrowth } from './attribution';
+import { isMergeableKey, mergeSyncedValue, tombstoneIds } from './syncMerge';
 import { DEMO_SEED_ENABLED } from '../constants/featureFlags';
 
 // Keys that belong to the profile. Device-local keys (notification ids,
@@ -93,38 +94,79 @@ export async function ensureUserId(): Promise<string | null> {
 
 /**
  * Hydrate local storage from the profile. Called by AppContext before it
- * reads storage. Applies a remote value only when it is newer than the last
- * local write (or the key has never been written locally).
+ * reads storage, and again whenever the app returns to the foreground.
+ *
+ * Collection keys (rituals, asks, library, ...) are merged record by record
+ * with services/syncMerge, so edits made on two devices both survive; when
+ * the merge differs from the cloud copy, the merged blob is pushed back up.
+ * Everything else keeps last-write-wins by timestamp.
+ *
+ * Returns the keys whose LOCAL value changed, so the caller knows whether
+ * to rehydrate state from storage.
  */
-export async function pullPracticeData(): Promise<void> {
-  if (!syncEnabled()) return;
+export async function pullPracticeData(): Promise<string[]> {
+  if (!syncEnabled()) return [];
   await loadMeta();
   const userId = await ensureUserId();
-  if (!userId) return; // offline or auth not ready — purely local this boot
+  if (!userId) return []; // offline or auth not ready — purely local this boot
   bootUserId = userId;
 
   const { data, error } = await supabase
     .from('practice_data')
     .select('key, value, updated_at')
     .eq('user_id', userId);
-  if (error || !data) return;
+  if (error || !data) return [];
+
+  const changed: string[] = [];
+  let needsPush = false;
+
+  // Explicit ritual tombstones come from BOTH trashes, so read them up front.
+  const remoteTrash = data.find(r => r.key === 'grimoire_deleted_rituals')?.value ?? null;
+  let localTrash: string | null = null;
+  try { localTrash = await AsyncStorage.getItem('grimoire_deleted_rituals'); } catch {}
+  const stones = tombstoneIds(localTrash, remoteTrash);
 
   for (const row of data) {
     if (!SYNCED_KEYS.includes(row.key)) continue;
     const localTime = meta[row.key];
-    const remoteNewer = !localTime || (row.updated_at && row.updated_at > localTime);
-    if (!remoteNewer) continue;
     try {
+      const localValue = await AsyncStorage.getItem(row.key);
+
+      if (isMergeableKey(row.key) && localValue != null && row.value != null && localValue !== row.value) {
+        const merged = mergeSyncedValue(row.key, localValue, row.value, localTime, row.updated_at, stones);
+        if (merged !== null) {
+          if (merged !== localValue) {
+            await AsyncStorage.setItem(row.key, merged);
+            changed.push(row.key);
+          }
+          if (merged !== row.value) {
+            // The cloud is missing something we have: stamp so it pushes up.
+            meta[row.key] = new Date().toISOString();
+            needsPush = true;
+          } else {
+            meta[row.key] = row.updated_at;
+            lastPushed[row.key] = row.updated_at;
+          }
+          continue;
+        }
+        // fall through to last-write-wins when the blobs cannot be merged
+      }
+
+      const remoteNewer = !localTime || (row.updated_at && row.updated_at > localTime);
+      if (!remoteNewer) continue;
       if (row.value === null || row.value === undefined) {
         await AsyncStorage.removeItem(row.key);
-      } else {
+      } else if (row.value !== localValue) {
         await AsyncStorage.setItem(row.key, row.value);
+        changed.push(row.key);
       }
       meta[row.key] = row.updated_at;
       lastPushed[row.key] = row.updated_at; // already in the cloud
     } catch {}
   }
   saveMeta();
+  if (needsPush) schedulePush();
+  return changed;
 }
 
 async function flushPush() {
