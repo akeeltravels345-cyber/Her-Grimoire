@@ -65,6 +65,7 @@ export default function DashboardScreen() {
   const [firstName, setFirstName] = useState('');
   const [currentHour, setCurrentHour] = useState<PlanetaryHourInfo | null>(null);
   const [intentionBannerDismissed, setIntentionBannerDismissed] = useState(false);
+  const [showAllOverdue, setShowAllOverdue] = useState(false);
   const [reviewBannerDismissed, setReviewBannerDismissed] = useState(false);
   const [newMonthCardDismissed, setNewMonthCardDismissed] = useState(false);
 
@@ -359,7 +360,7 @@ export default function DashboardScreen() {
           {overdueRituals.length > 0 ? (
             <View style={{ marginTop: 24 }}>
               <Ornament label={`${overdueRituals.length} slipped past`} />
-              {overdueRituals.map(r => {
+              {(showAllOverdue ? overdueRituals : overdueRituals.slice(0, 3)).map(r => {
                 const days = r.scheduledDate ? getDaysUntil(r.scheduledDate) : null;
                 const catColor = resolveCategoryColor(firstCategory(r) as any, categoryColors, categories);
                 return (
@@ -375,6 +376,21 @@ export default function DashboardScreen() {
                   </SwipeableRow>
                 );
               })}
+              {overdueRituals.length > 3 && !showAllOverdue ? (
+                <Pressable style={s.overdueMoreBtn} onPress={() => setShowAllOverdue(true)}>
+                  <Text style={s.overdueMoreText}>Show all {overdueRituals.length}</Text>
+                </Pressable>
+              ) : null}
+              <Pressable
+                style={s.letPassBtn}
+                onPress={() => {
+                  overdueRituals.forEach(r => updateRitual(r.id, { status: 'dismissed' as any }));
+                  setShowAllOverdue(false);
+                }}
+              >
+                <Text style={s.letPassText}>Let these pass</Text>
+              </Pressable>
+              <Text style={s.letPassHint}>No judgment. They lapse quietly and the schedule carries on.</Text>
             </View>
           ) : null}
 
@@ -524,6 +540,11 @@ const s = StyleSheet.create({
   astroDate: { fontFamily: F.sansMedium, fontSize: 12, color: C.gold },
   ritualCard: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16, marginTop: 10, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(239,228,242,0.14)', backgroundColor: C.cardSolid },
   lateCard: { borderColor: 'rgba(232,160,172,0.45)', backgroundColor: 'rgba(52,22,58,0.85)' },
+  overdueMoreBtn: { alignSelf: 'center', paddingVertical: 8, paddingHorizontal: 16 },
+  overdueMoreText: { fontFamily: F.sansMedium, fontSize: 13, color: C.textSoft, letterSpacing: 0.3 },
+  letPassBtn: { alignSelf: 'center', marginTop: 4, paddingVertical: 10, paddingHorizontal: 22, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(227,201,138,0.4)' },
+  letPassText: { fontFamily: F.displayItalic, fontSize: 15, color: '#E3C98A' },
+  letPassHint: { fontFamily: F.sans, fontSize: 12, color: C.textMuted, textAlign: 'center', marginTop: 8 },
   todayCard: { borderColor: 'rgba(227,201,138,0.55)', backgroundColor: 'rgba(48,30,62,0.88)' },
   catBar: { width: 3, alignSelf: 'stretch', borderRadius: 2, shadowOpacity: 0.8, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
   ritualName: { fontFamily: F.displaySemi, fontSize: 19, lineHeight: 23, color: '#FBF4FD' },

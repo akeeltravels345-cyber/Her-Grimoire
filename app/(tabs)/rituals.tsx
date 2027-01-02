@@ -554,7 +554,9 @@ export default function RitualsScreen() {
     });
     best.forEach((t, id) => {
       const days = getDaysUntil(new Date(t).toISOString());
-      if (days < 0) map.set(id, { label: `${-days} day${days === -1 ? '' : 's'} late`, late: true });
+      // The library is the reference book: it says when a spell is next
+      // worked, never how late it is. Lateness lives on the Schedule.
+      if (days < 0) map.set(id, { label: 'Due', late: false });
       else if (days === 0) map.set(id, { label: 'Today', late: false });
       else if (days === 1) map.set(id, { label: 'Tomorrow', late: false });
       else map.set(id, { label: `${MON_SHORT[new Date(t).getMonth()]} ${new Date(t).getDate()}`, late: false });
@@ -699,7 +701,7 @@ export default function RitualsScreen() {
                 {libR.imageUrl ? <View style={{ marginRight: 4 }}><ImageDisplay imageUri={libR.imageUrl} size={34} /></View> : null}
                 <View style={st.libRight}>
                   {libR.timesPerformed > 0 ? <Text style={st.libCount}>×{libR.timesPerformed}</Text> : null}
-                  {next ? <Text style={[st.libNext, next.late ? { color: C.rose } : null]}>{next.label}</Text> : null}
+                  {next ? <Text style={st.libNext}>{next.label}</Text> : null}
                 </View>
               </Pressable>
             </SwipeableRow>
@@ -943,6 +945,16 @@ export default function RitualsScreen() {
                         : <Text style={[st.askFootText, { fontFamily: F.displayItalic, fontSize: 14 }]}>the veil is still</Text>}
                     {!granted ? <Text style={st.askFootText}>tonight</Text> : <View />}
                   </View>
+                  {!granted ? (
+                    <View style={st.askActRow}>
+                      <Pressable style={st.askActBtn} hitSlop={6} onPress={(e) => { e.stopPropagation?.(); router.push({ pathname: '/add-manifestation', params: { ritualId: m.ritualId } }); }}>
+                        <Text style={st.askActText}>Log a sign</Text>
+                      </Pressable>
+                      <Pressable style={[st.askActBtn, st.askActBtnGold]} hitSlop={6} onPress={(e) => { e.stopPropagation?.(); addManifestationResult(m.ritualId, 'Granted', new Date().toISOString(), 'manifested', undefined, undefined, m.id); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); }}>
+                        <Text style={[st.askActText, { color: C.gold }]}>It came to pass</Text>
+                      </Pressable>
+                    </View>
+                  ) : null}
                 </Pressable>
               </SwipeableRow>
             );
@@ -955,7 +967,7 @@ export default function RitualsScreen() {
               ))}
             </View>
           ) : null}
-          {filteredManifestations.length > 0 ? <Text style={st.hint}>Tap ··· on an ask to log a sign or mark it as come to pass.</Text> : null}
+          {filteredManifestations.length > 0 ? <Text style={st.hint}>Swipe an ask to delete it. Tap ··· to undo a step.</Text> : null}
         </View>
       </ScrollView>
     );
@@ -1301,6 +1313,10 @@ const st = StyleSheet.create({
   askTitle: { fontFamily: F.display, fontSize: 26, lineHeight: 31, color: C.textStrong, marginTop: 4 },
   askFoot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 },
   askFootText: { fontFamily: F.sans, fontSize: 12, color: C.textMuted },
+  askActRow: { flexDirection: 'row', gap: 10, marginTop: 12 },
+  askActBtn: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(239,228,242,0.22)' },
+  askActBtnGold: { borderColor: 'rgba(227,201,138,0.45)' },
+  askActText: { fontFamily: F.sansMedium, fontSize: 13, color: C.textSoft, letterSpacing: 0.2 },
   hint: { fontFamily: F.displayItalic, fontSize: 14, color: C.textMuted, textAlign: 'center', marginTop: 16 },
 });
 

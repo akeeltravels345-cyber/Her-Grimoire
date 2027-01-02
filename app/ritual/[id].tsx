@@ -9,7 +9,7 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '../../constants/theme';
-import { StepsList } from '../../components/StepsEditor';
+import StepsEditor, { StepsList } from '../../components/StepsEditor';
 import { useApp } from '../../contexts/AppContext';
 import { useAlert } from '@/template';
 import { getComputedStatus, getDaysUntil as getDaysUntilCount, Ritual } from '../../services/mockData';
@@ -699,8 +699,14 @@ export default function RitualDetailScreen() {
         {/* Tangible Outcome */}
         {isEditing ? (
           <View style={styles.editSection}>
-            <Text style={styles.editFieldLabel}>Tangible Outcome</Text>
-            <TextInput style={[styles.editInput, styles.editTextArea]} value={editTangibleOutcome} onChangeText={setEditTangibleOutcome} placeholder="What specific result are you asking for?" placeholderTextColor={theme.textMuted} multiline textAlignVertical="top" />
+            <Text style={styles.editFieldLabel}>Tangible Outcomes</Text>
+            <StepsEditor
+              value={editTangibleOutcome}
+              onChange={setEditTangibleOutcome}
+              placeholder="A specific measurable result, e.g. Receive $5,000 within 30 days"
+              addLabel="Add another outcome"
+              rowPlaceholder={(i) => `Outcome ${i + 1}`}
+            />
           </View>
         ) : ritual.tangibleOutcome ? (
           <View style={styles.outcomeCard}>
@@ -732,8 +738,12 @@ export default function RitualDetailScreen() {
         {/* Description */}
         {isEditing ? (
           <View style={styles.editSection}>
-            <Text style={styles.editFieldLabel}>Description</Text>
-            <TextInput style={[styles.editInput, styles.editTextArea]} value={editDescription} onChangeText={setEditDescription} placeholder="Describe the ritual process..." placeholderTextColor={theme.textMuted} multiline textAlignVertical="top" />
+            <Text style={styles.editFieldLabel}>Steps</Text>
+            <StepsEditor
+              value={editDescription}
+              onChange={setEditDescription}
+              placeholder="Light the candle…"
+            />
           </View>
         ) : ritual.description ? (
           <View style={styles.section}>
