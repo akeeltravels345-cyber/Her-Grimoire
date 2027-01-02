@@ -276,7 +276,7 @@ add({
 </section>
 
 <section class="wrap sp">
-  <h2 class="sec-title" style="margin-bottom:30px">Asked in good faith</h2>
+  <h2 class="sec-title" style="margin-bottom:30px">Questions you might have</h2>
   ${faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('\n  ')}
 </section>
 
