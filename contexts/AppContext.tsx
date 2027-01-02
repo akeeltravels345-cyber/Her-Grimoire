@@ -7,7 +7,7 @@ import { loadNotifSettings, getPermission, planUpcoming, subscribeReminders } fr
 import { DeletedRitualBundle, Ritual, JournalEntry, ManifestationRecord, ManifestationResult, StandaloneJournalEntry, LibraryRitual, Deity, Essence, Cycle, CycleSign, EssencePolarity, SignType, inferRitualType } from '../services/mockData';
 import { getCycleWindow, getSeasonGateInWindow, toCycleId } from '../services/lunarCycles';
 import { maybeSeedDemoPractice } from '../services/demoSeed';
-import { pullPracticeData, syncedSetItem, stampAllLocal, schedulePushAll, clearRemotePracticeData } from '../services/practiceSync';
+import { pullPracticeData, syncedSetItem, stampAllLocal, schedulePushAll, clearRemotePracticeData, tombstoneAllLocal } from '../services/practiceSync';
 import { initImageResolver, flushImageUploads } from '../services/images';
 import { askKey, findAskForRitual, findOpenAskByWords, mergeDuplicateOpenAsks } from '../services/asks';
 import { isRecurring, collapseSeriesInstances, normalizeRecurring, completeOccurrence, skipOccurrence, reanchorRecurring, occurrencesBetween, calendarDaysBetween, isOccurrenceDone, isOccurrenceSkipped, dayKey as occDayKey } from '../services/recurrence';
@@ -2029,6 +2029,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const clearAllData = async () => {
+    await tombstoneAllLocal().catch(() => {});
     setRituals([]);
     setManifestations([]);
     setStandaloneEntries([]);

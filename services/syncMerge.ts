@@ -7,12 +7,16 @@
  * by record instead, so a ritual completed on the phone and an edit made on
  * the web both survive.
  *
- * Records are unioned by id. A record present on only one side is KEPT:
- * blob timestamps say when a device last wrote, not when it last pulled, so
- * "the other side should have known about it" cannot be inferred, and
- * resurrecting a deletion is recoverable where dropping a new record is not.
- * Ritual deletions still propagate through explicit tombstones: the synced
- * trash (grimoire_deleted_rituals) names every deleted ritual id.
+ * Records are unioned by id. Each record carries `_u`, the time it last
+ * changed (stamped in practiceSync.stampRecords), so when both sides hold the
+ * same record the one edited LATER wins, whichever device wrote its blob
+ * last. A record with no `_u` has not changed since stamping began, so a
+ * stamped copy beats it.
+ *
+ * Deletions propagate through tombstones (grimoire_tombstones): every id
+ * removed from a collection is remembered with the time it was removed, and
+ * a record only survives a tombstone when it changed AFTER it (a restore
+ * from trash, say). Without one, a record present on only one side is kept.
  */
 
 type AnyRec = Record<string, any>;
@@ -67,7 +71,10 @@ function mergeRecord(key: string, base: AnyRec, other: AnyRec): AnyRec {
     if (results) merged.results = results;
     // Progress never goes backwards: came-to-pass on one device survives a
     // stale blob from the other.
-    if ((MANIF_RANK[other.status] ?? 0) > (MANIF_RANK[base.status] ?? 0)) {
+    // ...unless both copies are stamped: then the later edit is the truth,
+    // so undoing a grant on one device is not reverted by the other.
+    const bothStamped = !!base._u && !!other._u;
+    if (!bothStamped && (MANIF_RANK[other.status] ?? 0) > (MANIF_RANK[base.status] ?? 0)) {
       merged.status = other.status;
       if (other.cameToPassAt && !merged.cameToPassAt) merged.cameToPassAt = other.cameToPassAt;
     }
@@ -77,12 +84,49 @@ function mergeRecord(key: string, base: AnyRec, other: AnyRec): AnyRec {
   return base;
 }
 
+/** Tombstones: collection key (or `key#nested`) -> record id -> ISO time removed. */
+export type Tombstones = Record<string, Record<string, string>>;
+
+export const TOMBSTONES_KEY = 'grimoire_tombstones';
+/** Nested lists whose removals are tracked too: signs on an ask, journal on a ritual. */
+export const NESTED_LISTS: Record<string, string> = {
+  grimoire_rituals: 'journal',
+  grimoire_manifestations: 'results',
+};
+
+const recTime = (rec: AnyRec, blobTime: number): number => {
+  const t = rec && rec._u ? Date.parse(rec._u) : NaN;
+  return isNaN(t) ? blobTime : t;
+};
+
+/** Union two tombstone sets, keeping the later removal time per id. */
+export function mergeTombstones(a: Tombstones | null, b: Tombstones | null): Tombstones {
+  const out: Tombstones = {};
+  for (const src of [a, b]) {
+    if (!src || typeof src !== 'object') continue;
+    for (const key of Object.keys(src)) {
+      const ids = src[key];
+      if (!ids || typeof ids !== 'object') continue;
+      out[key] = out[key] || {};
+      for (const id of Object.keys(ids)) {
+        if (!out[key][id] || ids[id] > out[key][id]) out[key][id] = ids[id];
+      }
+    }
+  }
+  return out;
+}
+
 function mergeRecordArrays(
   key: string,
   newer: AnyRec[], newerTime: number,
   older: AnyRec[], olderTime: number,
-  tombstones?: Set<string>,
+  trashStones?: Map<string, number>,
+  stones?: Tombstones,
 ): AnyRec[] {
+  const isRec = (r: any) => r && typeof r === 'object' && r.id !== undefined;
+  // Lists of plain values (moods) have no ids to merge by: newer blob wins.
+  if (!newer.every(isRec) || !older.every(isRec)) return newer;
+
   const olderById = new Map(older.map(r => [String(r.id), r]));
   const out: AnyRec[] = [];
   const seen = new Set<string>();
@@ -90,16 +134,41 @@ function mergeRecordArrays(
     const id = String(rec.id);
     seen.add(id);
     const counterpart = olderById.get(id);
-    out.push(counterpart ? mergeRecord(key, rec, counterpart) : rec);
+    if (!counterpart) { out.push(rec); continue; }
+    // The copy edited later is the base, whichever blob it sits in.
+    // An unstamped copy has not changed since stamping began, so a stamped
+    // copy always beats it; two unstamped copies fall back to blob times.
+    const recWins = rec._u && counterpart._u
+      ? recTime(rec, newerTime) >= recTime(counterpart, olderTime)
+      : rec._u ? true : counterpart._u ? false : true;
+    out.push(recWins ? mergeRecord(key, rec, counterpart) : mergeRecord(key, counterpart, rec));
   }
   for (const rec of older) {
     const id = String(rec.id);
     if (!seen.has(id)) out.push(rec);
   }
-  void olderTime; void newerTime;
-  // An explicit tombstone (the ritual sits in someone's trash) wins outright;
-  // restoring from trash removes the tombstone and the record comes back.
-  return tombstones ? out.filter(r => !tombstones.has(String(r.id))) : out;
+
+  const mine = stones?.[key];
+  const nestedField = NESTED_LISTS[key];
+  const nestedStones = nestedField ? stones?.[key + '#' + nestedField] : undefined;
+  const changedAt = (r: AnyRec) => (r._u ? Date.parse(r._u) || 0 : 0);
+
+  return out
+    .filter(r => {
+      const id = String(r.id);
+      // Removed on some device, and not changed since: stays removed.
+      const removed = mine?.[id] ? Date.parse(mine[id]) : NaN;
+      if (!isNaN(removed) && removed >= changedAt(r)) return false;
+      // Sitting in someone's trash (rituals), unless restored afterwards.
+      const trashed = trashStones?.get(id);
+      if (trashed !== undefined && trashed >= changedAt(r)) return false;
+      return true;
+    })
+    .map(r => {
+      if (!nestedField || !nestedStones || !Array.isArray(r[nestedField])) return r;
+      const kept = r[nestedField].filter((n: AnyRec) => !(n && nestedStones[String(n.id)]));
+      return kept.length === r[nestedField].length ? r : { ...r, [nestedField]: kept };
+    });
 }
 
 // Keys merged as arrays of { id } records.
@@ -130,12 +199,19 @@ export function isMergeableKey(key: string): boolean {
   return RECORD_ARRAY_KEYS.has(key) || MAP_KEYS.has(key);
 }
 
-/** Ritual ids explicitly deleted, read from both sides' trash. */
-export function tombstoneIds(localTrashRaw: string | null, remoteTrashRaw: string | null): Set<string> {
-  const ids = new Set<string>();
+/** Ritual ids sitting in either side's trash, with the time they were deleted. */
+export function tombstoneIds(localTrashRaw: string | null, remoteTrashRaw: string | null, stones?: Tombstones): Map<string, number> {
+  const ids = new Map<string, number>();
+  const goneBundles = stones?.['grimoire_deleted_rituals'] || {};
   for (const raw of [localTrashRaw, remoteTrashRaw]) {
     for (const bundle of parseArr(raw) || []) {
-      for (const r of bundle.rituals || []) ids.add(String(r.id));
+      // A bundle that was restored or emptied on some device no longer counts.
+      if (goneBundles[String(bundle.id)]) continue;
+      const at = Date.parse(bundle.deletedAt || '') || 0;
+      for (const r of bundle.rituals || []) {
+        const id = String(r.id);
+        if (!ids.has(id) || at > ids.get(id)!) ids.set(id, at);
+      }
     }
   }
   return ids;
@@ -152,7 +228,8 @@ export function mergeSyncedValue(
   remoteRaw: string,
   localTimeISO: string | undefined,
   remoteTimeISO: string | undefined,
-  tombstones?: Set<string>,
+  tombstones?: Map<string, number>,
+  stones?: Tombstones,
 ): string | null {
   const localTime = localTimeISO ? Date.parse(localTimeISO) : 0;
   const remoteTime = remoteTimeISO ? Date.parse(remoteTimeISO) : 0;
@@ -162,10 +239,10 @@ export function mergeSyncedValue(
     const local = parseArr(localRaw);
     const remote = parseArr(remoteRaw);
     if (!local || !remote) return null;
-    const stones = key === 'grimoire_rituals' ? tombstones : undefined;
+    const trash = key === 'grimoire_rituals' ? tombstones : undefined;
     const merged = localNewer
-      ? mergeRecordArrays(key, local, localTime, remote, remoteTime, stones)
-      : mergeRecordArrays(key, remote, remoteTime, local, localTime, stones);
+      ? mergeRecordArrays(key, local, localTime, remote, remoteTime, trash, stones)
+      : mergeRecordArrays(key, remote, remoteTime, local, localTime, trash, stones);
     return JSON.stringify(merged);
   }
 
@@ -182,4 +259,98 @@ export function mergeSyncedValue(
   }
 
   return null;
+}
+
+// ── Stamping: called on every local write of a collection key ──────────────
+
+/** Fields that are derived, so a change in them alone is not an edit. */
+function contentOf(key: string, rec: AnyRec): string {
+  const { _u, ...rest } = rec;
+  void _u;
+  // A recurring ritual's scheduledDate rolls forward with the calendar on
+  // every device; only its anchor moving is a real reschedule.
+  if (key === 'grimoire_rituals' && rest.recurrenceAnchor) delete rest.scheduledDate;
+  return JSON.stringify(rest);
+}
+
+export interface StampResult {
+  /** The value to store: records carry `_u`. Null when nothing changed. */
+  value: string | null;
+  /** Ids removed by this write, per tombstone bucket. */
+  removed: Record<string, string[]>;
+}
+
+/**
+ * Compare a collection about to be written with what is stored. Records that
+ * changed (or are new) get `_u = now`; untouched ones keep their stamp; ids
+ * that disappeared are reported so the caller can tombstone them.
+ */
+export function stampRecords(key: string, prevRaw: string | null, nextRaw: string, nowISO: string): StampResult | null {
+  if (!RECORD_ARRAY_KEYS.has(key)) return null;
+  const next = parseArr(nextRaw);
+  if (!next || !next.every(r => r && typeof r === 'object' && r.id !== undefined)) return null;
+  const prev = parseArr(prevRaw) || [];
+  const prevOk = prev.every(r => r && typeof r === 'object' && r.id !== undefined);
+  const prevById = new Map<string, AnyRec>(prevOk ? prev.map(r => [String(r.id), r]) : []);
+
+  let changed = next.length !== prev.length;
+  const stamped = next.map((rec, i) => {
+    const old = prevById.get(String(rec.id));
+    const { _u: _drop, ...rest } = rec;
+    void _drop;
+    if (old && contentOf(key, old) === contentOf(key, rec)) {
+      if (!prev[i] || String(prev[i].id) !== String(rec.id)) changed = true; // reordered
+      // Same content: keep its stamp. (The derived date may still differ.)
+      if (JSON.stringify({ ...old, _u: undefined }) !== JSON.stringify({ ...rec, _u: undefined })) changed = true;
+      return old._u ? { ...rest, _u: old._u } : rest;
+    }
+    changed = true;
+    return { ...rest, _u: nowISO };
+  });
+
+  const removed: Record<string, string[]> = {};
+  const nextIds = new Set(next.map(r => String(r.id)));
+  const gone = [...prevById.keys()].filter(id => !nextIds.has(id));
+  // An emptied collection is far more likely a failed load than a user
+  // deleting everything one write at a time: never tombstone that here.
+  // (Clear All Data tombstones explicitly.)
+  const looksLikeWipe = next.length === 0 && prevById.size > 1;
+  if (gone.length > 0 && !looksLikeWipe) removed[key] = gone;
+
+  const nested = NESTED_LISTS[key];
+  if (nested) {
+    const goneNested: string[] = [];
+    for (const rec of next) {
+      const old = prevById.get(String(rec.id));
+      if (!old || !Array.isArray(old[nested])) continue;
+      const have = new Set((Array.isArray(rec[nested]) ? rec[nested] : []).map((n: AnyRec) => String(n?.id)));
+      for (const n of old[nested]) if (n && n.id !== undefined && !have.has(String(n.id))) goneNested.push(String(n.id));
+    }
+    if (goneNested.length > 0) removed[key + '#' + nested] = goneNested;
+  }
+
+  return { value: changed ? JSON.stringify(stamped) : null, removed };
+}
+
+/** Every record id in a collection, for an explicit "delete everything". */
+export function allRecordIds(raw: string | null): string[] {
+  return (parseArr(raw) || []).filter(r => r && typeof r === 'object' && r.id !== undefined).map(r => String(r.id));
+}
+
+export function isRecordArrayKey(key: string): boolean {
+  return RECORD_ARRAY_KEYS.has(key);
+}
+
+/** Drop tombstones older than a year: every device has long since seen them. */
+export function pruneTombstones(stones: Tombstones, now: number = Date.now()): Tombstones {
+  const cutoff = now - 365 * 86400000;
+  const out: Tombstones = {};
+  for (const key of Object.keys(stones)) {
+    const kept: Record<string, string> = {};
+    for (const id of Object.keys(stones[key])) {
+      if ((Date.parse(stones[key][id]) || 0) > cutoff) kept[id] = stones[key][id];
+    }
+    if (Object.keys(kept).length > 0) out[key] = kept;
+  }
+  return out;
 }
