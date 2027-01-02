@@ -134,8 +134,8 @@ export function libraryPages({ A, YEAR, cta, PLANET, DAYS, CANDLES, SITE }) {
   <p>${t.name} works well alongside ${pairs.map(tlink).join(pairs.length > 2 ? ', ' : ' and ')}. For timing, choose ${dlink(t.pairs.day)} and a ${clink(t.pairs.candle)} candle.</p>
   ${t.caution ? `<h2>Care and safety</h2><p>${t.caution}</p>` : ''}
   <p class="fine">These are correspondences for magical practice, drawn from common Western folk tradition. They are not medical advice. ${isHerb ? 'Do not eat, drink or apply any plant to your skin on the strength of this page.' : 'Stones are tools for focus, not treatment.'} Your own records will teach you what answers you best.</p>`,
-      ctaH: `Remember what ${t.name.toLowerCase()} did for you`,
-      ctaP: 'Log what you used, the day and the ask in Grimoire, then track the signs until it comes to pass.',
+      ctaH: `You will reach for ${t.name.toLowerCase()} again. Will you remember what it did?`,
+      ctaP: 'Write down what you used, the day and what you asked for. Grimoire ties it to what came to pass, so next time you know instead of guessing.',
     });
   }
   for (const [kind, label, arr, intro] of [
@@ -149,7 +149,7 @@ export function libraryPages({ A, YEAR, cta, PLANET, DAYS, CANDLES, SITE }) {
       body: `<div class="scroll"><table><thead><tr><th>${kind === 'herbs' ? 'Herb' : 'Stone'}</th><th>Planet</th><th>Worked for</th></tr></thead><tbody>
       ${arr.map(t => `<tr><td><b><a href="/${kind}/${t.slug}/">${t.name}</a></b></td><td>${t.planet}</td><td>${t.intents.map(i => intentBy[i].name).join(', ')}</td></tr>`).join('')}
       </tbody></table></div>`,
-      ctaH: 'Keep your own correspondences', ctaP: 'The best reference is the one you write. Grimoire holds what you used and what it did.',
+      ctaH: 'A chart tells you what should work. Your record tells you what did.', ctaP: 'Grimoire keeps every working with what you used and what came of it. That is the reference no website can give you.',
     });
   }
 
@@ -182,7 +182,7 @@ export function libraryPages({ A, YEAR, cta, PLANET, DAYS, CANDLES, SITE }) {
   <li>Record the date, the moon and what you used. Then log every sign until it comes to pass.</li></ol>
   <h2>What to avoid</h2><p>${it.avoid}</p>
   <p class="fine">Traditions differ on all of this. Treat it as the common Western set, and trust what your own path and your own records tell you.</p>`,
-      ctaH: 'Track it until it comes to pass', ctaP: 'Grimoire holds the ask, the working and every sign together, so you can see what your work actually does.',
+      ctaH: 'You did the working. Do not lose the result.', ctaP: 'Grimoire holds the ask, the ritual and every sign in one place, and you mark the day it comes to pass.',
     });
   }
   add({
@@ -191,7 +191,7 @@ export function libraryPages({ A, YEAR, cta, PLANET, DAYS, CANDLES, SITE }) {
     desc: 'Choose an intention and see the best day, hour, moon phase, candle color, herbs and crystals to work with. Ten intentions, clearly laid out.',
     eyebrow: 'The library', h1: 'Workings by intention', lede: 'Start from what you are asking for. Each page gathers the timing and the allies that suit it.',
     body: grid(INTENTS.map(i => [`/workings/${i.slug}/`, i.name, `${PLANET_DAY[i.planet]} · ${i.candles.join(' or ').toLowerCase()} candle`])),
-    ctaH: 'One ask per cycle', ctaP: 'Grimoire opens each month with one question: what are you calling in?',
+    ctaH: 'Stop asking for everything at once', ctaP: 'Grimoire opens every month with one question: what do you want this month to bring? Then it helps you stay with it.',
   });
 
   // ── Candle colors ─────────────────────────────────────────────────────
@@ -217,7 +217,7 @@ export function libraryPages({ A, YEAR, cta, PLANET, DAYS, CANDLES, SITE }) {
   <li>Light it and stay with it for a few minutes. Never leave a flame unattended.</li>
   <li>Write down the date, the moon phase and what you asked.</li><li>Over the following weeks, write down every sign.</li></ol>
   <p class="fine">Color meanings vary between traditions. If white is all you have, white will do.</p>`,
-      ctaH: 'Remember what actually worked', ctaP: 'Log the candle, the day and the ask in Grimoire, then track the signs until it comes to pass.',
+      ctaH: 'Which candle work actually delivered for you?', ctaP: 'Log the color, the day and the ask. Grimoire tracks the signs until it comes to pass, so you know exactly what to light again.',
     });
   }
 
@@ -238,7 +238,7 @@ export function libraryPages({ A, YEAR, cta, PLANET, DAYS, CANDLES, SITE }) {
   <p>The first hour after sunrise on a ${day} belongs to ${pn}, and so does the eighth. Those are the strongest windows of the day for ${planet} work. <a href="/planetary-hours/">See today's hours for your location</a>, or read about the ${hlink(planet)}.</p>
   <h2>If you cannot wait for ${day}</h2>
   <p>Work in the ${hlink(planet)} on whatever day it is. The hour carries the same temper as the day, in a smaller measure.</p>`,
-      ctaH: `See today's planet every morning`, ctaP: 'Grimoire opens on the day\'s ruling planet and what it favors, right beside your rituals.',
+      ctaH: 'Stop looking up the day every time', ctaP: 'Grimoire opens on the ruling planet of the day and what it favors, right beside the rituals you have scheduled.',
     });
     add({
       path: `/planetary-hours/hour-of-${planet.toLowerCase()}/`, trail: [['Planetary hours', '/planetary-hours/'], [`Hour of ${pn}`]],
@@ -251,7 +251,7 @@ export function libraryPages({ A, YEAR, cta, PLANET, DAYS, CANDLES, SITE }) {
   <h2>When it falls</h2>
   <p>On ${dlink(day)} it is the first hour after sunrise. On every other day it still appears, following the Chaldean order: Saturn, Jupiter, Mars, Sun, Venus, Mercury, Moon. Planetary hours are measured from sunrise to sunset, so their length changes with the season. <a href="/planetary-hours/">See today's full table</a>.</p>
   <h2>Allies of ${pn}</h2><p>Colors: ${PLANET[planet][3].toLowerCase()}. Herbs and stones: ${ps.map(tlink).join(', ')}.</p>`,
-      ctaH: 'Keep the hours in your pocket', ctaP: 'Grimoire shows today\'s planetary day and hours beside your rituals, so you can plan a working for the right window.',
+      ctaH: 'Stop doing the math before every ritual', ctaP: 'Grimoire shows the planetary hours for where you are, beside your rituals, so you work in the right window without looking anything up.',
       scripts: `<script>(function(){var r=GAstro.planetaryHours(new Date()),n=new Date(),h=r.hours.filter(function(x){return x.planet==='${planet}'&&x.end>n})[0];
 function t(d){return d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}
 if(h)document.querySelector('#nextHour .meta').innerHTML=(h.current?'It is the hour of ${pn} now, until '+t(h.end):'Next today: '+t(h.start)+' to '+t(h.end))+'<br>Based on a 6am sunrise. <a href="/planetary-hours/">Get exact times for your location</a>';
@@ -274,7 +274,7 @@ else document.querySelector('#nextHour .meta').innerHTML='No more today. <a href
   <h2>Where it sits in the cycle</h2>
   <p>A lunar cycle runs about twenty nine and a half days. The phases in order: ${A.PHASES.map(x => x.name === p.name ? `<b>${x.name}</b>` : `<a href="/moon-phases/${slugify(x.name)}/">${x.name}</a>`).join(', ')}.</p>
   <p><a href="/moon-phase-today/">See what phase the moon is in tonight</a>, or the <a href="/moon-calendar-${YEAR}/">full ${YEAR} calendar</a>.</p>`,
-      ctaH: 'Never miss the moon again', ctaP: 'Grimoire keeps the cycle for you and opens each month with one question: what are you calling in?',
+      ctaH: 'The new moon should never surprise you again', ctaP: 'Grimoire tracks the moon, reminds you before she turns, and opens each month by asking what you want it to bring.',
     });
   }
 
@@ -305,7 +305,7 @@ else document.querySelector('#nextHour .meta').innerHTML='No more today. <a href
   <h2>Full moon in ${s.name}</h2><p>${s.fullMoon.theme}</p><p>To release or review:</p>${list(s.fullMoon.release)}
   <p>In ${YEAR}: ${evl(fulls)}.</p>
   <p>The moon spends about two and a half days in each sign. <a href="/moon-sign-today/">See which sign she is in right now</a>.</p>`,
-      ctaH: 'Work with the moon, not around her', ctaP: 'Grimoire shows the moon and the alignments ahead, and keeps what you did under each one.',
+      ctaH: 'Know what the moon is doing before you light anything', ctaP: 'Grimoire shows the moon and the alignments ahead, and keeps a record of what you did under each one.',
     });
   }
   add({
@@ -316,7 +316,7 @@ else document.querySelector('#nextHour .meta').innerHTML='No more today. <a href
     body: `<div class="card live" id="msLive"><div class="glyph">🌙</div><div class="big">Reading the sky</div></div>
   <h2>The moon through the signs</h2>${grid(signs.map(s => [`/moon-signs/${s.slug}/`, `${s.glyph} Moon in ${s.name}`, `${s.element} · ${s.moonIn.workFor[0]}`]))}
   <p class="fine" style="margin-top:16px">Signs here are tropical, the zodiac used in Western astrology. Within an hour or so of a sign change, check a precise ephemeris if the exact minute matters to you.</p>`,
-    ctaH: 'Know the sky before you work', ctaP: 'Grimoire keeps the moon, the planetary days and the alignments ahead, in plain words.',
+    ctaH: 'Check the sky in one glance', ctaP: 'Grimoire shows the moon, the planetary day and the alignments ahead in plain words, every time you open it.',
     scripts: `<script>(function(){var S=${JSON.stringify(Object.fromEntries(signs.map(s => [s.name, [s.glyph, s.slug, s.moonIn.mood]])))},m=GAstro.moonSign(),s=S[m.sign],ph=GAstro.moonNow();
 document.getElementById('msLive').innerHTML='<div class="glyph">'+s[0]+'</div><div class="big">Moon in '+m.sign+'</div><div class="meta">'+ph.phase.glyph+' '+ph.phase.name+' · enters '+m.next+' '+m.changesAt.toLocaleString(undefined,{weekday:'long',hour:'numeric',minute:'2-digit'})+'</div><p class="work">'+s[2]+'</p><p style="margin-top:14px"><a href="/moon-signs/'+s[1]+'/">What to work under a '+m.sign+' moon</a></p>';})();</script>`,
   });
@@ -351,8 +351,8 @@ document.getElementById('msLive').innerHTML='<div class="glyph">'+s[0]+'</div><d
        <h2>What a ${sign.name} moon favors</h2>${list(sign.moonIn.workFor)}`}
   <h2>Before and after</h2>
   <div class="more">${prev ? `<a href="/moon-calendar-${YEAR}/${evSlug(prev)}/"><b>Before</b>${prev.full ? 'Full' : 'New'} moon, ${evDate(prev)}</a>` : ''}${next ? `<a href="/moon-calendar-${YEAR}/${evSlug(next)}/"><b>Next</b>${next.full ? 'Full' : 'New'} moon, ${evDate(next)}</a>` : ''}</div>`,
-      ctaH: p.full ? 'Have something to read back' : 'Plant it where you will find it again',
-      ctaP: p.full ? 'Grimoire ties every sign to the ask it answers, so the full moon shows you your own receipts.' : 'Grimoire opens each month with one question: what are you calling in? Then it holds your ask and your signs together.',
+      ctaH: p.full ? 'At the full moon, have proof to read back' : 'Write your intention where you will find it again',
+      ctaP: p.full ? 'Grimoire ties every sign to the ask it answers. When the moon is full, you read your own record instead of guessing.' : 'Grimoire opens each month by asking what you want it to bring, then keeps your ask and every sign together.',
     });
   }
 
@@ -370,7 +370,7 @@ document.getElementById('msLive').innerHTML='<div class="glyph">'+s[0]+'</div><d
   <h2>Themes</h2>${list(fm.themes.map(cap))}
   <h2>Ways to work with the ${fm.name}</h2>${list(fm.workings)}
   <p>For the steps of the night itself, see the <a href="/full-moon-ritual/">simple full moon ritual</a>.</p>`,
-      ctaH: 'Have something to read back', ctaP: 'Grimoire ties every sign to the ask it answers, so the full moon shows you your own receipts.',
+      ctaH: 'At the full moon, have proof to read back', ctaP: 'Grimoire ties every sign to the ask it answers. When the moon is full, you read your own record instead of guessing.',
     });
   }
   add({
@@ -381,7 +381,7 @@ document.getElementById('msLive').innerHTML='<div class="glyph">'+s[0]+'</div><d
     body: `<div class="scroll"><table><thead><tr><th>Month</th><th>Name</th><th>${YEAR}</th></tr></thead><tbody>${fullmoons.map(fm => {
       const ev = phases.find(p => p.full && p.at.getUTCMonth() === fm.month - 1);
       return `<tr><td>${MONTHS[fm.month - 1]}</td><td><b><a href="/full-moon-names/${fm.slug}/">${fm.name}</a></b></td><td>${ev ? `${MONTHS[ev.at.getUTCMonth()]} ${ev.at.getUTCDate()}` : ''}</td></tr>`; }).join('')}</tbody></table></div>`,
-    ctaH: 'Keep the year in moons', ctaP: 'Grimoire shows your next new and full moon on your Home page.',
+    ctaH: 'Never count days to the next moon again', ctaP: 'Grimoire shows your next new and full moon on your Home page and reminds you before they arrive.',
   });
 
   // ── Wheel of the year ─────────────────────────────────────────────────
@@ -404,7 +404,7 @@ document.getElementById('msLive').innerHTML='<div class="glyph">'+s[0]+'</div><d
   <h2>Where it comes from</h2><p>${s.history}</p>
   <h2>In the Southern Hemisphere</h2><p>${s.southern}</p>
   <p>Next on the wheel: <a href="/wheel-of-the-year/${next.slug}/">${next.name}</a>.</p>`,
-      ctaH: 'Keep the turning of your own year', ctaP: 'Grimoire marks the solstices, equinoxes and moons ahead, and holds what you did at each.',
+      ctaH: 'Do not let another sabbat pass unmarked', ctaP: 'Grimoire marks the solstices, equinoxes and moons ahead, and keeps what you did at each one.',
     });
   }
   add({
@@ -414,7 +414,7 @@ document.getElementById('msLive').innerHTML='<div class="glyph">'+s[0]+'</div><d
     eyebrow: 'The library', h1: `The Wheel of the Year, ${YEAR}`, lede: 'Eight seasonal festivals: two solstices, two equinoxes, and the four days that fall between them. Keep all of them, some of them, or none. The seasons turn either way.',
     body: `<div class="scroll"><table><thead><tr><th>Sabbat</th><th>Date</th><th>Themes</th></tr></thead><tbody>${sabbats.map(s => `<tr><td><b><a href="/wheel-of-the-year/${s.slug}/">${s.name}</a></b></td><td>${sdate(s).replace(', ' + YEAR, '')}</td><td>${s.themes.join(', ')}</td></tr>`).join('')}</tbody></table></div>
   <p class="fine">Dates are for the Northern Hemisphere. The eight-fold wheel is a modern arrangement that draws on older seasonal festivals.</p>`,
-    ctaH: 'Keep the turning of your own year', ctaP: 'Grimoire marks the solstices, equinoxes and moons ahead.',
+    ctaH: 'Do not let another sabbat pass unmarked', ctaP: 'Grimoire marks the solstices, equinoxes and moons ahead, and keeps what you did at each one.',
   });
 
   // ── Library hub ───────────────────────────────────────────────────────
@@ -432,7 +432,7 @@ document.getElementById('msLive').innerHTML='<div class="glyph">'+s[0]+'</div><d
       ['/candle-color-meanings/', 'Candle colors', 'Which color for which working'], ['/workings/', 'Workings by intention', 'Money, love, protection and more']])}
   <h2>The practice</h2>${grid([['/new-moon-ritual/', 'New moon ritual', 'Plant one intention'], ['/full-moon-ritual/', 'Full moon ritual', 'Read back what moved'],
       ['/quiz/', 'Practice Strength Test', 'Twelve questions, a score out of 100'], ['/book-of-shadows-app/', 'Book of shadows app', 'What Grimoire keeps for you']])}`,
-    ctaH: 'The best reference is the one you write', ctaP: 'Grimoire holds what you used, when, and what came of it.',
+    ctaH: 'The best reference is your own record', ctaP: 'Grimoire keeps what you used, when you used it and what came of it. That is the book that makes you better.',
   });
 
   return pages;

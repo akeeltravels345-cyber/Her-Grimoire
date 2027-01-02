@@ -48,7 +48,7 @@ const pages = [];
 
 const HERO_FOR = [['/herbs', 'herbs'], ['/crystals', 'amethyst'], ['/moon', 'moon'], ['/full-moon', 'moon'], ['/new-moon', 'moon'], ['/planetary', 'wheel'], ['/candle', 'redCandles'], ['/workings', 'altar'], ['/wheel', 'tealights'], ['/library', 'book'], ['/book-of-shadows', 'book'], ['/waitlist', 'candles'], ['/signs', 'moon']];
 function pageHero(path) {
-  if (path === '/' || path === '/hq/' || path.startsWith('/quiz')) return '';
+  if (path === '/' || path === '/hq/' || path.startsWith('/quiz') || path.startsWith('/waitlist')) return '';
   const hit = HERO_FOR.find(([p]) => path.startsWith(p));
   const key = hit ? hit[1] : ['incense', 'oracle', 'spread', 'tarotDark'][path.length % 4];
   return `<div class="pagehero" style="background-image:url('${U(PHOTO[key], 1600, 520)}')"></div>`;
@@ -109,11 +109,12 @@ ${scripts}
 
 function add(p) { pages.push(p); }
 
-const cta = (via, h = 'Keep it in your Grimoire', p = 'Your intentions, workings and signs in one private book, with the moon and the hours kept for you.') => `
+const cta = (via, h = 'Your practice deserves a home', p = 'Every ritual, message and dream in one place. Reminders when the work is due. A record of what came to pass.') => `
 <div class="cta-band">
   <h2>${h}</h2>
   <p>${p}</p>
   ${ctaBlock(via)}
+  <a class="textlink" href="/quiz/">Or test the strength of your practice <span>→</span></a>
 </div>`;
 
 const more = (...keys) => {
@@ -324,7 +325,7 @@ add({
   <h2>Why witches keep the moon</h2>
   <p>A lunar cycle is about twenty nine and a half days, from one new moon to the next. Working with it gives a practice a shape: one ask per cycle, planted in the dark, tended as the light grows, read back at the full moon, and cleared before the next one begins.</p>
   <p>You do not have to do something at every phase. Most solitary witches keep two nights: the new moon for asking and the full moon for witnessing. The rest is noticing.</p>
-  ${cta('moon-today', 'Never miss the moon again', 'Grimoire keeps the cycle for you and opens each month with one question: what are you calling in?')}
+  ${cta('moon-today', 'The new moon should never surprise you again', 'Grimoire tracks the moon, reminds you before she turns, and opens each month by asking what you want it to bring.')}
   ${more('cal', 'newmoon', 'fullmoon', 'hours')}
 </main>`,
   scripts: `<script>
@@ -365,7 +366,7 @@ add({
   <div class="scroll"><table><thead><tr><th></th><th>Date</th><th>Time</th><th>Moon</th></tr></thead><tbody id="cal">${calRows}</tbody></table></div>
   <h2>How to use this calendar</h2>
   <p>Pick one ask per cycle. Write it on or just after the new moon, do one working for it in the two weeks the light is growing, and sit down at the full moon to read back what has stirred. The names beside each full moon are the traditional North American names for that month's moon.</p>
-  ${cta('moon-calendar', 'Let the book keep the dates', 'Grimoire shows your next new and full moon on your Home page, and reminds you before they arrive.')}
+  ${cta('moon-calendar', 'Never count days to the next moon again', 'Grimoire shows your next new and full moon on your Home page and reminds you before they arrive.')}
   ${more('moon', 'newmoon', 'fullmoon', 'days')}
 </main>`,
   scripts: `<script>(function(){var n=Date.now(),r=[].slice.call(document.querySelectorAll('#cal tr'));for(var i=0;i<r.length;i++){if(+r[i].dataset.t>n){r[i].className='now';break;}}})();</script>`,
@@ -395,8 +396,11 @@ add({
     <p class="meta">Hours run from your sunrise to your sunset.</p></div>
   <p class="center" style="margin-top:14px"><button class="btn ghost" id="locBtn" type="button">Use my location for exact hours</button></p>
   <p class="fine center" id="locNote">Your location is used on this page only to find your sunrise and sunset. It is never sent or stored.</p>
-  <h2>Today's hours</h2>
-  <div class="scroll"><table><thead><tr><th>Hour</th><th>Planet</th><th>Good for</th></tr></thead><tbody id="hourRows"></tbody></table></div>
+  <h2>Today's hours at a glance</h2>
+  <p class="fine" style="margin-bottom:12px">Tap a planet to find its hours today.</p>
+  <div class="pchips" id="pChips">${Object.entries(PLANET).map(([k, v]) => `<button type="button" data-p="${k}">${v[0]} ${k}</button>`).join('')}</div>
+  <p class="pnext" id="pNext"></p>
+  <div class="hgrid"><div><h3>Day</h3><div class="hcol" id="hDay"></div></div><div><h3>Night</h3><div class="hcol" id="hNight"></div></div></div>
   <h2>How planetary hours work</h2>
   <p>The time between sunrise and sunset is divided into twelve equal day hours, and sunset to the next sunrise into twelve night hours. So an hour is rarely sixty minutes: summer day hours are long, winter day hours are short.</p>
   <p>The first hour after sunrise belongs to the planet that rules the day. After that the hours follow the Chaldean order: Saturn, Jupiter, Mars, Sun, Venus, Mercury, Moon, and round again.</p>
@@ -404,7 +408,7 @@ add({
   <div class="scroll"><table><thead><tr><th>Planet</th><th>Day</th><th>Work it for</th></tr></thead><tbody>
   ${Object.entries(PLANET).map(([k, v]) => `<tr><td><b>${v[0]} <a href="/planetary-hours/hour-of-${k.toLowerCase()}/">${k}</a></b></td><td><a href="/planetary-days/${v[2].toLowerCase()}/">${v[2]}</a></td><td>${v[1]}</td></tr>`).join('')}
   </tbody></table></div>
-  ${cta('planetary-hours', 'Keep the hours in your pocket', 'Grimoire shows today\'s planetary day and hours beside your rituals, so you can plan a working for the right window.')}
+  ${cta('planetary-hours', 'Stop doing the math before every ritual', 'Grimoire shows the planetary hours for where you are, beside your rituals, so you work in the right window without looking anything up.')}
   ${more('days', 'moon', 'candles', 'newmoon')}
 </main>`,
   scripts: `<script>
@@ -414,7 +418,17 @@ function draw(lat,lon){var r=GAstro.planetaryHours(new Date(),lat,lon),c=r.hours
 document.getElementById('hourLive').innerHTML='<div class="glyph">'+(c?P[c.planet][0]:'🪐')+'</div><div class="big">Hour of '+(c?c.planet:r.ruler)+'</div>'+
 '<div class="meta">'+(c?t(c.start)+' to '+t(c.end)+' · ':'')+'Day of '+r.ruler+'</div><p class="work">'+(c?P[c.planet][1]:'')+'</p>'+
 '<div class="meta" style="margin-top:14px">'+(r.approx?'Using a 6am sunrise and 6pm sunset. Share your location for exact hours.':'Sunrise '+t(r.sunrise)+' · Sunset '+t(r.sunset))+'</div>';
-document.getElementById('hourRows').innerHTML=r.hours.map(function(h){return '<tr'+(h.current?' class="now"':'')+'><td>'+t(h.start)+'<br><span style="font-size:11px;color:var(--muted)">'+h.type+' '+h.n+'</span></td><td><b>'+P[h.planet][0]+' '+h.planet+'</b></td><td>'+P[h.planet][1]+'</td></tr>'}).join('');}
+var row=function(h){return '<div class="hrow'+(h.current?' now':'')+'" data-p="'+h.planet+'"><span>'+t(h.start)+'</span><b>'+P[h.planet][0]+' '+h.planet+'</b></div>'};
+document.getElementById('hDay').innerHTML=r.hours.filter(function(h){return h.type==='day'}).map(row).join('');
+document.getElementById('hNight').innerHTML=r.hours.filter(function(h){return h.type!=='day'}).map(row).join('');
+last=r;pick(sel);}
+var last=null,sel=null;
+function pick(p){sel=p;[].forEach.call(document.querySelectorAll('#pChips button'),function(b){b.classList.toggle('on',b.dataset.p===p)});
+[].forEach.call(document.querySelectorAll('.hrow'),function(e){e.classList.toggle('hit',!!p&&e.dataset.p===p);e.classList.toggle('dim',!!p&&e.dataset.p!==p)});
+var n=document.getElementById('pNext');if(!p||!last){n.textContent='';return;}
+var now=new Date(),hs=last.hours.filter(function(h){return h.planet===p}),nx=hs.filter(function(h){return h.end>now})[0];
+n.innerHTML=nx?(nx.current?'<b>The hour of '+p+' is now</b>, until '+t(nx.end)+'. ':'<b>Next hour of '+p+':</b> '+t(nx.start)+' to '+t(nx.end)+'. ')+P[p][1]:'No more hours of '+p+' today.';}
+document.getElementById('pChips').addEventListener('click',function(e){var b=e.target.closest('button');if(b)pick(sel===b.dataset.p?null:b.dataset.p)});
 draw();
 document.getElementById('locBtn').addEventListener('click',function(){if(!navigator.geolocation)return;var b=this;b.textContent='Finding you';
 navigator.geolocation.getCurrentPosition(function(p){draw(p.coords.latitude,p.coords.longitude);b.style.display='none';GRIMOIRE.track('tool_view',{located:true});},
@@ -447,7 +461,7 @@ add({
   <h2>How to use the days</h2>
   <p>You do not need to wait for the perfect day to do a working that is needed now. Think of the day as an extra hand. If the ask is about money, Thursday helps. If it is about love, Friday helps. If something needs to end, Saturday helps.</p>
   <p>Correspondences differ between traditions and between teachers. Treat these as the common Western planetary set, and trust what your own path and your own records tell you.</p>
-  ${cta('planetary-days', 'See today\'s planet every morning', 'Grimoire opens on the day\'s ruling planet and what it favors, right beside your rituals.')}
+  ${cta('planetary-days', 'Stop looking up the day every time', 'Grimoire opens on the ruling planet of the day and what it favors, right beside the rituals you have scheduled.')}
   ${more('hours', 'candles', 'moon', 'quiz')}
 </main>`,
   scripts: `<script>(function(){var D=${JSON.stringify(DAYS.map(d => [d[0], d[1], d[2]]))},G=${JSON.stringify(Object.fromEntries(Object.entries(PLANET).map(([k, v]) => [k, v[0]])))},d=D[new Date().getDay()];
@@ -493,7 +507,7 @@ add({
     <li>Over the next weeks, write down every sign. That record is the part most people skip.</li>
   </ol>
   <p>Meanings vary between traditions. This is the common set, and your own records will teach you which colors answer you best.</p>
-  ${cta('candle-colors', 'Remember what actually worked', 'Log the candle, the day and the ask in Grimoire, then track the signs until it comes to pass.')}
+  ${cta('candle-colors', 'Which candle work actually delivered for you?', 'Log the color, the day and the ask. Grimoire tracks the signs until it comes to pass, so you know exactly what to light again.')}
   ${more('days', 'hours', 'newmoon', 'quiz')}
 </main>`,
 });
@@ -526,7 +540,7 @@ add({
   <p>Most new moon rituals end when the candle goes out. The practice only begins there. For the next two weeks, write down every sign, nudge and small movement toward what you asked for. At the full moon, read it all back. That is how you learn what your work actually does.</p>
   <h2>When is the next new moon?</h2>
   <p>See <a href="/moon-calendar-${YEAR}/">every new moon in ${YEAR}</a>, or check <a href="/moon-phase-today/">tonight's phase</a>. Working within a day either side of the exact new moon is fine.</p>
-  ${cta('new-moon-ritual', 'Plant it where you will find it again', 'Grimoire opens each month with one question: what are you calling in? Then it holds your ask and your signs together.')}
+  ${cta('new-moon-ritual', 'Write your intention where you will find it again', 'Grimoire opens each month by asking what you want it to bring, then keeps your ask and every sign together.')}
   ${more('fullmoon', 'cal', 'candles', 'quiz')}
 </main>`,
 });
@@ -557,7 +571,7 @@ add({
   <p>Look again at the ask. Was it specific? Did you take the step you named? Sometimes the answer is quiet, and sometimes the honest reading is that the ask needs rewording. Both are worth writing down. A practice grows from records, not from perfect results.</p>
   <h2>When is the next full moon?</h2>
   <p>See <a href="/moon-calendar-${YEAR}/">every full moon in ${YEAR}</a> with its traditional name, or check <a href="/moon-phase-today/">tonight's phase</a>.</p>
-  ${cta('full-moon-ritual', 'Have something to read back', 'Grimoire ties every sign to the ask it answers, so the full moon shows you your own receipts.')}
+  ${cta('full-moon-ritual', 'At the full moon, have proof to read back', 'Grimoire ties every sign to the ask it answers. When the moon is full, you read your own record instead of guessing.')}
   ${more('newmoon', 'cal', 'moon', 'quiz')}
 </main>`,
 });
@@ -569,31 +583,30 @@ add({
   desc: 'Grimoire is a digital book of shadows app for solitary witches: rituals, monthly intentions, moon phases, planetary hours, a journal and sign tracking. Private by design.',
   body: `
 <main class="wrap tool">
-  <p class="eyebrow">Digital grimoire</p>
-  <h1>A book of shadows app that keeps up with your practice</h1>
-  <p class="lede">A book of shadows is a witch's own record: what she did, when, and what came of it. Grimoire is that book, kept on your phone, private to you.</p>
-  <div class="hero-shot" style="margin-top:34px"><div class="phone"><img src="/img/app-library.jpg" alt="Grimoire rituals screen: working and standing rituals in a digital book of shadows"></div></div>
-  <h2>What goes in a book of shadows</h2>
+  <p class="eyebrow">Book of shadows app</p>
+  <h1>The book of shadows you will actually keep up with</h1>
+  <p class="lede">You have started a book of shadows before. Maybe three. Beautiful first pages, then life got busy and the entries stopped. Grimoire is the one that stays with you, because it is on your phone at the moment something happens.</p>
+  <div class="hero-shot" style="margin-top:34px"><div class="phone"><img src="/img/app-library.jpg" alt="Grimoire library: your rituals kept in a digital book of shadows" width="780" height="1600"></div></div>
+  <h2>Why most books of shadows go quiet</h2>
   <ul>
-    <li><b>Your workings and rituals</b>, with what you used and how you did them.</li>
-    <li><b>Your intentions</b>, one for each cycle.</li>
-    <li><b>Timing</b>: the moon phase, the day and the hour.</li>
-    <li><b>Signs, dreams and results</b>, written down while they are fresh.</li>
-    <li><b>What you learned</b>, so next season starts further along.</li>
+    <li><b>The book is at home.</b> The sign happens on the bus, the dream at 4am, the message in the middle of a ritual.</li>
+    <li><b>Nothing reminds you.</b> The new moon passes, the altar waits, the money work slides another week.</li>
+    <li><b>Nothing connects.</b> The ask is on one page, the result is months later on another, and you never tie them together.</li>
   </ul>
+  <h2>What Grimoire does instead</h2>
+  <h3>It houses your whole practice</h3>
+  <p>Every ritual written once and kept: the words, the ingredients, the timing. A journal with its own pages for dreams, encounters, insights and reflections, each stamped with the date, the moon phase and the planetary hour.</p>
+  <h3>It keeps you consistent</h3>
+  <p>Put your rituals on a schedule and Grimoire reminds you before they are due. The moon, the planetary day and the hours are tracked for you, so you stop looking them up.</p>
+  <h3>It shows you what your work brings to pass</h3>
+  <p>Every ask is tied to the working behind it and the signs along the way. When it arrives, you mark it. Over time you can read, in your own record, which work delivers for you.</p>
+  <h3>It gives every month a beginning and an end</h3>
+  <p>Each month opens with one question: what do you want this month to bring? It closes with a look at how you tended it and one line on what it taught you. Every closed month is kept as a chapter.</p>
   <h2>Paper or digital?</h2>
-  <p>A paper grimoire is beautiful and many witches keep one for life. The trouble is the night something happens, it is at home and you are not. A digital grimoire is with you at the moment of the sign. Many witches keep both: the app for the daily record, the paper book for what they want to hold in their hands.</p>
-  <h2>What Grimoire keeps for you</h2>
-  <ul>
-    <li>Working rituals for specific asks and standing rituals for upkeep, with templates.</li>
-    <li>A monthly intention and a month review.</li>
-    <li>Moon phases, upcoming alignments and planetary days and hours.</li>
-    <li>A journal for whispers, dreams and small magics.</li>
-    <li>Sign tracking that follows an ask from spoken, to stirring, to came to pass.</li>
-  </ul>
+  <p>Keep your paper book. It is beautiful and it is yours. Use Grimoire for the daily record, the reminders and the proof, and keep the paper book for what you want to hold in your hands. Many witches keep both.</p>
   <h2>Private, and yours</h2>
-  <p>Your book is visible to you alone. Grimoire does not teach, sell or template any tradition. It is the container, and what goes in it is yours.</p>
-  ${cta('bos-app', WAITLIST ? 'Be first to begin your book' : 'Begin your book tonight', 'Two minutes to plant your first intention, in a book that is yours alone.')}
+  <p>Your book is visible to you alone. No followers, no feed. Grimoire does not teach, sell or template any tradition. It is the container, and what goes in it is yours.</p>
+  ${cta('bos-app', WAITLIST ? 'Start the book you will not abandon' : 'Begin your book tonight', WAITLIST ? 'Join the waitlist and be one of the first in when Grimoire opens.' : 'Two minutes to set your first intention, in a book that is yours alone.')}
   ${more('quiz', 'newmoon', 'candles', 'hours')}
 </main>`,
 });
@@ -603,18 +616,31 @@ add({
   title: 'Join the Grimoire waitlist',
   desc: 'Grimoire is the app that holds your witchcraft practice. Join the waitlist and be first through the door when it opens.',
   body: `
-<header class="hero wrap" style="padding-bottom:30px">
-  <p class="eyebrow" style="margin-bottom:18px">Grimoire · The waitlist</p>
-  <h1>Be first through <em>the door.</em></h1>
-  <p class="sub">Grimoire holds your whole craft in one sacred, private place: your intentions, your workings, the moon, and every sign along the way. It opens soon.</p>
-  ${ctaBlock('waitlist-page')}
-</header>
-<section class="wrap" style="padding-top:20px">
-  <div class="quiz">
-    <h2>While you wait</h2>
-    <p>Take the Practice Strength Test. Twelve questions, and you get a score out of 100 showing where your practice holds and where it leaks.</p>
-    <a class="btn ghost" href="/quiz/">Test my practice</a>
+<header class="hero2 wl">
+  <div class="hero2-text">
+    <p class="eyebrow">Grimoire · The waitlist</p>
+    <h1>Stop losing your own magic. <em>Be first in.</em></h1>
+    <p class="sub">Grimoire is the app that houses every ritual, dream and sign, reminds you when the work is due, and shows you what your work has brought to pass. Doors open soon.</p>
+    ${ctaBlock('waitlist-page')}
   </div>
+  <div class="hero2-art">
+    <div class="arch"><img src="${U(PHOTO.candles, 900, 1200)}" alt="Candles burning on an altar" width="450" height="600"></div>
+    <div class="phone float"><img src="/img/app-results.jpg" alt="Grimoire results: each ask with its signs and what came to pass" width="780" height="1600"></div>
+  </div>
+</header>
+<section class="promises">
+  <div><i>I</i><b>Record it all</b><span>Every ritual, message and dream in one place you can search.</span></div>
+  <div><i>II</i><b>Stay consistent</b><span>A schedule and reminders, so the work gets done on time.</span></div>
+  <div><i>III</i><b>See what works</b><span>What you asked, what you did, and what came to pass.</span></div>
+</section>
+<section class="wrap sp" style="margin-top:70px">
+  <h2 class="sec-title">What joining gets you</h2>
+  <div class="pains">
+    <div class="pain"><span>✦</span><p><b>First through the door.</b> You hear the moment Grimoire opens, before anyone else.</p></div>
+    <div class="pain"><span>✦</span><p><b>One email, not a flood.</b> We write when the doors open. That is the promise.</p></div>
+    <div class="pain"><span>✦</span><p><b>Your score while you wait.</b> Take the Practice Strength Test now and see where your practice holds and where it leaks.</p></div>
+  </div>
+  <div class="center" style="margin-top:30px"><a class="btn ghost" href="/quiz/">Test my practice</a></div>
 </section>`,
 });
 add(quizPage(WAITLIST, ctaBlock));

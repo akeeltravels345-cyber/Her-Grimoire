@@ -415,3 +415,20 @@ footer.site .foot a.btn{color:#1A0E38;margin:0}
 .cta-band h2{font-size:clamp(28px,4.5vw,36px);font-weight:500}
 .menu summary{width:auto;height:auto;padding:10px 14px;font-size:13px;color:var(--ink);flex-direction:row;font-weight:600}
 @media(min-width:900px){.menu{display:none}}
+.pain b{color:var(--ink)}.cta-band .textlink{margin-top:16px}.hero2.wl{padding-top:40px}
+.pchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pchips button{font:inherit;font-size:13.5px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
+.pchips button.on{background:var(--gold);color:#2A1F0A;border-color:var(--gold);font-weight:600}
+.pnext{min-height:24px;font-size:14.5px;margin-bottom:16px}.pnext b{color:var(--gold)}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hgrid h3{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-family:var(--sans);color:var(--muted);margin:0 0 8px;font-weight:600}
+.hcol{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
+.hrow{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;font-size:13.5px;border-bottom:1px solid var(--line);gap:8px}
+.hrow:last-child{border-bottom:0}
+.hrow span{color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hrow b{color:var(--ink);font-weight:600;white-space:nowrap}
+.hrow.now{background:rgba(232,200,138,.14);box-shadow:inset 3px 0 0 var(--gold)}
+.hrow.hit{background:rgba(232,200,138,.2)}.hrow.hit b{color:var(--gold)}
+.hrow.dim{opacity:.38}
+.top .btn.small{white-space:nowrap}.menu summary{white-space:nowrap}
+@media(max-width:420px){.top{padding:10px 14px;gap:8px}.top .logo{font-size:19px;gap:7px}.top .btn.small{padding:9px 11px;font-size:12px}.menu summary{padding:9px 11px}}
