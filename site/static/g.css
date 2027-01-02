@@ -369,3 +369,49 @@ section.sp{margin-top:110px}
 .mcard p{font-size:14.5px;color:var(--ink-soft);line-height:1.6}
 .mfoot{text-align:center;font-family:var(--serif);font-style:italic;font-size:21px;color:var(--gold);margin-top:34px}
 @media(min-width:820px){.month{grid-template-columns:repeat(3,1fr)}}
+
+/* nav, footer, closing, page banners */
+.top{position:sticky;top:0;z-index:50;max-width:none;padding:12px 24px;background:rgba(20,10,46,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);gap:18px}
+.navlinks{display:none;gap:26px;margin-left:auto}
+.navlinks a{color:var(--ink-soft);text-decoration:none;font-size:14px}
+.navlinks a:hover{color:var(--gold)}
+.navright{display:flex;align-items:center;gap:12px;margin-left:auto}
+.menu{position:relative}
+.menu summary{list-style:none;cursor:pointer;width:42px;height:42px;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary span{display:block;width:18px;height:1.5px;background:var(--ink)}
+.menu-panel{position:absolute;right:0;top:52px;width:250px;background:#1b0f3a;border:1px solid var(--gold-soft);border-radius:18px;padding:16px 18px;box-shadow:0 30px 70px rgba(0,0,0,.6);display:grid;gap:2px}
+.menu-panel b{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:10px 0 4px;font-weight:600}
+.menu-panel b:first-child{margin-top:0}
+.menu-panel a{color:var(--ink);text-decoration:none;font-size:15px;padding:7px 0}
+@media(min-width:900px){.navlinks{display:flex}.navright{margin-left:0}.top{padding:12px 40px}}
+@media(max-width:420px){.top .btn.small{padding:9px 12px;font-size:12.5px}}
+
+.pagehero{height:170px;background-size:cover;background-position:center;position:relative}
+.pagehero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,10,46,.35),var(--bg))}
+.pagehero + main,.pagehero + .wrap,.pagehero + header{margin-top:-46px;position:relative}
+@media(min-width:760px){.pagehero{height:240px}.pagehero + main,.pagehero + .wrap,.pagehero + header{margin-top:-80px}}
+
+.closing{background-size:cover;background-position:center;padding:110px 24px;position:relative;isolation:isolate;margin-top:110px;text-align:center}
+.closing::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,var(--bg) 0%,rgba(20,10,46,.5) 28%,rgba(20,10,46,.62) 75%,var(--bg) 100%)}
+.closing-in{max-width:640px;margin:0 auto;padding:46px 30px;border-radius:30px;background:rgba(20,10,46,.74);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--gold-soft);box-shadow:0 40px 100px rgba(0,0,0,.55)}
+.closing h2{font-size:clamp(34px,6vw,52px);font-weight:500;line-height:1.1;margin:12px 0 14px}
+.closing h2 em{color:var(--gold)}
+.closing-in>p:not(.eyebrow){font-size:17px;color:var(--ink-soft);margin:0 auto 26px;max-width:440px}
+
+footer.site{padding:70px 24px 40px;text-align:left;font-size:14px;border-top:1px solid var(--line);margin-top:40px;background:rgba(0,0,0,.18)}
+.foot{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:34px 24px}
+.foot-brand{grid-column:1/-1}
+.foot-brand .logo{font-family:var(--serif);font-size:26px;color:var(--ink);display:flex;align-items:center;gap:10px;margin:0}
+.foot-brand .logo img{border-radius:9px}
+.foot-brand p{font-size:14px;color:var(--ink-soft);max-width:300px;margin:12px 0 18px;line-height:1.55}
+.foot b{display:block;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;font-weight:600}
+footer.site .foot a:not(.btn):not(.logo){display:block;color:var(--ink-soft);margin:0 0 9px;font-size:14.5px}
+footer.site .foot a:not(.btn):hover{color:var(--ink)}
+footer.site .foot a.btn{color:#1A0E38;margin:0}
+.foot-legal{max-width:1040px;margin:44px auto 0;padding-top:22px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+@media(min-width:820px){.foot{grid-template-columns:1.5fr 1fr 1fr 1fr}.foot-brand{grid-column:auto}}
+.cta-band{background:radial-gradient(120% 90% at 0% 0%,rgba(232,200,138,.16),transparent 55%),radial-gradient(90% 80% at 100% 100%,rgba(155,109,181,.22),transparent 60%),var(--card);padding:44px 28px;border-radius:26px;margin-top:64px}
+.cta-band h2{font-size:clamp(28px,4.5vw,36px);font-weight:500}
+.menu summary{width:auto;height:auto;padding:10px 14px;font-size:13px;color:var(--ink);flex-direction:row;font-weight:600}
+@media(min-width:900px){.menu{display:none}}

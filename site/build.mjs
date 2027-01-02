@@ -46,6 +46,13 @@ export function ctaBlock(via, { center = false } = {}) {
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const pages = [];
 
+const HERO_FOR = [['/herbs', 'herbs'], ['/crystals', 'amethyst'], ['/moon', 'moon'], ['/full-moon', 'moon'], ['/new-moon', 'moon'], ['/planetary', 'wheel'], ['/candle', 'redCandles'], ['/workings', 'altar'], ['/wheel', 'tealights'], ['/library', 'book'], ['/book-of-shadows', 'book'], ['/waitlist', 'candles'], ['/signs', 'moon']];
+function pageHero(path) {
+  if (path === '/' || path === '/hq/' || path.startsWith('/quiz')) return '';
+  const hit = HERO_FOR.find(([p]) => path.startsWith(p));
+  const key = hit ? hit[1] : ['incense', 'oracle', 'spread', 'tarotDark'][path.length % 4];
+  return `<div class="pagehero" style="background-image:url('${U(PHOTO[key], 1600, 520)}')"></div>`;
+}
 function shell({ path, title, desc, body, top = true, tool = false, schema, noindex = false, scripts = '' }) {
   const url = SITE + path;
   return `<!DOCTYPE html>
@@ -74,14 +81,24 @@ ${schema ? `<script type="application/ld+json">${JSON.stringify(schema)}</script
 </head>
 <body${tool ? ' data-tool="1"' : ''}>
 <div class="stars"></div>
-${top ? `<nav class="top"><a class="logo" href="/"><img src="/img/icon-192.png" alt="" width="30" height="30">Grimoire</a>${WAITLIST ? '<a class="btn small" href="/waitlist/">Join the waitlist</a>' : `<a class="btn small" data-app="nav" href="${APP}">Open Grimoire</a>`}</nav>` : ''}
+${path === '/hq/' ? '' : `<nav class="top"><a class="logo" href="/"><img src="/img/icon-192.png" alt="" width="30" height="30">Grimoire</a>
+<div class="navlinks"><a href="/library/">Library</a><a href="/moon-phase-today/">Moon today</a><a href="/planetary-hours/">Planetary hours</a><a href="/quiz/">Strength Test</a></div>
+<div class="navright">${WAITLIST ? '<a class="btn small" href="/waitlist/">Join the waitlist</a>' : `<a class="btn small" data-app="nav" href="${APP}">Open Grimoire</a>`}
+<details class="menu"><summary>Menu</summary><div class="menu-panel">
+<b>Tonight</b><a href="/moon-phase-today/">Moon phase today</a><a href="/moon-sign-today/">Moon sign today</a><a href="/planetary-hours/">Planetary hours</a><a href="/moon-calendar-${YEAR}/">Moon calendar ${YEAR}</a>
+<b>Library</b><a href="/library/">The whole library</a><a href="/herbs/">Herbs</a><a href="/crystals/">Crystals</a><a href="/candle-color-meanings/">Candle colors</a><a href="/workings/">Workings</a>
+<b>Grimoire</b><a href="/quiz/">Practice Strength Test</a><a href="/waitlist/">Join the waitlist</a></div></details></div></nav>`}
+${pageHero(path)}
 ${body}
 <footer class="site">
-  <div class="links">
-    <a href="/library/">Library</a><a href="/moon-phase-today/">Moon phase today</a><a href="/moon-sign-today/">Moon sign today</a><a href="/moon-calendar-${YEAR}/">Moon calendar ${YEAR}</a><a href="/herbs/">Herbs</a><a href="/crystals/">Crystals</a><a href="/workings/">Workings</a><a href="/full-moon-names/">Full moon names</a><a href="/wheel-of-the-year/">Wheel of the Year</a><a href="/planetary-hours/">Planetary hours</a><a href="/planetary-days/">Planetary days</a><a href="/candle-color-meanings/">Candle colors</a><a href="/new-moon-ritual/">New moon ritual</a><a href="/full-moon-ritual/">Full moon ritual</a><a href="/book-of-shadows-app/">Book of shadows app</a><a href="/quiz/">Practice Strength Test</a>
+  <div class="foot">
+    <div class="foot-brand"><a class="logo" href="/"><img src="/img/icon-192.png" alt="" width="34" height="34">Grimoire</a><p>The app that houses your practice, keeps you consistent and shows you what your work brings to pass.</p><a class="btn small" href="/waitlist/">Join the waitlist</a></div>
+    <div><b>Tonight</b><a href="/moon-phase-today/">Moon phase today</a><a href="/moon-sign-today/">Moon sign today</a><a href="/planetary-hours/">Planetary hours</a><a href="/planetary-days/">Planetary days</a><a href="/moon-calendar-${YEAR}/">Moon calendar ${YEAR}</a></div>
+    <div><b>Library</b><a href="/library/">The whole library</a><a href="/herbs/">Herbs</a><a href="/crystals/">Crystals</a><a href="/candle-color-meanings/">Candle colors</a><a href="/workings/">Workings</a><a href="/full-moon-names/">Full moon names</a><a href="/wheel-of-the-year/">Wheel of the Year</a></div>
+    <div><b>Rituals</b><a href="/new-moon-ritual/">New moon ritual</a><a href="/full-moon-ritual/">Full moon ritual</a><b style="margin-top:18px">Grimoire</b><a href="/quiz/">Practice Strength Test</a><a href="/book-of-shadows-app/">Book of shadows app</a></div>
   </div>
-  Grimoire · <a href="https://grimoire-circle.vercel.app/privacy-policy">Privacy</a> · <a href="https://grimoire-circle.vercel.app/terms-of-service">Terms</a>
-<p class="credit">Photographs by the Unsplash community.</p></footer>
+  <p class="foot-legal">Grimoire · <a href="https://grimoire-circle.vercel.app/privacy-policy">Privacy</a> · <a href="https://grimoire-circle.vercel.app/terms-of-service">Terms</a> · Photographs by the Unsplash community.</p>
+</footer>
 <script>window.G_WAITLIST=${WAITLIST};</script>
 <script src="/astro.js"></script>
 <script src="/g.js"></script>
@@ -141,7 +158,6 @@ add({
   body: `
 <header class="hero2">
   <div class="hero2-text">
-    <img class="mark" src="/img/icon-192.png" alt="Grimoire" width="56" height="56">
     <p class="eyebrow">Grimoire · For the witch who practices alone</p>
     <h1>Your practice deserves a home. <em>Your work deserves proof.</em></h1>
     <p class="sub">Grimoire is the app that houses every ritual you do, reminds you when the work is due, and shows you what your work has brought to pass.</p>
@@ -280,12 +296,13 @@ add({
   ${faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('\n  ')}
 </section>
 
-<section class="band" style="background-image:url('${U(PHOTO.redCandles, 1800, 1000)}')"><p>The candle burns down. The moon moves on.<br><em>The book remembers.</em></p></section>
-
-<section class="final wrap">
-  <h2>There's another new moon coming.<br>This time, be ready for it.</h2>
-  <p>${WAITLIST ? 'Join the waitlist now, so when the doors open, yours is one of the first books begun.' : 'Open your Grimoire tonight, so when the moon goes dark, your ask is already written.'}</p>
-  ${ctaBlock('final')}
+<section class="closing" style="background-image:url('${U(PHOTO.redCandles, 1800, 1200)}')">
+  <div class="closing-in">
+    <p class="eyebrow">${WAITLIST ? 'Doors open soon' : 'Begin tonight'}</p>
+    <h2>Your magic is already working.<br><em>Start keeping the proof.</em></h2>
+    <p>${WAITLIST ? 'Join the waitlist and be one of the first in when Grimoire opens.' : 'Open your Grimoire tonight and write the first page.'}</p>
+    ${ctaBlock('final', { center: true })}
+  </div>
 </section>`,
 });
 
@@ -587,7 +604,6 @@ add({
   desc: 'Grimoire is the app that holds your witchcraft practice. Join the waitlist and be first through the door when it opens.',
   body: `
 <header class="hero wrap" style="padding-bottom:30px">
-  <a href="/"><img class="mark" src="/img/icon-192.png" alt="Grimoire" width="64" height="64"></a>
   <p class="eyebrow" style="margin-bottom:18px">Grimoire · The waitlist</p>
   <h1>Be first through <em>the door.</em></h1>
   <p class="sub">Grimoire holds your whole craft in one sacred, private place: your intentions, your workings, the moon, and every sign along the way. It opens soon.</p>
