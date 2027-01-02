@@ -180,9 +180,16 @@ add({
       'You have practiced for years, and you could not say which of your workings actually delivered.',
     ].map(x => `<div class="pain"><span>✦</span><p>${x}</p></div>`).join('\n    ')}
   </div>
-  <div class="agitate">
-    <p>Scattered does not just cost you notes. It costs you the proof.</p>
-    <p>It is asking for the same thing at every new moon because you cannot see what already moved. It is workings that never build on each other, because last season's lessons are in a notebook you lost. It is real results, forgotten, so your own power stays invisible to the one person who most needs to see it: you.</p>
+  <div class="cost">
+    <p class="eyebrow">What scattered really costs you</p>
+    <h3>What you do not write down, you lose.</h3>
+    <ul>
+      <li><b>The dream that warned you.</b> Gone by breakfast.</li>
+      <li><b>The sign you asked for.</b> It came, and you had nowhere to put it.</li>
+      <li><b>The ritual that worked.</b> You cannot repeat it, because you never wrote down what you did.</li>
+      <li><b>The result that arrived.</b> You never tied it back to the work that called it in.</li>
+    </ul>
+    <p class="cost-end">Your magic has been working this whole time. <em>You have no record of it.</em> So you doubt yourself, start from zero, and ask again for what you already moved.</p>
   </div>
 </section>
 
