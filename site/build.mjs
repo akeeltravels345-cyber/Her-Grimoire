@@ -19,6 +19,16 @@ const YEAR = 2027;
 // Build with WAITLIST=false to send people straight into the app again.
 export const WAITLIST = process.env.WAITLIST !== 'false';
 const APP = 'https://grimoire-circle.vercel.app/';
+// Real photographs, served from Unsplash (free licence). Never AI imagery.
+const U = (id, w, h) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&h=${h}&q=70`;
+const PHOTO = {
+  candles: '1613068431228-8cb6a1e92573', redCandles: '1508094189980-f310ae0fc605', book: '1773064525085-304ec4787e5a',
+  oracle: '1583078415880-ada7e5ba9b18', tarotDark: '1671013033034-5ea58e9c5008', herbs: '1566792720002-d52fdf3d050a',
+  amethyst: '1548357194-9e1aace4e94d', incense: '1626937526107-ca0be0eecccd', moon: '1511553677255-ba939e5537e0',
+  hands: '1607851317356-9c760ea1d862', wheel: '1615829676042-f8f0a12315b1', altar: '1786118792456-3647d3b2b618',
+  spread: '1728241189721-6a46979906fb', tealights: '1782715195035-f92c75ee977a',
+};
+const scene = (photo, shot, alt) => `<div class="scene" style="background-image:url('${U(PHOTO[photo], 900, 1100)}')"><div class="phone"><img loading="lazy" src="/img/${shot}.jpg" alt="${alt}" width="692" height="1498"></div></div>`;
 
 export function ctaBlock(via, { center = false } = {}) {
   const c = center ? ' center' : '';
@@ -70,7 +80,7 @@ ${body}
     <a href="/library/">Library</a><a href="/moon-phase-today/">Moon phase today</a><a href="/moon-sign-today/">Moon sign today</a><a href="/moon-calendar-${YEAR}/">Moon calendar ${YEAR}</a><a href="/herbs/">Herbs</a><a href="/crystals/">Crystals</a><a href="/workings/">Workings</a><a href="/full-moon-names/">Full moon names</a><a href="/wheel-of-the-year/">Wheel of the Year</a><a href="/planetary-hours/">Planetary hours</a><a href="/planetary-days/">Planetary days</a><a href="/candle-color-meanings/">Candle colors</a><a href="/new-moon-ritual/">New moon ritual</a><a href="/full-moon-ritual/">Full moon ritual</a><a href="/book-of-shadows-app/">Book of shadows app</a><a href="/quiz/">Read my practice</a>
   </div>
   Grimoire · <a href="https://grimoire-circle.vercel.app/privacy-policy">Privacy</a> · <a href="https://grimoire-circle.vercel.app/terms-of-service">Terms</a>
-</footer>
+<p class="credit">Photographs by the Unsplash community.</p></footer>
 <script>window.G_WAITLIST=${WAITLIST};</script>
 <script src="/astro.js"></script>
 <script src="/g.js"></script>
@@ -128,23 +138,29 @@ add({
     mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
   }],
   body: `
-<header class="hero wrap">
+<header class="hero hero-photo" style="--m:url('${U(PHOTO.candles, 900, 1500)}');--d:url('${U(PHOTO.candles, 2000, 1300)}')">
+ <div class="wrap">
   <img class="mark" src="/img/icon-192.png" alt="Grimoire" width="64" height="64">
   <p class="eyebrow" style="margin-bottom:18px">Grimoire · For the solitary witch</p>
   <a class="moonline" data-moon href="/moon-phase-today/"><span>🌙</span><span>Tonight's moon</span></a>
   <h1>Your craft deserves better than a <em>notes app.</em></h1>
   <p class="sub">Grimoire holds your whole craft in one sacred, private place. So six moons from now, you can read it back in your own words and see that the work works.</p>
   ${ctaBlock('hero')}
-  <div class="hero-shot">
-    <div class="phone"><img src="/img/app-home.jpg" alt="Grimoire Home: today's planetary day, moon phase and upcoming alignments" width="290" height="600"></div>
-    <p class="shot-caption">Your Grimoire, this morning</p>
-  </div>
+ </div>
+</header>
+
+<section class="vibe" aria-label="The practice">
+  ${[['altar', 'Candles and a moon altar laid out for a working'], ['hands', 'Hands holding a lit white candle'], ['herbs', 'Fresh lavender, chamomile and herbs on a wooden table'], ['oracle', 'Oracle cards, amethyst and tealights on a dark cloth'], ['moon', 'Full moon rising over the trees'], ['book', 'A leather book with a quill and dried leaves'], ['incense', 'Incense smoke rising beside crystals and cards']]
+    .map(([k, alt]) => `<img loading="lazy" src="${U(PHOTO[k], 520, 680)}" alt="${alt}" width="260" height="340">`).join('')}
+</section>
+
+<section class="wrap" style="padding:26px 24px 64px">
   <div class="truststrip">
     <div><b>Private by design</b><span>No followers, no judgment</span></div>
     <div><b>Every path welcome</b><span>Your tradition stays yours</span></div>
     <div><b>2 minutes</b><span>To plant your first intention</span></div>
   </div>
-</header>
+</section>
 
 <div class="rule" style="max-width:420px"></div>
 
@@ -164,30 +180,30 @@ add({
   <p class="turn">The witches whose work works all keep one thing.<br>The book.</p>
 </section>
 
-<section class="wrap">
+<section class="wrap wide">
   <p class="eyebrow center" style="margin-bottom:10px">One app. Your whole craft.</p>
   <h2 class="sec-title">Grimoire is the book, kept for you.</h2>
-  <div class="feat">
-    <div class="card"><span class="fi">📖</span><span class="kill">Never lose a working again</span>
+  <div class="frows">
+    <div class="frow">${scene('tealights', 'app-rituals', 'Grimoire Rituals: your book of shadows with working and standing rituals')}
+      <div class="ftext"><span class="kill">Never lose a working again</span>
       <h3>Every working, written as you go</h3>
       <p class="tr">Your grimoire stops being a pile of notes and becomes a book of receipts: what you asked, what you did, what moved.</p>
-      <p class="ev">Working and standing rituals, templates and search. Private to you, always.</p>
-      <div class="shot"><div class="phone"><img loading="lazy" src="/img/app-rituals.jpg" alt="Grimoire Rituals: your book of shadows with working and standing rituals"></div></div></div>
-    <div class="card"><span class="fi">🌙</span><span class="kill">No moon slips past you</span>
+      <p class="ev">Working and standing rituals, templates and search. Private to you, always.</p></div></div>
+    <div class="frow flip">${scene('moon', 'app-home', 'Grimoire Home: monthly intention, moon phase and upcoming alignments')}
+      <div class="ftext"><span class="kill">No moon slips past you</span>
       <h3>Your intention, planted every cycle</h3>
       <p class="tr">Each month opens with one question: what are you calling in? Answer it once, and the whole month works toward it.</p>
-      <p class="ev">Monthly intention, reminders and upcoming alignments on your Home page.</p>
-      <div class="shot"><div class="phone"><img loading="lazy" src="/img/app-home.jpg" alt="Grimoire Home: monthly intention, moon phase and upcoming alignments"></div></div></div>
-    <div class="card"><span class="fi">👁</span><span class="kill">Stop forgetting your proof</span>
+      <p class="ev">Monthly intention, reminders and upcoming alignments on your Home page.</p></div></div>
+    <div class="frow">${scene('book', 'app-journal', 'Grimoire Journal: ritual notes, reflections and signs with moon stamps')}
+      <div class="ftext"><span class="kill">Stop forgetting your proof</span>
       <h3>Catch the signs while they're fresh</h3>
       <p class="tr">Log the confirmations the moment they arrive. Watch an ask move from spoken, to stirring, to came to pass. In your own words.</p>
-      <p class="ev">A journal for whispers, dreams and small magics, tied to the ask they answer.</p>
-      <div class="shot"><div class="phone"><img loading="lazy" src="/img/app-journal.jpg" alt="Grimoire Journal: ritual notes, reflections and signs with moon stamps"></div></div></div>
-    <div class="card"><span class="fi">🪐</span><span class="kill">Work in the right hour</span>
+      <p class="ev">A journal for whispers, dreams and small magics, tied to the ask they answer.</p></div></div>
+    <div class="frow flip">${scene('wheel', 'app-planets', "Grimoire Planets: today's ruling planet, best workings, herbs and crystals")}
+      <div class="ftext"><span class="kill">Work in the right hour</span>
       <h3>Timing, without the math</h3>
       <p class="tr">The old workers kept the days and the hours. Grimoire keeps them for you, so your working lands when the window is open.</p>
-      <p class="ev">Planetary days and hours, with what each one favors.</p>
-      <div class="shot"><div class="phone"><img loading="lazy" src="/img/app-planets.jpg" alt="Grimoire Planets: today's ruling planet, best workings, herbs and crystals"></div></div></div>
+      <p class="ev">Planetary days and hours, with what each one favors.</p></div></div>
   </div>
 </section>
 
@@ -216,6 +232,8 @@ add({
   <h2 class="sec-title" style="margin-bottom:30px">Asked in good faith</h2>
   ${faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('\n  ')}
 </section>
+
+<section class="band" style="background-image:url('${U(PHOTO.redCandles, 1800, 1000)}')"><p>The candle burns down. The moon moves on.<br><em>The book remembers.</em></p></section>
 
 <section class="final wrap">
   <h2>There's another new moon coming.<br>This time, be ready for it.</h2>
