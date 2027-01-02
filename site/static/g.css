@@ -308,3 +308,28 @@ tr.now td:first-child{box-shadow:inset 2px 0 0 var(--gold)}
 .frow.flip .duo .phone.front{margin-left:26%}.frow.flip .duo .phone.back{left:2%}.frow.flip .duo-photo{right:0}
 .duo .phone.back{right:2%}
 .testband{margin-bottom:84px}
+
+/* test band v2: photo + score card */
+.testband{padding:0;gap:0;overflow:hidden;align-items:stretch;background:linear-gradient(140deg,rgba(232,200,138,.1),rgba(155,109,181,.14) 70%),var(--card)}
+.testband-art{background-size:cover;background-position:center;min-height:300px;position:relative;display:flex;align-items:flex-end;justify-content:center;padding:26px 20px}
+.testband-art::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,10,46,.15),rgba(20,10,46,.7))}
+.scorecard{position:relative;display:flex;align-items:center;gap:18px;padding:16px 20px;border-radius:20px;background:rgba(20,10,46,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(232,200,138,.3);box-shadow:0 24px 60px rgba(0,0,0,.55);width:min(100%,330px)}
+.scorecard .dial{width:92px;height:92px;flex:none;margin:0}
+.scorecard .dial circle{stroke-width:8}
+.scorecard .dial .arc.demo{opacity:1}
+.scorecard .dial-num b{font-size:34px;color:var(--gold)}
+.scorecard .dial-num span{font-size:6.5px;margin-top:2px}
+.scorecard .bars.mini{flex:1;margin:0;max-width:none;gap:9px}
+.scorecard .bars.mini .bar-track i{opacity:1}
+.scorecard .bar.weak .bar-top b::after{content:""}
+.testband-text{padding:34px 26px 38px;text-align:left}
+.testband h2{font-size:clamp(30px,4.6vw,40px);margin:8px 0 10px}
+.testband h2 em{color:var(--gold);font-style:italic}
+.testband p{margin:0;font-size:15.5px;max-width:440px}
+.testband ul{margin:20px 0 26px;gap:0;max-width:460px;border-top:1px solid var(--line)}
+.testband li{font-family:var(--sans);font-style:normal;font-size:14px;color:var(--ink-soft);padding:12px 0 12px 92px;border-bottom:1px solid var(--line);line-height:1.45}
+.testband li::before{content:none}
+.testband li b{position:absolute;left:0;top:11px;font-family:var(--serif);font-style:italic;font-weight:500;font-size:18px;color:var(--ink)}
+.testband-cta{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.testband-cta span{font-size:12px;color:var(--muted)}
+@media(min-width:820px){.testband{grid-template-columns:.82fr 1fr;padding:0;gap:0}.testband-art{min-height:100%}.testband-text{padding:46px 48px}}

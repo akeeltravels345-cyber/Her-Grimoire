@@ -188,21 +188,22 @@ add({
 
 <section class="wrap wide">
   <div class="testband">
-    <div class="testband-art" aria-hidden="true">
-      <div class="dial"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="track"/><circle cx="60" cy="60" r="52" class="arc demo"/></svg><div class="dial-num"><b>?</b><span>out of 100</span></div></div>
-      <div class="bars mini"><div class="bar"><div class="bar-top"><b>Keeping</b></div><div class="bar-track"><i style="width:62%"></i></div></div><div class="bar"><div class="bar-top"><b>Rhythm</b></div><div class="bar-track"><i style="width:34%"></i></div></div><div class="bar"><div class="bar-top"><b>Proof</b></div><div class="bar-track"><i style="width:48%"></i></div></div></div>
+    <div class="testband-art" style="background-image:url('${U(PHOTO.wheel, 900, 1100)}')">
+      <div class="scorecard" aria-hidden="true">
+        <div class="dial"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="track"/><circle cx="60" cy="60" r="52" class="arc demo"/></svg><div class="dial-num"><b>?</b><span>out of 100</span></div></div>
+        <div class="bars mini"><div class="bar"><div class="bar-top"><b>Keeping</b></div><div class="bar-track"><i style="width:62%"></i></div></div><div class="bar weak"><div class="bar-top"><b>Rhythm</b></div><div class="bar-track"><i style="width:34%"></i></div></div><div class="bar"><div class="bar-top"><b>Proof</b></div><div class="bar-track"><i style="width:48%"></i></div></div></div>
+      </div>
     </div>
     <div class="testband-text">
       <p class="eyebrow">The Practice Strength Test</p>
-      <h2>How strong is your practice, really?</h2>
-      <p>Twelve honest questions about how you keep, tend and track your work. You get a score out of 100, and you see exactly where your practice holds and where it leaks.</p>
+      <h2>How strong is your practice, <em>really?</em></h2>
+      <p>Twelve honest questions. One score out of 100, and a clear look at where your practice holds and where it leaks.</p>
       <ul>
-        <li>Are your rituals and messages written where you can find them?</li>
-        <li>Are the moons, your altar and your workings being kept on time?</li>
-        <li>Can you see what your work has actually brought to pass?</li>
+        <li><b>Keeping</b>Are your rituals and messages written where you can find them?</li>
+        <li><b>Rhythm</b>Are the moons, your altar and your workings kept on time?</li>
+        <li><b>Proof</b>Can you see what your work has brought to pass?</li>
       </ul>
-      <a class="btn" href="/quiz/">Test my practice</a>
-      <p class="btn-note">2 minutes. Nobody sees your answers but you.</p>
+      <div class="testband-cta"><a class="btn" href="/quiz/">Test my practice</a><span>2 minutes. Only you see your answers.</span></div>
     </div>
   </div>
 </section>
