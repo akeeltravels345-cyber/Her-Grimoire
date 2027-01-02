@@ -88,3 +88,38 @@ The gap is closed by paid traffic to the quiz. If a signup costs $1 to $3 throug
 5. Decide when payments go on, and the ad budget if any.
 6. Send a launch email to your existing lists when ready. Nothing has been sent to anyone.
 7. Still open from before: run `supabase/delete-account.sql`, and fix the app's planetary hours to use real sunrise and sunset (the website tool already does).
+
+
+## Update, 1 January 2027: waitlist mode, SEO library, planetary hours
+
+### Waitlist mode (on)
+Every button on the site now collects an email instead of opening the app. `/waitlist/` is the short page to link from bios.
+The quiz still works; its email step is now the waitlist join. After joining, each person gets her own share link (`?ref=`), and the scoreboard counts how many joined by invite.
+The scoreboard headline number is now waitlist emails plus app signups.
+To switch back to "open the app": `WAITLIST=false node site/build.mjs`, then deploy.
+The app itself is still reachable at grimoire-circle.vercel.app for anyone who has the link. The site simply no longer sends people there.
+Emails for the list are drafted in `marketing/emails/05-waitlist.md`. Nothing sends yet.
+
+### SEO library (live)
+170 pages, 158 of them generated from data in `site/data/*.json` by `site/pages-library.mjs`:
+herbs (30), crystals (20), candle colors (12), workings by intention (10), moon phases (8), moon in each sign (12), moon sign today (live), every 2027 new and full moon (25), full moon names (12), planetary days (7) and hours (7), Wheel of the Year (8), plus hub pages and `/library/`.
+Every page is cross-linked to the others and ends in the waitlist form.
+Google Search Console: property `https://joingrimoire.vercel.app/` verified (meta tag) and `sitemap.xml` submitted (169 URLs) on 1 January 2027.
+Weekly publisher: scheduled task `grimoire-library-weekly` (Wednesdays 10am) adds 3 herbs and 2 crystals, rebuilds, redraws pins, deploys, and logs to `marketing/scorecards/library-log.md`.
+
+### Pinterest (ready, not posted)
+`python3 site/pins.py` draws one 1000x1500 pin per library page into `site/pins/` (served at `/pins/<name>.jpg`) and writes `marketing/pinterest/pins.csv` (title, image URL, board, description, tracked link, keywords) for Pinterest bulk upload.
+Akeel needs to create the Pinterest business account and boards, then upload the CSV. Check the column names against Pinterest's current bulk template first.
+
+### When the real domain is bought
+1. Add it to the Vercel project `joingrimoire`.
+2. Rebuild with `SITE_URL=https://joingrimoire.com node site/build.mjs`, rerun `python3 site/pins.py`, rebuild, deploy.
+3. Update `SITE_URL` in `constants/featureFlags.ts` (invite links) and redeploy the app.
+4. Add the new domain as a second Search Console property and submit its sitemap.
+Do this early. Search rankings earned on the vercel.app address do not carry over by themselves.
+
+### Honest expectations for search
+New pages on a new address take weeks to be indexed and months to rank. Expect little search traffic before March. The library is also what the Pinterest pins and social posts link to, so it earns its keep before Google notices it.
+
+### Planetary hours in the app (fixed)
+Hours were built on a fixed 6am to 8pm day. They now use real sunrise and sunset, worked out from the principal city of the phone's time zone (no permission needed), or from exact location on the web if she taps "Use my exact location". Live on both web domains and sent to TestFlight builds over the air.
