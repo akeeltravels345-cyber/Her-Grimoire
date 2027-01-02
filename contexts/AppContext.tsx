@@ -7,7 +7,7 @@ import { loadNotifSettings, getPermission, planUpcoming, subscribeReminders } fr
 import { DeletedRitualBundle, Ritual, JournalEntry, ManifestationRecord, ManifestationResult, StandaloneJournalEntry, LibraryRitual, Deity, Essence, Cycle, CycleSign, EssencePolarity, SignType, inferRitualType } from '../services/mockData';
 import { getCycleWindow, getSeasonGateInWindow, toCycleId } from '../services/lunarCycles';
 import { maybeSeedDemoPractice } from '../services/demoSeed';
-import { pullPracticeData, syncedSetItem, stampAllLocal, schedulePushAll, clearRemotePracticeData, tombstoneAllLocal } from '../services/practiceSync';
+import { pullPracticeData, syncedSetItem, stampAllLocal, schedulePushAll, clearRemotePracticeData, tombstoneAllLocal, rebaseSync } from '../services/practiceSync';
 import { initImageResolver, flushImageUploads } from '../services/images';
 import { askKey, findAskForRitual, findOpenAskByWords, mergeDuplicateOpenAsks } from '../services/asks';
 import { isRecurring, collapseSeriesInstances, normalizeRecurring, completeOccurrence, skipOccurrence, reanchorRecurring, occurrencesBetween, calendarDaysBetween, isOccurrenceDone, isOccurrenceSkipped, dayKey as occDayKey } from '../services/recurrence';
@@ -593,6 +593,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // collapse/normalize migrations are cheap no-ops once applied.
   const hydrateFromStorage = useCallback(async () => {
     try {
+        await rebaseSync(); // writes are diffed against what state is loaded from
         const [ritualData, catData, colorData, deityData, deityColorData, manifData, standaloneData, libraryData] = await Promise.all([
           AsyncStorage.getItem(STORAGE_KEY),
           AsyncStorage.getItem(CATEGORIES_KEY),

@@ -235,6 +235,23 @@ async function addTombstones(removed: Record<string, string[]>, nowISO: string) 
   meta[TOMBSTONES_KEY] = nowISO;
 }
 
+// What the app's in-memory state was last loaded from (or last wrote), per
+// collection key. Writes are diffed against THIS, not against storage, so a
+// pull that lands between a state load and a write cannot be misread as the
+// user deleting or reverting something.
+const syncBase: Record<string, string> = {};
+
+/** Call right before state is (re)loaded from storage. */
+export async function rebaseSync(): Promise<void> {
+  for (const key of SYNCED_KEYS) {
+    if (!isRecordArrayKey(key)) continue;
+    try {
+      const raw = await AsyncStorage.getItem(key);
+      if (raw == null) delete syncBase[key]; else syncBase[key] = raw;
+    } catch {}
+  }
+}
+
 // Writes are applied one at a time: each compares against what is stored,
 // so two overlapping writes of the same key must not interleave.
 let writeChain: Promise<void> = Promise.resolve();
@@ -248,7 +265,8 @@ async function writeSynced(key: string, value: string): Promise<void> {
   let toStore = value;
   let removed: Record<string, string[]> = {};
   if (isRecordArrayKey(key)) {
-    const stamped = stampRecords(key, prev, value, now);
+    const stamped = stampRecords(key, syncBase[key] ?? null, value, prev, now);
+    syncBase[key] = value; // the state's view, as of this write
     if (stamped) {
       removed = stamped.removed;
       // Nothing changed: leave storage and the timestamp alone. Re-stamping

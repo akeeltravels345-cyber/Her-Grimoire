@@ -59,7 +59,9 @@ function mergeRecord(key: string, base: AnyRec, other: AnyRec): AnyRec {
       journal.sort((x, y) => String(x.date || '').localeCompare(String(y.date || '')));
       merged.journal = journal;
     }
-    merged.timesPerformed = Math.max(base.timesPerformed || 0, other.timesPerformed || 0);
+    if (base.timesPerformed !== undefined || other.timesPerformed !== undefined) {
+      merged.timesPerformed = Math.max(base.timesPerformed || 0, other.timesPerformed || 0);
+    }
     if (other.lastPerformed && (!base.lastPerformed || other.lastPerformed > base.lastPerformed)) {
       merged.lastPerformed = other.lastPerformed;
     }
@@ -281,47 +283,68 @@ export interface StampResult {
 }
 
 /**
- * Compare a collection about to be written with what is stored. Records that
- * changed (or are new) get `_u = now`; untouched ones keep their stamp; ids
- * that disappeared are reported so the caller can tombstone them.
+ * Work out what a local write really changed, and apply just that.
+ *
+ *   base  what the app's state was last loaded from or last wrote
+ *   next  the state being written now
+ *   cur   what is in storage (may hold records a background pull merged in
+ *         that the state has not picked up yet)
+ *
+ * Only the difference between base and next is the user's doing: those
+ * records are stamped `_u = now`, and ids that vanished are reported for
+ * tombstoning. Everything the user did not touch is taken from storage, so a
+ * write from slightly stale state can never undo or delete what a pull just
+ * brought in.
  */
-export function stampRecords(key: string, prevRaw: string | null, nextRaw: string, nowISO: string): StampResult | null {
+export function stampRecords(key: string, baseRaw: string | null, nextRaw: string, curRaw: string | null, nowISO: string): StampResult | null {
   if (!RECORD_ARRAY_KEYS.has(key)) return null;
+  const isRec = (r: any) => r && typeof r === 'object' && r.id !== undefined;
   const next = parseArr(nextRaw);
-  if (!next || !next.every(r => r && typeof r === 'object' && r.id !== undefined)) return null;
-  const prev = parseArr(prevRaw) || [];
-  const prevOk = prev.every(r => r && typeof r === 'object' && r.id !== undefined);
-  const prevById = new Map<string, AnyRec>(prevOk ? prev.map(r => [String(r.id), r]) : []);
+  if (!next || !next.every(isRec)) return null;
+  const cur = (parseArr(curRaw) || []).filter(isRec);
+  const base = baseRaw == null ? cur : (parseArr(baseRaw) || []).filter(isRec);
+  const baseById = new Map<string, AnyRec>(base.map(r => [String(r.id), r]));
+  const curById = new Map<string, AnyRec>(cur.map(r => [String(r.id), r]));
+  const nextIds = new Set(next.map(r => String(r.id)));
 
-  let changed = next.length !== prev.length;
-  const stamped = next.map((rec, i) => {
-    const old = prevById.get(String(rec.id));
+  const out: AnyRec[] = [];
+  for (const rec of next) {
+    const id = String(rec.id);
+    const b = baseById.get(id);
     const { _u: _drop, ...rest } = rec;
     void _drop;
-    if (old && contentOf(key, old) === contentOf(key, rec)) {
-      if (!prev[i] || String(prev[i].id) !== String(rec.id)) changed = true; // reordered
-      // Same content: keep its stamp. (The derived date may still differ.)
-      if (JSON.stringify({ ...old, _u: undefined }) !== JSON.stringify({ ...rec, _u: undefined })) changed = true;
-      return old._u ? { ...rest, _u: old._u } : rest;
+    if (b && contentOf(key, b) === contentOf(key, rec)) {
+      // Untouched by the user: storage's copy stands (it may be newer).
+      const c = curById.get(id);
+      if (!c) continue; // a pull removed it; the state just has not caught up
+      if (contentOf(key, c) === contentOf(key, rec) && c.scheduledDate !== rec.scheduledDate) {
+        out.push({ ...c, scheduledDate: rec.scheduledDate }); // derived date rolled
+      } else {
+        out.push(c);
+      }
+      continue;
     }
-    changed = true;
-    return { ...rest, _u: nowISO };
-  });
+    out.push({ ...rest, _u: nowISO });
+  }
+  // Pulled in since the state was loaded: keep.
+  for (const c of cur) {
+    const id = String(c.id);
+    if (!nextIds.has(id) && !baseById.has(id)) out.push(c);
+  }
 
   const removed: Record<string, string[]> = {};
-  const nextIds = new Set(next.map(r => String(r.id)));
-  const gone = [...prevById.keys()].filter(id => !nextIds.has(id));
+  const gone = [...baseById.keys()].filter(id => !nextIds.has(id));
   // An emptied collection is far more likely a failed load than a user
-  // deleting everything one write at a time: never tombstone that here.
+  // deleting everything in one write: never tombstone that here.
   // (Clear All Data tombstones explicitly.)
-  const looksLikeWipe = next.length === 0 && prevById.size > 1;
+  const looksLikeWipe = next.length === 0 && baseById.size > 1;
   if (gone.length > 0 && !looksLikeWipe) removed[key] = gone;
 
   const nested = NESTED_LISTS[key];
   if (nested) {
     const goneNested: string[] = [];
     for (const rec of next) {
-      const old = prevById.get(String(rec.id));
+      const old = baseById.get(String(rec.id));
       if (!old || !Array.isArray(old[nested])) continue;
       const have = new Set((Array.isArray(rec[nested]) ? rec[nested] : []).map((n: AnyRec) => String(n?.id)));
       for (const n of old[nested]) if (n && n.id !== undefined && !have.has(String(n.id))) goneNested.push(String(n.id));
@@ -329,7 +352,8 @@ export function stampRecords(key: string, prevRaw: string | null, nextRaw: strin
     if (goneNested.length > 0) removed[key + '#' + nested] = goneNested;
   }
 
-  return { value: changed ? JSON.stringify(stamped) : null, removed };
+  const value = JSON.stringify(out);
+  return { value: value === JSON.stringify(cur) ? null : value, removed };
 }
 
 /** Every record id in a collection, for an explicit "delete everything". */
