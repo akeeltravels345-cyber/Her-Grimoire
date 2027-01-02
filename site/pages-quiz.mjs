@@ -12,8 +12,8 @@ const AREAS = {
 };
 
 const QUESTIONS = [
-  { id: 'lives', a: 'K', q: 'Where do your rituals and workings live right now?', o: [
-    'In one place I can search', 'Across a couple of notebooks and apps', 'Scattered: notebooks, notes app, screenshots', 'Mostly in my head'] },
+  { id: 'lives', a: 'K', q: 'Where are your rituals written down? The steps, the words, the ingredients.', o: [
+    'All in one place I can search', 'Across a couple of notebooks and apps', 'Scattered: notebooks, a notes app, screenshots', 'Nowhere. They are in my head'] },
   { id: 'message', a: 'K', q: 'A message comes through during ritual. What happens to it?', o: [
     'I write it down that night, where I can find it', 'I write it down somewhere', 'I mean to write it down', 'I trust myself to remember'] },
   { id: 'recall', a: 'K', q: 'Could you find the exact words and ingredients of a working you did six months ago?', o: [
