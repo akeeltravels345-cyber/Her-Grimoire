@@ -8,6 +8,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { trackGrowth } from '../services/attribution';
 import { syncedSetItem, secureWithEmail } from '../services/practiceSync';
 import * as Haptics from 'expo-haptics';
 import { theme } from '../constants/theme';
@@ -350,6 +351,7 @@ export default function OnboardingScreen() {
       seedStarterRituals(pillars.map(p => p.id));
       AsyncStorage.removeItem(DRAFT_KEY).catch(() => {});
       markOnboarded();
+      trackGrowth('signup');
       router.replace('/(tabs)');
     } catch (error) {
       console.error('[onboarding] Error saving profile:', error);
@@ -369,6 +371,7 @@ export default function OnboardingScreen() {
       seedStarterRituals(pillars.map(p => p.id));
       AsyncStorage.removeItem(DRAFT_KEY).catch(() => {});
       markOnboarded();
+      trackGrowth('signup');
       router.replace('/(tabs)');
     }
   };

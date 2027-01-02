@@ -21,6 +21,10 @@ import {
 } from '@expo-google-fonts/cormorant-garamond';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import MoonLoader from '../components/rd/MoonLoader';
+import { captureAttribution } from '../services/attribution';
+
+// Read where she came from before any redirect drops the landing URL's query.
+if (typeof window !== 'undefined') captureAttribution();
 
 /** Boot the Circle auth/session globally so deep links hydrate without visiting the feed first. */
 function CircleBoot() {

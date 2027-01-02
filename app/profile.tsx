@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, ScrollView, Pressable, TextInput, StyleSheet, Switch, Platform, Modal } from 'react-native';
+import { View, Text, ScrollView, Pressable, TextInput, StyleSheet, Switch, Platform, Modal, Share } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -7,6 +7,8 @@ import { Image } from 'expo-image';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { syncedSetItem, secureWithEmail, deleteAccount } from '../services/practiceSync';
 import { supabase } from '../services/supabaseClient';
+import { inviteLink, trackGrowth } from '../services/attribution';
+import { SITE_URL } from '../constants/featureFlags';
 import * as Haptics from 'expo-haptics';
 import NotificationSettings from '../components/NotificationSettings';
 import { useAlert } from '@/template';
@@ -219,6 +221,29 @@ export default function ProfileScreen() {
         },
       ]
     );
+  };
+
+  // Pass the book on: her own invite link (anonymous code only), through the
+  // share sheet where there is one, otherwise copied to the clipboard.
+  const handleInvite = async () => {
+    const url = await inviteLink(SITE_URL);
+    const message = 'This is where I keep my practice now. I thought of you.';
+    try {
+      if (Platform.OS === 'web') {
+        const nav: any = typeof navigator !== 'undefined' ? navigator : null;
+        if (nav?.share) {
+          await nav.share({ title: 'Grimoire', text: message, url });
+        } else if (nav?.clipboard) {
+          await nav.clipboard.writeText(url);
+          showAlert('Link copied', 'Your invite link is copied. Paste it to someone who practices.');
+        }
+      } else {
+        await Share.share({ message: `${message} ${url}` });
+      }
+      trackGrowth('invite_share');
+    } catch {
+      // She closed the share sheet. Nothing to do.
+    }
   };
 
   const handleDeleteAccount = () => {
@@ -522,6 +547,16 @@ export default function ProfileScreen() {
         {/* Help */}
         <Text style={styles.sectionTitle}>Help</Text>
         <View style={styles.settingsCard}>
+          <Pressable style={styles.settingRow} onPress={handleInvite} accessibilityRole="button" accessibilityLabel="Pass the book on">
+            <View style={styles.settingInfo}>
+              <MaterialIcons name="auto-stories" size={20} color={theme.primary} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.settingLabel}>Pass the book on</Text>
+                <Text style={styles.settingDesc}>Send Grimoire to a witch you know</Text>
+              </View>
+            </View>
+            <MaterialIcons name="ios-share" size={22} color={theme.textMuted} />
+          </Pressable>
           <Pressable style={styles.settingRow} onPress={() => router.push('/support' as any)}>
             <View style={styles.settingInfo}>
               <MaterialIcons name="forum" size={20} color={theme.primary} />

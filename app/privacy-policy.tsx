@@ -52,7 +52,11 @@ If you add an email and password to secure your grimoire, we store that email ad
 
 When you set up your profile, we ask for your name, spiritual tradition, and experience level. This is saved the same way as the rest of your practice.
 
-We do not sell your data, show ads, or track you across other apps or websites.`}
+We do not sell your data, show ads, or track you across other apps or websites.
+
+How you found us: when you arrive from our website, a post or an invite link, we note which one it was and count one anonymous "joined" event when you finish setting up. That count carries a random code, never your name, email or anything from your practice. We use it only to learn which of our own pages and posts bring people to Grimoire.
+
+Moon notes: if you leave your email on our website for moon notes, we store that address to send them and nothing else. Every note has an unsubscribe link.`}
         </Section>
 
         <Section title="The Circle (Community)">

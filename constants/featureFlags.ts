@@ -25,3 +25,6 @@ export const REAL_APP_URL = 'https://grimoire-circle.vercel.app';
 
 /** The populated demo, linked from the real app's "explore the demo" path. */
 export const DEMO_APP_URL = 'https://grimoire-practice.vercel.app';
+
+/** The public acquisition site (site/): landing page, quiz and free moon tools. Invite links point here. */
+export const SITE_URL = 'https://joingrimoire.vercel.app';

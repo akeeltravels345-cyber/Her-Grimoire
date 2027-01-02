@@ -12,6 +12,7 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase, supabaseReady } from './supabaseClient';
+import { trackGrowth } from './attribution';
 import { DEMO_SEED_ENABLED } from '../constants/featureFlags';
 
 // Keys that belong to the profile. Device-local keys (notification ids,
@@ -231,6 +232,7 @@ export async function secureWithEmail(email: string, password: string): Promise<
     if (emailErr) return emailErr.message;
     const { error: passErr } = await supabase.auth.updateUser({ password });
     if (passErr) return passErr.message;
+    trackGrowth('secured');
     return null;
   } catch (e: any) {
     return e?.message || 'Network error. Check your connection and try again.';

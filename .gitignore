@@ -45,3 +45,7 @@ Claude outputs/
 # Native projects are generated from app.json at build time
 /ios
 /android
+
+# local only
+site/.hq-passcode
+site/dist/

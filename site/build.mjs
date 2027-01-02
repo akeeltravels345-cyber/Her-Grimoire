@@ -1,0 +1,523 @@
+// Grimoire acquisition site: static build, no dependencies.
+//   node site/build.mjs            -> writes site/dist
+//   SITE_URL=https://example.com node site/build.mjs   (canonical URLs + sitemap)
+import { mkdirSync, writeFileSync, copyFileSync, readdirSync, rmSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import { quizPage } from './pages-quiz.mjs';
+import { hqPage } from './pages-hq.mjs';
+
+const require = createRequire(import.meta.url);
+const A = require('./static/astro.js');
+const HERE = dirname(fileURLToPath(import.meta.url));
+const OUT = join(HERE, 'dist');
+const SITE = (process.env.SITE_URL || 'https://joingrimoire.vercel.app').replace(/\/$/, '');
+const YEAR = 2027;
+
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const pages = [];
+
+function shell({ path, title, desc, body, top = true, tool = false, schema, noindex = false, scripts = '' }) {
+  const url = SITE + path;
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+${noindex ? '<meta name="robots" content="noindex,nofollow">' : `<link rel="canonical" href="${url}">`}
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE}/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#140A2E">
+<link rel="icon" href="/img/icon-192.png">
+<link rel="apple-touch-icon" href="/img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/g.css">
+${schema ? `<script type="application/ld+json">${JSON.stringify(schema)}</script>` : ''}
+</head>
+<body${tool ? ' data-tool="1"' : ''}>
+<div class="stars"></div>
+${top ? `<nav class="top"><a class="logo" href="/"><img src="/img/icon-192.png" alt="" width="30" height="30">Grimoire</a><a class="btn small" data-app="nav" href="https://grimoire-circle.vercel.app/">Open Grimoire</a></nav>` : ''}
+${body}
+<footer class="site">
+  <div class="links">
+    <a href="/moon-phase-today/">Moon phase today</a><a href="/moon-calendar-${YEAR}/">Moon calendar ${YEAR}</a><a href="/planetary-hours/">Planetary hours</a><a href="/planetary-days/">Planetary days</a><a href="/candle-color-meanings/">Candle colors</a><a href="/new-moon-ritual/">New moon ritual</a><a href="/full-moon-ritual/">Full moon ritual</a><a href="/book-of-shadows-app/">Book of shadows app</a><a href="/quiz/">Read my practice</a>
+  </div>
+  Grimoire · <a href="https://grimoire-circle.vercel.app/privacy-policy">Privacy</a> · <a href="https://grimoire-circle.vercel.app/terms-of-service">Terms</a>
+</footer>
+<script src="/astro.js"></script>
+<script src="/g.js"></script>
+${scripts}
+</body>
+</html>`;
+}
+
+function add(p) { pages.push(p); }
+
+const cta = (via, h = 'Keep it in your Grimoire', p = 'Your intentions, workings and signs in one private book, with the moon and the hours kept for you.') => `
+<div class="cta-band">
+  <h2>${h}</h2>
+  <p>${p}</p>
+  <a class="btn" data-app="${via}" href="https://grimoire-circle.vercel.app/">Begin your Grimoire</a>
+  <p class="btn-note">Free during early access. No card.</p>
+</div>`;
+
+const more = (...keys) => {
+  const all = {
+    moon: ['/moon-phase-today/', 'Moon phase today', 'What the moon is doing tonight'],
+    cal: [`/moon-calendar-${YEAR}/`, `Moon calendar ${YEAR}`, 'Every new and full moon this year'],
+    hours: ['/planetary-hours/', 'Planetary hours', 'The hour you are standing in'],
+    days: ['/planetary-days/', 'Planetary days', 'What each day of the week carries'],
+    candles: ['/candle-color-meanings/', 'Candle color meanings', 'Which color for which working'],
+    newmoon: ['/new-moon-ritual/', 'New moon ritual', 'A simple way to plant an intention'],
+    fullmoon: ['/full-moon-ritual/', 'Full moon ritual', 'Read back what moved'],
+    quiz: ['/quiz/', 'Read my practice', 'Seven questions, one honest reading'],
+  };
+  return `<h2>Keep reading</h2><div class="more">${keys.map(k => `<a href="${all[k][0]}"><b>${all[k][1]}</b>${all[k][2]}</a>`).join('')}</div>`;
+};
+
+// ───────────────────────── HOME ─────────────────────────
+const faq = [
+  ['What does it cost?', 'Grimoire is free to use during early access. There is no card to enter and no ads, ever. Membership opens later, and the women who are already keeping their book here will hear about it first.'],
+  ['Is my practice private?', 'Yes. Your grimoire, intentions and signs are visible to you alone. Nothing posts anywhere and there are no followers. When the community opens, sharing there will be a separate choice you make, never a default.'],
+  ['I practice Hoodoo. Is this respectful of a closed practice?', 'Yes, by design. Grimoire does not teach, sell or template anyone\'s tradition. It is the container. The contents are yours: your workings, your ancestors\' ways, your Psalms, written by you and readable by you alone.'],
+  ['I\'m brand new. Will I be lost?', 'The opposite. Your first month is three small things: plant one intention at the new moon, do one small working, notice one sign. Grimoire walks you through each. Baby witches are very welcome here.'],
+  ['Is this on my phone?', 'Grimoire works in the browser on any phone or computer from day one. The iPhone app is in testing now, and App Store and Google Play versions are on the way.'],
+  ['Do I need to know astrology?', 'No. Grimoire keeps the moon, the planetary days and the turning of the seasons for you, and tells you in plain words what each is good for.'],
+];
+
+add({
+  path: '/', top: false,
+  title: 'Grimoire: the app that holds your witchcraft practice',
+  desc: 'Your workings, rituals, moon cycles and signs in one sacred, private place. Six moons from now, read it back and see that the work works. Free during early access.',
+  schema: [{
+    '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Grimoire',
+    applicationCategory: 'LifestyleApplication', operatingSystem: 'Web, iOS',
+    description: 'A private digital grimoire and book of shadows: monthly intentions, rituals, planetary timing, a journal and sign tracking.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  }, {
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  }],
+  body: `
+<header class="hero wrap">
+  <img class="mark" src="/img/icon-192.png" alt="Grimoire" width="64" height="64">
+  <p class="eyebrow" style="margin-bottom:18px">Grimoire · For the solitary witch</p>
+  <a class="moonline" data-moon href="/moon-phase-today/"><span>🌙</span><span>Tonight's moon</span></a>
+  <h1>Your craft deserves better than a <em>notes app.</em></h1>
+  <p class="sub">Grimoire holds your whole craft in one sacred, private place. So six moons from now, you can read it back in your own words and see that the work works.</p>
+  <a class="btn" data-app="hero" href="https://grimoire-circle.vercel.app/">Begin your Grimoire</a>
+  <p class="btn-note">Free during early access. No card. Your practice stays yours.</p>
+  <div class="hero-shot">
+    <div class="phone"><img src="/img/app-home.jpg" alt="Grimoire Home: today's planetary day, moon phase and upcoming alignments" width="290" height="600"></div>
+    <p class="shot-caption">Your Grimoire, this morning</p>
+  </div>
+  <div class="truststrip">
+    <div><b>Private by design</b><span>No followers, no judgment</span></div>
+    <div><b>Every path welcome</b><span>Your tradition stays yours</span></div>
+    <div><b>2 minutes</b><span>To plant your first intention</span></div>
+  </div>
+</header>
+
+<div class="rule" style="max-width:420px"></div>
+
+<section class="wrap">
+  <p class="eyebrow center" style="margin-bottom:10px">You know this feeling</p>
+  <h2 class="sec-title">You do the work. So why does it feel like starting over every time?</h2>
+  <div class="pains">
+    <div class="pain"><span>📓</span><p>Your workings are scattered across notebooks, journals, notes apps and a camera roll of screenshots you can never find on the night you need them.</p></div>
+    <div class="pain"><span>🌑</span><p>You always intend to work the monthly moons, but life gets so busy you only remember once they've passed.</p></div>
+    <div class="pain"><span>👁</span><p>You get signs and confirmations all the time, but you never write them down. So you lose faith and momentum in an outcome that was already manifesting.</p></div>
+    <div class="pain"><span>🤫</span><p>You practice alone, in private, with no record and no witness. Not even future you.</p></div>
+  </div>
+  <div class="agitate">
+    <p>Scattered doesn't just cost you notes. It costs you the proof.</p>
+    <p>It's asking for the same thing at every new moon because you can't see what already moved. It's workings that never compound, because last season's lessons are in a notebook you lost. It's real results, forgotten, so your own power stays invisible to the one person who most needs to see it: you.</p>
+  </div>
+  <p class="turn">The witches whose work works all keep one thing.<br>The book.</p>
+</section>
+
+<section class="wrap">
+  <p class="eyebrow center" style="margin-bottom:10px">One app. Your whole craft.</p>
+  <h2 class="sec-title">Grimoire is the book, kept for you.</h2>
+  <div class="feat">
+    <div class="card"><span class="fi">📖</span><span class="kill">Never lose a working again</span>
+      <h3>Every working, written as you go</h3>
+      <p class="tr">Your grimoire stops being a pile of notes and becomes a book of receipts: what you asked, what you did, what moved.</p>
+      <p class="ev">Working and standing rituals, templates and search. Private to you, always.</p>
+      <div class="shot"><div class="phone"><img loading="lazy" src="/img/app-rituals.jpg" alt="Grimoire Rituals: your book of shadows with working and standing rituals"></div></div></div>
+    <div class="card"><span class="fi">🌙</span><span class="kill">No moon slips past you</span>
+      <h3>Your intention, planted every cycle</h3>
+      <p class="tr">Each month opens with one question: what are you calling in? Answer it once, and the whole month works toward it.</p>
+      <p class="ev">Monthly intention, reminders and upcoming alignments on your Home page.</p>
+      <div class="shot"><div class="phone"><img loading="lazy" src="/img/app-home.jpg" alt="Grimoire Home: monthly intention, moon phase and upcoming alignments"></div></div></div>
+    <div class="card"><span class="fi">👁</span><span class="kill">Stop forgetting your proof</span>
+      <h3>Catch the signs while they're fresh</h3>
+      <p class="tr">Log the confirmations the moment they arrive. Watch an ask move from spoken, to stirring, to came to pass. In your own words.</p>
+      <p class="ev">A journal for whispers, dreams and small magics, tied to the ask they answer.</p>
+      <div class="shot"><div class="phone"><img loading="lazy" src="/img/app-journal.jpg" alt="Grimoire Journal: ritual notes, reflections and signs with moon stamps"></div></div></div>
+    <div class="card"><span class="fi">🪐</span><span class="kill">Work in the right hour</span>
+      <h3>Timing, without the math</h3>
+      <p class="tr">The old workers kept the days and the hours. Grimoire keeps them for you, so your working lands when the window is open.</p>
+      <p class="ev">Planetary days and hours, with what each one favors.</p>
+      <div class="shot"><div class="phone"><img loading="lazy" src="/img/app-planets.jpg" alt="Grimoire Planets: today's ruling planet, best workings, herbs and crystals"></div></div></div>
+  </div>
+</section>
+
+<section class="wrap" id="begin">
+  <p class="eyebrow center" style="margin-bottom:10px">How it begins</p>
+  <h2 class="sec-title">Your first cycle is three small things.</h2>
+  <div class="steps">
+    <div class="card"><h3>Plant one intention</h3><p>Open Grimoire and answer one question: what are you calling in? Two minutes, tonight.</p></div>
+    <div class="card"><h3>Do one small working</h3><p>A candle, a written ask, whatever your path teaches. Log it as you go, in your own words.</p></div>
+    <div class="card"><h3>Notice one sign</h3><p>When something stirs, write it down while it's fresh. At the full moon, read it back.</p></div>
+  </div>
+  <p class="center" style="margin-top:30px"><a class="btn" data-app="steps" href="https://grimoire-circle.vercel.app/">Begin your Grimoire</a></p>
+  <p class="btn-note center">Free during early access. No card.</p>
+</section>
+
+<section class="wrap">
+  <div class="quiz">
+    <div class="qmark">❝</div>
+    <h2>Not sure where your practice is leaking power?</h2>
+    <p>Answer seven questions and Grimoire will read your practice: where it's strong, where it's scattered, and which working to begin with this cycle.</p>
+    <a class="btn" href="/quiz/">Read my practice</a>
+    <p class="btn-note">Takes 2 minutes. Free.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2 class="sec-title" style="margin-bottom:30px">Asked in good faith</h2>
+  ${faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('\n  ')}
+</section>
+
+<section class="final wrap">
+  <h2>There's another new moon coming.<br>This time, be ready for it.</h2>
+  <p>Open your Grimoire tonight, so when the moon goes dark, your ask is already written.</p>
+  <a class="btn" data-app="final" href="https://grimoire-circle.vercel.app/">Begin your Grimoire</a>
+  <p class="btn-note">2 minutes to plant your first intention.</p>
+</section>`,
+});
+
+// ───────────────────────── MOON PHASE TODAY ─────────────────────────
+add({
+  path: '/moon-phase-today/', tool: true,
+  title: 'Moon phase today: what the moon is doing tonight and what to work',
+  desc: 'See tonight\'s moon phase, how lit it is, the next new and full moon, and what each phase is good for in a witchcraft practice.',
+  body: `
+<main class="wrap tool">
+  <p class="eyebrow">The moon, tonight</p>
+  <h1>What moon phase is it today?</h1>
+  <p class="lede">The moon sets the rhythm of the work: plant when she is dark, build as she grows, witness when she is full, release as she wanes.</p>
+  <div class="card live" id="moonLive"><div class="glyph">🌙</div><div class="big">Reading the sky</div></div>
+  <h2>What each phase is for</h2>
+  <div class="scroll"><table><thead><tr><th>Phase</th><th>The work</th></tr></thead><tbody id="phaseRows">
+  ${A.PHASES.map(p => `<tr><td><b>${p.glyph} ${p.name}</b></td><td>${p.work}</td></tr>`).join('')}
+  </tbody></table></div>
+  <h2>Why witches keep the moon</h2>
+  <p>A lunar cycle is about twenty nine and a half days, from one new moon to the next. Working with it gives a practice a shape: one ask per cycle, planted in the dark, tended as the light grows, read back at the full moon, and cleared before the next one begins.</p>
+  <p>You do not have to do something at every phase. Most solitary witches keep two nights: the new moon for asking and the full moon for witnessing. The rest is noticing.</p>
+  ${cta('moon-today', 'Never miss the moon again', 'Grimoire keeps the cycle for you and opens each month with one question: what are you calling in?')}
+  ${more('cal', 'newmoon', 'fullmoon', 'hours')}
+</main>`,
+  scripts: `<script>
+(function(){var m=GAstro.moonNow(),f=function(d){return d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})};
+document.getElementById('moonLive').innerHTML='<div class="glyph">'+m.phase.glyph+'</div><div class="big">'+m.phase.name+'</div>'+
+'<div class="meta">'+Math.round(m.illumination*100)+'% lit · day '+(Math.floor(m.age)+1)+' of the cycle</div>'+
+'<p class="work">'+m.phase.work+'</p><div class="meta" style="margin-top:16px">Next new moon: '+f(m.nextNew)+' · Next full moon: '+f(m.nextFull)+'</div>';
+var rows=document.querySelectorAll('#phaseRows tr');if(rows[m.index])rows[m.index].className='now';})();
+</script>`,
+});
+
+// ───────────────────────── MOON CALENDAR ─────────────────────────
+const MONTH_NAMES = ['Wolf Moon', 'Snow Moon', 'Worm Moon', 'Pink Moon', 'Flower Moon', 'Strawberry Moon', 'Buck Moon', 'Sturgeon Moon', 'Corn Moon', 'Hunter\'s Moon', 'Beaver Moon', 'Cold Moon'];
+const phases = A.phasesInYear(YEAR);
+const fmtUTC = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const timeUTC = d => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+const fullsByMonth = {};
+const calRows = phases.map(p => {
+  let name = 'New Moon';
+  if (p.full) {
+    const m = p.at.getUTCMonth();
+    fullsByMonth[m] = (fullsByMonth[m] || 0) + 1;
+    name = fullsByMonth[m] > 1 ? 'Blue Moon' : MONTH_NAMES[m];
+  }
+  return `<tr data-t="${p.at.getTime()}"><td>${p.full ? '🌕' : '🌑'}</td><td><b>${fmtUTC(p.at)}</b></td><td>${timeUTC(p.at)} UTC</td><td>${p.full ? 'Full ' + name : name}</td></tr>`;
+}).join('');
+
+add({
+  path: `/moon-calendar-${YEAR}/`, tool: true,
+  title: `Moon calendar ${YEAR}: every new moon and full moon date`,
+  desc: `All new moon and full moon dates for ${YEAR} with times in UTC and traditional full moon names. Plan your intentions and rituals for the year.`,
+  body: `
+<main class="wrap tool">
+  <p class="eyebrow">The year in moons</p>
+  <h1>New moon and full moon dates for ${YEAR}</h1>
+  <p class="lede">Every dark moon to plant in and every full moon to read back by. Times are in UTC, so the date can fall a day earlier or later where you live.</p>
+  <div class="scroll"><table><thead><tr><th></th><th>Date</th><th>Time</th><th>Moon</th></tr></thead><tbody id="cal">${calRows}</tbody></table></div>
+  <h2>How to use this calendar</h2>
+  <p>Pick one ask per cycle. Write it on or just after the new moon, do one working for it in the two weeks the light is growing, and sit down at the full moon to read back what has stirred. The names beside each full moon are the traditional North American names for that month's moon.</p>
+  ${cta('moon-calendar', 'Let the book keep the dates', 'Grimoire shows your next new and full moon on your Home page, and reminds you before they arrive.')}
+  ${more('moon', 'newmoon', 'fullmoon', 'days')}
+</main>`,
+  scripts: `<script>(function(){var n=Date.now(),r=[].slice.call(document.querySelectorAll('#cal tr'));for(var i=0;i<r.length;i++){if(+r[i].dataset.t>n){r[i].className='now';break;}}})();</script>`,
+});
+
+// ───────────────────────── PLANETARY HOURS ─────────────────────────
+const PLANET = {
+  Sun: ['☉', 'Success, confidence, health, being seen', 'Sunday', 'Gold, yellow'],
+  Moon: ['☽', 'Intuition, dreams, home, emotional healing', 'Monday', 'White, silver'],
+  Mars: ['♂', 'Courage, protection, cutting ties, action', 'Tuesday', 'Red'],
+  Mercury: ['☿', 'Communication, study, travel, contracts', 'Wednesday', 'Orange, mixed colors'],
+  Jupiter: ['♃', 'Money, growth, luck, legal matters', 'Thursday', 'Royal blue, purple'],
+  Venus: ['♀', 'Love, beauty, friendship, pleasure', 'Friday', 'Green, pink'],
+  Saturn: ['♄', 'Banishing, boundaries, endings, discipline', 'Saturday', 'Black, deep indigo'],
+};
+
+add({
+  path: '/planetary-hours/', tool: true,
+  title: 'Planetary hours today: free calculator for your location',
+  desc: 'Find the current planetary hour where you are. A free planetary hours calculator using true sunrise and sunset, with what each planet\'s hour is good for.',
+  body: `
+<main class="wrap tool">
+  <p class="eyebrow">Timing the work</p>
+  <h1>Planetary hours today</h1>
+  <p class="lede">Each day and each hour belongs to one of the seven classical planets. Working in the right hour is the oldest timing trick there is.</p>
+  <div class="card live" id="hourLive"><div class="glyph">🪐</div><div class="big">Finding your hour</div>
+    <p class="meta">Hours run from your sunrise to your sunset.</p></div>
+  <p class="center" style="margin-top:14px"><button class="btn ghost" id="locBtn" type="button">Use my location for exact hours</button></p>
+  <p class="fine center" id="locNote">Your location is used on this page only to find your sunrise and sunset. It is never sent or stored.</p>
+  <h2>Today's hours</h2>
+  <div class="scroll"><table><thead><tr><th>Hour</th><th>Planet</th><th>Good for</th></tr></thead><tbody id="hourRows"></tbody></table></div>
+  <h2>How planetary hours work</h2>
+  <p>The time between sunrise and sunset is divided into twelve equal day hours, and sunset to the next sunrise into twelve night hours. So an hour is rarely sixty minutes: summer day hours are long, winter day hours are short.</p>
+  <p>The first hour after sunrise belongs to the planet that rules the day. After that the hours follow the Chaldean order: Saturn, Jupiter, Mars, Sun, Venus, Mercury, Moon, and round again.</p>
+  <h2>What each planet rules</h2>
+  <div class="scroll"><table><thead><tr><th>Planet</th><th>Day</th><th>Work it for</th></tr></thead><tbody>
+  ${Object.entries(PLANET).map(([k, v]) => `<tr><td><b>${v[0]} ${k}</b></td><td>${v[2]}</td><td>${v[1]}</td></tr>`).join('')}
+  </tbody></table></div>
+  ${cta('planetary-hours', 'Keep the hours in your pocket', 'Grimoire shows today\'s planetary day and hours beside your rituals, so you can plan a working for the right window.')}
+  ${more('days', 'moon', 'candles', 'newmoon')}
+</main>`,
+  scripts: `<script>
+(function(){var P=${JSON.stringify(Object.fromEntries(Object.entries(PLANET).map(([k, v]) => [k, [v[0], v[1]]])))};
+function t(d){return d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}
+function draw(lat,lon){var r=GAstro.planetaryHours(new Date(),lat,lon),c=r.hours.filter(function(h){return h.current})[0];
+document.getElementById('hourLive').innerHTML='<div class="glyph">'+(c?P[c.planet][0]:'🪐')+'</div><div class="big">Hour of '+(c?c.planet:r.ruler)+'</div>'+
+'<div class="meta">'+(c?t(c.start)+' to '+t(c.end)+' · ':'')+'Day of '+r.ruler+'</div><p class="work">'+(c?P[c.planet][1]:'')+'</p>'+
+'<div class="meta" style="margin-top:14px">'+(r.approx?'Using a 6am sunrise and 6pm sunset. Share your location for exact hours.':'Sunrise '+t(r.sunrise)+' · Sunset '+t(r.sunset))+'</div>';
+document.getElementById('hourRows').innerHTML=r.hours.map(function(h){return '<tr'+(h.current?' class="now"':'')+'><td>'+t(h.start)+'<br><span style="font-size:11px;color:var(--muted)">'+h.type+' '+h.n+'</span></td><td><b>'+P[h.planet][0]+' '+h.planet+'</b></td><td>'+P[h.planet][1]+'</td></tr>'}).join('');}
+draw();
+document.getElementById('locBtn').addEventListener('click',function(){if(!navigator.geolocation)return;var b=this;b.textContent='Finding you';
+navigator.geolocation.getCurrentPosition(function(p){draw(p.coords.latitude,p.coords.longitude);b.style.display='none';GRIMOIRE.track('tool_view',{located:true});},
+function(){b.textContent='Location not shared. Using 6am and 6pm.'},{maximumAge:3600000,timeout:10000});});})();
+</script>`,
+});
+
+// ───────────────────────── PLANETARY DAYS ─────────────────────────
+const DAYS = [
+  ['Sunday', 'Sun', 'Success, vitality, confidence, recognition. A day to be seen and to bless what is growing.', 'Gold or yellow candle, sunflower, frankincense, citrine'],
+  ['Monday', 'Moon', 'Intuition, dreams, home, family, emotional healing. A day for baths, divination and tending the inner life.', 'White or silver candle, jasmine, moonstone, water'],
+  ['Tuesday', 'Mars', 'Courage, protection, strength, cutting what has to go. A day to act, defend and begin hard things.', 'Red candle, black pepper, ginger, iron'],
+  ['Wednesday', 'Mercury', 'Words, study, messages, travel, deals. A day to write, ask, apply and speak.', 'Orange candle, lavender, mint, agate'],
+  ['Thursday', 'Jupiter', 'Money, expansion, luck, opportunity, justice. The classic day for prosperity work.', 'Royal blue or purple candle, cinnamon, bay leaf, amethyst'],
+  ['Friday', 'Venus', 'Love, beauty, friendship, self worth, pleasure. A day for sweetness and for tending the heart.', 'Green or pink candle, rose, honey, rose quartz'],
+  ['Saturday', 'Saturn', 'Banishing, boundaries, endings, protection, discipline. A day to close doors and clean house.', 'Black candle, salt, cypress, obsidian'],
+];
+add({
+  path: '/planetary-days/', tool: true,
+  title: 'Planetary days of the week: what to work on each day',
+  desc: 'Which planet rules each day of the week and what kind of working it favors. Sunday to Saturday correspondences for candles, herbs and intentions.',
+  body: `
+<main class="wrap tool">
+  <p class="eyebrow">The week, as the old workers kept it</p>
+  <h1>Planetary days of the week</h1>
+  <p class="lede">Every day of the week is named for a planet and carries its temper. Match the working to the day and you are rowing with the current.</p>
+  <div class="card live" id="dayLive"><div class="glyph">🪐</div><div class="big">Today</div></div>
+  <h2>The seven days</h2>
+  ${DAYS.map(d => `<h3 id="${d[0].toLowerCase()}">${PLANET[d[1]][0]} ${d[0]}: day of ${d[1] === 'Sun' || d[1] === 'Moon' ? 'the ' + d[1] : d[1]}</h3><p>${d[2]}</p><p style="font-size:13.5px;color:var(--muted)">Traditional allies: ${d[3]}.</p>`).join('\n  ')}
+  <h2>How to use the days</h2>
+  <p>You do not need to wait for the perfect day to do a working that is needed now. Think of the day as an extra hand. If the ask is about money, Thursday helps. If it is about love, Friday helps. If something needs to end, Saturday helps.</p>
+  <p>Correspondences differ between traditions and between teachers. Treat these as the common Western planetary set, and trust what your own path and your own records tell you.</p>
+  ${cta('planetary-days', 'See today\'s planet every morning', 'Grimoire opens on the day\'s ruling planet and what it favors, right beside your rituals.')}
+  ${more('hours', 'candles', 'moon', 'quiz')}
+</main>`,
+  scripts: `<script>(function(){var D=${JSON.stringify(DAYS.map(d => [d[0], d[1], d[2]]))},G=${JSON.stringify(Object.fromEntries(Object.entries(PLANET).map(([k, v]) => [k, v[0]])))},d=D[new Date().getDay()];
+document.getElementById('dayLive').innerHTML='<div class="glyph">'+G[d[1]]+'</div><div class="big">'+d[0]+' · day of '+d[1]+'</div><p class="work">'+d[2]+'</p>';})();</script>`,
+});
+
+// ───────────────────────── CANDLE COLORS ─────────────────────────
+const CANDLES = [
+  ['White', '#F4F1EA', 'Cleansing, clarity, peace, blessing', 'The all purpose candle. Stands in for any color when it is all you have.'],
+  ['Black', '#1b1b1f', 'Protection, banishing, absorbing negativity, endings', 'Not a harmful color. Black takes in what you want gone.'],
+  ['Red', '#C0302B', 'Passion, courage, strength, vitality', 'Fast and hot. Use it when something needs energy now.'],
+  ['Pink', '#E79AB3', 'Self love, friendship, gentleness, reconciliation', 'Softer than red. For tenderness and mending.'],
+  ['Green', '#3E8E5A', 'Money, growth, luck, health', 'The steady prosperity color. Slow, rooted increase.'],
+  ['Gold', '#D8B45A', 'Success, recognition, confidence, abundance', 'For being seen and for wins that arrive in public.'],
+  ['Yellow', '#E6CF4F', 'Clarity, focus, study, joy, communication', 'Good before exams, interviews and hard conversations.'],
+  ['Orange', '#E08A3C', 'Opportunity, creativity, opening roads, momentum', 'For unsticking what has stalled.'],
+  ['Blue', '#3F6FB5', 'Healing, calm, truth, protection of the home', 'Cooling. For peace after conflict.'],
+  ['Purple', '#7B4FA8', 'Spiritual power, intuition, wisdom, command', 'For psychic work and for taking your authority back.'],
+  ['Brown', '#7A5A43', 'Grounding, stability, home, justice matters', 'Earthy and practical. For housing and steady ground.'],
+  ['Silver', '#BFC3CC', 'Intuition, dreams, the moon, reflection', 'For moon work and for sending something back.'],
+];
+add({
+  path: '/candle-color-meanings/', tool: true,
+  title: 'Candle color meanings: which candle for which working',
+  desc: 'A clear guide to candle color meanings in witchcraft: white, black, red, pink, green, gold, yellow, orange, blue, purple, brown and silver, and when to use each.',
+  body: `
+<main class="wrap tool">
+  <p class="eyebrow">Candle magic, plainly</p>
+  <h1>Candle color meanings</h1>
+  <p class="lede">A candle is the simplest working there is: one flame, one ask. The color is how you tell the flame what kind of ask it is.</p>
+  <div class="scroll"><table><thead><tr><th>Color</th><th>Work it for</th><th>Good to know</th></tr></thead><tbody>
+  ${CANDLES.map(c => `<tr><td><b><span class="swatch" style="background:${c[1]}"></span>${c[0]}</b></td><td>${c[2]}</td><td>${c[3]}</td></tr>`).join('')}
+  </tbody></table></div>
+  <h2>How to choose</h2>
+  <p>Start from the ask, not the shelf. Say what you want in one sentence, then pick the color whose meaning sits closest. If you are torn between two, choose the one that matches how you want to feel when it arrives.</p>
+  <p>If you only have white, use white. Intention and attention do more than the wax does.</p>
+  <h2>A simple candle working</h2>
+  <ol>
+    <li>Write the ask in one sentence, in the present tense.</li>
+    <li>Hold the candle and read the sentence aloud once.</li>
+    <li>Light it, and stay with it for a few minutes. Never leave a flame unattended.</li>
+    <li>Write down the date, the moon phase and what you asked.</li>
+    <li>Over the next weeks, write down every sign. That record is the part most people skip.</li>
+  </ol>
+  <p>Meanings vary between traditions. This is the common set, and your own records will teach you which colors answer you best.</p>
+  ${cta('candle-colors', 'Remember what actually worked', 'Log the candle, the day and the ask in Grimoire, then track the signs until it comes to pass.')}
+  ${more('days', 'hours', 'newmoon', 'quiz')}
+</main>`,
+});
+
+// ───────────────────────── NEW MOON RITUAL ─────────────────────────
+add({
+  path: '/new-moon-ritual/', tool: true,
+  title: 'New moon ritual: a simple way to set an intention that holds',
+  desc: 'A simple new moon ritual for beginners and solitary witches: what you need, the steps, how to word your intention, and how to track the signs after.',
+  body: `
+<main class="wrap tool">
+  <p class="eyebrow">The dark moon</p>
+  <h1>A simple new moon ritual</h1>
+  <p class="lede">The new moon is the quiet start of the cycle. It is the night for asking: one clear intention, planted in the dark, given a month to grow.</p>
+  <a class="moonline" data-moon href="/moon-phase-today/" style="margin-top:18px"><span>🌙</span><span>Tonight's moon</span></a>
+  <h2>What you need</h2>
+  <ul><li>A candle. White works for anything.</li><li>Something to write on and with.</li><li>Ten quiet minutes.</li></ul>
+  <h2>The ritual</h2>
+  <ol>
+    <li><b>Clear the space.</b> Tidy the surface, open a window, wash your hands. Cleansing can be that plain.</li>
+    <li><b>Get honest.</b> Ask yourself what you are calling in this cycle. One thing. The moon is a month long, and so is the ask.</li>
+    <li><b>Write it in one sentence.</b> Present tense, in your own words, specific enough that you would know if it arrived.</li>
+    <li><b>Light the candle and read it aloud once.</b> Sit with it for a few minutes. Stay with the flame while it burns.</li>
+    <li><b>Name one small step.</b> Write the first real thing you will do for this ask in the next three days.</li>
+    <li><b>Close.</b> Say thank you, put the candle out safely, and keep what you wrote somewhere you will find it.</li>
+  </ol>
+  <h2>How to word an intention</h2>
+  <p>Vague asks get vague answers. "More money" is a wish. "I am paid in full for the March contract" is an intention. Write the version you could put a date on.</p>
+  <h2>The part that makes it work: the record</h2>
+  <p>Most new moon rituals end when the candle goes out. The practice only begins there. For the next two weeks, write down every sign, nudge and small movement toward what you asked for. At the full moon, read it all back. That is how you learn what your work actually does.</p>
+  <h2>When is the next new moon?</h2>
+  <p>See <a href="/moon-calendar-${YEAR}/">every new moon in ${YEAR}</a>, or check <a href="/moon-phase-today/">tonight's phase</a>. Working within a day either side of the exact new moon is fine.</p>
+  ${cta('new-moon-ritual', 'Plant it where you will find it again', 'Grimoire opens each month with one question: what are you calling in? Then it holds your ask and your signs together.')}
+  ${more('fullmoon', 'cal', 'candles', 'quiz')}
+</main>`,
+});
+
+// ───────────────────────── FULL MOON RITUAL ─────────────────────────
+add({
+  path: '/full-moon-ritual/', tool: true,
+  title: 'Full moon ritual: read back what moved, release what did not',
+  desc: 'A simple full moon ritual for solitary witches: witness what has moved since the new moon, give thanks, charge, and release what the cycle showed you.',
+  body: `
+<main class="wrap tool">
+  <p class="eyebrow">The bright moon</p>
+  <h1>A simple full moon ritual</h1>
+  <p class="lede">The full moon is the night for witnessing. The light is at its height, and so is your ability to see what has moved since you asked.</p>
+  <a class="moonline" data-moon href="/moon-phase-today/" style="margin-top:18px"><span>🌙</span><span>Tonight's moon</span></a>
+  <h2>What you need</h2>
+  <ul><li>What you wrote at the new moon, if you wrote something.</li><li>A candle and a glass of water.</li><li>Fifteen quiet minutes, by a window if you can.</li></ul>
+  <h2>The ritual</h2>
+  <ol>
+    <li><b>Read back.</b> Read your new moon ask aloud. Then read every sign and note you have kept since.</li>
+    <li><b>Name what moved.</b> Write down what has shifted, however small. A message, a dream, a door, a change in you.</li>
+    <li><b>Give thanks.</b> Say it plainly, to whoever and whatever you work with.</li>
+    <li><b>Charge.</b> Set your water, tools or jewelry in the moonlight. Ask the light to strengthen what is already growing.</li>
+    <li><b>Release.</b> Write what the cycle showed you is in the way. You will work on letting it go as the moon wanes.</li>
+    <li><b>Close.</b> Put the candle out safely. Drink the water, or keep it for the altar.</li>
+  </ol>
+  <h2>If nothing seems to have moved</h2>
+  <p>Look again at the ask. Was it specific? Did you take the step you named? Sometimes the answer is quiet, and sometimes the honest reading is that the ask needs rewording. Both are worth writing down. A practice grows from records, not from perfect results.</p>
+  <h2>When is the next full moon?</h2>
+  <p>See <a href="/moon-calendar-${YEAR}/">every full moon in ${YEAR}</a> with its traditional name, or check <a href="/moon-phase-today/">tonight's phase</a>.</p>
+  ${cta('full-moon-ritual', 'Have something to read back', 'Grimoire ties every sign to the ask it answers, so the full moon shows you your own receipts.')}
+  ${more('newmoon', 'cal', 'moon', 'quiz')}
+</main>`,
+});
+
+// ───────────────────────── BOOK OF SHADOWS APP ─────────────────────────
+add({
+  path: '/book-of-shadows-app/', tool: true,
+  title: 'Book of shadows app: a private digital grimoire for your practice',
+  desc: 'Grimoire is a digital book of shadows app for solitary witches: rituals, monthly intentions, moon phases, planetary hours, a journal and sign tracking. Private, and free during early access.',
+  body: `
+<main class="wrap tool">
+  <p class="eyebrow">Digital grimoire</p>
+  <h1>A book of shadows app that keeps up with your practice</h1>
+  <p class="lede">A book of shadows is a witch's own record: what she did, when, and what came of it. Grimoire is that book, kept on your phone, private to you.</p>
+  <div class="hero-shot" style="margin-top:34px"><div class="phone"><img src="/img/app-rituals.jpg" alt="Grimoire rituals screen: working and standing rituals in a digital book of shadows"></div></div>
+  <h2>What goes in a book of shadows</h2>
+  <ul>
+    <li><b>Your workings and rituals</b>, with what you used and how you did them.</li>
+    <li><b>Your intentions</b>, one for each cycle.</li>
+    <li><b>Timing</b>: the moon phase, the day and the hour.</li>
+    <li><b>Signs, dreams and results</b>, written down while they are fresh.</li>
+    <li><b>What you learned</b>, so next season starts further along.</li>
+  </ul>
+  <h2>Paper or digital?</h2>
+  <p>A paper grimoire is beautiful and many witches keep one for life. The trouble is the night something happens, it is at home and you are not. A digital grimoire is with you at the moment of the sign. Many witches keep both: the app for the daily record, the paper book for what they want to hold in their hands.</p>
+  <h2>What Grimoire keeps for you</h2>
+  <ul>
+    <li>Working rituals for specific asks and standing rituals for upkeep, with templates.</li>
+    <li>A monthly intention and a month review.</li>
+    <li>Moon phases, upcoming alignments and planetary days and hours.</li>
+    <li>A journal for whispers, dreams and small magics.</li>
+    <li>Sign tracking that follows an ask from spoken, to stirring, to came to pass.</li>
+  </ul>
+  <h2>Private, and yours</h2>
+  <p>Your book is visible to you alone. Grimoire does not teach, sell or template any tradition. It is the container, and what goes in it is yours.</p>
+  ${cta('bos-app', 'Begin your book tonight', 'Two minutes to plant your first intention. Free during early access, no card.')}
+  ${more('quiz', 'newmoon', 'candles', 'hours')}
+</main>`,
+});
+
+add(quizPage());
+add(hqPage());
+
+// ───────────────────────── WRITE ─────────────────────────
+rmSync(OUT, { recursive: true, force: true });
+for (const p of pages) {
+  const dir = join(OUT, p.path);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'index.html'), shell(p));
+}
+for (const f of readdirSync(join(HERE, 'static'))) copyFileSync(join(HERE, 'static', f), join(OUT, f));
+mkdirSync(join(OUT, 'img'), { recursive: true });
+const IMG = join(HERE, 'img');
+if (existsSync(IMG)) for (const f of readdirSync(IMG)) copyFileSync(join(IMG, f), join(OUT, 'img', f));
+
+const indexable = pages.filter(p => !p.noindex);
+writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${indexable.map(p => `  <url><loc>${SITE}${p.path}</loc></url>`).join('\n')}
+</urlset>\n`);
+writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /hq/\nSitemap: ${SITE}/sitemap.xml\n`);
+writeFileSync(join(OUT, 'vercel.json'), JSON.stringify({ buildCommand: null, framework: null, cleanUrls: true, trailingSlash: true }, null, 2));
+console.log(`Built ${pages.length} pages for ${SITE}`);
