@@ -106,6 +106,11 @@
       a.href = C.appLink({ via: a.getAttribute('data-app') || location.pathname });
       a.addEventListener('click', function () { C.track('app_click', { via: a.getAttribute('data-app') }); });
     });
+    // Moon event times shown in the reader's own time zone.
+    document.querySelectorAll('[data-local]').forEach(function (el) {
+      var d = new Date(+el.getAttribute('data-local'));
+      el.textContent = d.toLocaleString(undefined, { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+    });
     // Live moon line, wherever a page asks for it.
     if (window.GAstro) {
       var m = GAstro.moonNow();

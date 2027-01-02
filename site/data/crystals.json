@@ -1,0 +1,442 @@
+[
+  {
+    "slug": "clear-quartz",
+    "name": "Clear quartz",
+    "aka": "Rock crystal, crystal quartz",
+    "planet": "Sun",
+    "element": "Fire",
+    "intents": ["cleansing", "healing", "protection"],
+    "summary": "Clear quartz is the all purpose stone of modern crystal practice. It is traditionally associated with amplifying intention, and many practitioners program it to stand in for any other stone.",
+    "uses": [
+      "Clear quartz is set beside other stones or herbs to strengthen their effect.",
+      "A quartz point is used to direct energy during spellwork.",
+      "The stone is worn or carried for general protection.",
+      "It is placed on the altar as a focus for meditation."
+    ],
+    "how": [
+      "Hold the stone in both hands, state one clear intention, and keep it where you will see it daily.",
+      "Place a quartz point beside a candle with the tip facing the flame to direct your focus.",
+      "Set a piece in the center of a crystal grid to link the other stones."
+    ],
+    "pairs": { "candle": "White", "day": "Sunday", "with": ["selenite", "amethyst", "rosemary"] },
+    "caution": "Keep quartz spheres and polished points out of direct sun on a windowsill, since they can focus light enough to scorch or start a fire."
+  },
+  {
+    "slug": "rose-quartz",
+    "name": "Rose quartz",
+    "aka": "Pink quartz, love stone",
+    "planet": "Venus",
+    "element": "Water",
+    "intents": ["love", "healing"],
+    "summary": "Rose quartz is the stone most closely tied to love in all its forms. It is traditionally associated with self acceptance, friendship, romance and the mending of emotional hurts.",
+    "uses": [
+      "Rose quartz is carried to attract love and open the heart.",
+      "It is placed in the bedroom to encourage tenderness between partners.",
+      "The stone is held during meditation on self compassion.",
+      "It is given as a gift to mark friendship or reconciliation."
+    ],
+    "how": [
+      "Keep a tumbled stone on your nightstand and hold it for a minute each evening.",
+      "Set one beside a pink candle while you write down what you value in yourself.",
+      "Carry a small piece in your bag on days that feel emotionally raw."
+    ],
+    "pairs": { "candle": "Pink", "day": "Friday", "with": ["rose", "lavender", "green-aventurine"] },
+    "caution": "Its pink color can fade with long exposure to strong sunlight."
+  },
+  {
+    "slug": "amethyst",
+    "name": "Amethyst",
+    "aka": "Purple quartz",
+    "planet": "Jupiter",
+    "element": "Water",
+    "intents": ["dreams", "healing", "protection"],
+    "summary": "Amethyst is a purple quartz valued for calm and spiritual clarity. It is traditionally associated with peaceful sleep, intuition, sobriety of mind and protection from harm.",
+    "uses": [
+      "Amethyst is placed under the pillow or by the bed for calm sleep and meaningful dreams.",
+      "It is worn as a guard against negativity and against overindulgence.",
+      "The stone is held during meditation to quiet a busy mind.",
+      "Amethyst is kept with tarot cards or runes to support intuitive work."
+    ],
+    "how": [
+      "Rest a piece on your nightstand and note your dreams each morning.",
+      "Hold it in your receiving hand during meditation.",
+      "Store a small cluster beside your divination tools."
+    ],
+    "pairs": { "candle": "Purple", "day": "Thursday", "with": ["lavender", "mugwort", "moonstone"] },
+    "caution": "Amethyst loses color in prolonged direct sunlight, so cleanse it by moonlight instead."
+  },
+  {
+    "slug": "citrine",
+    "name": "Citrine",
+    "aka": "Merchant's stone, yellow quartz",
+    "planet": "Sun",
+    "element": "Fire",
+    "intents": ["money", "confidence", "work", "luck"],
+    "summary": "Citrine is a golden quartz with a sunny reputation. It is traditionally associated with prosperity, optimism and success in trade, which earned it the nickname of the merchant's stone.",
+    "uses": [
+      "Citrine is kept in a cash drawer or wallet to attract income.",
+      "It is carried to build confidence and a bright outlook.",
+      "The stone is placed on a desk to support creative and business projects.",
+      "Citrine is placed by the bed in older lore to keep nightmares away."
+    ],
+    "how": [
+      "Place a piece where you handle money, such as beside your laptop or in your till.",
+      "Hold it while you state a financial goal out loud.",
+      "Set it next to a gold or yellow candle on a Sunday morning."
+    ],
+    "pairs": { "candle": "Yellow", "day": "Sunday", "with": ["pyrite", "cinnamon", "basil"] },
+    "caution": ""
+  },
+  {
+    "slug": "black-tourmaline",
+    "name": "Black tourmaline",
+    "aka": "Schorl",
+    "planet": "Saturn",
+    "element": "Earth",
+    "intents": ["protection", "banishing", "cleansing"],
+    "summary": "Black tourmaline is the protective stone most practitioners reach for first. It is traditionally associated with grounding and with absorbing or deflecting negativity.",
+    "uses": [
+      "Black tourmaline is placed by the front door to guard the home.",
+      "It is carried as a personal shield in crowded or tense places.",
+      "The stone is set at the corners of a room to form a protective grid.",
+      "It is held to ground scattered energy after ritual."
+    ],
+    "how": [
+      "Put one piece inside your entrance, near the door frame.",
+      "Keep a small stone in your pocket during a difficult meeting.",
+      "Place a piece at each corner of your bedroom."
+    ],
+    "pairs": { "candle": "Black", "day": "Saturday", "with": ["salt", "selenite", "smoky-quartz"] },
+    "caution": "Raw pieces are brittle and can shed splinters, so handle them gently."
+  },
+  {
+    "slug": "obsidian",
+    "name": "Obsidian",
+    "aka": "Volcanic glass",
+    "planet": "Saturn",
+    "element": "Fire",
+    "intents": ["protection", "banishing"],
+    "summary": "Obsidian is natural volcanic glass, born of fire and cooled fast. It is traditionally associated with protection, grounding and unflinching truth, and polished obsidian has a long history as a scrying mirror.",
+    "uses": [
+      "Obsidian is carried or worn to shield against hostility.",
+      "A polished obsidian mirror or sphere is used for scrying.",
+      "The stone is worked in rites for cutting ties with what no longer serves.",
+      "It is held to ground and center after intense emotional work."
+    ],
+    "how": [
+      "Keep a tumbled piece near your front door or work station.",
+      "Gaze into a polished piece by candlelight as a scrying practice.",
+      "Hold the stone while naming one habit you are ready to release, then set it beside a black candle."
+    ],
+    "pairs": { "candle": "Black", "day": "Saturday", "with": ["black-pepper", "hematite", "clear-quartz"] },
+    "caution": "Obsidian is glass and chipped or raw edges can be razor sharp."
+  },
+  {
+    "slug": "selenite",
+    "name": "Selenite",
+    "aka": "Satin spar, gypsum",
+    "planet": "Moon",
+    "element": "Water",
+    "intents": ["cleansing", "healing"],
+    "summary": "Selenite is a soft, luminous form of gypsum named for the Moon. It is traditionally associated with clarity and peace, and modern practitioners use it to cleanse and recharge other stones.",
+    "uses": [
+      "Other crystals are laid on a selenite plate to cleanse and recharge them.",
+      "A selenite wand is swept through the air around the body to clear stale energy.",
+      "The stone is placed in a room to keep its atmosphere light and calm.",
+      "Selenite is exchanged in older lore as a token of reconciliation."
+    ],
+    "how": [
+      "Rest your other stones or jewelry on a selenite slab overnight.",
+      "Pass a wand a few inches from your body, head to toe, without touching.",
+      "Keep a tower on a windowsill that catches moonlight."
+    ],
+    "pairs": { "candle": "White", "day": "Monday", "with": ["clear-quartz", "black-tourmaline", "moonstone"] },
+    "caution": "Keep selenite dry, because water dulls and dissolves it, and handle it gently since it scratches and splinters easily."
+  },
+  {
+    "slug": "moonstone",
+    "name": "Moonstone",
+    "aka": "",
+    "planet": "Moon",
+    "element": "Water",
+    "intents": ["love", "dreams", "protection", "healing"],
+    "summary": "Moonstone shimmers with a soft inner light that shifts as the stone turns. It is traditionally associated with the Moon's cycles, intuition, new beginnings and love, and it is a classic traveler's talisman.",
+    "uses": [
+      "Moonstone is worn during the waxing moon to draw love.",
+      "It is placed under the pillow to encourage intuitive dreams.",
+      "The stone is carried for protection while traveling, especially at night or over water.",
+      "It is worked in rites marking fresh starts at the new moon."
+    ],
+    "how": [
+      "Set the stone on a windowsill under the full moon to charge it.",
+      "Hold it while you set an intention at the new moon.",
+      "Keep one in your travel bag or glove compartment."
+    ],
+    "pairs": { "candle": "Silver", "day": "Monday", "with": ["jasmine", "selenite", "labradorite"] },
+    "caution": ""
+  },
+  {
+    "slug": "labradorite",
+    "name": "Labradorite",
+    "aka": "Spectrolite",
+    "planet": "Moon",
+    "element": "Water",
+    "intents": ["protection", "dreams"],
+    "summary": "Labradorite looks gray until the light catches it and flashes of blue, green and gold appear. In modern crystal practice it is traditionally associated with intuition, transformation and shielding one's energy.",
+    "uses": [
+      "Labradorite is worn as a shield against draining people and places.",
+      "It is held during divination to strengthen intuition.",
+      "The stone is carried through periods of change for steadiness.",
+      "It is kept by the bed to aid dream recall."
+    ],
+    "how": [
+      "Wear or carry a piece on days you expect to be around many people.",
+      "Place it beside your tarot spread during a reading.",
+      "Turn the stone in candlelight as a short focus exercise before journaling."
+    ],
+    "pairs": { "candle": "Blue", "day": "Monday", "with": ["moonstone", "mugwort", "amethyst"] },
+    "caution": ""
+  },
+  {
+    "slug": "tigers-eye",
+    "name": "Tiger's eye",
+    "aka": "Tiger eye",
+    "planet": "Sun",
+    "element": "Fire",
+    "intents": ["confidence", "money", "protection", "luck"],
+    "summary": "Tiger's eye is a banded golden brown stone with a moving band of light. It is traditionally associated with courage, sharp judgment, wealth and protection.",
+    "uses": [
+      "Tiger's eye is carried for courage and self assurance.",
+      "It is worked in money spells to attract and hold wealth.",
+      "The stone is worn as a protective amulet.",
+      "It is held to bring focus when making a decision."
+    ],
+    "how": [
+      "Carry a tumbled stone in your pocket for a presentation or negotiation.",
+      "Ring a green candle with several stones for a prosperity working.",
+      "Keep one on your desk and touch it when you need to refocus."
+    ],
+    "pairs": { "candle": "Gold", "day": "Sunday", "with": ["citrine", "ginger", "carnelian"] },
+    "caution": "Polished stones are safe to handle, but do not cut, grind or sand tiger's eye at home because the dust is hazardous to breathe."
+  },
+  {
+    "slug": "carnelian",
+    "name": "Carnelian",
+    "aka": "Cornelian, sard",
+    "planet": "Sun",
+    "element": "Fire",
+    "intents": ["confidence", "work", "protection"],
+    "summary": "Carnelian is a glowing orange red chalcedony. It is traditionally associated with courage, motivation, eloquence and creative drive.",
+    "uses": [
+      "Carnelian is worn to overcome shyness and to speak with confidence.",
+      "It is carried to fuel motivation and stamina on long projects.",
+      "The stone is kept in the home as a guard against envy and anger.",
+      "It is worked in charms for creative work."
+    ],
+    "how": [
+      "Hold the stone for a few breaths before public speaking.",
+      "Place it on your work table when starting a creative project.",
+      "Set it beside an orange candle while you list your goals for the week."
+    ],
+    "pairs": { "candle": "Orange", "day": "Sunday", "with": ["ginger", "orange-peel", "tigers-eye"] },
+    "caution": ""
+  },
+  {
+    "slug": "green-aventurine",
+    "name": "Green aventurine",
+    "aka": "Aventurine, gambler's stone",
+    "planet": "Mercury",
+    "element": "Air",
+    "intents": ["luck", "money", "healing"],
+    "summary": "Green aventurine is a sparkling green quartz often called the luckiest stone. It is traditionally associated with chance, opportunity, money and an easy, open heart.",
+    "uses": [
+      "Green aventurine is carried as a luck talisman in games of chance.",
+      "It is worked in money spells and kept with cash.",
+      "The stone is placed on a desk to sharpen perception and creativity.",
+      "It is held to calm troubled emotions."
+    ],
+    "how": [
+      "Keep a stone in your left pocket when you want fortune nearby.",
+      "Place one in a dish of coins near your door.",
+      "Hold it while you visualize a door opening onto a new opportunity."
+    ],
+    "pairs": { "candle": "Green", "day": "Wednesday", "with": ["mint", "jade", "citrine"] },
+    "caution": ""
+  },
+  {
+    "slug": "pyrite",
+    "name": "Pyrite",
+    "aka": "Fool's gold, iron pyrite",
+    "planet": "Mars",
+    "element": "Fire",
+    "intents": ["money", "luck", "work"],
+    "summary": "Pyrite is a brassy iron mineral that glitters like gold. It is traditionally associated with wealth, luck and the drive to act on an ambition.",
+    "uses": [
+      "Pyrite is kept on a desk or in a shop to attract prosperity.",
+      "It is carried as a luck piece.",
+      "The stone is placed on the altar during money workings.",
+      "Polished pyrite is used in some traditions as a scrying surface."
+    ],
+    "how": [
+      "Set a piece on top of your business cards or paperwork.",
+      "Place it beside a green candle on a Tuesday.",
+      "Keep a cube on your work space as a prompt to take one practical step each day."
+    ],
+    "pairs": { "candle": "Gold", "day": "Tuesday", "with": ["citrine", "basil", "allspice"] },
+    "caution": "Keep pyrite dry and out of water, since moisture makes it break down and release acidic, sulfurous residue, and wash your hands after handling crumbling pieces."
+  },
+  {
+    "slug": "smoky-quartz",
+    "name": "Smoky quartz",
+    "aka": "Smoky crystal, cairngorm",
+    "planet": "Saturn",
+    "element": "Earth",
+    "intents": ["protection", "banishing", "healing", "cleansing"],
+    "summary": "Smoky quartz is a brown to gray quartz with an earthy, steadying character. In modern practice it is traditionally associated with grounding, releasing old emotional weight and gentle protection.",
+    "uses": [
+      "Smoky quartz is held to ground the body after meditation or ritual.",
+      "It is worked in rites for letting go of fear and resentment.",
+      "The stone is placed near electronics and entrances as a protective presence.",
+      "It is carried for steadiness in stressful times."
+    ],
+    "how": [
+      "Hold one in each hand and sit quietly with your feet on the floor.",
+      "Write down what you are releasing, fold the paper, and set the stone on top overnight.",
+      "Keep a piece at the foot of your bed."
+    ],
+    "pairs": { "candle": "Brown", "day": "Saturday", "with": ["black-tourmaline", "hematite", "patchouli"] },
+    "caution": "Its color may lighten if left in strong sun for long periods."
+  },
+  {
+    "slug": "lapis-lazuli",
+    "name": "Lapis lazuli",
+    "aka": "Lapis",
+    "planet": "Venus",
+    "element": "Water",
+    "intents": ["healing", "love", "confidence", "protection"],
+    "summary": "Lapis lazuli is a deep blue rock flecked with golden pyrite. It is traditionally associated with truth, wisdom, fidelity and courage in speaking one's mind.",
+    "uses": [
+      "Lapis is worn to encourage honest, confident self expression.",
+      "It is exchanged between partners as a token of fidelity.",
+      "The stone is carried to lift the spirits and bring joy.",
+      "It is worn as a protective amulet."
+    ],
+    "how": [
+      "Hold the stone before a conversation where you need to say something true.",
+      "Place it on your journal while you write.",
+      "Set it beside a blue candle during meditation on wisdom."
+    ],
+    "pairs": { "candle": "Blue", "day": "Friday", "with": ["yarrow", "rose-quartz", "fluorite"] },
+    "caution": "Lapis is porous and contains pyrite, so keep it away from water, salt and household cleaners."
+  },
+  {
+    "slug": "hematite",
+    "name": "Hematite",
+    "aka": "Kidney ore, iron rose",
+    "planet": "Saturn",
+    "element": "Fire",
+    "intents": ["protection", "healing", "work"],
+    "summary": "Hematite is a heavy, metallic gray iron oxide that leaves a red streak. It is traditionally associated with grounding, focus and protection.",
+    "uses": [
+      "Hematite is carried to stay grounded and focused.",
+      "It is worn to deflect negativity.",
+      "The stone is held to steady the emotions.",
+      "A polished piece is used by candlelight for scrying."
+    ],
+    "how": [
+      "Keep a piece by your keyboard during focused work.",
+      "Hold it and notice its weight for a minute when you feel scattered.",
+      "Place a stone just inside your threshold."
+    ],
+    "pairs": { "candle": "Black", "day": "Saturday", "with": ["smoky-quartz", "garnet", "obsidian"] },
+    "caution": "Hematite is rich in iron and can rust or dull if soaked, so keep it dry."
+  },
+  {
+    "slug": "garnet",
+    "name": "Garnet",
+    "aka": "Carbuncle",
+    "planet": "Mars",
+    "element": "Fire",
+    "intents": ["protection", "confidence", "love", "healing"],
+    "summary": "Garnet is a deep red gem with a long history as a traveler's and warrior's stone. It is traditionally associated with strength, endurance, devotion and protection.",
+    "uses": [
+      "Garnet is worn to boost stamina and vitality of spirit.",
+      "It is carried as a protective charm, especially on journeys.",
+      "The stone is exchanged between friends as a pledge to meet again.",
+      "It is worked in love magic for passion and commitment."
+    ],
+    "how": [
+      "Carry a stone when you need endurance for a demanding day.",
+      "Place it beside a red candle for a working on courage or passion.",
+      "Give a garnet to a friend before a long parting."
+    ],
+    "pairs": { "candle": "Red", "day": "Tuesday", "with": ["cardamom", "hematite", "carnelian"] },
+    "caution": ""
+  },
+  {
+    "slug": "fluorite",
+    "name": "Fluorite",
+    "aka": "Fluorspar",
+    "planet": "Mercury",
+    "element": "Air",
+    "intents": ["work", "healing", "cleansing"],
+    "summary": "Fluorite forms in bands of purple, green and clear crystal. It is traditionally associated with mental order, concentration and clearing confusion.",
+    "uses": [
+      "Fluorite is kept on a desk to aid study and concentration.",
+      "It is held to sort out tangled thoughts and strong emotions.",
+      "The stone is placed in a work room to clear mental clutter.",
+      "It is worked alongside other stones to balance their effect."
+    ],
+    "how": [
+      "Place a piece beside your books or screen while you study.",
+      "Hold it for a few slow breaths before making a plan.",
+      "Keep one on a shelf in a room where you do detailed work."
+    ],
+    "pairs": { "candle": "Blue", "day": "Wednesday", "with": ["rosemary", "clear-quartz", "lapis-lazuli"] },
+    "caution": "Fluorite is soft and chips easily, fades in strong sun, and should not be soaked or heated."
+  },
+  {
+    "slug": "malachite",
+    "name": "Malachite",
+    "aka": "",
+    "planet": "Venus",
+    "element": "Earth",
+    "intents": ["protection", "money", "love", "work"],
+    "summary": "Malachite is a vivid green copper mineral marked with swirling bands. It is traditionally associated with protection, especially for travelers and children, and with success in business.",
+    "uses": [
+      "Malachite is carried as a guardian stone on journeys.",
+      "A piece kept in the cash register is said to draw customers.",
+      "It is worn to expand the capacity to give and receive love.",
+      "The stone is placed on the altar to lend power to a working."
+    ],
+    "how": [
+      "Keep a polished piece in your travel bag.",
+      "Place one near where you do business or take payments.",
+      "Set it beside a green candle during a working for a new venture."
+    ],
+    "pairs": { "candle": "Green", "day": "Friday", "with": ["vervain", "jade", "green-aventurine"] },
+    "caution": "Malachite contains copper and its dust is toxic, so use only polished pieces, never put it in water or make elixirs with it, and keep it from children and pets."
+  },
+  {
+    "slug": "jade",
+    "name": "Jade",
+    "aka": "Nephrite, jadeite",
+    "planet": "Venus",
+    "element": "Water",
+    "intents": ["luck", "money", "love", "healing"],
+    "summary": "Jade is a tough green stone treasured across many cultures. It is traditionally associated with good fortune, prosperity, harmony and a long, well lived life.",
+    "uses": [
+      "Jade is worn or carried as a luck and prosperity charm.",
+      "It is given as a gift to wish someone love and harmony.",
+      "The stone is held when weighing a business decision.",
+      "Jade is set among garden plants to encourage them to thrive."
+    ],
+    "how": [
+      "Hold the stone while you picture how you will put money to good use.",
+      "Place a piece in a potted plant near your entrance.",
+      "Keep one in the pocket you carry your wallet in."
+    ],
+    "pairs": { "candle": "Green", "day": "Friday", "with": ["nutmeg", "patchouli", "malachite"] },
+    "caution": ""
+  }
+]

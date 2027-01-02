@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { quizPage } from './pages-quiz.mjs';
 import { hqPage } from './pages-hq.mjs';
+import { libraryPages } from './pages-library.mjs';
 
 const require = createRequire(import.meta.url);
 const A = require('./static/astro.js');
@@ -41,6 +42,7 @@ function shell({ path, title, desc, body, top = true, tool = false, schema, noin
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google-site-verification" content="-ae2Opr4gIk4m-ww4OG2iOAhgpbAbQZ5fNbx0Z5xlKM">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 ${noindex ? '<meta name="robots" content="noindex,nofollow">' : `<link rel="canonical" href="${url}">`}
@@ -65,7 +67,7 @@ ${top ? `<nav class="top"><a class="logo" href="/"><img src="/img/icon-192.png" 
 ${body}
 <footer class="site">
   <div class="links">
-    <a href="/moon-phase-today/">Moon phase today</a><a href="/moon-calendar-${YEAR}/">Moon calendar ${YEAR}</a><a href="/planetary-hours/">Planetary hours</a><a href="/planetary-days/">Planetary days</a><a href="/candle-color-meanings/">Candle colors</a><a href="/new-moon-ritual/">New moon ritual</a><a href="/full-moon-ritual/">Full moon ritual</a><a href="/book-of-shadows-app/">Book of shadows app</a><a href="/quiz/">Read my practice</a>
+    <a href="/library/">Library</a><a href="/moon-phase-today/">Moon phase today</a><a href="/moon-sign-today/">Moon sign today</a><a href="/moon-calendar-${YEAR}/">Moon calendar ${YEAR}</a><a href="/herbs/">Herbs</a><a href="/crystals/">Crystals</a><a href="/workings/">Workings</a><a href="/full-moon-names/">Full moon names</a><a href="/wheel-of-the-year/">Wheel of the Year</a><a href="/planetary-hours/">Planetary hours</a><a href="/planetary-days/">Planetary days</a><a href="/candle-color-meanings/">Candle colors</a><a href="/new-moon-ritual/">New moon ritual</a><a href="/full-moon-ritual/">Full moon ritual</a><a href="/book-of-shadows-app/">Book of shadows app</a><a href="/quiz/">Read my practice</a>
   </div>
   Grimoire · <a href="https://grimoire-circle.vercel.app/privacy-policy">Privacy</a> · <a href="https://grimoire-circle.vercel.app/terms-of-service">Terms</a>
 </footer>
@@ -235,7 +237,7 @@ add({
   <div class="card live" id="moonLive"><div class="glyph">🌙</div><div class="big">Reading the sky</div></div>
   <h2>What each phase is for</h2>
   <div class="scroll"><table><thead><tr><th>Phase</th><th>The work</th></tr></thead><tbody id="phaseRows">
-  ${A.PHASES.map(p => `<tr><td><b>${p.glyph} ${p.name}</b></td><td>${p.work}</td></tr>`).join('')}
+  ${A.PHASES.map(p => `<tr><td><b>${p.glyph} <a href="/moon-phases/${p.name.toLowerCase().replace(/ /g, '-')}/">${p.name}</a></b></td><td>${p.work}</td></tr>`).join('')}
   </tbody></table></div>
   <h2>Why witches keep the moon</h2>
   <p>A lunar cycle is about twenty nine and a half days, from one new moon to the next. Working with it gives a practice a shape: one ask per cycle, planted in the dark, tended as the light grows, read back at the full moon, and cleared before the next one begins.</p>
@@ -265,7 +267,8 @@ const calRows = phases.map(p => {
     fullsByMonth[m] = (fullsByMonth[m] || 0) + 1;
     name = fullsByMonth[m] > 1 ? 'Blue Moon' : MONTH_NAMES[m];
   }
-  return `<tr data-t="${p.at.getTime()}"><td>${p.full ? '🌕' : '🌑'}</td><td><b>${fmtUTC(p.at)}</b></td><td>${timeUTC(p.at)} UTC</td><td>${p.full ? 'Full ' + name : name}</td></tr>`;
+  const slug = `${p.full ? 'full' : 'new'}-moon-${p.at.toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' }).toLowerCase()}-${p.at.getUTCDate()}-${YEAR}`;
+  return `<tr data-t="${p.at.getTime()}"><td>${p.full ? '🌕' : '🌑'}</td><td><b><a href="/moon-calendar-${YEAR}/${slug}/">${fmtUTC(p.at)}</a></b></td><td>${timeUTC(p.at)} UTC</td><td>${p.full ? 'Full ' + name : name}</td></tr>`;
 }).join('');
 
 add({
@@ -317,7 +320,7 @@ add({
   <p>The first hour after sunrise belongs to the planet that rules the day. After that the hours follow the Chaldean order: Saturn, Jupiter, Mars, Sun, Venus, Mercury, Moon, and round again.</p>
   <h2>What each planet rules</h2>
   <div class="scroll"><table><thead><tr><th>Planet</th><th>Day</th><th>Work it for</th></tr></thead><tbody>
-  ${Object.entries(PLANET).map(([k, v]) => `<tr><td><b>${v[0]} ${k}</b></td><td>${v[2]}</td><td>${v[1]}</td></tr>`).join('')}
+  ${Object.entries(PLANET).map(([k, v]) => `<tr><td><b>${v[0]} <a href="/planetary-hours/hour-of-${k.toLowerCase()}/">${k}</a></b></td><td><a href="/planetary-days/${v[2].toLowerCase()}/">${v[2]}</a></td><td>${v[1]}</td></tr>`).join('')}
   </tbody></table></div>
   ${cta('planetary-hours', 'Keep the hours in your pocket', 'Grimoire shows today\'s planetary day and hours beside your rituals, so you can plan a working for the right window.')}
   ${more('days', 'moon', 'candles', 'newmoon')}
@@ -358,7 +361,7 @@ add({
   <p class="lede">Every day of the week is named for a planet and carries its temper. Match the working to the day and you are rowing with the current.</p>
   <div class="card live" id="dayLive"><div class="glyph">🪐</div><div class="big">Today</div></div>
   <h2>The seven days</h2>
-  ${DAYS.map(d => `<h3 id="${d[0].toLowerCase()}">${PLANET[d[1]][0]} ${d[0]}: day of ${d[1] === 'Sun' || d[1] === 'Moon' ? 'the ' + d[1] : d[1]}</h3><p>${d[2]}</p><p style="font-size:13.5px;color:var(--muted)">Traditional allies: ${d[3]}.</p>`).join('\n  ')}
+  ${DAYS.map(d => `<h3 id="${d[0].toLowerCase()}">${PLANET[d[1]][0]} <a href="/planetary-days/${d[0].toLowerCase()}/">${d[0]}</a>: day of ${d[1] === 'Sun' || d[1] === 'Moon' ? 'the ' + d[1] : d[1]}</h3><p>${d[2]}</p><p style="font-size:13.5px;color:var(--muted)">Traditional allies: ${d[3]}.</p>`).join('\n  ')}
   <h2>How to use the days</h2>
   <p>You do not need to wait for the perfect day to do a working that is needed now. Think of the day as an extra hand. If the ask is about money, Thursday helps. If it is about love, Friday helps. If something needs to end, Saturday helps.</p>
   <p>Correspondences differ between traditions and between teachers. Treat these as the common Western planetary set, and trust what your own path and your own records tell you.</p>
@@ -394,7 +397,7 @@ add({
   <h1>Candle color meanings</h1>
   <p class="lede">A candle is the simplest working there is: one flame, one ask. The color is how you tell the flame what kind of ask it is.</p>
   <div class="scroll"><table><thead><tr><th>Color</th><th>Work it for</th><th>Good to know</th></tr></thead><tbody>
-  ${CANDLES.map(c => `<tr><td><b><span class="swatch" style="background:${c[1]}"></span>${c[0]}</b></td><td>${c[2]}</td><td>${c[3]}</td></tr>`).join('')}
+  ${CANDLES.map(c => `<tr><td><b><span class="swatch" style="background:${c[1]}"></span><a href="/candle-color-meanings/${c[0].toLowerCase()}/">${c[0]}</a></b></td><td>${c[2]}</td><td>${c[3]}</td></tr>`).join('')}
   </tbody></table></div>
   <h2>How to choose</h2>
   <p>Start from the ask, not the shelf. Say what you want in one sentence, then pick the color whose meaning sits closest. If you are torn between two, choose the one that matches how you want to feel when it arrives.</p>
@@ -534,6 +537,7 @@ add({
 </section>`,
 });
 add(quizPage(WAITLIST, ctaBlock));
+for (const p of libraryPages({ A, YEAR, cta, PLANET, DAYS, CANDLES, SITE })) add(p);
 add(hqPage(WAITLIST));
 
 // ───────────────────────── WRITE ─────────────────────────
@@ -553,6 +557,10 @@ writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${indexable.map(p => `  <url><loc>${SITE}${p.path}</loc></url>`).join('\n')}
 </urlset>\n`);
+// Pinterest: one pin per library page. `python3 site/pins.py` draws them from this list.
+const PINS = join(HERE, 'pins');
+writeFileSync(join(HERE, 'data', 'pins-manifest.json'), JSON.stringify(pages.filter(p => p.pin).map(p => ({ path: p.path, title: p.title, desc: p.desc, ...p.pin })), null, 1));
+if (existsSync(PINS)) { mkdirSync(join(OUT, 'pins'), { recursive: true }); for (const f of readdirSync(PINS)) copyFileSync(join(PINS, f), join(OUT, 'pins', f)); }
 writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /hq/\nSitemap: ${SITE}/sitemap.xml\n`);
-writeFileSync(join(OUT, 'vercel.json'), JSON.stringify({ buildCommand: null, framework: null, cleanUrls: true, trailingSlash: true }, null, 2));
+writeFileSync(join(OUT, 'vercel.json'), JSON.stringify({ buildCommand: null, framework: null, trailingSlash: true }, null, 2));
 console.log(`Built ${pages.length} pages for ${SITE}`);

@@ -1,0 +1,146 @@
+[
+  {
+    "slug": "imbolc",
+    "name": "Imbolc",
+    "aka": "Candlemas, Brigid's Day",
+    "date2027": "2027-02-01",
+    "kind": "cross-quarter",
+    "meaning": "Imbolc stands halfway between the winter solstice and the spring equinox. The cold has not broken, but the light is clearly stronger and the first signs of life are stirring under the soil. It marks the quickening of the year, when you begin to prepare for growth you cannot yet see.",
+    "history": "Imbolc appears in early medieval Irish texts as a festival at the start of February, and it is closely linked with Saint Brigid and very likely with an older goddess of the same name. It became one of eight sabbats only in the mid twentieth century, when modern pagans arranged older Celtic and Germanic seasonal festivals into the Wheel of the Year.",
+    "themes": ["Returning light", "Cleansing", "Inspiration"],
+    "observe": [
+      "Light a white candle in every room for a few minutes at dusk to welcome the growing light.",
+      "Clean your home thoroughly, then clean and rededicate your tools.",
+      "Write down one creative project you want to bring to life by summer and place the note on your altar."
+    ],
+    "colors": "White, pale yellow, green",
+    "herbs": "Snowdrop, crocus, rosemary, bay",
+    "southern": "In the Southern Hemisphere Imbolc is kept on August 1."
+  },
+  {
+    "slug": "ostara",
+    "name": "Ostara",
+    "aka": "Spring Equinox, Vernal Equinox",
+    "date2027": "2027-03-20",
+    "kind": "equinox",
+    "meaning": "Ostara is the spring equinox, when day and night are nearly equal and the light begins to take the lead. Buds open, birds nest and the ground is ready for seed. The day marks the balance point of the waxing year and the true start of the growing season.",
+    "history": "The name comes from Eostre, a goddess mentioned by the eighth century monk Bede, whose name the scholar Jacob Grimm later reconstructed in German as Ostara. Using that name for the equinox is a modern practice dating from the 1970s, and there is no firm evidence of an ancient festival called Ostara held on this day.",
+    "themes": ["Balance", "New growth", "Fresh starts"],
+    "observe": [
+      "Plant seeds, indoors or out, and name an intention for each one as it goes into the soil.",
+      "Decorate an egg with symbols of what you want to grow this year and keep it on your altar.",
+      "Go outside at sunrise or sunset and take note of exactly where the sun meets the horizon."
+    ],
+    "colors": "Pastel green, yellow, lavender",
+    "herbs": "Daffodil, violet, primrose, lemon balm",
+    "southern": "In the Southern Hemisphere Ostara is kept at the September equinox, on or near September 23."
+  },
+  {
+    "slug": "beltane",
+    "name": "Beltane",
+    "aka": "May Day, May Eve",
+    "date2027": "2027-05-01",
+    "kind": "cross-quarter",
+    "meaning": "Beltane opens the bright half of the year. Hawthorn flowers, the fields are green and the warmth has come to stay. It marks the beginning of summer in the old Gaelic reckoning, and it celebrates life, desire and the fertility of the land.",
+    "history": "Medieval Irish sources describe Beltane as the start of summer, when cattle were driven between two fires for protection before going out to pasture. May Day customs such as bonfires and gathering green branches are recorded across much of Europe, and modern witches wove both strands into the sabbat kept today.",
+    "themes": ["Vitality", "Passion", "Union"],
+    "observe": [
+      "Light a candle or a small, safe fire and pass your hands over its warmth as a blessing for the season ahead.",
+      "Weave a small wreath of flowers and greenery and hang it on your door.",
+      "Rise early, go outside and spend some unhurried time among whatever is in bloom."
+    ],
+    "colors": "Green, red, white",
+    "herbs": "Hawthorn, rowan, sweet woodruff, rose",
+    "southern": "In the Southern Hemisphere Beltane is kept on October 31."
+  },
+  {
+    "slug": "litha",
+    "name": "Litha",
+    "aka": "Summer Solstice, Midsummer",
+    "date2027": "2027-06-21",
+    "kind": "solstice",
+    "meaning": "Litha is the summer solstice, the longest day and the shortest night of the year. The sun stands at its height and the land is at its most lush. It marks the peak of the light and also the turning point, since from here the days begin to shorten.",
+    "history": "Midsummer bonfires and the gathering of herbs around the solstice are well documented in European folk custom. The name Litha is a modern choice, taken in the 1970s from an Old English name for the summer months that Bede recorded.",
+    "themes": ["Fullness", "Power", "Gratitude for light"],
+    "observe": [
+      "Watch the sun rise or set on the longest day and say thank you out loud.",
+      "Gather herbs around midday, when tradition holds they are at their strongest, and hang them to dry.",
+      "Make sun water by leaving a covered jar of water in direct sunlight, then use it to bless your doorways."
+    ],
+    "colors": "Gold, yellow, green",
+    "herbs": "St. John's wort, lavender, chamomile, yarrow",
+    "southern": "In the Southern Hemisphere Litha is kept at the December solstice, on or near December 21."
+  },
+  {
+    "slug": "lughnasadh",
+    "name": "Lughnasadh",
+    "aka": "Lammas, First Harvest",
+    "date2027": "2027-08-01",
+    "kind": "cross-quarter",
+    "meaning": "Lughnasadh is the first of three harvest festivals, falling midway between the summer solstice and the autumn equinox. Grain is ripe and the first loaves of the new crop are baked. The day marks the point where the year's work begins to pay back, and where summer starts to give way.",
+    "history": "Lughnasadh is an old Irish festival named for the god Lugh, who in medieval tradition founded it in honor of his foster mother Tailtiu. Lammas, from an Old English term meaning loaf mass, was a separate early English observance of the first wheat harvest, and today's sabbat draws on both.",
+    "themes": ["First fruits", "Skill and craft", "Sacrifice and reward"],
+    "observe": [
+      "Bake a loaf of bread with intention, eat the first slice yourself and give the rest away or return a piece to the earth.",
+      "Make something with your hands, since this is a day that honors skill.",
+      "List what you have harvested this year and what it cost you, and give thanks for both."
+    ],
+    "colors": "Gold, orange, brown",
+    "herbs": "Wheat, sunflower, meadowsweet, calendula",
+    "southern": "In the Southern Hemisphere Lughnasadh is kept on February 1."
+  },
+  {
+    "slug": "mabon",
+    "name": "Mabon",
+    "aka": "Autumn Equinox, Harvest Home",
+    "date2027": "2027-09-23",
+    "kind": "equinox",
+    "meaning": "Mabon is the autumn equinox, when day and night stand level again before the dark begins to lead. Orchards and vines are picked and the fields are nearly bare. It marks the second harvest and a natural time to weigh what the year has given.",
+    "history": "Harvest celebrations at this time of year are old and widespread, but the name Mabon was first applied to the equinox around 1970. It was borrowed from Mabon ap Modron, a figure in medieval Welsh legend who has no historical connection to the date.",
+    "themes": ["Thanksgiving", "Equilibrium", "Storing up"],
+    "observe": [
+      "Share a meal of seasonal food and have each person, or yourself alone, name something they are grateful for.",
+      "Take a walk and gather fallen leaves, acorns or seed heads for your altar.",
+      "Balance your accounts in every sense by settling a debt, returning what you borrowed or finishing a task left open."
+    ],
+    "colors": "Deep red, russet, gold",
+    "herbs": "Apple, sage, rosehip, oak",
+    "southern": "In the Southern Hemisphere Mabon is kept at the March equinox, on or near March 21."
+  },
+  {
+    "slug": "samhain",
+    "name": "Samhain",
+    "aka": "Halloween, All Hallows' Eve",
+    "date2027": "2027-10-31",
+    "kind": "cross-quarter",
+    "meaning": "Samhain is the last harvest and the doorway into winter. The growing season is over, the leaves are down and the nights have drawn in. It marks the end of the old year for many witches, and it is the time set aside for honoring the dead.",
+    "history": "Early Irish literature treats Samhain as the start of winter and as a night when the boundary with the Otherworld stood open. Many later Halloween customs grew up around the same date, although scholars still debate how much of the modern observance can be traced back to the pre-Christian festival.",
+    "themes": ["Ancestors", "Endings", "Divination"],
+    "observe": [
+      "Set a place at your table or a candle in the window for those who have died, and speak their names.",
+      "Do a reading for the year ahead with tarot, runes or whatever method you trust.",
+      "Write down what ended for you this year and burn the paper safely in a fireproof dish."
+    ],
+    "colors": "Black, orange, deep purple",
+    "herbs": "Mugwort, rosemary, wormwood, pumpkin",
+    "southern": "In the Southern Hemisphere Samhain is kept on April 30."
+  },
+  {
+    "slug": "yule",
+    "name": "Yule",
+    "aka": "Winter Solstice, Midwinter",
+    "date2027": "2027-12-22",
+    "kind": "solstice",
+    "meaning": "Yule is the winter solstice, the longest night of the year. The sun reaches its lowest point and then, almost imperceptibly, begins to climb again. It marks the rebirth of the light and the promise that the dark half of the year will pass.",
+    "history": "Yule was a midwinter feast among Germanic and Norse peoples, known from Old English and Old Norse sources, and many of its customs were absorbed into Christmas. Its exact timing before Christianity is uncertain, and fixing it to the solstice belongs to the modern Wheel of the Year.",
+    "themes": ["Rebirth of the sun", "Hope", "Rest and hearth"],
+    "observe": [
+      "Keep a candle burning through the evening of the longest night, and never leave it unattended.",
+      "Bring evergreen branches indoors as a reminder that life continues through the cold.",
+      "Stay up late or rise before dawn to greet the returning sun with a cup of something warm."
+    ],
+    "colors": "Red, green, gold",
+    "herbs": "Holly, ivy, pine, mistletoe",
+    "southern": "In the Southern Hemisphere Yule is kept at the June solstice, on or near June 21."
+  }
+]

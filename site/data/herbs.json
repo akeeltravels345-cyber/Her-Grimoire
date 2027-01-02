@@ -1,0 +1,662 @@
+[
+  {
+    "slug": "basil",
+    "name": "Basil",
+    "aka": "Sweet basil, St. Joseph's wort",
+    "planet": "Mars",
+    "element": "Fire",
+    "intents": ["money", "love", "protection"],
+    "summary": "Basil is one of the best known prosperity herbs in Western folk magic, traditionally associated with drawing customers, cash and goodwill toward a home or shop. Its warm, peppery scent ties it to Mars and Fire, which is why it is also worked for protection and for smoothing quarrels between lovers.",
+    "uses": [
+      "A pot of basil kept by the front door is a traditional charm for welcoming money into the household.",
+      "Dried leaves are tucked into wallets and cash registers to encourage steady income.",
+      "Basil is worked in love magic to soften tempers and bring sympathy between two people.",
+      "Scattering the dried herb across a threshold is an old way to guard a home against ill will."
+    ],
+    "how": [
+      "Place a few dried basil leaves in a small green pouch and keep it where you store your bank cards.",
+      "Grow a living basil plant on a sunny windowsill near your entrance and tend it as an ongoing prosperity working.",
+      "Sprinkle a pinch of dried basil around the base of a green candle before you light it for a money intention."
+    ],
+    "pairs": { "candle": "Green", "day": "Tuesday", "with": ["cinnamon", "pyrite", "bay-leaf"] },
+    "caution": ""
+  },
+  {
+    "slug": "bay-leaf",
+    "name": "Bay leaf",
+    "aka": "Bay laurel, sweet bay",
+    "planet": "Sun",
+    "element": "Fire",
+    "intents": ["protection", "luck", "dreams", "cleansing"],
+    "summary": "Bay is a solar herb long linked with victory, clear sight and protection. Its firm leaves take ink well, which has made it the classic herb for written wishes, and it is traditionally associated with prophetic dreams and with keeping harm away from a home.",
+    "uses": [
+      "A wish is written on a dry bay leaf and the leaf is burned to send the request out.",
+      "Bay leaves are placed beneath the pillow to invite dreams that carry meaning.",
+      "A leaf hung or tucked above a doorway is a traditional ward for the household.",
+      "Bay is added to purification blends to clear a room of stale or heavy energy."
+    ],
+    "how": [
+      "Write a single word for your goal on a dry bay leaf and burn it in a heatproof dish, holding it with tongs.",
+      "Slip one leaf inside your pillowcase on a night when you want to remember your dreams.",
+      "Keep a leaf in your bag or coat pocket as a small protective charm."
+    ],
+    "pairs": { "candle": "Gold", "day": "Sunday", "with": ["cinnamon", "citrine", "frankincense"] },
+    "caution": "Use only true bay laurel, since cherry laurel and mountain laurel are poisonous, and burn leaves one at a time because they flare quickly."
+  },
+  {
+    "slug": "cinnamon",
+    "name": "Cinnamon",
+    "aka": "Sweet wood, cassia",
+    "planet": "Sun",
+    "element": "Fire",
+    "intents": ["money", "love", "work", "protection"],
+    "summary": "Cinnamon is a fast, warming spice ruled by the Sun and Fire. It is traditionally associated with success, prosperity and passion, and many practitioners add a little to other workings to give them speed and strength.",
+    "uses": [
+      "Cinnamon is burned as incense to raise the energy of a space before spellwork.",
+      "A stick tied with green thread is kept near money to encourage it to grow.",
+      "The powder is added to love charms to bring warmth and desire.",
+      "Cinnamon sticks hung over a door are an old protective and welcoming charm."
+    ],
+    "how": [
+      "Roll the outside of an unlit candle in a light dusting of ground cinnamon, then burn it for success at work.",
+      "Tie three cinnamon sticks with red or green ribbon and hang the bundle by your front door.",
+      "Simmer a cinnamon stick in a pot of water on the stove to scent the home while you focus on abundance."
+    ],
+    "pairs": { "candle": "Orange", "day": "Sunday", "with": ["orange-peel", "clove", "citrine"] },
+    "caution": "Ground cinnamon and cinnamon oil irritate the eyes, nose and lungs, so do not blow the powder and keep the oil away from pets."
+  },
+  {
+    "slug": "rosemary",
+    "name": "Rosemary",
+    "aka": "Dew of the sea, elf leaf",
+    "planet": "Sun",
+    "element": "Fire",
+    "intents": ["cleansing", "protection", "healing", "love"],
+    "summary": "Rosemary is one of the great all purpose herbs of European folk magic, worked for purification, protection and remembrance. Its sharp, resinous scent has long been burned to clear a space, and it is often named as a stand in when another herb is missing.",
+    "uses": [
+      "Rosemary is burned before ritual to cleanse the room and the tools.",
+      "Sprigs are hung on porches and doorposts to keep thieves and ill intent away.",
+      "It is worked in charms for memory, study and clear thinking.",
+      "Rosemary is included in love and fidelity charms, a link reflected in its old place at weddings."
+    ],
+    "how": [
+      "Burn a dried sprig on a charcoal disc in a heatproof bowl and carry the smoke around the room for smoke cleansing.",
+      "Hang a fresh bundle tied with white thread near your front door.",
+      "Keep a sprig on your desk while you study or plan."
+    ],
+    "pairs": { "candle": "White", "day": "Sunday", "with": ["sage", "lavender", "clear-quartz"] },
+    "caution": "Open a window when burning rosemary, and keep the concentrated essential oil away from pets."
+  },
+  {
+    "slug": "lavender",
+    "name": "Lavender",
+    "aka": "Elf leaf, spike",
+    "planet": "Mercury",
+    "element": "Air",
+    "intents": ["love", "dreams", "cleansing", "healing"],
+    "summary": "Lavender is a gentle herb of Mercury and Air, traditionally associated with peace, restful nights and tender affection. Practitioners reach for it when a working needs calm rather than force.",
+    "uses": [
+      "Lavender is placed in dream pillows to invite quiet sleep and pleasant dreams.",
+      "The flowers are added to love sachets to attract kind, steady affection.",
+      "It is scattered or burned to bring peace to a home after an argument.",
+      "Lavender is worked in purification blends for a soft, soothing cleanse."
+    ],
+    "how": [
+      "Sew dried lavender buds into a small cloth pillow and tuck it beside your bed.",
+      "Set a bowl of dried lavender in a room where tension tends to gather.",
+      "Ring a pink or purple candle with lavender buds when working for emotional healing."
+    ],
+    "pairs": { "candle": "Purple", "day": "Wednesday", "with": ["chamomile", "amethyst", "rose"] },
+    "caution": "Lavender essential oil is toxic to cats and dogs, so keep it out of diffusers in rooms pets use."
+  },
+  {
+    "slug": "mugwort",
+    "name": "Mugwort",
+    "aka": "Artemisia, cronewort",
+    "planet": "Venus",
+    "element": "Earth",
+    "intents": ["dreams", "protection", "cleansing"],
+    "summary": "Mugwort is the classic herb of dreaming and divination. It is traditionally associated with vivid dreams, psychic awareness and protection for travelers, and it is often kept alongside scrying tools.",
+    "uses": [
+      "Mugwort is stuffed into dream pillows to encourage vivid, memorable dreams.",
+      "The herb is burned before divination to sharpen intuition.",
+      "A sprig carried on a journey is an old charm against weariness and harm on the road.",
+      "Mugwort is kept with tarot cards, mirrors and crystal balls to keep them attuned."
+    ],
+    "how": [
+      "Place a small sachet of dried mugwort inside your pillowcase and keep a dream journal by the bed.",
+      "Store a pinch of the dried herb in the box or bag where you keep your divination tools.",
+      "Burn a small amount on charcoal near an open window before a reading."
+    ],
+    "pairs": { "candle": "Silver", "day": "Friday", "with": ["lavender", "moonstone", "amethyst"] },
+    "caution": "Avoid mugwort during pregnancy, burn it only with good ventilation, and note that it can trigger reactions in people allergic to ragweed."
+  },
+  {
+    "slug": "sage",
+    "name": "Sage",
+    "aka": "Garden sage, common sage",
+    "planet": "Jupiter",
+    "element": "Air",
+    "intents": ["cleansing", "protection", "healing"],
+    "summary": "Garden sage is the kitchen herb of wisdom and long life in European lore. It is traditionally associated with protection, clear judgment and the granting of wishes, and its dried leaves are burned to freshen the feel of a room.",
+    "uses": [
+      "A wish is written on a sage leaf and kept under the pillow for three nights.",
+      "Dried garden sage is burned to clear a space and settle the mind before work.",
+      "Sage is carried to encourage wise decisions.",
+      "A sage plant grown by the home is a traditional sign of a household that thrives."
+    ],
+    "how": [
+      "Burn a few dried leaves of garden sage in a heatproof dish and waft the smoke through the room for smoke cleansing.",
+      "Write a wish on a fresh leaf, keep it by your bed for three nights, then bury it in the garden.",
+      "Carry a dried leaf in your wallet when you face a decision that needs a level head."
+    ],
+    "pairs": { "candle": "Blue", "day": "Thursday", "with": ["rosemary", "salt", "clear-quartz"] },
+    "caution": "Burn sage with a window open and never leave smoldering leaves unattended."
+  },
+  {
+    "slug": "thyme",
+    "name": "Thyme",
+    "aka": "Garden thyme, common thyme",
+    "planet": "Venus",
+    "element": "Water",
+    "intents": ["confidence", "cleansing", "healing", "dreams"],
+    "summary": "Thyme is a small herb with a bold reputation for courage. It is traditionally associated with bravery, purification and untroubled sleep, and a sprig was a customary token of courage in European folklore.",
+    "uses": [
+      "Thyme is carried or worn to build courage before a difficult task.",
+      "It is burned to purify a space before ritual.",
+      "A sprig is placed under the pillow to keep nightmares away.",
+      "Thyme is worked in charms for emotional renewal after grief."
+    ],
+    "how": [
+      "Tuck a sprig of dried thyme into your pocket before an interview or hard conversation.",
+      "Burn a pinch on charcoal to prepare your altar space.",
+      "Keep a small bundle on your nightstand to encourage calm dreams."
+    ],
+    "pairs": { "candle": "Pink", "day": "Friday", "with": ["rosemary", "carnelian", "lavender"] },
+    "caution": "Thyme essential oil is strong and should be kept away from cats and dogs."
+  },
+  {
+    "slug": "mint",
+    "name": "Mint",
+    "aka": "Garden mint, spearmint, peppermint",
+    "planet": "Mercury",
+    "element": "Air",
+    "intents": ["money", "cleansing", "healing", "luck"],
+    "summary": "Mint is a bright, quick herb of Mercury, traditionally associated with money, fresh starts and safe travel. Its clean scent makes it a favorite for lifting a dull or stagnant atmosphere.",
+    "uses": [
+      "A few mint leaves in the wallet are a simple, long standing money charm.",
+      "Fresh mint is set on the altar to call in helpful, lively energy.",
+      "Mint is worked in travel charms for smooth journeys.",
+      "The herb is used to refresh a room that feels heavy."
+    ],
+    "how": [
+      "Rub a dried mint leaf over your wallet or cash box, then keep the leaf inside.",
+      "Stand a small vase of fresh mint on your desk to keep ideas and opportunities moving.",
+      "Add dried mint to a green sachet and hang it near where you do your accounts."
+    ],
+    "pairs": { "candle": "Green", "day": "Wednesday", "with": ["basil", "green-aventurine"] },
+    "caution": "Peppermint essential oil is toxic to cats, so use the dried or fresh plant in homes with pets."
+  },
+  {
+    "slug": "chamomile",
+    "name": "Chamomile",
+    "aka": "Ground apple, mayweed",
+    "planet": "Sun",
+    "element": "Water",
+    "intents": ["luck", "money", "dreams", "cleansing"],
+    "summary": "Chamomile pairs the Sun's good fortune with the softness of Water. It is traditionally associated with luck in money matters, peaceful rest and gentle purification, and it is famous as a gambler's herb.",
+    "uses": [
+      "Hands are traditionally rinsed with a chamomile infusion before games of chance, a custom many now adapt by keeping the dried flowers close instead.",
+      "Chamomile is added to prosperity charms to attract money without strain.",
+      "The flowers are placed in sleep sachets for tranquil nights.",
+      "Chamomile is sprinkled around a property to lift unwanted influences."
+    ],
+    "how": [
+      "Keep a small pouch of dried chamomile flowers with your lottery ticket or savings jar.",
+      "Fill a sachet with chamomile and hang it on your bedpost.",
+      "Scatter a handful of dried flowers along your outside windowsills and sweep them away the next morning."
+    ],
+    "pairs": { "candle": "Gold", "day": "Sunday", "with": ["lavender", "citrine", "mint"] },
+    "caution": "Chamomile belongs to the daisy family and can bother people with ragweed allergies."
+  },
+  {
+    "slug": "rose",
+    "name": "Rose",
+    "aka": "Rose petals, rosebuds",
+    "planet": "Venus",
+    "element": "Water",
+    "intents": ["love", "healing", "luck"],
+    "summary": "The rose is the flower of Venus and the best known love herb in the Western tradition. It is traditionally associated with romance, self worth, emotional healing and domestic peace.",
+    "uses": [
+      "Rose petals are scattered or carried to attract love.",
+      "Rosebuds are added to charms for healing a bruised heart.",
+      "Petals sprinkled through a home are said to calm household stress.",
+      "Roses are worked in love divination and in blessings for good fortune."
+    ],
+    "how": [
+      "Circle a pink candle with dried rose petals and light it while naming the kind of love you want to welcome.",
+      "Keep a bowl of dried rosebuds on your dresser as a daily reminder of self regard.",
+      "Fold a few petals into a letter or journal page where you write about what your heart needs."
+    ],
+    "pairs": { "candle": "Pink", "day": "Friday", "with": ["rose-quartz", "lavender", "jasmine"] },
+    "caution": ""
+  },
+  {
+    "slug": "jasmine",
+    "name": "Jasmine",
+    "aka": "Moonlight on the grove",
+    "planet": "Moon",
+    "element": "Water",
+    "intents": ["love", "dreams", "money"],
+    "summary": "Jasmine opens at night, which ties it firmly to the Moon. It is traditionally associated with spiritual love, prophetic dreams and, perhaps surprisingly, the drawing of wealth.",
+    "uses": [
+      "Dried jasmine flowers are added to sachets meant to attract a soulful, lasting love.",
+      "The flowers are burned or kept in the bedroom to encourage dreams that foretell.",
+      "Jasmine is carried to draw money and new ideas for earning it.",
+      "It is offered on lunar altars at the full moon."
+    ],
+    "how": [
+      "Place dried jasmine flowers in a dish on your nightstand on the night of the full moon.",
+      "Add the flowers to a small white pouch with a written description of the partnership you seek.",
+      "Burn a pinch of dried jasmine on charcoal before a dream working, with a window open."
+    ],
+    "pairs": { "candle": "Silver", "day": "Monday", "with": ["moonstone", "rose", "mugwort"] },
+    "caution": "Several unrelated plants sold as jasmine or jessamine are poisonous, so buy true jasmine from a reliable source."
+  },
+  {
+    "slug": "clove",
+    "name": "Clove",
+    "aka": "Cloves, clove buds",
+    "planet": "Jupiter",
+    "element": "Fire",
+    "intents": ["protection", "banishing", "money", "love"],
+    "summary": "Clove is a potent Jupiter spice worked to drive off hostile forces and to draw riches. It is also traditionally associated with stopping gossip and with kindling attraction.",
+    "uses": [
+      "Cloves are burned as incense to push negativity out of a space.",
+      "The buds are burned or carried to halt gossip about the practitioner.",
+      "Cloves are added to money charms to attract wealth.",
+      "A clove worn or carried is said to draw the interest of others."
+    ],
+    "how": [
+      "Press whole cloves into the wax of a red candle and burn it to quiet rumors.",
+      "Carry seven whole cloves in a small pouch for protection during a stressful week.",
+      "Stud an orange with cloves and hang it in the home as a charm for abundance."
+    ],
+    "pairs": { "candle": "Red", "day": "Thursday", "with": ["cinnamon", "orange-peel", "black-tourmaline"] },
+    "caution": "Clove oil is a strong irritant and is toxic to cats, so work with whole dried buds."
+  },
+  {
+    "slug": "ginger",
+    "name": "Ginger",
+    "aka": "Ginger root",
+    "planet": "Mars",
+    "element": "Fire",
+    "intents": ["confidence", "money", "love", "work"],
+    "summary": "Ginger is fiery, fast and bold. It is traditionally associated with personal power and success, and practitioners add it to a spell when they want results to arrive with energy.",
+    "uses": [
+      "Ginger is added to workings of any kind to heat them up and speed them along.",
+      "The root is carried to build courage and drive.",
+      "Powdered ginger is sprinkled in the pocket or on money to attract more.",
+      "Ginger is worked in love charms to add passion."
+    ],
+    "how": [
+      "Keep a piece of dried ginger root on your desk when you are pushing a project over the line.",
+      "Sprinkle a pinch of ground ginger around an orange candle for confidence.",
+      "Plant a whole root in a pot and tend it as a living charm for growing success."
+    ],
+    "pairs": { "candle": "Orange", "day": "Tuesday", "with": ["cinnamon", "carnelian", "black-pepper"] },
+    "caution": ""
+  },
+  {
+    "slug": "black-pepper",
+    "name": "Black pepper",
+    "aka": "Peppercorn",
+    "planet": "Mars",
+    "element": "Fire",
+    "intents": ["protection", "banishing"],
+    "summary": "Black pepper is a sharp Mars spice worked almost entirely for defense. It is traditionally associated with protection from envy and with driving out unwanted influences.",
+    "uses": [
+      "Peppercorns are added to protective charms to guard against jealousy.",
+      "Pepper is mixed with salt and scattered around a property to clear out ill will.",
+      "It is worked in banishing spells to give them bite.",
+      "A few peppercorns are carried to keep one's own envious thoughts in check."
+    ],
+    "how": [
+      "Place nine whole peppercorns in a black pouch and keep it near your front door.",
+      "Mix ground pepper with salt and sprinkle a thin line outside your doorstep, then sweep it away after a day.",
+      "Set a small dish of peppercorns beside a black candle during a banishing working."
+    ],
+    "pairs": { "candle": "Black", "day": "Tuesday", "with": ["salt", "garlic", "obsidian"] },
+    "caution": "Do not burn black pepper, because the smoke is harsh on the eyes and lungs."
+  },
+  {
+    "slug": "salt",
+    "name": "Salt",
+    "aka": "Sea salt, rock salt",
+    "planet": "Saturn",
+    "element": "Earth",
+    "intents": ["cleansing", "protection", "banishing"],
+    "summary": "Salt is the most widely used protective and purifying substance in folk magic. As a mineral of Earth it is traditionally associated with grounding, boundaries and the removal of unwanted energy, which is why it marks circles and thresholds in so many traditions.",
+    "uses": [
+      "Salt is poured in a line or circle to mark a protected boundary.",
+      "A bowl of salt is left in a room to absorb heavy energy.",
+      "Salt is sprinkled in the corners of a new home to purify it.",
+      "It represents the element of Earth on the altar."
+    ],
+    "how": [
+      "Set a small dish of salt in each corner of a room overnight, then throw the salt in the trash.",
+      "Keep a bowl of sea salt on your altar to stand for Earth.",
+      "Rest tools that are not damaged by salt, such as a metal key or a glass jar, on a bed of dry salt to cleanse them."
+    ],
+    "pairs": { "candle": "White", "day": "Saturday", "with": ["rosemary", "black-tourmaline", "black-pepper"] },
+    "caution": "Salt harms plants and soil, corrodes metal, damages soft stones, and is toxic to pets in quantity, so use it indoors in contained dishes."
+  },
+  {
+    "slug": "garlic",
+    "name": "Garlic",
+    "aka": "Stinkweed",
+    "planet": "Mars",
+    "element": "Fire",
+    "intents": ["protection", "banishing"],
+    "summary": "Garlic is one of the oldest protective plants in European folklore. It is traditionally associated with guarding homes, travelers and sleepers from harm, and with deterring thieves.",
+    "uses": [
+      "Braids of garlic are hung in the kitchen to protect the household.",
+      "A clove is carried on journeys as a guard against misfortune and foul weather.",
+      "Garlic is placed near the door to turn away envious visitors.",
+      "It is worked in banishing rites to expel what is unwelcome."
+    ],
+    "how": [
+      "Hang a braid of garlic bulbs in your kitchen and replace it once a year.",
+      "Set a whole bulb on a windowsill that faces the street.",
+      "Place the papery skins in a dish beside a red candle and burn the candle to close a protection working."
+    ],
+    "pairs": { "candle": "Red", "day": "Tuesday", "with": ["salt", "black-pepper", "rue"] },
+    "caution": "Garlic is toxic to cats and dogs, so keep bulbs and cloves out of their reach."
+  },
+  {
+    "slug": "lemon",
+    "name": "Lemon",
+    "aka": "Lemon peel",
+    "planet": "Moon",
+    "element": "Water",
+    "intents": ["cleansing", "love"],
+    "summary": "Lemon is a lunar fruit known for cutting through what is stale. It is traditionally associated with purification, friendship and lasting affection, and its peel and juice are classic cleansers of magical tools.",
+    "uses": [
+      "Lemon juice mixed with water is used to wash amulets and secondhand ritual objects.",
+      "Dried lemon peel is added to love sachets.",
+      "A lemon given or shared is an old token of lasting friendship.",
+      "Sliced lemon is set out to freshen the atmosphere of a home."
+    ],
+    "how": [
+      "Wipe down non porous tools, such as glass jars and ceramic bowls, with water and a squeeze of lemon.",
+      "Dry thin strips of peel and add them to a sachet with rose petals for friendship.",
+      "Place lemon slices in a dish in a room that needs clearing, then compost them the next day."
+    ],
+    "pairs": { "candle": "Yellow", "day": "Monday", "with": ["salt", "rosemary", "selenite"] },
+    "caution": "Citrus peel and citrus oils are toxic to cats and dogs, and lemon juice can etch soft or porous stones."
+  },
+  {
+    "slug": "orange-peel",
+    "name": "Orange peel",
+    "aka": "Sweet orange, love fruit",
+    "planet": "Sun",
+    "element": "Fire",
+    "intents": ["luck", "money", "love", "confidence"],
+    "summary": "Orange peel carries the cheerful, generous side of the Sun. It is traditionally associated with luck, prosperity and happy love, and it brightens almost any blend it joins.",
+    "uses": [
+      "Dried peel is added to prosperity incense and money sachets.",
+      "Orange peel is worked in love charms for a joyful, lasting union.",
+      "The peel is placed in cash boxes to invite good business.",
+      "Orange seeds or segments are counted in folk divination to answer yes or no questions."
+    ],
+    "how": [
+      "Dry strips of orange peel and add them to a gold or orange pouch with a coin.",
+      "Simmer peel in water with a cinnamon stick to fill the home with a bright, welcoming scent.",
+      "Set dried orange slices on your altar as a solar offering on a Sunday."
+    ],
+    "pairs": { "candle": "Orange", "day": "Sunday", "with": ["cinnamon", "clove", "carnelian"] },
+    "caution": "Orange peel and orange oil are toxic to cats and dogs, so keep simmer pots and dried peel out of reach."
+  },
+  {
+    "slug": "star-anise",
+    "name": "Star anise",
+    "aka": "Chinese anise, badiana",
+    "planet": "Jupiter",
+    "element": "Air",
+    "intents": ["luck", "dreams"],
+    "summary": "With its eight pointed pod, star anise looks like a ready made talisman. It is traditionally associated with good luck and with heightened psychic awareness.",
+    "uses": [
+      "Whole pods are carried as luck charms.",
+      "The seeds are burned as incense to sharpen psychic sight.",
+      "A pod is set on the altar to lend power to the work done there.",
+      "Star anise is strung on thread and used as a pendulum."
+    ],
+    "how": [
+      "Carry one unbroken pod in your pocket or purse for luck.",
+      "Place a pod at each of the four corners of your altar.",
+      "Tie a whole pod to a length of thread and use it as a simple pendulum."
+    ],
+    "pairs": { "candle": "Purple", "day": "Thursday", "with": ["bay-leaf", "amethyst", "nutmeg"] },
+    "caution": "Do not confuse it with Japanese star anise, which looks similar and is poisonous."
+  },
+  {
+    "slug": "cardamom",
+    "name": "Cardamom",
+    "aka": "Cardamon, green cardamom",
+    "planet": "Venus",
+    "element": "Water",
+    "intents": ["love", "confidence"],
+    "summary": "Cardamom is a sweet, perfumed Venus spice worked for attraction. It is traditionally associated with love and desire, and it is often added to charms meant to bring charm and ease to the person who carries them.",
+    "uses": [
+      "Crushed cardamom pods are added to love sachets and incense.",
+      "The seeds are worked in charms to deepen desire between partners.",
+      "Cardamom is carried to lend warmth and appeal on a first meeting.",
+      "It is blended with other Venus herbs to sweeten a love working."
+    ],
+    "how": [
+      "Add three whole pods to a pink pouch with rose petals and keep it in your bedroom.",
+      "Crush a pod and scatter the seeds around the base of a red candle.",
+      "Keep a pod in your pocket on a date or at a social event."
+    ],
+    "pairs": { "candle": "Red", "day": "Friday", "with": ["rose", "cinnamon", "garnet"] },
+    "caution": ""
+  },
+  {
+    "slug": "nutmeg",
+    "name": "Nutmeg",
+    "aka": "Nutmeg seed",
+    "planet": "Jupiter",
+    "element": "Fire",
+    "intents": ["luck", "money", "love"],
+    "summary": "Nutmeg is a classic good luck charm, usually carried whole. Under Jupiter it is traditionally associated with fortune in games and travel, with prosperity, and with faithfulness between partners.",
+    "uses": [
+      "A whole nutmeg is carried in the pocket as a luck piece.",
+      "Ground nutmeg is sprinkled on green candles for prosperity.",
+      "Nutmeg is added to money blends and incense.",
+      "It is worked in charms to keep a partnership loyal."
+    ],
+    "how": [
+      "Carry a whole nutmeg in a small bag when you want fortune on your side.",
+      "Dust a light pinch of ground nutmeg over an unlit green candle before a money working.",
+      "Keep a whole nutmeg in the drawer where you store financial papers."
+    ],
+    "pairs": { "candle": "Green", "day": "Thursday", "with": ["cinnamon", "allspice", "jade"] },
+    "caution": "Nutmeg is toxic when swallowed in quantity and is dangerous to pets, so store whole and ground nutmeg safely."
+  },
+  {
+    "slug": "allspice",
+    "name": "Allspice",
+    "aka": "Pimento, Jamaica pepper",
+    "planet": "Mars",
+    "element": "Fire",
+    "intents": ["money", "luck", "healing"],
+    "summary": "Allspice berries are worked to attract money and good luck. The spice is traditionally associated with determination and vitality, giving drive to any prosperity working.",
+    "uses": [
+      "Allspice is burned as incense to draw money.",
+      "The berries are added to luck and prosperity blends.",
+      "Allspice is included in charms for emotional uplift and renewed energy.",
+      "Whole berries are carried for success in business dealings."
+    ],
+    "how": [
+      "Place seven whole berries in a green pouch and keep it near your work space.",
+      "Burn a pinch of ground allspice on charcoal, with ventilation, before you go over your budget.",
+      "Add berries to a jar of coins that you feed weekly as a savings charm."
+    ],
+    "pairs": { "candle": "Green", "day": "Tuesday", "with": ["cinnamon", "nutmeg", "pyrite"] },
+    "caution": ""
+  },
+  {
+    "slug": "vervain",
+    "name": "Vervain",
+    "aka": "Verbena, enchanter's plant, herb of grace",
+    "planet": "Venus",
+    "element": "Earth",
+    "intents": ["love", "protection", "cleansing", "money"],
+    "summary": "Vervain has a long standing reputation as a sacred and versatile herb in European lore. It is traditionally associated with love, protection, purification and peace, and it is often added to a blend to strengthen the whole.",
+    "uses": [
+      "Vervain is hung in the home as a protective charm.",
+      "The herb is scattered around a room to bring peace.",
+      "It is worked in love spells and charms for lasting affection.",
+      "Vervain is used to cleanse ritual tools and altars."
+    ],
+    "how": [
+      "Hang a small bundle of dried vervain above your bed or your front door.",
+      "Sweep your altar with a sprig of the dried herb before laying out your tools.",
+      "Add a pinch to any sachet to reinforce its purpose."
+    ],
+    "pairs": { "candle": "White", "day": "Friday", "with": ["rose", "lavender", "malachite"] },
+    "caution": "Vervain should be avoided during pregnancy."
+  },
+  {
+    "slug": "yarrow",
+    "name": "Yarrow",
+    "aka": "Milfoil, woundwort, thousand leaf",
+    "planet": "Venus",
+    "element": "Water",
+    "intents": ["confidence", "love", "banishing"],
+    "summary": "Yarrow is a herb of courage and enduring love. It is traditionally associated with bravery, with binding affection over many years, and with sharpening intuition.",
+    "uses": [
+      "Yarrow is carried to steady fear and lend courage.",
+      "A bunch hung over the bed is an old charm for a love that lasts.",
+      "The dried flowers are kept with divination tools to aid insight.",
+      "Yarrow is worked to drive negativity from a person or place."
+    ],
+    "how": [
+      "Hang a dried bunch of yarrow tied with pink ribbon in your bedroom.",
+      "Hold a sprig while you speak your intention aloud before a daunting task.",
+      "Keep dried yarrow flowers in a jar beside your tarot deck."
+    ],
+    "pairs": { "candle": "Pink", "day": "Friday", "with": ["rose", "thyme", "lapis-lazuli"] },
+    "caution": "Avoid yarrow during pregnancy, keep it away from pets, which it can poison, and note that it may cause reactions in people sensitive to the daisy family."
+  },
+  {
+    "slug": "rue",
+    "name": "Rue",
+    "aka": "Herb of grace, garden rue",
+    "planet": "Mars",
+    "element": "Fire",
+    "intents": ["protection", "banishing", "cleansing", "healing"],
+    "summary": "Rue is among the strongest protective herbs in Mediterranean and European folk practice. It is traditionally associated with breaking ill wishes, guarding against envy and clearing the mind.",
+    "uses": [
+      "Rue is hung at the door to protect the home.",
+      "A sprig is carried as an amulet against envy and the evil eye.",
+      "The herb is worked in rites to break a run of bad luck or an ill wish.",
+      "Rue is added to purification blends for a forceful cleanse."
+    ],
+    "how": [
+      "Hang a dried sprig of rue above your front door, handling it with gloves.",
+      "Grow a rue plant outdoors near the entrance as a living guardian.",
+      "Seal a little dried rue in a small jar and keep it on a high shelf as a protective charm."
+    ],
+    "pairs": { "candle": "Black", "day": "Tuesday", "with": ["salt", "garlic", "black-tourmaline"] },
+    "caution": "Rue is toxic if ingested, is unsafe in pregnancy, is poisonous to pets, and its sap can cause blistering when touched skin meets sunlight, so wear gloves."
+  },
+  {
+    "slug": "hyssop",
+    "name": "Hyssop",
+    "aka": "Holy herb",
+    "planet": "Jupiter",
+    "element": "Fire",
+    "intents": ["cleansing", "protection"],
+    "summary": "Hyssop is the purification herb above all others in Western magical herbalism. It is traditionally associated with spiritual cleansing of people, places and objects, and with protection once the cleansing is done.",
+    "uses": [
+      "Hyssop is hung in the home to purify it.",
+      "Bunches of the herb are used to sprinkle water around a space before ritual.",
+      "It is added to cleansing sachets and incense.",
+      "Hyssop is kept near the door to guard a freshly cleared house."
+    ],
+    "how": [
+      "Dip a sprig of dried hyssop in a bowl of water and flick the drops around a room you are cleansing.",
+      "Hang a bundle in a hallway or entry.",
+      "Lay a sprig across tools you have just cleansed and leave it there overnight."
+    ],
+    "pairs": { "candle": "White", "day": "Thursday", "with": ["rosemary", "salt", "selenite"] },
+    "caution": "Avoid hyssop during pregnancy, and keep hyssop essential oil away from children and pets because it is hazardous."
+  },
+  {
+    "slug": "patchouli",
+    "name": "Patchouli",
+    "aka": "Pucha pot",
+    "planet": "Saturn",
+    "element": "Earth",
+    "intents": ["money", "love"],
+    "summary": "Patchouli smells of rich, dark soil, and its magic follows that earthiness. It is traditionally associated with money, fertility of projects and physical attraction.",
+    "uses": [
+      "Patchouli is sprinkled on money and in wallets to attract more.",
+      "The dried leaf is added to prosperity sachets and incense.",
+      "It is worked in charms for desire and attraction.",
+      "Patchouli is set on the altar to represent the element of Earth in grounding rites."
+    ],
+    "how": [
+      "Place a few dried patchouli leaves in your wallet or coin purse.",
+      "Sprinkle the dried herb around a green or brown candle for a money working.",
+      "Add leaves to a pot of soil with a buried coin and keep it as a prosperity charm."
+    ],
+    "pairs": { "candle": "Brown", "day": "Saturday", "with": ["cinnamon", "jade", "smoky-quartz"] },
+    "caution": "Patchouli essential oil should be kept away from cats and dogs."
+  },
+  {
+    "slug": "frankincense",
+    "name": "Frankincense",
+    "aka": "Olibanum",
+    "planet": "Sun",
+    "element": "Fire",
+    "intents": ["cleansing", "protection", "banishing"],
+    "summary": "Frankincense is a tree resin burned in temples and on altars for thousands of years. It is traditionally associated with consecration, protection and raising the spiritual tone of a space.",
+    "uses": [
+      "The resin is burned to purify and bless a ritual space.",
+      "Frankincense is used to consecrate new tools.",
+      "It is burned to drive out negativity.",
+      "The rising smoke is used as an aid to meditation and prayer."
+    ],
+    "how": [
+      "Burn a few tears of resin on a charcoal disc in a heatproof censer to open a ritual.",
+      "Pass a new tool through the smoke to dedicate it.",
+      "Keep a few pieces of unburned resin in a dish on your altar as a solar offering."
+    ],
+    "pairs": { "candle": "Gold", "day": "Sunday", "with": ["myrrh", "clear-quartz", "bay-leaf"] },
+    "caution": "Resin smoke is heavy, so burn it with a window open and away from pets, birds and anyone with breathing sensitivities."
+  },
+  {
+    "slug": "myrrh",
+    "name": "Myrrh",
+    "aka": "Gum myrrh",
+    "planet": "Moon",
+    "element": "Water",
+    "intents": ["protection", "healing", "cleansing", "banishing"],
+    "summary": "Myrrh is a dark, bittersweet resin that has been burned beside frankincense since antiquity. It is traditionally associated with protection, spiritual depth and comfort in times of sorrow.",
+    "uses": [
+      "Myrrh is burned to purify a space and lift its vibration.",
+      "The resin is added to other incenses to increase their power.",
+      "It is worked in rites for grief and emotional healing.",
+      "Myrrh smoke is used to bless amulets, talismans and charms."
+    ],
+    "how": [
+      "Burn a small piece of myrrh with frankincense on charcoal for a balanced cleansing incense.",
+      "Hold a charm in the smoke to bless it.",
+      "Keep a piece of the resin in a pouch on your altar during a period of mourning."
+    ],
+    "pairs": { "candle": "Purple", "day": "Monday", "with": ["frankincense", "amethyst", "smoky-quartz"] },
+    "caution": "Burn myrrh only in a ventilated room on a heatproof surface, and keep the smoke away from pets."
+  }
+]

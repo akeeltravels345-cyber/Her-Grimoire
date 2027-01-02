@@ -111,6 +111,44 @@
     return { sunrise: new Date(base + (noonMin - 4 * H) * 60000), sunset: new Date(base + (noonMin + 4 * H) * 60000) };
   }
 
+  // Ecliptic longitudes (degrees, tropical). Sun: NOAA apparent longitude.
+  // Moon: principal periodic terms, good to about a quarter of a degree.
+  function jd(date) { return date.getTime() / 86400000 + 2440587.5; }
+  function norm(x) { x = x % 360; return x < 0 ? x + 360 : x; }
+  function sunLongitude(date) {
+    var T = (jd(date) - 2451545) / 36525;
+    var L0 = 280.46646 + T * (36000.76983 + 0.0003032 * T);
+    var M = (357.52911 + T * (35999.05029 - 0.0001537 * T)) * RAD;
+    var C = Math.sin(M) * (1.914602 - T * (0.004817 + 0.000014 * T)) + Math.sin(2 * M) * (0.019993 - 0.000101 * T) + Math.sin(3 * M) * 0.000289;
+    return norm(L0 + C - 0.00569 - 0.00478 * Math.sin((125.04 - 1934.136 * T) * RAD));
+  }
+  function moonLongitude(date) {
+    var T = (jd(date) - 2451545) / 36525;
+    var Lp = 218.3164477 + 481267.88123421 * T;
+    var D = (297.8501921 + 445267.1114034 * T) * RAD;
+    var M = (357.5291092 + 35999.0502909 * T) * RAD;
+    var Mp = (134.9633964 + 477198.8675055 * T) * RAD;
+    var F = (93.272095 + 483202.0175233 * T) * RAD;
+    var l = 6.288774 * Math.sin(Mp) + 1.274027 * Math.sin(2 * D - Mp) + 0.658314 * Math.sin(2 * D) + 0.213618 * Math.sin(2 * Mp)
+      - 0.185116 * Math.sin(M) - 0.114332 * Math.sin(2 * F) + 0.058793 * Math.sin(2 * D - 2 * Mp) + 0.057066 * Math.sin(2 * D - M - Mp)
+      + 0.053322 * Math.sin(2 * D + Mp) + 0.045758 * Math.sin(2 * D - M) - 0.040923 * Math.sin(M - Mp) - 0.03472 * Math.sin(D)
+      - 0.030383 * Math.sin(M + Mp) + 0.015327 * Math.sin(2 * D - 2 * F) - 0.012528 * Math.sin(Mp + 2 * F) + 0.01098 * Math.sin(Mp - 2 * F)
+      + 0.010675 * Math.sin(4 * D - Mp) + 0.010034 * Math.sin(3 * Mp) + 0.008548 * Math.sin(4 * D - 2 * Mp) - 0.007888 * Math.sin(2 * D + M - Mp)
+      - 0.006766 * Math.sin(2 * D + M) - 0.005163 * Math.sin(D - Mp) + 0.004987 * Math.sin(D + M) + 0.004036 * Math.sin(2 * D - M + Mp);
+    return norm(Lp + l);
+  }
+  var SIGNS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
+  function signOf(lon) { return SIGNS[Math.floor(norm(lon) / 30)]; }
+  // The moon's sign now, and when she next changes sign (searched to the minute).
+  function moonSign(date) {
+    date = date || new Date();
+    var lon = moonLongitude(date), idx = Math.floor(lon / 30);
+    var lo = date.getTime(), hi = lo + 3 * 86400000;
+    function idxAt(t) { return Math.floor(moonLongitude(new Date(t)) / 30); }
+    for (var i = 0; i < 40; i++) { var mid = (lo + hi) / 2; if (idxAt(mid) === idx) lo = mid; else hi = mid; }
+    return { sign: SIGNS[idx], degree: lon - idx * 30, next: SIGNS[(idx + 1) % 12], changesAt: new Date(hi) };
+  }
+
   var CHALDEAN = ['Saturn', 'Jupiter', 'Mars', 'Sun', 'Venus', 'Mercury', 'Moon'];
   var DAY_RULERS = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn']; // Sunday first
 
@@ -140,6 +178,6 @@
   }
 
   var api = { phaseTime: phaseTime, nextPhase: nextPhase, moonNow: moonNow, phasesInYear: phasesInYear,
-    sunTimes: sunTimes, planetaryHours: planetaryHours, PHASES: PHASES, CHALDEAN: CHALDEAN, DAY_RULERS: DAY_RULERS };
+    sunTimes: sunTimes, planetaryHours: planetaryHours, sunLongitude: sunLongitude, moonLongitude: moonLongitude, signOf: signOf, moonSign: moonSign, SIGNS: SIGNS, PHASES: PHASES, CHALDEAN: CHALDEAN, DAY_RULERS: DAY_RULERS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.GAstro = api;
 })(typeof window !== 'undefined' ? window : globalThis);
