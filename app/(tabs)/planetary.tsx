@@ -6,7 +6,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { theme } from '../../constants/theme';
 import { getTodayPlanet, PLANETS, DAY_RULERS, getPlanetByKey, PlanetData } from '../../constants/planetaryData';
-import { getPlanetaryHours, getCurrentPlanetaryHour, formatHourTime, getUserTimezone, PlanetaryHourInfo } from '../../services/planetaryHours';
+import { getPlanetaryHours, getCurrentPlanetaryHour, formatHourTime, getUserTimezone, getSunInfo, setExactLocation, PlanetaryHourInfo } from '../../services/planetaryHours';
 import GradientScreen from '../../components/GradientScreen';
 import PlanetVisual from '../../components/PlanetVisual';
 import { F, C, Cap, Spark, Ornament, Moon } from '../../components/rd';
@@ -77,6 +77,23 @@ export default function PlanetaryScreen() {
   const [hours, setHours] = useState<PlanetaryHourInfo[]>([]);
   const [hourTab, setHourTab] = useState<'day' | 'night'>('day');
   const timezone = getUserTimezone();
+  // Bumped when she shares an exact location, so sunrise, sunset and the hours recompute.
+  const [locTick, setLocTick] = useState(0);
+  const [locating, setLocating] = useState(false);
+  const canLocate = Platform.OS === 'web' && typeof navigator !== 'undefined' && !!(navigator as any).geolocation;
+  const useMyLocation = () => {
+    if (!canLocate || locating) return;
+    setLocating(true);
+    (navigator as any).geolocation.getCurrentPosition(
+      async (pos: any) => {
+        await setExactLocation(pos.coords.latitude, pos.coords.longitude);
+        setLocating(false);
+        setLocTick(n => n + 1);
+      },
+      () => setLocating(false),
+      { maximumAge: 3600000, timeout: 10000 },
+    );
+  };
 
   const selectedPlanet = getPlanetByKey(DAY_RULERS[selectedDay]);
   const isToday = selectedDay === todayDow;
@@ -103,7 +120,8 @@ export default function PlanetaryScreen() {
     const allHours = getPlanetaryHours(targetDate);
     if (!isToday) allHours.forEach(h => { h.isCurrent = false; });
     setHours(allHours);
-  }, [selectedDay, isToday, getDateForDay]);
+  }, [selectedDay, isToday, getDateForDay, locTick]);
+  const sun = useMemo(() => getSunInfo(getDateForDay(selectedDay)), [selectedDay, getDateForDay, locTick, hours]);
 
   useEffect(() => {
     if (!isToday) return;
@@ -227,6 +245,23 @@ export default function PlanetaryScreen() {
       <View style={st.sectionHead}>
         <Text style={st.sectionTitle}>{isToday ? 'Planetary Hours' : `${selectedPlanet.day} Hours`}</Text>
         <Text style={st.sectionMeta}>{timezone}</Text>
+      </View>
+      <View style={st.sunRow}>
+        <Text style={st.sunText}>
+          Sunrise {formatHourTime(sun.sunrise)}  ·  Sunset {formatHourTime(sun.sunset)}
+        </Text>
+        <Text style={st.sunNote}>
+          {sun.source === 'exact'
+            ? 'Hours are set by sunrise and sunset at your location.'
+            : sun.source === 'timezone'
+              ? 'Hours are set by sunrise and sunset for your time zone.'
+              : 'Using a 6 AM sunrise and 6 PM sunset.'}
+        </Text>
+        {canLocate && sun.source !== 'exact' ? (
+          <Pressable onPress={useMyLocation} accessibilityRole="button" accessibilityLabel="Use my exact location" hitSlop={8}>
+            <Text style={st.sunLink}>{locating ? 'Finding you' : 'Use my exact location'}</Text>
+          </Pressable>
+        ) : null}
       </View>
       <View style={st.seg}>
         {(['day', 'night'] as const).map(k => (
@@ -452,6 +487,10 @@ const st = StyleSheet.create({
   sectionHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 12 },
   sectionTitle: { fontFamily: F.display, fontSize: 28, color: C.textStrong },
   sectionMeta: { fontFamily: F.sans, fontSize: 12, color: C.textMuted },
+  sunRow: { marginTop: 2, marginBottom: 12, gap: 3 },
+  sunText: { fontFamily: F.sans, fontSize: 13, color: C.text },
+  sunNote: { fontFamily: F.sans, fontSize: 11.5, color: C.textMuted },
+  sunLink: { fontFamily: F.sans, fontSize: 12, color: C.gold, marginTop: 4 },
 
   hoursCard: { marginTop: 14, backgroundColor: C.cardSolid, borderWidth: 1, borderColor: C.cardBorder, borderRadius: 22, paddingHorizontal: 12, paddingVertical: 6, marginBottom: 20 },
   hoursHeadRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, paddingTop: 10, paddingBottom: 8 },
