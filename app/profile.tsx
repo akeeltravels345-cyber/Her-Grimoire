@@ -20,6 +20,7 @@ import Svg, { Circle } from 'react-native-svg';
 import ImageUploadButton from '../components/ImageUploadButton';
 import ImageDisplay from '../components/ImageDisplay';
 import { F } from '../components/rd';
+import { exportGrimoire } from '../services/exportGrimoire';
 
 const PROFILE_KEY = 'grimoire_profile';
 
@@ -89,7 +90,7 @@ function StatRing({ value, max, size = 64, color = theme.primary, label }: {
 export default function ProfileScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { rituals, categories, manifestations, coreCategories, clearAllData, rescheduleReminders } = useApp();
+  const { rituals, libraryRituals, categories, manifestations, coreCategories, clearAllData, rescheduleReminders } = useApp();
   const { showAlert } = useAlert();
 
   const [profile, setProfile] = useState<ProfileData>(DEFAULT_PROFILE);
@@ -475,6 +476,23 @@ export default function ProfileScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.settingLabel}>Spell Research List</Text>
                 <Text style={styles.settingDesc}>Spells to explore and add to your grimoire</Text>
+              </View>
+            </View>
+            <MaterialIcons name="chevron-right" size={24} color={theme.textMuted} />
+          </Pressable>
+
+          <View style={styles.settingDivider} />
+
+          <Pressable style={styles.settingRow} onPress={async () => {
+            Haptics.selectionAsync();
+            const err = await exportGrimoire(libraryRituals, rituals, categories, profile.firstName || undefined);
+            if (err) showAlert('Export', err, [{ text: 'OK' }]);
+          }} accessibilityRole="button" accessibilityLabel="Export your grimoire">
+            <View style={styles.settingInfo}>
+              <MaterialIcons name="menu-book" size={20} color={theme.textSecondary} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.settingLabel}>Export Your Grimoire</Text>
+                <Text style={styles.settingDesc}>Your Book of Shadows as a printable PDF</Text>
               </View>
             </View>
             <MaterialIcons name="chevron-right" size={24} color={theme.textMuted} />

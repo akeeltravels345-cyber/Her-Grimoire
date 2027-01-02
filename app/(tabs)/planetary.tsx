@@ -240,6 +240,19 @@ export default function PlanetaryScreen() {
             <Text style={st.chipText}>{c}</Text>
           </View>
         ))}</View>
+        <Pressable
+          style={[st.planBtn, { borderColor: selectedPlanet.color + '66' }]}
+          onPress={() => {
+            const d = getDateForDay(selectedDay);
+            const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            Haptics.selectionAsync();
+            router.push({ pathname: '/add-ritual', params: { date: key } });
+          }}
+        >
+          <Text style={[st.planBtnText, { color: lighten(selectedPlanet.color) }]}>
+            Plan a ritual under {selectedPlanet.name}
+          </Text>
+        </Pressable>
       </View>
 
       <View style={st.sectionHead}>
@@ -478,6 +491,8 @@ const st = StyleSheet.create({
   daySymbol: { fontSize: 24 },
   dayEnergy: { fontFamily: F.displayItalic, fontSize: 18, lineHeight: 25, color: C.text },
   sub: { marginTop: 18, marginBottom: 9 },
+  planBtn: { alignSelf: 'stretch', alignItems: 'center', marginTop: 22, paddingVertical: 12, borderRadius: 999, borderWidth: 1 },
+  planBtnText: { fontFamily: F.sansMedium, fontSize: 14, letterSpacing: 0.3 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { borderRadius: 999, borderWidth: 1, borderColor: C.cardBorder, paddingHorizontal: 11, paddingVertical: 5 },
   chipText: { fontFamily: F.sans, fontSize: 12.5, color: C.textSoft },
