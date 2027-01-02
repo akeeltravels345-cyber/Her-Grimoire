@@ -431,7 +431,7 @@ document.getElementById('msLive').innerHTML='<div class="glyph">'+s[0]+'</div><d
   <h2>The allies</h2>${grid([['/herbs/', 'Herbs and plants', `${herbs.length} common herbs and their uses`], ['/crystals/', 'Crystals and stones', `${crystals.length} stones and their meanings`],
       ['/candle-color-meanings/', 'Candle colors', 'Which color for which working'], ['/workings/', 'Workings by intention', 'Money, love, protection and more']])}
   <h2>The practice</h2>${grid([['/new-moon-ritual/', 'New moon ritual', 'Plant one intention'], ['/full-moon-ritual/', 'Full moon ritual', 'Read back what moved'],
-      ['/quiz/', 'Read my practice', 'Seven questions, one honest reading'], ['/book-of-shadows-app/', 'Book of shadows app', 'What Grimoire keeps for you']])}`,
+      ['/quiz/', 'Practice Strength Test', 'Twelve questions, a score out of 100'], ['/book-of-shadows-app/', 'Book of shadows app', 'What Grimoire keeps for you']])}`,
     ctaH: 'The best reference is the one you write', ctaP: 'Grimoire holds what you used, when, and what came of it.',
   });
 

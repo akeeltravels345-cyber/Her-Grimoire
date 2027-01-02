@@ -28,7 +28,8 @@ const PHOTO = {
   hands: '1607851317356-9c760ea1d862', wheel: '1615829676042-f8f0a12315b1', altar: '1786118792456-3647d3b2b618',
   spread: '1728241189721-6a46979906fb', tealights: '1782715195035-f92c75ee977a',
 };
-const scene = (photo, shot, alt) => `<div class="scene" style="background-image:url('${U(PHOTO[photo], 900, 1100)}')"><div class="phone"><img loading="lazy" src="/img/${shot}.jpg" alt="${alt}" width="692" height="1498"></div></div>`;
+const duo = (front, back, photo, alt) => `<div class="duo"><div class="duo-glow"></div><img class="duo-photo" loading="lazy" src="${U(PHOTO[photo], 360, 360)}" alt="" width="180" height="180"><div class="phone back"><img loading="lazy" src="/img/${back}.jpg" alt="" width="780" height="1600"></div><div class="phone front"><img loading="lazy" src="/img/${front}.jpg" alt="${alt}" width="780" height="1600"></div></div>`;
+const scene = (photo, shot, alt) => `<div class="scene" style="background-image:url('${U(PHOTO[photo], 900, 1100)}')"><div class="phone"><img loading="lazy" src="/img/${shot}.jpg" alt="${alt}" width="780" height="1600"></div></div>`;
 
 export function ctaBlock(via, { center = false } = {}) {
   const c = center ? ' center' : '';
@@ -77,7 +78,7 @@ ${top ? `<nav class="top"><a class="logo" href="/"><img src="/img/icon-192.png" 
 ${body}
 <footer class="site">
   <div class="links">
-    <a href="/library/">Library</a><a href="/moon-phase-today/">Moon phase today</a><a href="/moon-sign-today/">Moon sign today</a><a href="/moon-calendar-${YEAR}/">Moon calendar ${YEAR}</a><a href="/herbs/">Herbs</a><a href="/crystals/">Crystals</a><a href="/workings/">Workings</a><a href="/full-moon-names/">Full moon names</a><a href="/wheel-of-the-year/">Wheel of the Year</a><a href="/planetary-hours/">Planetary hours</a><a href="/planetary-days/">Planetary days</a><a href="/candle-color-meanings/">Candle colors</a><a href="/new-moon-ritual/">New moon ritual</a><a href="/full-moon-ritual/">Full moon ritual</a><a href="/book-of-shadows-app/">Book of shadows app</a><a href="/quiz/">Read my practice</a>
+    <a href="/library/">Library</a><a href="/moon-phase-today/">Moon phase today</a><a href="/moon-sign-today/">Moon sign today</a><a href="/moon-calendar-${YEAR}/">Moon calendar ${YEAR}</a><a href="/herbs/">Herbs</a><a href="/crystals/">Crystals</a><a href="/workings/">Workings</a><a href="/full-moon-names/">Full moon names</a><a href="/wheel-of-the-year/">Wheel of the Year</a><a href="/planetary-hours/">Planetary hours</a><a href="/planetary-days/">Planetary days</a><a href="/candle-color-meanings/">Candle colors</a><a href="/new-moon-ritual/">New moon ritual</a><a href="/full-moon-ritual/">Full moon ritual</a><a href="/book-of-shadows-app/">Book of shadows app</a><a href="/quiz/">Practice Strength Test</a>
   </div>
   Grimoire · <a href="https://grimoire-circle.vercel.app/privacy-policy">Privacy</a> · <a href="https://grimoire-circle.vercel.app/terms-of-service">Terms</a>
 <p class="credit">Photographs by the Unsplash community.</p></footer>
@@ -107,7 +108,7 @@ const more = (...keys) => {
     candles: ['/candle-color-meanings/', 'Candle color meanings', 'Which color for which working'],
     newmoon: ['/new-moon-ritual/', 'New moon ritual', 'A simple way to plant an intention'],
     fullmoon: ['/full-moon-ritual/', 'Full moon ritual', 'Read back what moved'],
-    quiz: ['/quiz/', 'Read my practice', 'Seven questions, one honest reading'],
+    quiz: ['/quiz/', 'Practice Strength Test', 'Twelve questions, a score out of 100'],
   };
   return `<h2>Keep reading</h2><div class="more">${keys.map(k => `<a href="${all[k][0]}"><b>${all[k][1]}</b>${all[k][2]}</a>`).join('')}</div>`;
 };
@@ -138,73 +139,95 @@ add({
     mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
   }],
   body: `
-<header class="hero hero-photo" style="--m:url('${U(PHOTO.candles, 900, 1500)}');--d:url('${U(PHOTO.candles, 2000, 1300)}')">
- <div class="wrap">
-  <img class="mark" src="/img/icon-192.png" alt="Grimoire" width="64" height="64">
-  <p class="eyebrow" style="margin-bottom:18px">Grimoire · For the solitary witch</p>
-  <a class="moonline" data-moon href="/moon-phase-today/"><span>🌙</span><span>Tonight's moon</span></a>
-  <h1>Your craft deserves better than a <em>notes app.</em></h1>
-  <p class="sub">Grimoire holds your whole craft in one sacred, private place. So six moons from now, you can read it back in your own words and see that the work works.</p>
-  ${ctaBlock('hero')}
- </div>
+<header class="hero2">
+  <div class="hero2-text">
+    <img class="mark" src="/img/icon-192.png" alt="Grimoire" width="56" height="56">
+    <p class="eyebrow">Grimoire · For the witch who practices alone</p>
+    <h1>Your practice deserves a home. <em>Your work deserves proof.</em></h1>
+    <p class="sub">Grimoire is the app that houses every ritual you do, keeps you on rhythm when life gets busy, and shows you what your work has brought to pass.</p>
+    ${ctaBlock('hero')}
+    <a class="textlink" href="/quiz/">Or find out how strong your practice is <span>→</span></a>
+  </div>
+  <div class="hero2-art">
+    <div class="arch"><img src="${U(PHOTO.hands, 900, 1200)}" alt="Hands holding a lit candle in the dark" width="450" height="600"></div>
+    <div class="phone float"><img src="/img/app-home.jpg" alt="Grimoire Home: today's planet, the moon and your intention for the month" width="780" height="1600"></div>
+    <a class="moonline" data-moon href="/moon-phase-today/"><span>🌙</span><span>Tonight's moon</span></a>
+  </div>
 </header>
 
+<section class="promises">
+  <div><i>I</i><b>House it</b><span>Every ritual, message and dream in one place you can search.</span></div>
+  <div><i>II</i><b>Keep it</b><span>A schedule and reminders, so the work gets done on time.</span></div>
+  <div><i>III</i><b>See it work</b><span>What you asked, what you did, and what came to pass.</span></div>
+</section>
+
 <section class="vibe" aria-label="The practice">
-  ${[['altar', 'Candles and a moon altar laid out for a working'], ['hands', 'Hands holding a lit white candle'], ['herbs', 'Fresh lavender, chamomile and herbs on a wooden table'], ['oracle', 'Oracle cards, amethyst and tealights on a dark cloth'], ['moon', 'Full moon rising over the trees'], ['book', 'A leather book with a quill and dried leaves'], ['incense', 'Incense smoke rising beside crystals and cards']]
+  ${[['altar', 'Candles and a moon altar laid out for a working'], ['herbs', 'Fresh lavender, chamomile and herbs on a wooden table'], ['oracle', 'Oracle cards, amethyst and tealights on a dark cloth'], ['moon', 'Full moon rising over the trees'], ['book', 'A leather book with a quill and dried leaves'], ['incense', 'Incense smoke rising beside crystals and cards'], ['tealights', 'Tealights burning on a dark table']]
     .map(([k, alt]) => `<img loading="lazy" src="${U(PHOTO[k], 520, 680)}" alt="${alt}" width="260" height="340">`).join('')}
 </section>
-
-<section class="wrap" style="padding:26px 24px 64px">
-  <div class="truststrip">
-    <div><b>Private by design</b><span>No followers, no judgment</span></div>
-    <div><b>Every path welcome</b><span>Your tradition stays yours</span></div>
-    <div><b>2 minutes</b><span>To plant your first intention</span></div>
-  </div>
-</section>
-
-<div class="rule" style="max-width:420px"></div>
 
 <section class="wrap">
   <p class="eyebrow center" style="margin-bottom:10px">You know this feeling</p>
   <h2 class="sec-title">You do the work. So why does it feel like starting over every time?</h2>
   <div class="pains">
-    <div class="pain"><span>📓</span><p>Your workings are scattered across notebooks, journals, notes apps and a camera roll of screenshots you can never find on the night you need them.</p></div>
-    <div class="pain"><span>🌑</span><p>You always intend to work the monthly moons, but life gets so busy you only remember once they've passed.</p></div>
-    <div class="pain"><span>👁</span><p>You get signs and confirmations all the time, but you never write them down. So you lose faith and momentum in an outcome that was already manifesting.</p></div>
-    <div class="pain"><span>🤫</span><p>You practice alone, in private, with no record and no witness. Not even future you.</p></div>
+    ${[
+      'Your rituals live in three notebooks, a notes app and a camera roll of screenshots. On the night you need one, you cannot find it.',
+      'A message came through in ritual. You wrote it down somewhere. You have no idea where.',
+      'The new moon was three days ago. You meant to work it.',
+      'Your money work was due last week. Your altar is waiting. Life got busy.',
+      'You made a promise in your practice, and now you cannot remember exactly what you promised.',
+      'You woke from a dream that mattered. By noon it was gone.',
+      'You have practiced for years, and you could not say which of your workings actually delivered.',
+    ].map(x => `<div class="pain"><span>✦</span><p>${x}</p></div>`).join('\n    ')}
   </div>
   <div class="agitate">
-    <p>Scattered doesn't just cost you notes. It costs you the proof.</p>
-    <p>It's asking for the same thing at every new moon because you can't see what already moved. It's workings that never compound, because last season's lessons are in a notebook you lost. It's real results, forgotten, so your own power stays invisible to the one person who most needs to see it: you.</p>
+    <p>Scattered does not just cost you notes. It costs you the proof.</p>
+    <p>It is asking for the same thing at every new moon because you cannot see what already moved. It is workings that never build on each other, because last season's lessons are in a notebook you lost. It is real results, forgotten, so your own power stays invisible to the one person who most needs to see it: you.</p>
   </div>
-  <p class="turn">The witches whose work works all keep one thing.<br>The book.</p>
 </section>
 
 <section class="wrap wide">
-  <p class="eyebrow center" style="margin-bottom:10px">One app. Your whole craft.</p>
-  <h2 class="sec-title">Grimoire is the book, kept for you.</h2>
-  <div class="frows">
-    <div class="frow">${scene('tealights', 'app-rituals', 'Grimoire Rituals: your book of shadows with working and standing rituals')}
-      <div class="ftext"><span class="kill">Never lose a working again</span>
-      <h3>Every working, written as you go</h3>
-      <p class="tr">Your grimoire stops being a pile of notes and becomes a book of receipts: what you asked, what you did, what moved.</p>
-      <p class="ev">Working and standing rituals, templates and search. Private to you, always.</p></div></div>
-    <div class="frow flip">${scene('moon', 'app-home', 'Grimoire Home: monthly intention, moon phase and upcoming alignments')}
-      <div class="ftext"><span class="kill">No moon slips past you</span>
-      <h3>Your intention, planted every cycle</h3>
-      <p class="tr">Each month opens with one question: what are you calling in? Answer it once, and the whole month works toward it.</p>
-      <p class="ev">Monthly intention, reminders and upcoming alignments on your Home page.</p></div></div>
-    <div class="frow">${scene('book', 'app-journal', 'Grimoire Journal: ritual notes, reflections and signs with moon stamps')}
-      <div class="ftext"><span class="kill">Stop forgetting your proof</span>
-      <h3>Catch the signs while they're fresh</h3>
-      <p class="tr">Log the confirmations the moment they arrive. Watch an ask move from spoken, to stirring, to came to pass. In your own words.</p>
-      <p class="ev">A journal for whispers, dreams and small magics, tied to the ask they answer.</p></div></div>
-    <div class="frow flip">${scene('wheel', 'app-planets', "Grimoire Planets: today's ruling planet, best workings, herbs and crystals")}
-      <div class="ftext"><span class="kill">Work in the right hour</span>
-      <h3>Timing, without the math</h3>
-      <p class="tr">The old workers kept the days and the hours. Grimoire keeps them for you, so your working lands when the window is open.</p>
-      <p class="ev">Planetary days and hours, with what each one favors.</p></div></div>
+  <div class="testband">
+    <div class="testband-art" aria-hidden="true">
+      <div class="dial"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="track"/><circle cx="60" cy="60" r="52" class="arc demo"/></svg><div class="dial-num"><b>?</b><span>out of 100</span></div></div>
+      <div class="bars mini"><div class="bar"><div class="bar-top"><b>Keeping</b></div><div class="bar-track"><i style="width:62%"></i></div></div><div class="bar"><div class="bar-top"><b>Rhythm</b></div><div class="bar-track"><i style="width:34%"></i></div></div><div class="bar"><div class="bar-top"><b>Proof</b></div><div class="bar-track"><i style="width:48%"></i></div></div></div>
+    </div>
+    <div class="testband-text">
+      <p class="eyebrow">The Practice Strength Test</p>
+      <h2>How strong is your practice, really?</h2>
+      <p>Twelve honest questions about how you keep, tend and track your work. You get a score out of 100, and you see exactly where your practice holds and where it leaks.</p>
+      <ul>
+        <li>Are your rituals and messages written where you can find them?</li>
+        <li>Are the moons, your altar and your workings being kept on time?</li>
+        <li>Can you see what your work has actually brought to pass?</li>
+      </ul>
+      <a class="btn" href="/quiz/">Test my practice</a>
+      <p class="btn-note">2 minutes. Nobody sees your answers but you.</p>
+    </div>
   </div>
+</section>
+
+<section class="wrap wide">
+  <p class="eyebrow center" style="margin-bottom:10px">What Grimoire does</p>
+  <h2 class="sec-title">One app. Three things your practice has been missing.</h2>
+  <div class="frows">
+    <div class="frow">${duo('app-library', 'app-journal', 'book', 'Grimoire library of rituals, with the journal behind it')}
+      <div class="ftext"><span class="kill"><i>I</i> A home for your practice</span>
+      <h3>Everything you have ever worked, in one place.</h3>
+      <p class="tr">Every ritual, written once and kept: the words, the ingredients, the timing. Every message that came through, every dream, every promise, dated and stamped with the moon. Found again in seconds.</p>
+      <ul><li>A searchable library of your rituals and workings</li><li>A journal for channelings, dreams, signs and revelations</li><li>Private to you. No followers, no feed.</li></ul></div></div>
+    <div class="frow flip">${duo('app-schedule', 'app-planets', 'moon', 'Grimoire schedule of upcoming rituals, with planetary timing behind it')}
+      <div class="ftext"><span class="kill"><i>II</i> A practice you actually keep</span>
+      <h3>Grounded, even when life gets busy.</h3>
+      <p class="tr">Put your rituals on a schedule and Grimoire reminds you before they are due. Money work, love work, altar tending, the new moon: done on time, not remembered three days late.</p>
+      <ul><li>Schedule any ritual, once or on a rhythm</li><li>Reminders before each one is due</li><li>New moons, full moons and planetary hours, kept for you</li></ul></div></div>
+    <div class="frow">${duo('app-results', 'app-home', 'tealights', 'Grimoire results: each ask with its signs and what came to pass')}
+      <div class="ftext"><span class="kill"><i>III</i> Proof that your work works</span>
+      <h3>See what your work has brought to pass.</h3>
+      <p class="tr">Every ask is tied to the working behind it and the signs along the way. When it comes to pass, you mark it. In time you stop wondering whether it works, because you can read the answer in your own record.</p>
+      <ul><li>Each ask, followed from spoken to came to pass</li><li>Signs logged against the ask they answer</li><li>See which workings delivered for you</li></ul></div></div>
+  </div>
+  <p class="turn">The witches whose work works all keep one thing.<br>The book.</p>
 </section>
 
 <section class="wrap" id="begin">
@@ -220,11 +243,10 @@ add({
 
 <section class="wrap">
   <div class="quiz">
-    <div class="qmark">❝</div>
-    <h2>Not sure where your practice is leaking power?</h2>
-    <p>Answer seven questions and Grimoire will read your practice: where it's strong, where it's scattered, and which working to begin with this cycle.</p>
-    <a class="btn" href="/quiz/">Read my practice</a>
-    <p class="btn-note">Takes 2 minutes. Free.</p>
+    <p class="eyebrow" style="margin-bottom:10px">The Practice Strength Test</p>
+    <h2>Not ready to join yet? Get your score first.</h2>
+    <p>Twelve questions, two minutes, one honest number out of 100.</p>
+    <a class="btn ghost" href="/quiz/">Test my practice</a>
   </div>
 </section>
 
@@ -508,7 +530,7 @@ add({
   <p class="eyebrow">Digital grimoire</p>
   <h1>A book of shadows app that keeps up with your practice</h1>
   <p class="lede">A book of shadows is a witch's own record: what she did, when, and what came of it. Grimoire is that book, kept on your phone, private to you.</p>
-  <div class="hero-shot" style="margin-top:34px"><div class="phone"><img src="/img/app-rituals.jpg" alt="Grimoire rituals screen: working and standing rituals in a digital book of shadows"></div></div>
+  <div class="hero-shot" style="margin-top:34px"><div class="phone"><img src="/img/app-library.jpg" alt="Grimoire rituals screen: working and standing rituals in a digital book of shadows"></div></div>
   <h2>What goes in a book of shadows</h2>
   <ul>
     <li><b>Your workings and rituals</b>, with what you used and how you did them.</li>
@@ -547,10 +569,10 @@ add({
   ${ctaBlock('waitlist-page')}
 </header>
 <section class="wrap" style="padding-top:20px">
-  <div class="quiz"><div class="qmark">❝</div>
+  <div class="quiz">
     <h2>While you wait</h2>
-    <p>Answer seven questions and get a reading of your practice: where it is strong, where it leaks power, and the one working to begin with this cycle.</p>
-    <a class="btn ghost" href="/quiz/">Read my practice</a>
+    <p>Take the Practice Strength Test. Twelve questions, and you get a score out of 100 showing where your practice holds and where it leaks.</p>
+    <a class="btn ghost" href="/quiz/">Test my practice</a>
   </div>
 </section>`,
 });
