@@ -39,6 +39,7 @@ export const SYNCED_KEYS = [
   'grimoire_deleted_rituals',
   'grimoire_profile',
   'grimoire_spell_research',
+  'grimoire_image_remote',
 ];
 
 const META_KEY = 'grimoire_sync_meta'; // { [key]: ISO time of last local write or applied pull }
@@ -78,7 +79,7 @@ async function currentUserId(): Promise<string | null> {
  * or a secured account); otherwise creates the silent anonymous identity
  * itself — sync must not depend on CIRCLE_ENABLED, which ships later.
  */
-async function ensureUserId(): Promise<string | null> {
+export async function ensureUserId(): Promise<string | null> {
   const existing = await currentUserId();
   if (existing) return existing;
   try {

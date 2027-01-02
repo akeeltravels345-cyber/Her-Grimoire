@@ -5,6 +5,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { theme } from '../constants/theme';
 import ImageViewer from './ImageViewer';
+import { resolveImageUri, remoteImageUri } from '../services/images';
 
 interface ImageDisplayProps {
   imageUri: string;
@@ -23,6 +24,12 @@ export default function ImageDisplay({
   size = 120,
 }: ImageDisplayProps) {
   const [fullScreen, setFullScreen] = useState(false);
+  // Stored refs resolve to the local file; if that file is gone (new device,
+  // reinstall) fall back to the synced cloud copy.
+  const [useRemote, setUseRemote] = useState(false);
+  const local = resolveImageUri(imageUri);
+  const remote = remoteImageUri(imageUri);
+  const shownUri = (useRemote && remote) ? remote : local || remote;
 
   const open = () => {
     Haptics.selectionAsync().catch(() => {});
@@ -33,9 +40,10 @@ export default function ImageDisplay({
     <View style={[styles.container, { width: size, height: size }]}>
       <Pressable onPress={open} accessibilityRole="imagebutton" accessibilityLabel="View image full screen" style={{ flex: 1 }}>
         <Image
-          source={{ uri: imageUri }}
+          source={{ uri: shownUri }}
           style={[styles.image, { width: size, height: size }]}
           contentFit="cover"
+          onError={() => { if (remote && !useRemote) setUseRemote(true); }}
         />
       </Pressable>
       {onRemove && (
@@ -47,7 +55,7 @@ export default function ImageDisplay({
         </Pressable>
       )}
 
-      <ImageViewer uri={imageUri} visible={fullScreen} onClose={() => setFullScreen(false)} />
+      <ImageViewer uri={shownUri || imageUri} visible={fullScreen} onClose={() => setFullScreen(false)} />
     </View>
   );
 }

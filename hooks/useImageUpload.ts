@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as Haptics from 'expo-haptics';
+import { GIMG_SCHEME, queueImageUpload, uploadImageBlobWeb, imageFileName, imagesDir } from '../services/images';
 
 export interface ImageUploadResult {
   uri: string;
@@ -68,6 +70,51 @@ async function compressAndOptimizeImage(imageUri: string): Promise<{ uri: string
   }
 }
 
+/**
+ * Compress the picked image and store it. Native: saved under the app's
+ * grimoire_images folder, referred to by a stable `gimg://<name>` ref (never
+ * an absolute path, which breaks on every app update) and queued for cloud
+ * mirroring. Web: uploaded straight to cloud storage and referred to by URL.
+ */
+async function saveOptimized(
+  sourceUri: string,
+  setError: (msg: string) => void,
+): Promise<ImageUploadResult | null> {
+  const optimized = await compressAndOptimizeImage(sourceUri);
+  const fileName = `img_${Date.now()}.jpg`;
+
+  if (Platform.OS === 'web') {
+    const url = await uploadImageBlobWeb(optimized.uri, fileName);
+    if (!url) {
+      setError('Could not save the image. Check your connection and try again.');
+      return null;
+    }
+    return { uri: url, fileName, size: 0, width: optimized.width, height: optimized.height };
+  }
+
+  await ensureImagesDirectory();
+  const filePath = `${GRIMOIRE_IMAGES_DIR}${fileName}`;
+  await FileSystem.copyAsync({ from: optimized.uri, to: filePath });
+
+  const fileInfo = await FileSystem.getInfoAsync(filePath);
+  const fileSize = fileInfo.exists ? (fileInfo as any).size || 0 : 0;
+  const fileSizeMB = fileSize / (1024 * 1024);
+  if (fileSizeMB > MAX_FILE_SIZE_MB) {
+    await FileSystem.deleteAsync(filePath, { idempotent: true });
+    setError(`Image too large (${fileSizeMB.toFixed(1)}MB). Max: ${MAX_FILE_SIZE_MB}MB`);
+    return null;
+  }
+
+  queueImageUpload(fileName).catch(() => {});
+  return {
+    uri: `${GIMG_SCHEME}${fileName}`,
+    fileName,
+    size: fileSize,
+    width: optimized.width,
+    height: optimized.height,
+  };
+}
+
 export function useImageUpload() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -103,40 +150,9 @@ export function useImageUpload() {
         return null;
       }
 
-      // Ensure directory exists
-      await ensureImagesDirectory();
-
-      // Compress and optimize image
-      const optimized = await compressAndOptimizeImage(asset.uri);
-
-      // Save image to app directory
-      const fileName = `img_${Date.now()}.jpg`;
-      const filePath = `${GRIMOIRE_IMAGES_DIR}${fileName}`;
-
-      await FileSystem.copyAsync({
-        from: optimized.uri,
-        to: filePath,
-      });
-
-      // Verify file size
-      const fileInfo = await FileSystem.getInfoAsync(filePath);
-      const fileSizeMB = (fileInfo.size || 0) / (1024 * 1024);
-
-      if (fileSizeMB > MAX_FILE_SIZE_MB) {
-        await FileSystem.deleteAsync(filePath, { idempotent: true });
-        setError(`Image too large (${fileSizeMB.toFixed(1)}MB). Max: ${MAX_FILE_SIZE_MB}MB`);
-        return null;
-      }
-
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-
-      return {
-        uri: `file://${filePath}`,
-        fileName,
-        size: fileInfo.size || 0,
-        width: optimized.width,
-        height: optimized.height,
-      };
+      const saved = await saveOptimized(asset.uri, setError);
+      if (saved) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      return saved;
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to upload image';
       console.error('Error picking image:', err);
@@ -178,40 +194,9 @@ export function useImageUpload() {
         return null;
       }
 
-      // Ensure directory exists
-      await ensureImagesDirectory();
-
-      // Compress and optimize image
-      const optimized = await compressAndOptimizeImage(asset.uri);
-
-      // Save image to app directory
-      const fileName = `img_${Date.now()}.jpg`;
-      const filePath = `${GRIMOIRE_IMAGES_DIR}${fileName}`;
-
-      await FileSystem.copyAsync({
-        from: optimized.uri,
-        to: filePath,
-      });
-
-      // Verify file size
-      const fileInfo = await FileSystem.getInfoAsync(filePath);
-      const fileSizeMB = (fileInfo.size || 0) / (1024 * 1024);
-
-      if (fileSizeMB > MAX_FILE_SIZE_MB) {
-        await FileSystem.deleteAsync(filePath, { idempotent: true });
-        setError(`Image too large (${fileSizeMB.toFixed(1)}MB). Max: ${MAX_FILE_SIZE_MB}MB`);
-        return null;
-      }
-
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-
-      return {
-        uri: `file://${filePath}`,
-        fileName,
-        size: fileInfo.size || 0,
-        width: optimized.width,
-        height: optimized.height,
-      };
+      const saved = await saveOptimized(asset.uri, setError);
+      if (saved) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      return saved;
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to take photo';
       console.error('Error taking photo:', err);
@@ -225,8 +210,12 @@ export function useImageUpload() {
 
   const deleteImage = async (imageUri: string): Promise<boolean> => {
     try {
-      // Handle file:// protocol
-      const filePath = imageUri.startsWith('file://') ? imageUri.slice(7) : imageUri;
+      if (Platform.OS === 'web') return true; // remote copies are kept
+      const name = imageFileName(imageUri);
+      const dir = imagesDir();
+      const filePath = name && dir
+        ? `${dir}${name}`
+        : imageUri.startsWith('file://') ? imageUri.slice(7) : imageUri;
       await FileSystem.deleteAsync(filePath, { idempotent: true });
       return true;
     } catch (error) {
@@ -237,7 +226,7 @@ export function useImageUpload() {
 
   const deleteAndReplace = async (oldImageUri: string | undefined, newImageUri: string): Promise<void> => {
     // Delete old image if it exists
-    if (oldImageUri && (oldImageUri.includes(GRIMOIRE_IMAGES_DIR) || oldImageUri.startsWith('file://'))) {
+    if (oldImageUri && (oldImageUri.startsWith(GIMG_SCHEME) || oldImageUri.includes('grimoire_images/') || oldImageUri.startsWith('file://'))) {
       await deleteImage(oldImageUri);
     }
   };

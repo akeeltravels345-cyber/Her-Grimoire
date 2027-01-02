@@ -8,6 +8,7 @@ import { DeletedRitualBundle, Ritual, JournalEntry, ManifestationRecord, Manifes
 import { getCycleWindow, getSeasonGateInWindow, toCycleId } from '../services/lunarCycles';
 import { maybeSeedDemoPractice } from '../services/demoSeed';
 import { pullPracticeData, syncedSetItem, stampAllLocal, schedulePushAll, clearRemotePracticeData } from '../services/practiceSync';
+import { initImageResolver, flushImageUploads } from '../services/images';
 import { askKey, findAskForRitual, findOpenAskByWords, mergeDuplicateOpenAsks } from '../services/asks';
 import { isRecurring, collapseSeriesInstances, normalizeRecurring, completeOccurrence, skipOccurrence, reanchorRecurring, occurrencesBetween, isOccurrenceDone, isOccurrenceSkipped, dayKey as occDayKey } from '../services/recurrence';
 import { DEMO_SEED_ENABLED } from '../constants/featureFlags';
@@ -569,6 +570,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         // fresh device (or cleared browser) restores the practice. No-op in
         // demo builds or when offline.
         try { await pullPracticeData(); } catch {}
+        // Image refs resolve synchronously during render; prime the synced
+        // filename -> cloud URL map first, then retry any pending uploads.
+        try { await initImageResolver(); } catch {}
+        flushImageUploads().catch(() => {});
         const storedVersion = await AsyncStorage.getItem(DATA_VERSION_KEY);
 
         if (storedVersion !== CURRENT_DATA_VERSION) {
@@ -813,6 +818,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return changed ? next : prev;
       });
       scheduleAllReminders();
+      flushImageUploads().catch(() => {});
     });
     return () => { unsub(); sub.remove(); };
   }, [isLoaded, scheduleAllReminders]);
