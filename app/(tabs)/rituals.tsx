@@ -18,6 +18,7 @@ import { nextFullMoon, nextNewMoon } from '../../utils/moonPhase';
 import { useApp } from '../../contexts/AppContext';
 import { useAlert } from '@/template';
 import { getComputedStatus, getDaysUntil, getUniqueRitualCounts, Ritual } from '../../services/mockData';
+import { isRecurring, occurrencesBetween, isOccurrenceDone, isOccurrenceSkipped } from '../../services/recurrence';
 import SwipeableRow from '../../components/SwipeableRow';
 import GradientScreen from '../../components/GradientScreen';
 import ImageDisplay from '../../components/ImageDisplay';
@@ -145,7 +146,7 @@ export default function RitualsScreen() {
   const { width: windowWidth } = useWindowDimensions();
   const router = useRouter();
   const params = useLocalSearchParams<{ focusDate?: string; tab?: string }>();
-  const { rituals, libraryRituals, categories, categoryColors, manifestations, updateStatus, updateRitual, deleteRitual, deleteLibraryRitual, deleteFutureInSeries, stopSchedule, addJournalEntry, moods, addMood, deleteMood, deleteManifestationRecord, addManifestationResult, undoLastManifestationAction } = useApp();
+  const { rituals, libraryRituals, categories, categoryColors, manifestations, updateStatus, updateRitual, deleteRitual, deleteLibraryRitual, deleteFutureInSeries, deleteEntireSeries, stopSchedule, addJournalEntry, moods, addMood, deleteMood, deleteManifestationRecord, addManifestationResult, undoLastManifestationAction } = useApp();
   const { showAlert } = useAlert();
 
   const [tabMode, setTabModeState] = useState<TabMode>('library');
@@ -243,12 +244,30 @@ export default function RitualsScreen() {
   const dayRitualMap = useMemo(() => {
     // Week and month views render from this map, so the category filter and
     // search apply here — otherwise the filter chips change nothing.
+    // Recurring rituals are expanded over the visible range from their rule:
+    // past occurrences come from what was actually done (completedDates),
+    // today and future from the pattern.
     const q = practSearch.toLowerCase().trim();
     const map = new Map<string, RitualWithComputed[]>();
+
+    // The range both views can show: the viewed week plus the viewed month.
+    const weekStart = getWeekStart(today);
+    weekStart.setDate(weekStart.getDate() + weekOffset * 7);
+    const weekEnd = new Date(weekStart); weekEnd.setDate(weekEnd.getDate() + 6);
+    const viewedMonth = new Date(today.getFullYear(), today.getMonth() + monthOffset, 1);
+    const monthStart = viewedMonth;
+    const monthEnd = new Date(viewedMonth.getFullYear(), viewedMonth.getMonth() + 1, 0);
+    const rangeStart = weekStart < monthStart ? weekStart : monthStart;
+    const rangeEnd = weekEnd > monthEnd ? weekEnd : monthEnd;
+    const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+
+    const push = (r: RitualWithComputed, d: Date) => {
+      const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(r);
+    };
+
     ritualsWithComputed.forEach(r => {
-      // Undated "as needed" rituals surface under today, else they show nowhere.
-      const asNeededToday = !r.scheduledDate && r.schedule === 'as_needed' && r.status !== 'completed';
-      if (!r.scheduledDate && !asNeededToday) return;
       const categoryIds = r.categories && r.categories.length > 0 ? r.categories : (r.category ? [r.category] : []);
       if (activeCategory !== 'all' && !categoryIds.includes(activeCategory)) return;
       if (q) {
@@ -258,13 +277,26 @@ export default function RitualsScreen() {
           cat?.name.toLowerCase().includes(q);
         if (!hit) return;
       }
+      if (isRecurring(r)) {
+        occurrencesBetween(r, rangeStart, rangeEnd).forEach(day => {
+          if (isOccurrenceSkipped(r, day)) return; // let pass = quiet
+          const done = isOccurrenceDone(r, day);
+          const diff = Math.round((day.getTime() - todayStart) / 86400000);
+          const computedStatus: RitualWithComputed['computedStatus'] =
+            done ? 'completed' : diff < 0 ? 'overdue' : diff <= 3 ? 'approaching' : 'scheduled';
+          const at = new Date(day); at.setHours(12, 0, 0, 0);
+          push({ ...r, scheduledDate: at.toISOString(), status: done ? 'completed' : 'scheduled', computedStatus }, day);
+        });
+        return;
+      }
+      // Undated "as needed" rituals surface under today, else they show nowhere.
+      const asNeededToday = !r.scheduledDate && r.schedule === 'as_needed' && r.status !== 'completed';
+      if (!r.scheduledDate && !asNeededToday) return;
       const d = r.scheduledDate ? new Date(r.scheduledDate) : new Date();
-      const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-      if (!map.has(key)) map.set(key, []);
-      map.get(key)!.push(r);
+      push(r, d);
     });
     return map;
-  }, [ritualsWithComputed, activeCategory, practSearch, categories]);
+  }, [ritualsWithComputed, activeCategory, practSearch, categories, today, weekOffset, monthOffset]);
 
   const filteredLibrary = useMemo(() => {
     let list = libraryRituals;
@@ -466,65 +498,41 @@ export default function RitualsScreen() {
         buttons
       );
     } else if (ritual.seriesId) {
-      const seriesCount = rituals.filter(r => r.seriesId === ritual.seriesId).length;
-      const futureCount = rituals.filter(r => r.seriesId === ritual.seriesId && r.status !== 'completed' && r.scheduledDate && new Date(r.scheduledDate).getTime() >= new Date(ritual.scheduledDate || '').getTime()).length;
+      // A recurring ritual is one record with a rule, so the choices are about
+      // the rule, not about clone instances.
       const buttons: any[] = [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'This Only',
+          text: 'Let This One Pass',
           onPress: () => {
-            showHistoryChoice(
-              () => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); },
-              () => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); }
-            );
-          }
+            updateStatus(ritual.id, 'dismissed');
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+          },
         },
-      ];
-      if (futureCount > 1) {
-        buttons.push({
-          text: `This & Future (${futureCount})`,
+        {
+          text: 'End the Schedule',
+          onPress: () => {
+            stopSchedule(ritual.seriesId!);
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+          },
+        },
+        {
+          text: 'Delete Ritual & History',
           style: 'destructive',
           onPress: () => {
-            showAlert(
-              'Delete Future Rituals?',
-              `Delete this and ${futureCount - 1} future ritual${futureCount - 1 === 1 ? '' : 's'}. Keep or delete their history?`,
-              [
-                { text: 'Cancel', style: 'cancel' },
-                {
-                  text: 'Keep History',
-                  onPress: () => {
-                    // Delete future but preserve history
-                    const futureRituals = rituals.filter(r =>
-                      r.seriesId === ritual.seriesId &&
-                      r.status !== 'completed' &&
-                      r.scheduledDate &&
-                      new Date(r.scheduledDate).getTime() >= new Date(ritual.scheduledDate || '').getTime()
-                    );
-                    futureRituals.forEach(r => deleteRitual(r.id, false));
-                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-                  }
-                },
-                {
-                  text: 'Delete All',
-                  style: 'destructive',
-                  onPress: () => {
-                    deleteFutureInSeries(ritual.seriesId!, ritual.scheduledDate || new Date().toISOString());
-                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-                  }
-                },
-              ]
-            );
-          }
-        });
-      }
-      showAlert('Delete Ritual', `This ritual is part of a ${getScheduleLabel(ritual.schedule, ritual.scheduleDetail)} series (${seriesCount} total). What would you like to delete?`, buttons);
+            deleteEntireSeries(ritual.seriesId!);
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+          },
+        },
+      ];
+      showAlert('This Ritual Repeats', `${ritual.name} is ${getScheduleLabel(ritual.schedule, ritual.scheduleDetail).toLowerCase()}. What would you like to do?`, buttons);
     } else {
       showHistoryChoice(
         () => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); },
         () => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); }
       );
     }
-  }, [rituals, deleteRitual, deleteFutureInSeries, showAlert]);
+  }, [rituals, deleteRitual, deleteEntireSeries, stopSchedule, updateStatus, showAlert]);
 
   // ─── Redesign helpers (phase 2) ────────────────────────────────────────────
   const catOf = (r: { categories?: string[]; category?: string }) => {

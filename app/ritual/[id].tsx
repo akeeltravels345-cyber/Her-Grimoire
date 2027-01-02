@@ -13,6 +13,7 @@ import { StepsList } from '../../components/StepsEditor';
 import { useApp } from '../../contexts/AppContext';
 import { useAlert } from '@/template';
 import { getComputedStatus, getDaysUntil as getDaysUntilCount, Ritual } from '../../services/mockData';
+import { isRecurring } from '../../services/recurrence';
 import StarField from '../../components/StarField';
 import ImageDisplay from '../../components/ImageDisplay';
 import { RitualHeader } from '../../components/RitualHeader';
@@ -116,15 +117,11 @@ export default function RitualDetailScreen() {
     : `In ${daysCount} days`
     : null;
 
-  // Series info
-  const isPartOfSeries = Boolean(ritual.seriesId);
-  const seriesCount = isPartOfSeries ? rituals.filter(r => r.seriesId === ritual.seriesId).length : 0;
-  const futureInSeries = isPartOfSeries ? rituals.filter(r =>
-    r.seriesId === ritual.seriesId &&
-    r.status !== 'completed' &&
-    r.scheduledDate &&
-    new Date(r.scheduledDate).getTime() > new Date().getTime()
-  ).length : 0;
+  // Series info: a recurring ritual is one record with a rule, so "the series"
+  // is the schedule itself. It has future occurrences while it is still due.
+  const isPartOfSeries = Boolean(ritual.seriesId) && isRecurring(ritual);
+  const seriesCount = isPartOfSeries ? Math.max(1, (ritual.completedDates?.length || 0) + 1) : 0;
+  const futureInSeries = isPartOfSeries && ritual.scheduledDate ? 1 : 0;
 
   const startEditing = () => {
     if (!ritual) return;
@@ -329,63 +326,29 @@ export default function RitualDetailScreen() {
         buttons
       );
     } else if (isPartOfSeries) {
-      const buttons: any[] = [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'This Only',
-          onPress: () => {
-            showHistoryChoice(
-              () => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); router.back(); },
-              () => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); router.back(); }
-            );
-          }
-        },
-      ];
-
-      if (futureInSeries > 0 && ritual.scheduledDate) {
-        buttons.push({
-          text: `This & Future (${futureInSeries})`,
-          style: 'destructive',
-          onPress: () => {
-            showAlert(
-              'Delete Future Rituals?',
-              `Delete this and ${futureInSeries - 1} future ritual${futureInSeries - 1 === 1 ? '' : 's'}. Keep or delete their history?`,
-              [
-                { text: 'Cancel', style: 'cancel' },
-                {
-                  text: 'Keep History',
-                  onPress: () => {
-                    // Delete future but preserve history
-                    const futureRituals = rituals.filter(r =>
-                      r.seriesId === ritual.seriesId &&
-                      r.status !== 'completed' &&
-                      r.scheduledDate &&
-                      new Date(r.scheduledDate).getTime() >= new Date(ritual.scheduledDate || '').getTime()
-                    );
-                    futureRituals.forEach(r => deleteRitual(r.id, false));
-                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-                    router.back();
-                  }
-                },
-                {
-                  text: 'Delete All',
-                  style: 'destructive',
-                  onPress: () => {
-                    deleteFutureInSeries(ritual.seriesId!, ritual.scheduledDate!);
-                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-                    router.back();
-                  }
-                },
-              ]
-            );
-          },
-        });
-      }
-
+      // One record with a rule: choices act on the schedule, not on clones.
       showAlert(
-        'Delete Ritual',
-        `This is part of a ${getScheduleLabel(ritual.schedule, ritual.scheduleDetail)} series (${seriesCount} total). What would you like to delete?`,
-        buttons
+        'This Ritual Repeats',
+        `${ritual.name} is ${getScheduleLabel(ritual.schedule, ritual.scheduleDetail).toLowerCase()}. What would you like to do?`,
+        [
+          { text: 'Cancel', style: 'cancel' },
+          {
+            text: 'End the Schedule',
+            onPress: () => {
+              stopSchedule(ritual.seriesId!);
+              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+            },
+          },
+          {
+            text: 'Delete Ritual & History',
+            style: 'destructive',
+            onPress: () => {
+              deleteEntireSeries(ritual.seriesId!);
+              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+              router.back();
+            },
+          },
+        ]
       );
     } else {
       showHistoryChoice(

@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import type { Ritual } from './mockData';
+import { isRecurring, occursOnDay, isOccurrenceDone, isOccurrenceSkipped } from './recurrence';
 import { nextFullMoon, nextNewMoon, localDayKey } from '../utils/moonPhase';
 import { tonightsWhisper } from '../utils/whispers';
 import { getNextSeasonGate } from './lunarCycles';
@@ -169,6 +170,13 @@ const sameLocalDay = (iso: string | undefined, day: Date) => !!iso && localDayKe
 // ── which rituals a slot speaks for ───────────────────────────────────────
 const isOpen = (r: Ritual) => r.status !== 'completed' && r.status !== 'dismissed';
 
+/** Whether a ritual happens on the given local day: recurring rituals match
+ *  by rule (and stay quiet once that occurrence is done or let pass). */
+const happensOn = (r: Ritual, day: Date) =>
+  isRecurring(r)
+    ? occursOnDay(r, day) && !isOccurrenceDone(r, day) && !isOccurrenceSkipped(r, day)
+    : sameLocalDay(r.scheduledDate, day);
+
 /** The leads that apply to one ritual: its own override, else the global default. */
 export function leadsFor(r: Pick<Ritual, 'reminderLeads'>, s: NotifSettings): Lead[] {
   if (Array.isArray(r.reminderLeads)) return r.reminderLeads;
@@ -217,7 +225,7 @@ export function slotsForDay(day: Date, s: NotifSettings): Slot[] {
       slots.push({
         key: `am:${dk}`, kind: 'morning', fireAt: atLocalTime(day, s.morningTime),
         build: rituals => {
-          const rs = rituals.filter(r => isOpen(r) && sameLocalDay(r.scheduledDate, day) && leadsFor(r, s).includes('dayof'));
+          const rs = rituals.filter(r => isOpen(r) && happensOn(r, day) && leadsFor(r, s).includes('dayof'));
           if (!rs.length) return null;
           return rs.length === 1
             ? { title: `\u{1F56F} Reminder \u00B7 ${cleanName(rs[0].name)}`, body: 'Tonight, after dark.', url: urlFor(rs) }
@@ -229,7 +237,7 @@ export function slotsForDay(day: Date, s: NotifSettings): Slot[] {
       slots.push({
         key: `pm:${dk}`, kind: 'evening', fireAt: atLocalTime(day, s.eveningTime),
         build: rituals => {
-          const rs = rituals.filter(r => isOpen(r) && sameLocalDay(r.scheduledDate, day) && leadsFor(r, s).includes('dayof'));
+          const rs = rituals.filter(r => isOpen(r) && happensOn(r, day) && leadsFor(r, s).includes('dayof'));
           if (!rs.length) return null;
           return rs.length === 1
             ? { title: `\u{1F56F} Reminder \u00B7 ${cleanName(rs[0].name)}`, body: 'Still to do tonight.', url: urlFor(rs) }
@@ -241,8 +249,8 @@ export function slotsForDay(day: Date, s: NotifSettings): Slot[] {
     slots.push({
       key: `adv:${dk}`, kind: 'advance', fireAt: atLocalTime(day, s.morningTime),
       build: rituals => {
-        const in3 = rituals.filter(r => isOpen(r) && sameLocalDay(r.scheduledDate, addDays(day, 3)) && leadsFor(r, s).includes('3d'));
-        const in1 = rituals.filter(r => isOpen(r) && sameLocalDay(r.scheduledDate, addDays(day, 1)) && leadsFor(r, s).includes('1d'));
+        const in3 = rituals.filter(r => isOpen(r) && happensOn(r, addDays(day, 3)) && leadsFor(r, s).includes('3d'));
+        const in1 = rituals.filter(r => isOpen(r) && happensOn(r, addDays(day, 1)) && leadsFor(r, s).includes('1d'));
         if (!in3.length && !in1.length) return null;
         const all = [...in1, ...in3];
         const weekday = new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(addDays(day, 3));

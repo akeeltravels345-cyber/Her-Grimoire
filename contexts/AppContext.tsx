@@ -9,6 +9,7 @@ import { getCycleWindow, getSeasonGateInWindow, toCycleId } from '../services/lu
 import { maybeSeedDemoPractice } from '../services/demoSeed';
 import { pullPracticeData, syncedSetItem, stampAllLocal, schedulePushAll, clearRemotePracticeData } from '../services/practiceSync';
 import { askKey, findAskForRitual, findOpenAskByWords, mergeDuplicateOpenAsks } from '../services/asks';
+import { isRecurring, collapseSeriesInstances, normalizeRecurring, completeOccurrence, skipOccurrence, reanchorRecurring, occurrencesBetween, isOccurrenceDone, isOccurrenceSkipped, dayKey as occDayKey } from '../services/recurrence';
 import { DEMO_SEED_ENABLED } from '../constants/featureFlags';
 import { DAY_RULERS, getPlanetByKey } from '../constants/planetaryData';
 import { PracticeCategory, DEFAULT_CATEGORIES, DEFAULT_CATEGORY_COLORS, DEFAULT_DEITIES, DEFAULT_DEITY_COLORS } from '../constants/config';
@@ -530,38 +531,6 @@ async function ensureCadenceNotifications(lastActivityISO: string | null) {
   } catch {}
 }
 
-// Helper: generate propagation dates
-function generatePropagationDates(schedule: string, startDate: Date): Date[] {
-  const dates: Date[] = [];
-  if (schedule === 'daily') {
-    for (let i = 1; i <= 30; i++) {
-      const d = new Date(startDate);
-      d.setDate(d.getDate() + i);
-      dates.push(d);
-    }
-  } else if (schedule === 'weekly') {
-    for (let i = 1; i <= 12; i++) {
-      const d = new Date(startDate);
-      d.setDate(d.getDate() + i * 7);
-      dates.push(d);
-    }
-  } else if (schedule === 'monthly') {
-    for (let i = 1; i <= 12; i++) {
-      const d = new Date(startDate);
-      d.setMonth(d.getMonth() + i);
-      dates.push(d);
-    }
-  } else if (schedule === 'moon_phase') {
-    const LUNAR_CYCLE = 29.53058867;
-    for (let i = 1; i <= 12; i++) {
-      const d = new Date(startDate);
-      d.setDate(d.getDate() + Math.round(i * LUNAR_CYCLE));
-      dates.push(d);
-    }
-  }
-  return dates;
-}
-
 export function AppProvider({ children }: { children: ReactNode }) {
   const [rituals, setRituals] = useState<Ritual[]>([]);
   const [categories, setCategories] = useState<PracticeCategory[]>(DEFAULT_CATEGORIES);
@@ -616,18 +585,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
           AsyncStorage.getItem(STANDALONE_KEY),
           AsyncStorage.getItem(LIBRARY_KEY),
         ]);
+        let loadedRituals: Ritual[] | null = null;
         if (ritualData) {
           try {
             const parsed = JSON.parse(ritualData);
             const migrated = migrateRitualsData(parsed);
             // Also migrate journal entries within each ritual, and backfill the
             // working/standing split for rituals created before the cycle engine
-            const withMigratedJournals = migrated.map(r => ({
+            loadedRituals = migrated.map(r => ({
               ...r,
               journal: migrateJournalEntriesData(r.journal || []),
               type: r.type ?? inferRitualType(r),
             }));
-            setRituals(withMigratedJournals);
           } catch {}
         }
         if (catData) { try { setCategories(JSON.parse(catData)); } catch {} }
@@ -640,13 +609,34 @@ export function AppProvider({ children }: { children: ReactNode }) {
           } catch {}
         }
         if (deityColorData) { try { setDeityColors(JSON.parse(deityColorData)); } catch {} }
+        let loadedManifs: ManifestationRecord[] = [];
         if (manifData) {
           try {
             const parsed = JSON.parse(manifData);
             const migrated = migrateManifestationsData(parsed);
             // One ask per wording: fold open duplicates (same words) into the oldest.
-            setManifestations(mergeDuplicateOpenAsks(migrated));
+            loadedManifs = mergeDuplicateOpenAsks(migrated);
           } catch {}
+        }
+        // Collapse clone-propagated series into single rule records (one-time
+        // after the recurrence rewrite, then a cheap no-op) and recompute each
+        // recurring ritual's current due date so stale misses lapse quietly.
+        if (loadedRituals) {
+          const collapsed = collapseSeriesInstances(loadedRituals, loadedManifs);
+          if (collapsed.changed) {
+            // One-time local safety net: keep the pre-collapse data on this
+            // device (never synced) in case anything needs recovering.
+            try {
+              const existing = await AsyncStorage.getItem('grimoire_precollapse_backup');
+              if (!existing && ritualData) {
+                await AsyncStorage.setItem('grimoire_precollapse_backup', JSON.stringify({ at: new Date().toISOString(), rituals: ritualData, manifestations: manifData || '[]' }));
+              }
+            } catch {}
+          }
+          setRituals(collapsed.rituals);
+          setManifestations(collapsed.manifestations);
+        } else if (manifData) {
+          setManifestations(loadedManifs);
         }
         if (standaloneData) {
           try {
@@ -788,7 +778,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!isLoaded || Platform.OS === 'web') return;
     const unsub = subscribeReminders(() => { scheduleAllReminders(); });
-    const sub = AppState.addEventListener('change', st => { if (st === 'active') scheduleAllReminders(); });
+    const sub = AppState.addEventListener('change', st => {
+      if (st !== 'active') return;
+      // Roll recurring due dates forward (a missed occurrence lapses quietly
+      // once the next one arrives), then replan reminders.
+      setRituals(prev => {
+        let changed = false;
+        const next = prev.map(r => {
+          const n = normalizeRecurring(r);
+          if (n !== r) changed = true;
+          return n;
+        });
+        return changed ? next : prev;
+      });
+      scheduleAllReminders();
+    });
     return () => { unsub(); sub.remove(); };
   }, [isLoaded, scheduleAllReminders]);
   useEffect(() => { if (isLoaded) syncedSetItem(CATEGORIES_KEY, JSON.stringify(categories)); }, [categories, isLoaded]);
@@ -1105,12 +1109,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const addRitual = (ritualInput: Omit<Ritual, 'id' | 'createdAt' | 'timesPerformed' | 'journal'> & { status?: Ritual['status'] }) => {
     // Rituals created before the add flow exposes a type picker get the backfill inference
     const ritual = { ...ritualInput, type: ritualInput.type ?? inferRitualType(ritualInput) };
-    console.log('[addRitual] Starting with ritual:', ritual);
     const id = Date.now().toString();
     const seriesId = 'series_' + id;
     const shouldPropagate = ['daily', 'weekly', 'monthly', 'moon_phase'].includes(ritual.schedule);
-
-    console.log('[addRitual] ID generated:', id, 'shouldPropagate:', shouldPropagate);
 
     const numConsecutive = ritual.consecutiveDays || 1;
     const groupId = numConsecutive > 1 ? 'group_' + id : undefined;
@@ -1121,7 +1122,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
       // --- Consecutive days mode: create a group of entries ---
       if (numConsecutive > 1 && ritual.scheduledDate) {
-        console.log('[addRitual] Entering consecutive days mode with numConsecutive:', numConsecutive);
         const baseDate = new Date(ritual.scheduledDate);
         const groupRituals: Ritual[] = [];
 
@@ -1142,11 +1142,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
             scheduledDate: d.toISOString(),
           });
         }
-        console.log('[addRitual] Created', groupRituals.length, 'group rituals');
         setRituals(prev => [...groupRituals, ...prev]);
       } else {
-        console.log('[addRitual] Entering normal mode');
-        // --- Normal mode (single or schedule-propagated) ---
+        // --- Normal mode: one record, recurring or not. A recurring ritual
+        // stores its rule (schedule + recurrenceAnchor); occurrences are
+        // computed on demand instead of materialised as clone records.
         let newRitual: Ritual = {
           ...ritual,
           id,
@@ -1156,42 +1156,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
           journal: [],
           status: ritual.status || 'scheduled',
           seriesId: shouldPropagate ? seriesId : undefined,
+          recurrenceAnchor: shouldPropagate ? (ritual.scheduledDate || new Date().toISOString()) : undefined,
         };
-
-        if (shouldPropagate && ritual.scheduledDate) {
-          console.log('[addRitual] Creating propagated series with shouldPropagate:', shouldPropagate);
-          const baseDate = new Date(ritual.scheduledDate);
-          const futureDates = generatePropagationDates(ritual.schedule, baseDate);
-          console.log('[addRitual] Generated', futureDates.length, 'future dates');
-          const propagatedRituals: Ritual[] = [newRitual];
-
-          for (let i = 0; i < futureDates.length; i++) {
-            propagatedRituals.push({
-              ...ritual,
-              id: id + '_p' + (i + 1),
-              seriesId,
-              libraryId: resolvedLibraryId,
-              createdAt: new Date().toISOString(),
-              timesPerformed: 0,
-              journal: [],
-              status: 'scheduled',
-              scheduledDate: futureDates[i].toISOString(),
-            });
-          }
-          console.log('[addRitual] Setting', propagatedRituals.length, 'propagated rituals');
-          setRituals(prev => [...propagatedRituals, ...prev]);
-        } else {
-          console.log('[addRitual] Setting single new ritual');
-          setRituals(prev => [newRitual, ...prev]);
-        }
+        if (shouldPropagate) newRitual = normalizeRecurring(newRitual);
+        setRituals(prev => [newRitual, ...prev]);
       }
 
       // Create manifestation with tangibleOutcome or ritual name as fallback
       const manifSource = (ritual.tangibleOutcome && ritual.tangibleOutcome.trim().length > 0)
         ? ritual.tangibleOutcome.trim()
         : ritual.name; // Use ritual name as default intention
-
-      console.log('[addRitual] Manifestation source:', manifSource);
 
       if (true) {  // Always create manifestation
         // Check if ritual is scheduled for this month or earlier
@@ -1207,7 +1181,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
           // Only create manifestation if ritual is in current month or earlier
           shouldCreateManif = (ritualYear < currentYear) || (ritualYear === currentYear && ritualMonth <= currentMonth);
-          console.log('[addRitual] Manifestation date check:', { ritualDate, shouldCreateManif });
         }
 
         if (shouldCreateManif) {
@@ -1219,8 +1192,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
           // Check if manifestation already exists (for series/group, only create once)
           // One ask per wording: an open ask with the same words already covers this ritual.
           const manifAlreadyExists = manifestations.some(m => m.id === manifId) || Boolean(findOpenAskByWords(manifSource, manifestations));
-
-          console.log('[addRitual] Manifestation creation:', { manifId, manifAlreadyExists });
 
           if (!manifAlreadyExists) {
             // Handle both old (category) and new (categories) formats
@@ -1239,17 +1210,37 @@ export function AppProvider({ children }: { children: ReactNode }) {
               results: [],
               createdAt: new Date().toISOString(),
             };
-            console.log('[addRitual] Creating new manifestation:', newManif);
             setManifestations(prev => [newManif, ...prev]);
           }
         }
       }
-
-    console.log('[addRitual] Complete');
   };
 
   const updateRitual = (id: string, updates: Partial<Ritual>) => {
-    setRituals(prev => prev.map(r => r.id === id ? { ...r, ...updates } : r));
+    setRituals(prev => prev.map(r => {
+      if (r.id !== id) return r;
+      // Recurring rituals live as one record: status taps and reschedules act
+      // on the CURRENT occurrence, not the record itself.
+      if (isRecurring(r)) {
+        if (updates.status === 'completed') {
+          const { status: _s, scheduledDate: _d, ...rest } = updates;
+          const performed = r.scheduledDate || new Date().toISOString();
+          return completeOccurrence({ ...r, ...rest, lastPerformed: performed, timesPerformed: r.timesPerformed + 1 }, performed);
+        }
+        if ((updates.status as any) === 'dismissed') {
+          const { status: _s, scheduledDate: _d, ...rest } = updates;
+          return skipOccurrence({ ...r, ...rest });
+        }
+        if (updates.scheduledDate && updates.scheduledDate !== r.scheduledDate) {
+          const { scheduledDate: newDate, status: _s, ...rest } = updates;
+          return reanchorRecurring({ ...r, ...rest }, newDate);
+        }
+        return normalizeRecurring({ ...r, ...updates });
+      }
+      const merged = { ...r, ...updates };
+      // e.g. an edit that turns an as-needed ritual into a recurring one
+      return isRecurring(merged) ? normalizeRecurring(merged) : merged;
+    }));
     if (updates.name) {
       setManifestations(prev => prev.map(m => m.ritualId === id ? { ...m, ritualName: updates.name! } : m));
     }
@@ -1344,53 +1335,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  // Delete all future (unperformed) rituals in a series from a given date onward
+  // End a recurring schedule from a given date onward. The record stays (with
+  // its journal and history); occurrences on or after the date simply stop.
   const deleteFutureInSeries = (seriesId: string, fromDate: string) => {
-    const fromTime = new Date(fromDate).getTime();
-    // Capture ritual IDs before deletion to clean up manifestations
-    const ritualIdsToDelete = rituals
-      .filter(r =>
-        r.seriesId === seriesId &&
-        r.status !== 'completed' &&
-        r.scheduledDate &&
-        new Date(r.scheduledDate).getTime() >= fromTime
-      )
-      .map(r => r.id);
-
-    {
-      const removedRituals = rituals.filter(r => ritualIdsToDelete.includes(r.id));
-      const remainingAfter = rituals.filter(r => r.seriesId === seriesId && !ritualIdsToDelete.includes(r.id));
-      const removedManifs = manifestations.filter(m =>
-        (m.id === 'mf_series_' + seriesId && remainingAfter.length === 0) || ritualIdsToDelete.includes(m.ritualId)
-      );
-      fileDeletion('series', removedRituals[0]?.name || 'Scheduled rituals', removedRituals, removedManifs);
-    }
-
-    setRituals(prev => {
-      const toDelete = prev.filter(r =>
-        r.seriesId === seriesId &&
-        r.status !== 'completed' &&
-        r.scheduledDate &&
-        new Date(r.scheduledDate).getTime() >= fromTime
-      );
-      toDelete.forEach(r => cancelNotificationsForRitual(r.id));
-      return prev.filter(r => !toDelete.some(d => d.id === r.id));
-    });
-
-    // Clean up manifestations: only delete series manifestation if entire series is gone
-    setManifestations(prev => {
-      // Check if any rituals remain in this series after deletion
-      const remainingInSeries = rituals.filter(r => r.seriesId === seriesId && !ritualIdsToDelete.includes(r.id));
-      const shouldDeleteSeriesManif = remainingInSeries.length === 0;
-
-      return prev.filter(m => {
-        // Delete series manifestation only if series is entirely gone
-        if (m.id === 'mf_series_' + seriesId && shouldDeleteSeriesManif) return false;
-        // Delete any orphaned ritual-specific manifestations
-        if (!ritualIdsToDelete.includes(m.ritualId)) return true;
-        return false;
-      });
-    });
+    setRituals(prev => prev.map(r => {
+      if (r.seriesId !== seriesId || !isRecurring(r)) return r;
+      return normalizeRecurring({ ...r, recurrenceEndDate: fromDate });
+    }));
   };
 
   // Delete every ritual in a series (keeps completed data via journal entries already logged)
@@ -1415,20 +1366,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     );
   };
 
-  // Stop a recurring schedule: delete all future unperformed rituals but keep completed/logged ones
+  // Stop a recurring schedule: future occurrences end, history stays.
   const stopSchedule = (seriesId: string) => {
-    const now = new Date();
-    setRituals(prev => {
-      const toDelete = prev.filter(r =>
-        r.seriesId === seriesId &&
-        r.status !== 'completed' &&
-        r.scheduledDate &&
-        new Date(r.scheduledDate).getTime() > now.getTime()
-      );
-      toDelete.forEach(r => cancelNotificationsForRitual(r.id));
-      // Keep completed and past rituals, remove only unperformed future ones
-      return prev.filter(r => !toDelete.some(d => d.id === r.id));
-    });
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(0, 0, 0, 0);
+    deleteFutureInSeries(seriesId, tomorrow.toISOString());
   };
 
   const addJournalEntry = (ritualId: string, entry: Omit<JournalEntry, 'id'>, opts?: { markComplete?: boolean }) => {
@@ -1440,13 +1383,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const currentLastPerformed = r.lastPerformed ? new Date(r.lastPerformed).getTime() : 0;
       const newLastPerformed = entryTime > currentLastPerformed ? entry.date : r.lastPerformed || entry.date;
       if (markComplete) {
-        return {
+        const performed = {
           ...r,
           journal: [newEntry, ...r.journal],
           lastPerformed: newLastPerformed,
           timesPerformed: r.timesPerformed + 1,
-          status: 'completed' as const,
         };
+        // A recurring ritual records the occurrence and rolls to the next one.
+        if (isRecurring(r)) return completeOccurrence(performed, entry.date);
+        return { ...performed, status: 'completed' as const };
       }
       return { ...r, journal: [newEntry, ...r.journal] };
     }));
@@ -1732,22 +1677,39 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const monthStart = new Date(year, month, 1);
     const monthEnd = new Date(year, month + 1, 0, 23, 59, 59);
 
-    const monthRituals = rituals.filter(r => {
-      if (!r.scheduledDate) return false;
-      const d = new Date(r.scheduledDate);
-      return d >= monthStart && d <= monthEnd;
+    // One row per occurrence: recurring rituals expand over the month from
+    // their rule; one-time rituals contribute their scheduled date.
+    type Occ = { r: Ritual; id: string; dayISO: string; done: boolean; skipped: boolean };
+    const occs: Occ[] = [];
+    rituals.forEach(r => {
+      if (isRecurring(r)) {
+        occurrencesBetween(r, monthStart, monthEnd).forEach(day => {
+          occs.push({
+            r,
+            id: `${r.id}@${occDayKey(day)}`,
+            dayISO: day.toISOString(),
+            done: isOccurrenceDone(r, day),
+            skipped: isOccurrenceSkipped(r, day),
+          });
+        });
+      } else if (r.scheduledDate) {
+        const d = new Date(r.scheduledDate);
+        if (d >= monthStart && d <= monthEnd) {
+          occs.push({ r, id: r.id, dayISO: r.scheduledDate, done: r.status === 'completed', skipped: (r.status as any) === 'dismissed' });
+        }
+      }
     });
-
-    const completed = monthRituals.filter(r => r.status === 'completed');
-    const missed = monthRituals.filter(r => r.status !== 'completed' && r.status !== 'dismissed');
+    const monthRituals = occs;
+    const completed = occs.filter(o => o.done);
+    const missed = occs.filter(o => !o.done && !o.skipped && new Date(o.dayISO) < new Date());
 
     const coreCategoryResults = coreCategories.map(catId => {
       const cat = categories.find(c => c.id === catId);
-      const catRituals = monthRituals.filter(r => {
-        const ids = r.categories && r.categories.length > 0 ? r.categories : (r.category ? [r.category] : []);
+      const catRituals = monthRituals.filter(o => {
+        const ids = o.r.categories && o.r.categories.length > 0 ? o.r.categories : (o.r.category ? [o.r.category] : []);
         return ids.includes(catId);
       });
-      const catCompleted = catRituals.filter(r => r.status === 'completed');
+      const catCompleted = catRituals.filter(o => o.done);
       return {
         categoryId: catId,
         categoryName: cat?.name || catId,
@@ -1783,8 +1745,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       totalCompleted: completed.length,
       totalMissed: missed.length,
       completionRate: monthRituals.length > 0 ? Math.round((completed.length / monthRituals.length) * 100) : 0,
-      missedRituals: missed.map(r => ({ id: r.id, name: r.name, scheduledDate: r.scheduledDate || '', category: r.category })),
-      completedRituals: completed.map(r => ({ id: r.id, name: r.name, category: r.category, completedDate: r.lastPerformed || r.scheduledDate || '' })),
+      missedRituals: missed.map(o => ({ id: o.id, name: o.r.name, scheduledDate: o.dayISO, category: o.r.category })),
+      completedRituals: completed.map(o => ({ id: o.id, name: o.r.name, category: o.r.category, completedDate: o.dayISO })),
       monthlyStreakCount: streak,
       createdAt: new Date().toISOString(),
     };
@@ -1869,7 +1831,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   };
 
   const updateStatus = (ritualId: string, status: 'scheduled' | 'approaching' | 'completed' | 'overdue' | 'dismissed') => {
-    setRituals(prev => prev.map(r => r.id === ritualId ? { ...r, status } : r));
+    // Route through updateRitual so recurring rituals treat completed /
+    // dismissed as acting on the current occurrence.
+    updateRitual(ritualId, { status: status as Ritual['status'] });
   };
 
   const saveReflection = useCallback((month: string, reflection: string) => {

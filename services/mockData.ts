@@ -164,6 +164,14 @@ export interface Ritual {
   timesPerformed: number;
   journal: JournalEntry[];
   seriesId?: string; // Links propagated rituals together as a series
+  /** Rule-based recurrence (see services/recurrence.ts). The pattern counts from this ISO datetime. */
+  recurrenceAnchor?: string;
+  /** Local day keys (YYYY-MM-DD) of occurrences that were performed. */
+  completedDates?: string[];
+  /** Local day keys of occurrences deliberately let pass. */
+  skippedDates?: string[];
+  /** Occurrences on or after this day no longer happen (schedule ended). */
+  recurrenceEndDate?: string;
   consecutiveDays?: number; // Number of consecutive days this ritual spans
   groupId?: string; // Links consecutive-day ritual entries together
   libraryId?: string; // Links this practice instance back to its Library source

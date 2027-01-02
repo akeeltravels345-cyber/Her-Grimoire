@@ -11,7 +11,8 @@ import { getCurrentMoonPhase } from '../../constants/theme';
 import { getTodayPlanet } from '../../constants/planetaryData';
 import { getCurrentPlanetaryHour, formatHourTime, PlanetaryHourInfo } from '../../services/planetaryHours';
 import { useApp } from '../../contexts/AppContext';
-import { getComputedStatus, getDaysUntil } from '../../services/mockData';
+import { getComputedStatus, getDaysUntil, Ritual } from '../../services/mockData';
+import { isRecurring, occurrencesBetween, isOccurrenceDone, isOccurrenceSkipped } from '../../services/recurrence';
 import { getCyclePosition, getUpcomingAstroDays } from '../../services/lunarCycles';
 import { LUNAR_CYCLES_ENABLED } from '../../constants/featureFlags';
 import { formatMonthLong, formatShortDate } from '../../utils/dateHelpers';
@@ -146,43 +147,59 @@ export default function DashboardScreen() {
     const monthEnd = new Date(year, month + 1, 0, 23, 59, 59);
     const startOfToday = new Date(year, month, today);
 
-    const monthRituals = rituals.filter(r => {
-      if (!r.scheduledDate || r.status === 'dismissed') return false;
+    // One entry per occurrence this month: recurring rituals expand from
+    // their rule (history from completedDates, future from the pattern),
+    // one-time rituals contribute their scheduled date.
+    type MonthOcc = { r: Ritual; day: number; done: boolean; missed: boolean };
+    const monthOccs: MonthOcc[] = [];
+    rituals.forEach(r => {
+      if (isRecurring(r)) {
+        occurrencesBetween(r, monthStart, monthEnd).forEach(occ => {
+          if (isOccurrenceSkipped(r, occ)) return;
+          const done = isOccurrenceDone(r, occ);
+          monthOccs.push({ r, day: occ.getDate(), done, missed: !done && occ < startOfToday });
+        });
+        return;
+      }
+      if (!r.scheduledDate || r.status === 'dismissed') return;
       const d = new Date(r.scheduledDate);
-      return d >= monthStart && d <= monthEnd;
+      if (d < monthStart || d > monthEnd) return;
+      const done = r.status === 'completed';
+      monthOccs.push({ r, day: d.getDate(), done, missed: !done && d < startOfToday });
     });
-    const isMissed = (r: any) => r.status !== 'completed' && new Date(r.scheduledDate) < startOfToday;
-    const completed = monthRituals.filter(r => r.status === 'completed').length;
-    const missed = monthRituals.filter(isMissed).length;
+    const completed = monthOccs.filter(o => o.done).length;
+    const missed = monthOccs.filter(o => o.missed).length;
 
     const marks: Record<number, DayMark> = {};
-    monthRituals.forEach(r => {
-      const d = new Date(r.scheduledDate!).getDate();
-      const m: DayMark = r.status === 'completed' ? 'done' : isMissed(r) ? 'missed' : 'ahead';
-      const prev = marks[d];
+    monthOccs.forEach(o => {
+      const m: DayMark = o.done ? 'done' : o.missed ? 'missed' : 'ahead';
+      const prev = marks[o.day];
       // a day shows its most urgent state: missed > ahead > done
-      if (!prev || m === 'missed' || (m === 'ahead' && prev === 'done')) marks[d] = m;
+      if (!prev || m === 'missed' || (m === 'ahead' && prev === 'done')) marks[o.day] = m;
     });
 
     const core = coreCategories.map(catId => {
       const cat = categories.find(c => c.id === catId);
-      const catRituals = monthRituals.filter(r => inCategory(r, catId));
+      const catOccs = monthOccs.filter(o => inCategory(o.r, catId));
       return {
         catId,
         name: (cat?.name || catId).replace(/ (Work|Magick)$/i, ''),
         color: resolveCategoryColor(catId, categoryColors, categories),
-        scheduled: catRituals.length,
-        completed: catRituals.filter(r => r.status === 'completed').length,
+        scheduled: catOccs.length,
+        completed: catOccs.filter(o => o.done).length,
       };
     });
 
-    return { year, month, today, monthName: formatMonthLong(now), daysRemaining: daysInMonth - today, completed, total: monthRituals.length, missed, marks, core };
+    return { year, month, today, monthName: formatMonthLong(now), daysRemaining: daysInMonth - today, completed, total: monthOccs.length, missed, marks, core };
   }, [rituals, categories, categoryColors, coreCategories]);
 
   const todayRituals = useMemo(() => {
     const now = new Date();
-    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    return rituals.filter(r => r.scheduledDate && r.scheduledDate.slice(0, 10) === todayStr && r.status !== 'completed' && r.status !== 'dismissed');
+    const sameLocalDay = (iso: string) => {
+      const d = new Date(iso);
+      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+    };
+    return rituals.filter(r => r.scheduledDate && sameLocalDay(r.scheduledDate) && r.status !== 'completed' && r.status !== 'dismissed');
   }, [rituals]);
 
   const recentEntries = useMemo(() => {
