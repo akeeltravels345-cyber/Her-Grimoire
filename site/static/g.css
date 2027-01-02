@@ -34,7 +34,7 @@ section{padding:70px 0;position:relative}
 .top .logo img{width:30px;height:30px;border-radius:8px}
 
 /* hero */
-.hero{padding:84px 0 60px;text-align:center}
+.hero{padding:84px 24px 60px;text-align:center}
 .hero .mark{width:64px;height:64px;border-radius:16px;margin-bottom:18px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .hero h1{font-size:clamp(40px,7.5vw,58px);line-height:1.1;font-weight:500}
 .hero h1 em{color:var(--gold);font-style:italic}
@@ -98,7 +98,7 @@ summary::after{content:"+";color:var(--gold);font-size:20px;flex:none}
 details[open] summary::after{content:"−"}
 details p{font-size:14px;color:var(--ink-soft);margin-top:12px;max-width:560px}
 
-.final{text-align:center;padding:90px 0 96px}
+.final{text-align:center;padding:90px 24px 96px}
 .final h2{font-size:clamp(34px,6vw,46px);font-weight:500;margin-bottom:16px;line-height:1.18}
 .final p{font-family:var(--serif);font-style:italic;font-size:19px;color:var(--ink-soft);margin:0 auto 30px;max-width:460px}
 footer.site{padding:30px 24px 50px;text-align:center;font-size:12px;color:var(--muted)}
@@ -174,3 +174,13 @@ tr.now td:first-child{box-shadow:inset 2px 0 0 var(--gold)}
 .pill{display:inline-block;font-size:11px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft)}
 .pill.ok{border-color:rgba(150,220,170,.5);color:#A9E2BD}.pill.behind{border-color:rgba(242,167,181,.5);color:#F2A7B5}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* waitlist form */
+.wait{display:flex;gap:10px;max-width:460px;margin:0 auto;flex-wrap:wrap;justify-content:center}
+.wait .field{flex:1 1 220px;margin:0;text-align:left}
+.wait .btn{flex:0 0 auto;padding:15px 24px}
+.wait .err{flex-basis:100%;margin:0;text-align:center}
+.wait-done{max-width:460px;margin:0 auto;padding:22px;border:1px solid var(--gold-soft);border-radius:16px;background:rgba(232,200,138,.07);text-align:center}
+.wait-done b{font-family:var(--serif);font-size:24px;color:var(--gold);font-weight:500;font-style:italic}
+.wait-done p{font-size:14px;margin:4px 0 0}
+.wait-done .pass{margin:16px 0 10px;color:var(--ink)}

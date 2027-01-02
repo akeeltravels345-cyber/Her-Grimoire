@@ -14,6 +14,22 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, 'dist');
 const SITE = (process.env.SITE_URL || 'https://joingrimoire.vercel.app').replace(/\/$/, '');
 const YEAR = 2027;
+// Waitlist mode: every call to action collects an email instead of opening the app.
+// Build with WAITLIST=false to send people straight into the app again.
+export const WAITLIST = process.env.WAITLIST !== 'false';
+const APP = 'https://grimoire-circle.vercel.app/';
+
+export function ctaBlock(via, { center = false } = {}) {
+  const c = center ? ' center' : '';
+  if (!WAITLIST) return `<a class="btn" data-app="${via}" href="${APP}">Begin your Grimoire</a>
+  <p class="btn-note${c}">Free during early access. No card.</p>`;
+  return `<form class="wait" data-wait="${via}" novalidate>
+    <input class="field" type="email" placeholder="you@example.com" autocomplete="email" inputmode="email" aria-label="Email address">
+    <button class="btn" type="submit">Join the waitlist</button>
+    <p class="err" role="alert"></p>
+  </form>
+  <p class="btn-note${c}">Be first through the door when Grimoire opens. One email when it does. <a href="${APP}privacy-policy" style="color:inherit">Privacy</a></p>`;
+}
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const pages = [];
@@ -45,7 +61,7 @@ ${schema ? `<script type="application/ld+json">${JSON.stringify(schema)}</script
 </head>
 <body${tool ? ' data-tool="1"' : ''}>
 <div class="stars"></div>
-${top ? `<nav class="top"><a class="logo" href="/"><img src="/img/icon-192.png" alt="" width="30" height="30">Grimoire</a><a class="btn small" data-app="nav" href="https://grimoire-circle.vercel.app/">Open Grimoire</a></nav>` : ''}
+${top ? `<nav class="top"><a class="logo" href="/"><img src="/img/icon-192.png" alt="" width="30" height="30">Grimoire</a>${WAITLIST ? '<a class="btn small" href="/waitlist/">Join the waitlist</a>' : `<a class="btn small" data-app="nav" href="${APP}">Open Grimoire</a>`}</nav>` : ''}
 ${body}
 <footer class="site">
   <div class="links">
@@ -53,6 +69,7 @@ ${body}
   </div>
   Grimoire · <a href="https://grimoire-circle.vercel.app/privacy-policy">Privacy</a> · <a href="https://grimoire-circle.vercel.app/terms-of-service">Terms</a>
 </footer>
+<script>window.G_WAITLIST=${WAITLIST};</script>
 <script src="/astro.js"></script>
 <script src="/g.js"></script>
 ${scripts}
@@ -66,8 +83,7 @@ const cta = (via, h = 'Keep it in your Grimoire', p = 'Your intentions, workings
 <div class="cta-band">
   <h2>${h}</h2>
   <p>${p}</p>
-  <a class="btn" data-app="${via}" href="https://grimoire-circle.vercel.app/">Begin your Grimoire</a>
-  <p class="btn-note">Free during early access. No card.</p>
+  ${ctaBlock(via)}
 </div>`;
 
 const more = (...keys) => {
@@ -86,18 +102,20 @@ const more = (...keys) => {
 
 // ───────────────────────── HOME ─────────────────────────
 const faq = [
-  ['What does it cost?', 'Grimoire is free to use during early access. There is no card to enter and no ads, ever. Membership opens later, and the women who are already keeping their book here will hear about it first.'],
+  WAITLIST
+    ? ['When does it open?', 'Soon. Grimoire is in its final testing now. Join the waitlist and you will get one email the moment the doors open, before anyone else hears about it. No ads, ever.']
+    : ['What does it cost?', 'Grimoire is free to use during early access. There is no card to enter and no ads, ever. Membership opens later, and the women who are already keeping their book here will hear about it first.'],
   ['Is my practice private?', 'Yes. Your grimoire, intentions and signs are visible to you alone. Nothing posts anywhere and there are no followers. When the community opens, sharing there will be a separate choice you make, never a default.'],
   ['I practice Hoodoo. Is this respectful of a closed practice?', 'Yes, by design. Grimoire does not teach, sell or template anyone\'s tradition. It is the container. The contents are yours: your workings, your ancestors\' ways, your Psalms, written by you and readable by you alone.'],
   ['I\'m brand new. Will I be lost?', 'The opposite. Your first month is three small things: plant one intention at the new moon, do one small working, notice one sign. Grimoire walks you through each. Baby witches are very welcome here.'],
-  ['Is this on my phone?', 'Grimoire works in the browser on any phone or computer from day one. The iPhone app is in testing now, and App Store and Google Play versions are on the way.'],
+  ['Is this on my phone?', WAITLIST ? 'Yes. Grimoire works in the browser on any phone or computer, and the iPhone app is in testing now. App Store and Google Play versions are on the way.' : 'Grimoire works in the browser on any phone or computer from day one. The iPhone app is in testing now, and App Store and Google Play versions are on the way.'],
   ['Do I need to know astrology?', 'No. Grimoire keeps the moon, the planetary days and the turning of the seasons for you, and tells you in plain words what each is good for.'],
 ];
 
 add({
   path: '/', top: false,
   title: 'Grimoire: the app that holds your witchcraft practice',
-  desc: 'Your workings, rituals, moon cycles and signs in one sacred, private place. Six moons from now, read it back and see that the work works. Free during early access.',
+  desc: 'Your workings, rituals, moon cycles and signs in one sacred, private place. Six moons from now, read it back and see that the work works. ' + (WAITLIST ? 'Join the waitlist.' : 'Free during early access.'),
   schema: [{
     '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Grimoire',
     applicationCategory: 'LifestyleApplication', operatingSystem: 'Web, iOS',
@@ -114,8 +132,7 @@ add({
   <a class="moonline" data-moon href="/moon-phase-today/"><span>🌙</span><span>Tonight's moon</span></a>
   <h1>Your craft deserves better than a <em>notes app.</em></h1>
   <p class="sub">Grimoire holds your whole craft in one sacred, private place. So six moons from now, you can read it back in your own words and see that the work works.</p>
-  <a class="btn" data-app="hero" href="https://grimoire-circle.vercel.app/">Begin your Grimoire</a>
-  <p class="btn-note">Free during early access. No card. Your practice stays yours.</p>
+  ${ctaBlock('hero')}
   <div class="hero-shot">
     <div class="phone"><img src="/img/app-home.jpg" alt="Grimoire Home: today's planetary day, moon phase and upcoming alignments" width="290" height="600"></div>
     <p class="shot-caption">Your Grimoire, this morning</p>
@@ -176,12 +193,11 @@ add({
   <p class="eyebrow center" style="margin-bottom:10px">How it begins</p>
   <h2 class="sec-title">Your first cycle is three small things.</h2>
   <div class="steps">
-    <div class="card"><h3>Plant one intention</h3><p>Open Grimoire and answer one question: what are you calling in? Two minutes, tonight.</p></div>
+    <div class="card"><h3>Plant one intention</h3><p>Open Grimoire and answer one question: what are you calling in? It takes two minutes.</p></div>
     <div class="card"><h3>Do one small working</h3><p>A candle, a written ask, whatever your path teaches. Log it as you go, in your own words.</p></div>
     <div class="card"><h3>Notice one sign</h3><p>When something stirs, write it down while it's fresh. At the full moon, read it back.</p></div>
   </div>
-  <p class="center" style="margin-top:30px"><a class="btn" data-app="steps" href="https://grimoire-circle.vercel.app/">Begin your Grimoire</a></p>
-  <p class="btn-note center">Free during early access. No card.</p>
+  <div class="center" style="margin-top:30px">${ctaBlock('steps', { center: true })}</div>
 </section>
 
 <section class="wrap">
@@ -201,9 +217,8 @@ add({
 
 <section class="final wrap">
   <h2>There's another new moon coming.<br>This time, be ready for it.</h2>
-  <p>Open your Grimoire tonight, so when the moon goes dark, your ask is already written.</p>
-  <a class="btn" data-app="final" href="https://grimoire-circle.vercel.app/">Begin your Grimoire</a>
-  <p class="btn-note">2 minutes to plant your first intention.</p>
+  <p>${WAITLIST ? 'Join the waitlist now, so when the doors open, yours is one of the first books begun.' : 'Open your Grimoire tonight, so when the moon goes dark, your ask is already written.'}</p>
+  ${ctaBlock('final')}
 </section>`,
 });
 
@@ -466,7 +481,7 @@ add({
 add({
   path: '/book-of-shadows-app/', tool: true,
   title: 'Book of shadows app: a private digital grimoire for your practice',
-  desc: 'Grimoire is a digital book of shadows app for solitary witches: rituals, monthly intentions, moon phases, planetary hours, a journal and sign tracking. Private, and free during early access.',
+  desc: 'Grimoire is a digital book of shadows app for solitary witches: rituals, monthly intentions, moon phases, planetary hours, a journal and sign tracking. Private by design.',
   body: `
 <main class="wrap tool">
   <p class="eyebrow">Digital grimoire</p>
@@ -493,13 +508,33 @@ add({
   </ul>
   <h2>Private, and yours</h2>
   <p>Your book is visible to you alone. Grimoire does not teach, sell or template any tradition. It is the container, and what goes in it is yours.</p>
-  ${cta('bos-app', 'Begin your book tonight', 'Two minutes to plant your first intention. Free during early access, no card.')}
+  ${cta('bos-app', WAITLIST ? 'Be first to begin your book' : 'Begin your book tonight', 'Two minutes to plant your first intention, in a book that is yours alone.')}
   ${more('quiz', 'newmoon', 'candles', 'hours')}
 </main>`,
 });
 
-add(quizPage());
-add(hqPage());
+add({
+  path: '/waitlist/', top: false,
+  title: 'Join the Grimoire waitlist',
+  desc: 'Grimoire is the app that holds your witchcraft practice. Join the waitlist and be first through the door when it opens.',
+  body: `
+<header class="hero wrap" style="padding-bottom:30px">
+  <a href="/"><img class="mark" src="/img/icon-192.png" alt="Grimoire" width="64" height="64"></a>
+  <p class="eyebrow" style="margin-bottom:18px">Grimoire · The waitlist</p>
+  <h1>Be first through <em>the door.</em></h1>
+  <p class="sub">Grimoire holds your whole craft in one sacred, private place: your intentions, your workings, the moon, and every sign along the way. It opens soon.</p>
+  ${ctaBlock('waitlist-page')}
+</header>
+<section class="wrap" style="padding-top:20px">
+  <div class="quiz"><div class="qmark">❝</div>
+    <h2>While you wait</h2>
+    <p>Answer seven questions and get a reading of your practice: where it is strong, where it leaks power, and the one working to begin with this cycle.</p>
+    <a class="btn ghost" href="/quiz/">Read my practice</a>
+  </div>
+</section>`,
+});
+add(quizPage(WAITLIST, ctaBlock));
+add(hqPage(WAITLIST));
 
 // ───────────────────────── WRITE ─────────────────────────
 rmSync(OUT, { recursive: true, force: true });

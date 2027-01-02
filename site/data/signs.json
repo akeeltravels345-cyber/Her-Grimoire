@@ -1,0 +1,458 @@
+[
+  {
+    "slug": "aries",
+    "name": "Aries",
+    "glyph": "♈",
+    "element": "Fire",
+    "modality": "Cardinal",
+    "ruler": "Mars",
+    "season": "March 21 to April 19",
+    "moonIn": {
+      "mood": "Days under an Aries moon feel quick and a little impatient. Feelings arrive fast, get said out loud, and burn off just as quickly. It is a good moon for starting and a poor one for waiting.",
+      "workFor": [
+        "Courage spells for a single hard conversation or first step.",
+        "Lighting the first candle on a working you have been putting off.",
+        "Protection that is active, such as warding a doorway or a car.",
+        "Workings for physical energy, drive and competition."
+      ],
+      "rest": [
+        "Long, patient workings that need weeks of tending do better under an earth moon.",
+        "Reconciliation and peacemaking are harder while tempers run short."
+      ]
+    },
+    "newMoon": {
+      "theme": "The Aries new moon falls in early spring, near the start of the astrological year, and it is the cleanest beginning the calendar offers. Use it to choose one thing and commit to it before doubt has time to catch up.",
+      "asks": [
+        "I start the project I have been circling, and I work on it for twenty minutes today.",
+        "I say what I want plainly, without apologizing first.",
+        "I move my body every morning this month."
+      ]
+    },
+    "fullMoon": {
+      "theme": "The Aries full moon comes in autumn, while the sun sits opposite in Libra, and it shows where you have kept the peace at your own expense. Anger that has been swallowed tends to surface now so that it can be named.",
+      "release": [
+        "Let go of the habit of asking permission for your own life.",
+        "Review any fight you keep replaying and decide whether it still needs you.",
+        "Release the rush that makes you quit before the work is finished."
+      ]
+    }
+  },
+  {
+    "slug": "taurus",
+    "name": "Taurus",
+    "glyph": "♉",
+    "element": "Earth",
+    "modality": "Fixed",
+    "ruler": "Venus",
+    "season": "April 20 to May 20",
+    "moonIn": {
+      "mood": "The Taurus moon slows everything to walking pace. The body wants good food, clean sheets and time outdoors, and the mind is content to let it have them. Astrologers call the moon exalted here, and most people do feel steadier.",
+      "workFor": [
+        "Money workings aimed at steady income and savings that stay put.",
+        "Garden magic, planting and blessing seeds or houseplants.",
+        "Spells meant to last, since what is set under this moon tends to hold.",
+        "Glamour and self-worth work that starts with caring for the body."
+      ],
+      "rest": [
+        "Banishing and cutting ties can stall, because this moon likes to keep things.",
+        "Workings that need a fast result will test your patience."
+      ]
+    },
+    "newMoon": {
+      "theme": "A new moon in Taurus arrives in mid spring and asks what you want to build slowly and keep for years. It favors plain, material intentions about money, home, food and rest.",
+      "asks": [
+        "I put a fixed amount into savings on the first of every month.",
+        "I cook a real dinner for myself three nights a week.",
+        "I tend my small garden and learn the name of every plant in it."
+      ]
+    },
+    "fullMoon": {
+      "theme": "The Taurus full moon rises in late autumn opposite a Scorpio sun, and it lights up your relationship with comfort and security. It shows what you are holding on to only because letting go feels unsafe.",
+      "release": [
+        "Clear out belongings you keep from guilt instead of use or love.",
+        "Review where stubbornness has been standing in for strength.",
+        "Release the fear that there will not be enough."
+      ]
+    }
+  },
+  {
+    "slug": "gemini",
+    "name": "Gemini",
+    "glyph": "♊",
+    "element": "Air",
+    "modality": "Mutable",
+    "ruler": "Mercury",
+    "season": "May 21 to June 20",
+    "moonIn": {
+      "mood": "When the moon is in Gemini the day fills with messages, errands and half finished thoughts. Attention skips around and curiosity runs high. It is light company, easily bored and hard to pin down.",
+      "workFor": [
+        "Study, note taking and copying material into your own book of practice.",
+        "Spells for clear speech, interviews, exams and writing.",
+        "Divination with many short questions instead of one deep one.",
+        "Workings for short trips, siblings and neighbors."
+      ],
+      "rest": [
+        "Deep trance and long meditation are hard while the mind will not sit still.",
+        "Binding commitments made now are easily reconsidered next week."
+      ]
+    },
+    "newMoon": {
+      "theme": "The Gemini new moon comes as spring tips toward summer and opens a fresh cycle for learning and talking. Set intentions about what you want to study, write, or finally say to someone.",
+      "asks": [
+        "I write one page in my journal before bed each night.",
+        "I learn the meanings of one tarot suit this month.",
+        "I send the message I have been drafting in my head."
+      ]
+    },
+    "fullMoon": {
+      "theme": "A Gemini full moon falls near the start of winter, across from the sun in Sagittarius, and it shows the gap between what you know and what you only repeat. Mixed messages and gossip tend to come into the open.",
+      "release": [
+        "Drop the story you tell about yourself that stopped being true.",
+        "Review your commitments and cross off the ones you said yes to out of politeness.",
+        "Release the noise by leaving a group chat or feed that scatters you."
+      ]
+    }
+  },
+  {
+    "slug": "cancer",
+    "name": "Cancer",
+    "glyph": "♋",
+    "element": "Water",
+    "modality": "Cardinal",
+    "ruler": "Moon",
+    "season": "June 21 to July 22",
+    "moonIn": {
+      "mood": "The moon is at home in Cancer, and feelings sit close to the surface. Memory, family and food take up more room than usual. Most people want to stay in and be near what is familiar.",
+      "workFor": [
+        "Home blessing and cleansing, room by room.",
+        "Kitchen magic, especially cooking with intention for people you love.",
+        "Ancestor remembrance and work with family photographs or heirlooms.",
+        "Protection for children, pets and the household."
+      ],
+      "rest": [
+        "Confrontation lands harder than you intend while everyone is tender.",
+        "Cold, practical decisions about money are better made under an earth moon."
+      ]
+    },
+    "newMoon": {
+      "theme": "The Cancer new moon arrives just after the summer solstice and begins a cycle centered on home and belonging. It is the time to decide what would make you feel safe and to take the first small step toward it.",
+      "asks": [
+        "I make my bedroom a place I am glad to walk into.",
+        "I call my grandmother every Sunday.",
+        "I let myself be looked after when I am tired."
+      ]
+    },
+    "fullMoon": {
+      "theme": "The Cancer full moon rises in the depth of winter, opposite the Capricorn sun, and it shows how much of yourself has gone to duty. Old family feelings often come up to be felt properly.",
+      "release": [
+        "Let go of caretaking that nobody asked you for.",
+        "Review a childhood belief about what you deserve.",
+        "Release the urge to retreat into your shell when a direct word would serve better."
+      ]
+    }
+  },
+  {
+    "slug": "leo",
+    "name": "Leo",
+    "glyph": "♌",
+    "element": "Fire",
+    "modality": "Fixed",
+    "ruler": "Sun",
+    "season": "July 23 to August 22",
+    "moonIn": {
+      "mood": "A Leo moon warms the room. People want to play, to be seen and to be told they did well. Generosity comes easily, and so does wounded pride.",
+      "workFor": [
+        "Confidence spells before a performance, pitch or public moment.",
+        "Creative work of every kind, from painting sigils to writing chants.",
+        "Candle magic for recognition and success with your name on it.",
+        "Workings for joy, romance and the courage to be visible."
+      ],
+      "rest": [
+        "Quiet shadow work gets little traction while the heart wants applause.",
+        "Spells that require staying hidden or unnoticed fit the dark moon better."
+      ]
+    },
+    "newMoon": {
+      "theme": "A new moon in Leo comes at the height of summer and starts a cycle of self expression. Ask what you would make or do if you were not worried about looking foolish.",
+      "asks": [
+        "I share one piece of my work in public this month.",
+        "I wear what I love instead of what hides me.",
+        "I spend an hour each week making something purely for pleasure."
+      ]
+    },
+    "fullMoon": {
+      "theme": "The Leo full moon falls in late winter with the sun in Aquarius, and it lights the place where you have dimmed yourself to fit a group. It also shows where the need for praise has been steering you.",
+      "release": [
+        "Release the fear of taking up space.",
+        "Review whose approval you are still performing for.",
+        "Let go of pride that keeps you from saying sorry."
+      ]
+    }
+  },
+  {
+    "slug": "virgo",
+    "name": "Virgo",
+    "glyph": "♍",
+    "element": "Earth",
+    "modality": "Mutable",
+    "ruler": "Mercury",
+    "season": "August 23 to September 22",
+    "moonIn": {
+      "mood": "Under a Virgo moon the eye goes straight to what needs fixing. There is satisfaction in lists, clean counters and work done properly. The same sharpness can turn into worry or fault finding if it has nothing useful to do.",
+      "workFor": [
+        "Cleansing and reorganizing the altar, tools and supply shelves.",
+        "Herb craft, such as drying, labeling and blending plants.",
+        "Spells for work, daily routine and useful skill.",
+        "Setting up a simple practice you can repeat every day."
+      ],
+      "rest": [
+        "Big, visionary workings feel cramped while attention is on detail.",
+        "Spells cast from anxiety tend to feed the anxiety, so settle first."
+      ]
+    },
+    "newMoon": {
+      "theme": "The Virgo new moon arrives at the end of summer, as the harvest begins to come in, and it is the best new moon of the year for habits. Pick a small routine and make it specific enough to track.",
+      "asks": [
+        "I keep a five minute morning practice and log it each day.",
+        "I clear my desk before I finish work.",
+        "I learn to grow, dry and store one herb well."
+      ]
+    },
+    "fullMoon": {
+      "theme": "A Virgo full moon comes just before spring, opposite the sun in Pisces, and it shows where drifting has cost you. It also shows where your standards have become a stick to beat yourself with.",
+      "release": [
+        "Release the idea that it has to be perfect before it can be shared.",
+        "Review your daily routine and drop one task that serves no one.",
+        "Let go of criticism you would never say to a friend."
+      ]
+    }
+  },
+  {
+    "slug": "libra",
+    "name": "Libra",
+    "glyph": "♎",
+    "element": "Air",
+    "modality": "Cardinal",
+    "ruler": "Venus",
+    "season": "September 23 to October 22",
+    "moonIn": {
+      "mood": "The Libra moon wants things to be fair, pleasant and good to look at. People are more willing to listen and to meet halfway. Decisions can take longer, because every side seems to have a point.",
+      "workFor": [
+        "Relationship workings for harmony, honesty and mutual respect.",
+        "Spells for fair outcomes in agreements, contracts and disputes.",
+        "Beautifying the altar and your living space.",
+        "Reconciliation after an argument."
+      ],
+      "rest": [
+        "Solitary work of severing or banishing runs against this moon's pull toward connection.",
+        "Spells that need a firm, single minded will can wobble now."
+      ]
+    },
+    "newMoon": {
+      "theme": "The Libra new moon falls just after the autumn equinox, when day and night have evened out, and it opens a cycle about partnership. Set intentions for how you want to treat others and how you expect to be treated.",
+      "asks": [
+        "I ask for what I need in my closest relationship.",
+        "I make decisions within a day instead of polling everyone I know.",
+        "I keep one evening a week for someone I love."
+      ]
+    },
+    "fullMoon": {
+      "theme": "The Libra full moon rises in spring opposite an Aries sun and brings the state of your relationships into plain view. It shows where the give and take has tipped too far one way.",
+      "release": [
+        "Release a connection that only works when you do all the bending.",
+        "Review a compromise that has quietly become resentment.",
+        "Let go of the need to be liked by everyone in the room."
+      ]
+    }
+  },
+  {
+    "slug": "scorpio",
+    "name": "Scorpio",
+    "glyph": "♏",
+    "element": "Water",
+    "modality": "Fixed",
+    "ruler": "Mars",
+    "season": "October 23 to November 21",
+    "moonIn": {
+      "mood": "A Scorpio moon runs deep and says little. Feelings are strong, private and not easily talked out of themselves. Small talk wears thin, and the truth of a matter is easier to sense.",
+      "workFor": [
+        "Banishing and cord cutting, done once and done thoroughly.",
+        "Shadow work and honest journaling about what you avoid.",
+        "Divination on hidden motives and questions you are afraid to ask.",
+        "Protection that seals and guards, such as wards and boundary work."
+      ],
+      "rest": [
+        "Lighthearted social spells fall flat while the mood is this serious.",
+        "Avoid casting in the heat of jealousy or a grudge, since this moon holds what it is given."
+      ]
+    },
+    "newMoon": {
+      "theme": "The Scorpio new moon comes in the dark half of autumn and begins a cycle of honest transformation. It asks what you are ready to face and what you are willing to change at the root.",
+      "asks": [
+        "I tell the truth about what I want, starting with myself.",
+        "I end the habit I have been hiding.",
+        "I keep my own counsel and stop sharing plans before they are ready."
+      ]
+    },
+    "fullMoon": {
+      "theme": "The Scorpio full moon falls in spring, with the sun in steady Taurus, and it stirs up whatever has been buried under routine. Secrets, old hurts and questions of trust tend to rise so they can be dealt with.",
+      "release": [
+        "Release the grudge you have been feeding.",
+        "Review what you control out of fear of losing it.",
+        "Let go of a secret that costs more to keep than to tell."
+      ]
+    }
+  },
+  {
+    "slug": "sagittarius",
+    "name": "Sagittarius",
+    "glyph": "♐",
+    "element": "Fire",
+    "modality": "Mutable",
+    "ruler": "Jupiter",
+    "season": "November 22 to December 21",
+    "moonIn": {
+      "mood": "The Sagittarius moon lifts the mood and widens the view. People get restless, blunt and hopeful, and want to be somewhere other than indoors. Optimism is real now, though promises can outrun follow through.",
+      "workFor": [
+        "Travel blessings and protection for journeys.",
+        "Spells for luck, opportunity and open roads ahead.",
+        "Study of philosophy, myth and the history of your path.",
+        "Outdoor practice, such as a walking meditation or an offering left at a trailhead."
+      ],
+      "rest": [
+        "Fine, detailed work like measuring blends or writing precise petitions suits an earth moon better.",
+        "Workings that depend on staying put and keeping quiet will chafe."
+      ]
+    },
+    "newMoon": {
+      "theme": "A new moon in Sagittarius arrives as the year darkens toward the winter solstice, and it plants a seed of faith in the longest nights. Aim an intention at something far off that is worth the walk.",
+      "asks": [
+        "I book the trip I have talked about for two years.",
+        "I read one book this season that challenges what I believe.",
+        "I say yes to an invitation that scares me a little."
+      ]
+    },
+    "fullMoon": {
+      "theme": "The Sagittarius full moon rises near the start of summer, opposite the Gemini sun, and it shows the difference between gathering facts and finding meaning. Beliefs you have outgrown become hard to ignore.",
+      "release": [
+        "Release a belief you inherited and never examined.",
+        "Review the promises you made in a burst of enthusiasm.",
+        "Let go of the idea that freedom means never committing."
+      ]
+    }
+  },
+  {
+    "slug": "capricorn",
+    "name": "Capricorn",
+    "glyph": "♑",
+    "element": "Earth",
+    "modality": "Cardinal",
+    "ruler": "Saturn",
+    "season": "December 22 to January 19",
+    "moonIn": {
+      "mood": "When the moon is in Capricorn the tone turns sober and practical. Feelings get set aside in favor of what needs doing, and there is real comfort in finishing a task. It can be a lonely moon if you forget to rest.",
+      "workFor": [
+        "Career and ambition workings with a clear, measurable goal.",
+        "Spells for discipline, structure and long term plans.",
+        "Boundary setting, especially around time and obligations.",
+        "Honoring elders, teachers and those who came before you."
+      ],
+      "rest": [
+        "Spells for play, romance and spontaneity struggle against this moon's seriousness.",
+        "Emotional healing work is easier when the moon is in a water sign."
+      ]
+    },
+    "newMoon": {
+      "theme": "The Capricorn new moon comes close to the turn of the calendar year, and it is built for plans instead of wishes. Name a goal, then write down the first three steps and a date for each.",
+      "asks": [
+        "I work toward one professional goal and review my progress every Friday.",
+        "I go to bed by eleven on work nights.",
+        "I finish what I start before I take on anything new."
+      ]
+    },
+    "fullMoon": {
+      "theme": "The Capricorn full moon falls in early summer across from a Cancer sun, and it shows what your ambitions have asked of your home life. It is a fair moment to measure how far you have climbed and whether the mountain is still the right one.",
+      "release": [
+        "Release a goal you are chasing only because you once said you would.",
+        "Review the weight you carry alone that could be shared.",
+        "Let go of measuring your worth by how much you get done."
+      ]
+    }
+  },
+  {
+    "slug": "aquarius",
+    "name": "Aquarius",
+    "glyph": "♒",
+    "element": "Air",
+    "modality": "Fixed",
+    "ruler": "Saturn",
+    "season": "January 20 to February 18",
+    "moonIn": {
+      "mood": "An Aquarius moon cools the emotions and sharpens the ideas. People want space, honest conversation and a break from the usual way of doing things. It is friendly at a distance and allergic to being told what to feel.",
+      "workFor": [
+        "Workings for friendship, community and finding your people.",
+        "Experimenting with a new method or rewriting a ritual in your own words.",
+        "Spells to break a stale pattern or an unhelpful routine.",
+        "Intentions that reach beyond yourself, for a cause or a neighborhood."
+      ],
+      "rest": [
+        "Intimate, one to one love magic feels out of step with this detached mood.",
+        "Rituals that lean on strict tradition may feel stiff and are better saved."
+      ]
+    },
+    "newMoon": {
+      "theme": "The Aquarius new moon comes in the cold middle of winter and begins a cycle about the future and the people you will share it with. Set intentions for the kind of community you want and the part you will play in it.",
+      "asks": [
+        "I join one group that shares my interests and I show up twice.",
+        "I try a new way of doing a ritual I have always done the same way.",
+        "I give two hours this month to something that helps my town."
+      ]
+    },
+    "fullMoon": {
+      "theme": "An Aquarius full moon rises in high summer opposite the sun in Leo, and it shows how your personal wants sit alongside the needs of your circle. Friendships that have run their course become plain to see.",
+      "release": [
+        "Release the habit of standing apart so that nobody can reject you.",
+        "Review which groups you belong to and whether you still agree with them.",
+        "Let go of being contrary for its own sake."
+      ]
+    }
+  },
+  {
+    "slug": "pisces",
+    "name": "Pisces",
+    "glyph": "♓",
+    "element": "Water",
+    "modality": "Mutable",
+    "ruler": "Jupiter",
+    "season": "February 19 to March 20",
+    "moonIn": {
+      "mood": "The Pisces moon blurs the edges. Dreams are vivid, sympathy flows easily and the line between your mood and everyone else's gets thin. It is a soft, sleepy moon that rewards quiet.",
+      "workFor": [
+        "Dream work, including keeping a notebook by the bed.",
+        "Meditation, trance and slow intuitive divination such as scrying.",
+        "Ritual baths and water blessings.",
+        "Compassion and forgiveness workings, for yourself first."
+      ],
+      "rest": [
+        "Spells that need sharp focus and exact wording are easy to muddle now.",
+        "Practical money and contract workings do better under an earth moon."
+      ]
+    },
+    "newMoon": {
+      "theme": "The Pisces new moon is the last of the astrological year, arriving at the end of winter, and it is more a quiet closing than a bold start. Use it to rest, to dream, and to set a gentle intention for your inner life.",
+      "asks": [
+        "I sit in silence for ten minutes every evening.",
+        "I write down my dreams as soon as I wake.",
+        "I forgive myself for last year and stop rehearsing it."
+      ]
+    },
+    "fullMoon": {
+      "theme": "The Pisces full moon comes at summer's end, with the sun in careful Virgo, and it shows where you have been so busy managing details that you lost the feeling behind them. It can also reveal where wishful thinking has replaced action.",
+      "release": [
+        "Release an escape that has stopped being restful.",
+        "Review where you have absorbed someone else's troubles as your own.",
+        "Let go of waiting to be rescued."
+      ]
+    }
+  }
+]

@@ -68,7 +68,40 @@
     return C.APP_URL + '/?' + p.toString();
   };
 
+  // Waitlist forms. On success the form becomes a thank-you with her own share link.
+  C.waitDone = function (form) {
+    var url = location.origin + '/?ref=' + aid.slice(-10);
+    var d = document.createElement('div'); d.className = 'wait-done';
+    d.innerHTML = '<b>You are on the list.</b><p>One email, the moment the doors open.</p>' +
+      '<p class="pass">Know a witch who would want in?</p><button class="btn ghost" type="button">Send her the link</button>';
+    d.querySelector('button').addEventListener('click', function () {
+      var b = this; C.track('invite_share', { via: 'waitlist' });
+      if (navigator.share) navigator.share({ title: 'Grimoire', text: 'The app that holds your witchcraft practice. I joined the waitlist and thought of you.', url: url }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { b.textContent = 'Link copied'; });
+    });
+    var note = form.nextElementSibling; if (note && note.className.indexOf('btn-note') > -1) note.style.display = 'none';
+    form.replaceWith(d);
+  };
+  function wireWait() {
+    var joined = get('g_joined') === '1';
+    document.querySelectorAll('form[data-wait]').forEach(function (f) {
+      if (joined && !f.closest('.q-step')) { C.waitDone(f); return; }
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var input = f.querySelector('input'), err = f.querySelector('.err'), btn = f.querySelector('button'), em = input.value.trim();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(em)) { err.textContent = 'That email does not look right. Please check it.'; input.focus(); return; }
+        err.textContent = ''; btn.disabled = true; btn.textContent = 'One moment';
+        C.lead(em, 'waitlist', { via: f.getAttribute('data-wait') }).then(function (ok) {
+          if (!ok) { btn.disabled = false; btn.textContent = 'Join the waitlist'; err.textContent = 'That did not go through. Please try again.'; return; }
+          set('g_joined', '1'); C.track('lead', { via: f.getAttribute('data-wait') });
+          document.querySelectorAll('form[data-wait]').forEach(function (x) { C.waitDone(x); });
+        });
+      });
+    });
+  }
+
   function wire() {
+    wireWait();
     document.querySelectorAll('a[data-app]').forEach(function (a) {
       a.href = C.appLink({ via: a.getAttribute('data-app') || location.pathname });
       a.addEventListener('click', function () { C.track('app_click', { via: a.getAttribute('data-app') }); });

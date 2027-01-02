@@ -81,7 +81,8 @@ begin
       'accounts_secured', (select count(*) from auth.users where email is not null)
     ),
     'last7', jsonb_build_object(
-      'signups', (select count(distinct coalesce(aid, id::text)) from growth_events where name = 'signup' and created_at > now() - interval '7 days')
+      'signups', (select count(distinct coalesce(aid, id::text)) from growth_events where name = 'signup' and created_at > now() - interval '7 days'),
+      'leads', (select count(*) from growth_leads where created_at > now() - interval '7 days')
     ),
     'last30', (
       select jsonb_build_object(
@@ -95,12 +96,14 @@ begin
       ) from growth_events where created_at > now() - interval '30 days'
     ),
     'by_source', coalesce((
-      select jsonb_agg(x order by x.signups desc, x.visitors desc) from (
+      select jsonb_agg(x order by x.leads desc, x.signups desc, x.visitors desc) from (
         select coalesce(source, 'unknown') as source,
                count(distinct aid) filter (where name in ('visit','tool_view')) as visitors,
-               count(distinct coalesce(aid, id::text)) filter (where name = 'signup') as signups
-        from growth_events group by 1 order by 3 desc, 2 desc limit 25
+               count(distinct coalesce(aid, id::text)) filter (where name = 'signup') as signups,
+               count(distinct aid) filter (where name = 'lead') as leads
+        from growth_events group by 1 order by 4 desc, 3 desc, 2 desc limit 25
       ) x), '[]'::jsonb),
+    'referred', (select count(*) from growth_leads where ref is not null),
     'by_path', coalesce((
       select jsonb_agg(x order by x.visitors desc) from (
         select path,

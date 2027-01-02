@@ -60,7 +60,7 @@ const PROFILES = {
     begin: 'Add timing to what you already do. Choose the planetary day that matches your ask this cycle, work it then, and note the day beside the result. After a few moons you will see your own pattern.' },
 };
 
-export function quizPage() {
+export function quizPage(WAITLIST = false, ctaBlock = null) {
   const steps = QUESTIONS.map((q, i) => `
   <div class="q-step" data-step="${i + 1}">
     <p class="eyebrow">Question ${i + 1} of ${QUESTIONS.length}</p>
@@ -87,15 +87,15 @@ export function quizPage() {
   ${steps}
   <div class="q-step" data-step="email">
     <p class="eyebrow">Your reading is ready</p>
-    <h2>Want a note before each new moon?</h2>
-    <p style="margin-bottom:18px">Leave your email and Grimoire will send you a short note when the moon is about to turn, so your ask is written before she goes dark. Your reading is on the next page either way.</p>
+    <h2>${WAITLIST ? 'Join the waitlist and see your reading' : 'Want a note before each new moon?'}</h2>
+    <p style="margin-bottom:18px">${WAITLIST ? 'Grimoire opens soon. Leave your email and you will get one message the moment the doors open. Your reading is on the next page either way.' : 'Leave your email and Grimoire will send you a short note when the moon is about to turn, so your ask is written before she goes dark. Your reading is on the next page either way.'}</p>
     <form id="qForm" novalidate>
       <input class="field" type="email" id="qEmail" placeholder="you@example.com" autocomplete="email" inputmode="email" aria-label="Email address">
       <div class="err" id="qErr" role="alert"></div>
-      <button class="btn" type="submit">Show my reading</button>
+      <button class="btn" type="submit">${WAITLIST ? 'Join and show my reading' : 'Show my reading'}</button>
     </form>
     <button class="q-back" type="button" id="qSkip">Skip, just show my reading</button>
-    <p class="fine">Moon notes only, from Grimoire. No sharing, and you can unsubscribe any time. <a href="https://grimoire-circle.vercel.app/privacy-policy" style="color:var(--muted)">Privacy</a></p>
+    <p class="fine">${WAITLIST ? 'One email when Grimoire opens.' : 'Moon notes only, from Grimoire.'} No sharing, and you can unsubscribe any time. <a href="https://grimoire-circle.vercel.app/privacy-policy" style="color:var(--muted)">Privacy</a></p>
   </div>
 
   <div class="q-step result" data-step="result">
@@ -109,8 +109,8 @@ export function quizPage() {
     <div class="cta-band" style="margin-top:34px">
       <h2 style="font-size:26px;margin:0 0 8px">Do it where you will find it again</h2>
       <p>Grimoire holds the ask, the working and the signs together, and keeps the moon for you.</p>
-      <a class="btn" id="rApp" data-app="quiz-result" href="https://grimoire-circle.vercel.app/">Begin my Grimoire</a>
-      <p class="btn-note">Free during early access. No card.</p>
+      <div id="rCta">${WAITLIST && ctaBlock ? ctaBlock('quiz-result') : `<a class="btn" id="rApp" data-app="quiz-result" href="https://grimoire-circle.vercel.app/">Begin my Grimoire</a>
+      <p class="btn-note">Free during early access. No card.</p>`}</div>
     </div>
     <div class="share-row">
       <button class="btn ghost" type="button" id="rShare">Send this quiz to a witch you know</button>
@@ -120,7 +120,7 @@ export function quizPage() {
 </main>`,
     scripts: `<script>
 (function(){
-  var P=${JSON.stringify(PROFILES)}, N=${QUESTIONS.length}, answers={}, score={S:0,M:0,U:0,Q:0}, hist=[], started=false;
+  var P=${JSON.stringify(PROFILES)}, N=${QUESTIONS.length}, answers={}, score={S:0,M:0,U:0,Q:0}, hist=[], started=false, joined=false;
   var steps=[].slice.call(document.querySelectorAll('.q-step')), bar=document.getElementById('qBar');
   function show(key){steps.forEach(function(s){s.classList.toggle('on',s.dataset.step===String(key))});
     var n=key==='email'?N:key==='result'?N:+key; bar.style.width=(key==='result'?100:Math.round(n/(N+1)*100))+'%'; window.scrollTo(0,0);}
@@ -129,7 +129,8 @@ export function quizPage() {
     document.getElementById('rName').textContent=p.name; document.getElementById('rRead').textContent=p.read;
     document.getElementById('rBody').textContent=p.body; document.getElementById('rStrong').textContent=p.strong;
     document.getElementById('rLeak').textContent=p.leak; document.getElementById('rBegin').textContent=p.begin;
-    document.getElementById('rApp').href=GRIMOIRE.appLink({via:'quiz-result',profile:code});
+    var ra=document.getElementById('rApp'); if(ra)ra.href=GRIMOIRE.appLink({via:'quiz-result',profile:code});
+    if(joined){var wf=document.querySelector('#rCta form[data-wait]'); if(wf)GRIMOIRE.waitDone(wf);}
     try{history.replaceState(null,'','?r='+code)}catch(e){}
     show('result');}
   document.getElementById('qStart').addEventListener('click',function(){started=true;GRIMOIRE.track('quiz_start');show(1)});
@@ -147,7 +148,7 @@ export function quizPage() {
     var em=document.getElementById('qEmail').value.trim(), err=document.getElementById('qErr'), code=winner();
     if(!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}$/.test(em)){err.textContent='That email does not look right. Check it, or skip below.';return;}
     err.textContent=''; var btn=this.querySelector('button'); btn.disabled=true; btn.textContent='One moment';
-    GRIMOIRE.lead(em,code,flat()).then(function(){GRIMOIRE.track('lead',{profile:code});result(code);});
+    GRIMOIRE.lead(em,code,flat()).then(function(){joined=true;try{localStorage.setItem('g_joined','1')}catch(e){}GRIMOIRE.track('lead',{profile:code,via:'quiz'});result(code);});
   });
   document.getElementById('qSkip').addEventListener('click',function(){result(winner())});
   document.getElementById('rAgain').addEventListener('click',function(){answers={};score={S:0,M:0,U:0,Q:0};try{history.replaceState(null,'','/quiz/')}catch(e){}show(1)});
