@@ -404,7 +404,8 @@ export default function RitualsScreen() {
     return diffDays;
   };
 
-  const filteredManifestations = manifestations.filter(m => { if (manifFilter === 'all') return true; if (manifFilter === 'brewing') return m.status === 'brewing' || m.status === 'stirring'; if (manifFilter === 'stirring') return m.status === 'stirring'; if (manifFilter === 'spilled') return m.status === 'spilled'; return true; });
+  const filteredManifestations = useMemo(() => manifestations.filter(m => { if (manifFilter === 'all') return true; if (manifFilter === 'brewing') return m.status === 'brewing' || m.status === 'stirring'; if (manifFilter === 'stirring') return m.status === 'stirring'; if (manifFilter === 'spilled') return m.status === 'spilled'; return true; }), [manifestations, manifFilter]);
+  const ritualById = useMemo(() => { const map = new Map<string, Ritual>(); rituals.forEach(r => map.set(r.id, r)); return map; }, [rituals]);
   const pendingCount = manifestations.filter(m => m.status === 'brewing' || m.status === 'stirring').length;
   const manifestedCount = manifestations.filter(m => m.status === 'spilled').length;
 
@@ -916,7 +917,7 @@ export default function RitualsScreen() {
               </Text>
             </View>
           ) : filteredManifestations.map(m => {
-            const src = rituals.find(r => r.id === m.ritualId);
+            const src = ritualById.get(m.ritualId);
             const color = catOf(src ?? m).color;
             const signs = m.results.filter(r => r.type === 'sign');
             const granted = m.status === 'spilled';

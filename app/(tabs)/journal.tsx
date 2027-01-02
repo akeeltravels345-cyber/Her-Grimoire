@@ -167,7 +167,7 @@ export default function JournalScreen() {
   const router = useRouter();
   const { rituals, categoryColors, standaloneEntries, deleteStandaloneEntry, journalEntryTypes } = useApp();
 
-  const ritualEntries = getRecentActivity(rituals);
+  const ritualEntries = useMemo(() => getRecentActivity(rituals), [rituals]);
   const [filter, setFilter] = useState<Filter>('all');
   const [viewMode, setViewMode] = useState<ViewMode>('timeline');
   const [searchQuery, setSearchQuery] = useState('');
@@ -236,6 +236,11 @@ export default function JournalScreen() {
     });
     return out;
   }, [shown, today]);
+
+  // The timeline renders a few months at a time; earlier pages load on tap,
+  // so a long-kept grimoire does not mount hundreds of entries at once.
+  const [monthsVisible, setMonthsVisible] = useState(3);
+  const visibleMonths = useMemo(() => months.slice(0, monthsVisible), [months, monthsVisible]);
 
   const typeLabel = (type?: string) => journalEntryTypes.find(t => t.id === type)?.label || 'Note';
   const openEntry = (it: Item) => {
@@ -430,7 +435,7 @@ export default function JournalScreen() {
               </View>
             );
           })()
-          ) : viewMode === 'timeline' ? months.map(sec => (
+          ) : viewMode === 'timeline' ? visibleMonths.map(sec => (
             <View key={sec.key}>
               <View style={s.orn}>
                 <Spark />
@@ -439,7 +444,11 @@ export default function JournalScreen() {
               </View>
               {sec.items.map((it, i) => renderEntry(it, i, i === sec.items.length - 1))}
             </View>
-          )) : shown.slice(0, 30).map((it, i, arr) => renderEntry(it, i, i === arr.length - 1))}
+          )).concat(months.length > monthsVisible ? [
+            <Pressable key="earlier" style={s.earlierBtn} onPress={() => setMonthsVisible(n => n + 6)}>
+              <Text style={s.earlierText}>Turn back the pages</Text>
+            </Pressable>
+          ] : []) : shown.slice(0, 30).map((it, i, arr) => renderEntry(it, i, i === arr.length - 1))}
         </View>
       </ScrollView>
       </View>
@@ -479,6 +488,8 @@ const s = StyleSheet.create({
   orn: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 22, marginBottom: 16 },
   ornText: { fontFamily: F.sansMedium, fontSize: 11, letterSpacing: 1.7, color: C.goldDeep },
   ornLine: { flex: 1, height: 1, backgroundColor: 'rgba(227,201,138,0.22)' },
+  earlierBtn: { alignSelf: 'center', marginTop: 18, marginBottom: 6, paddingVertical: 10, paddingHorizontal: 22, borderRadius: 22, borderWidth: 1, borderColor: 'rgba(227,201,138,0.3)' },
+  earlierText: { fontFamily: 'Georgia', fontStyle: 'italic', fontSize: 13, color: '#E3C98A', letterSpacing: 0.3 },
 
   entry: { flexDirection: 'row', gap: 12 },
   gutter: { width: 38, alignItems: 'center', paddingTop: 2 },

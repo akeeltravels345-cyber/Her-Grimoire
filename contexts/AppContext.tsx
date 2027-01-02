@@ -172,6 +172,9 @@ const DEITY_COLORS_KEY = 'grimoire_deity_colors';
 const MANIFESTATIONS_KEY = 'grimoire_manifestations';
 const STANDALONE_KEY = 'grimoire_standalone_entries';
 const NOTIF_IDS_KEY = 'grimoire_notification_ids';
+// Scheduled reminder plan (key -> {notification id, content hash}), so a
+// replan only touches the OS slots whose content actually changed.
+const PLAN_MAP_KEY = 'grimoire_notification_plan';
 const LIBRARY_KEY = 'grimoire_library';
 const JOURNAL_TYPES_KEY = 'grimoire_journal_types';
 const DATA_VERSION_KEY = 'grimoire_data_version';
@@ -736,32 +739,50 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // Web delivers from the open app (components/ReminderEngine); only the
       // native builds hand reminders to the OS scheduler.
       if (Platform.OS === 'web') return;
+
+      // One-time sweep of the old cancel-everything scheme: any non-cadence
+      // ids in the legacy store are from before plan diffing and go away.
       const stored = await getStoredNotifIds();
       const cadenceKeys = new Set<string>(Object.values(CADENCE_KEYS));
-      const next: Record<string, string[]> = {};
+      let legacySwept = false;
+      const keptStored: Record<string, string[]> = {};
       for (const [key, ids] of Object.entries(stored)) {
-        if (cadenceKeys.has(key)) { next[key] = ids; continue; } // cadence alerts manage themselves
+        if (cadenceKeys.has(key)) { keptStored[key] = ids; continue; }
+        legacySwept = true;
         for (const nId of ids) await Notifications.cancelScheduledNotificationAsync(nId).catch(() => {});
       }
+      if (legacySwept) await setStoredNotifIds(keptStored);
+
       const settings = await loadNotifSettings();
       const perm = await getPermission();
+      let prevPlan: Record<string, { id: string; hash: string }> = {};
+      try { prevPlan = JSON.parse((await AsyncStorage.getItem(PLAN_MAP_KEY)) || '{}'); } catch {}
+      const nextPlan: Record<string, { id: string; hash: string }> = {};
+
       if (perm === 'granted') {
-        // Combined per-day reminders, content frozen now and re-planned on
-        // every ritual change, so completing a ritual removes its evening check.
+        // Combined per-day reminders, re-planned on every ritual change so
+        // completing a ritual removes its evening check. Only slots whose
+        // content actually changed touch the OS scheduler.
         const planned = planUpcoming(rituals, settings);
-        const ids: string[] = [];
         for (const m of planned) {
+          const hash = `${m.fireAt.toISOString()}|${m.title}|${m.body}|${m.url}`;
+          const old = prevPlan[m.key];
+          if (old && old.hash === hash) { nextPlan[m.key] = old; continue; }
+          if (old) await Notifications.cancelScheduledNotificationAsync(old.id).catch(() => {});
           try {
             const id = await Notifications.scheduleNotificationAsync({
               content: { title: m.title, body: m.body, data: { url: m.url } },
               trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: m.fireAt },
             });
-            ids.push(id);
+            nextPlan[m.key] = { id, hash };
           } catch {}
         }
-        if (ids.length) next.__plan = ids;
       }
-      await setStoredNotifIds(next);
+      // Slots that no longer exist (or everything, if permission was revoked)
+      for (const [key, v] of Object.entries(prevPlan)) {
+        if (!nextPlan[key]) await Notifications.cancelScheduledNotificationAsync(v.id).catch(() => {});
+      }
+      await AsyncStorage.setItem(PLAN_MAP_KEY, JSON.stringify(nextPlan)).catch(() => {});
     };
     scheduleChainRef.current = scheduleChainRef.current.then(run).catch(() => {});
     return scheduleChainRef.current;
@@ -975,63 +996,79 @@ export function AppProvider({ children }: { children: ReactNode }) {
       : m));
   }, []);
 
-  // Check for rituals that should now have manifestations created (rituals scheduled for current month)
+  // Check for rituals that should now have manifestations created (rituals
+  // scheduled for the current month). Runs when rituals or cycles change, NOT
+  // on every manifestations change: all reads of the current asks happen
+  // inside the updater against `prev`, so the effect never re-triggers itself
+  // and logging a sign costs nothing here.
   useEffect(() => {
     if (!isLoaded) return;
 
-    const now = new Date();
-    const currentMonth = now.getMonth();
-    const currentYear = now.getFullYear();
+    setManifestations(prev => {
+      const now = new Date();
+      const currentMonth = now.getMonth();
+      const currentYear = now.getFullYear();
+      const w = getCycleWindow(now);
+      const cycleId = toCycleId(w.newMoonAt);
+      const currentEssenceId = cycles.find(c => c.id === cycleId)?.essenceId;
 
-    // Find rituals scheduled for current month that don't have manifestations yet.
-    // Standing rituals tend the practice and never carry an ask.
-    const ritualsNeedingManifest = rituals.filter(ritual => {
-      if (ritual.type === 'standing') return false;
-      if (!ritual.tangibleOutcome || ritual.tangibleOutcome.trim().length === 0) return false;
-      if (!ritual.scheduledDate) return false;
+      const inCurrentMonth = (ritual: Ritual) => {
+        if (!ritual.scheduledDate) return false;
+        const d = new Date(ritual.scheduledDate);
+        return d.getFullYear() === currentYear && d.getMonth() === currentMonth;
+      };
 
-      const ritualDate = new Date(ritual.scheduledDate);
-      const ritualMonth = ritualDate.getMonth();
-      const ritualYear = ritualDate.getFullYear();
-
-      // Check if ritual is in current month
-      const isCurrentMonth = (ritualYear === currentYear && ritualMonth === currentMonth);
-      if (!isCurrentMonth) return false;
-
-      // Already cast toward an ask? (its series/group ask, its own, or an open ask with the same words)
-      return !findAskForRitual(ritual, manifestations);
-    });
-
-    // Create manifestations for rituals that need them (one per series, one per group, one per non-series ritual)
-    if (ritualsNeedingManifest.length > 0) {
-      // Track which series/groups we've already created manifestations for
+      // First pass: the primary ask. Standing rituals tend the practice and
+      // never carry an ask. One ask per series, group, and wording.
       const seriesCreated = new Set<string>();
       const groupsCreated = new Set<string>();
       const wordsCreated = new Set<string>();
-      const newManifests = ritualsNeedingManifest
-        .filter(ritual => {
-          // Same words in this batch → one ask
-          const key = askKey(ritual.tangibleOutcome);
-          if (wordsCreated.has(key)) return false;
+      const newManifests: ManifestationRecord[] = [];
+      rituals.forEach(ritual => {
+        if (ritual.type === 'standing') return;
+        if (!ritual.tangibleOutcome || ritual.tangibleOutcome.trim().length === 0) return;
+        if (!inCurrentMonth(ritual)) return;
+        // Already cast toward an ask? (its series/group ask, its own, or an open ask with the same words)
+        if (findAskForRitual(ritual, prev)) return;
+        const key = askKey(ritual.tangibleOutcome);
+        if (wordsCreated.has(key)) return;
+        wordsCreated.add(key);
+        if (ritual.seriesId) {
+          if (seriesCreated.has(ritual.seriesId)) return;
+          seriesCreated.add(ritual.seriesId);
+        } else if (ritual.groupId) {
+          if (groupsCreated.has(ritual.groupId)) return;
+          groupsCreated.add(ritual.groupId);
+        }
+        newManifests.push({
+          id: ritual.seriesId ? 'mf_series_' + ritual.seriesId : ritual.groupId ? 'mf_group_' + ritual.groupId : 'mf_' + ritual.id,
+          ritualId: ritual.id,
+          ritualName: ritual.name,
+          intention: ritual.tangibleOutcome!.trim(),
+          categories: ritual.categories && ritual.categories.length > 0 ? ritual.categories : (ritual.category ? [ritual.category] : []),
+          deities: ritual.deities || [],
+          status: 'brewing' as const,
+          results: [],
+          createdAt: new Date().toISOString(),
+          essenceId: currentEssenceId,
+          askedInCycleId: cycleId,
+        });
+      });
+
+      // Second pass: extra asks. A ritual can carry more than one tangible
+      // outcome; each distinct wording beyond the first gets its own ask.
+      rituals.forEach(ritual => {
+        if (ritual.type === 'standing' || !inCurrentMonth(ritual)) return;
+        (ritual.extraAsks || []).forEach((words, i) => {
+          const key = askKey(words);
+          if (!key || wordsCreated.has(key)) return;
+          if (findOpenAskByWords(words, prev)) return;
           wordsCreated.add(key);
-          if (ritual.seriesId) {
-            if (seriesCreated.has(ritual.seriesId)) return false;
-            seriesCreated.add(ritual.seriesId);
-          } else if (ritual.groupId) {
-            if (groupsCreated.has(ritual.groupId)) return false;
-            groupsCreated.add(ritual.groupId);
-          }
-          return true;
-        })
-        .map(ritual => {
-          const w = getCycleWindow(new Date());
-          const cycleId = toCycleId(w.newMoonAt);
-          const currentEssenceId = cycles.find(c => c.id === cycleId)?.essenceId;
-          return {
-            id: ritual.seriesId ? 'mf_series_' + ritual.seriesId : ritual.groupId ? 'mf_group_' + ritual.groupId : 'mf_' + ritual.id,
+          newManifests.push({
+            id: 'mf_x_' + ritual.id + '_' + i,
             ritualId: ritual.id,
             ritualName: ritual.name,
-            intention: ritual.tangibleOutcome!.trim(),
+            intention: words.trim(),
             categories: ritual.categories && ritual.categories.length > 0 ? ritual.categories : (ritual.category ? [ritual.category] : []),
             deities: ritual.deities || [],
             status: 'brewing' as const,
@@ -1039,44 +1076,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
             createdAt: new Date().toISOString(),
             essenceId: currentEssenceId,
             askedInCycleId: cycleId,
-          };
-        });
-
-      setManifestations(prev => [...newManifests, ...prev]);
-    }
-
-    // Second pass: extra asks. A ritual can carry more than one tangible
-    // outcome; each distinct wording beyond the first gets its own ask.
-    const extraManifests: ManifestationRecord[] = [];
-    const extraWords = new Set<string>();
-    rituals.forEach(ritual => {
-      if (ritual.type === 'standing' || !ritual.scheduledDate) return;
-      const d = new Date(ritual.scheduledDate);
-      if (d.getFullYear() !== currentYear || d.getMonth() !== currentMonth) return;
-      (ritual.extraAsks || []).forEach((words, i) => {
-        const key = askKey(words);
-        if (!key || extraWords.has(key)) return;
-        if (findOpenAskByWords(words, manifestations)) return;
-        extraWords.add(key);
-        const w = getCycleWindow(new Date());
-        const cycleId = toCycleId(w.newMoonAt);
-        extraManifests.push({
-          id: 'mf_x_' + ritual.id + '_' + i,
-          ritualId: ritual.id,
-          ritualName: ritual.name,
-          intention: words.trim(),
-          categories: ritual.categories && ritual.categories.length > 0 ? ritual.categories : (ritual.category ? [ritual.category] : []),
-          deities: ritual.deities || [],
-          status: 'brewing' as const,
-          results: [],
-          createdAt: new Date().toISOString(),
-          essenceId: cycles.find(c => c.id === cycleId)?.essenceId,
-          askedInCycleId: cycleId,
+          });
         });
       });
+
+      return newManifests.length > 0 ? [...newManifests, ...prev] : prev;
     });
-    if (extraManifests.length > 0) setManifestations(prev => [...extraManifests, ...prev]);
-  }, [isLoaded, rituals, manifestations, cycles]);
+  }, [isLoaded, rituals, cycles]);
 
   // Clean up orphaned manifestations (ones whose ritualId no longer exists, or old duplicates from groups/series)
   useEffect(() => {
@@ -1745,8 +1751,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       totalCompleted: completed.length,
       totalMissed: missed.length,
       completionRate: monthRituals.length > 0 ? Math.round((completed.length / monthRituals.length) * 100) : 0,
-      missedRituals: missed.map(o => ({ id: o.id, name: o.r.name, scheduledDate: o.dayISO, category: o.r.category })),
-      completedRituals: completed.map(o => ({ id: o.id, name: o.r.name, category: o.r.category, completedDate: o.dayISO })),
+      missedRituals: missed.map(o => ({ id: o.id, name: o.r.name, scheduledDate: o.dayISO, category: o.r.category || o.r.categories?.[0] || '' })),
+      completedRituals: completed.map(o => ({ id: o.id, name: o.r.name, category: o.r.category || o.r.categories?.[0] || '', completedDate: o.dayISO })),
       monthlyStreakCount: streak,
       createdAt: new Date().toISOString(),
     };
@@ -1885,28 +1891,57 @@ export function AppProvider({ children }: { children: ReactNode }) {
     await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
   };
 
+  // ── Context value: stable action identities + state-keyed memo ────────────
+  // Every exported function is a fixed wrapper that calls the latest closure,
+  // so the provider value (and any memoized consumer) only changes when state
+  // actually changes, not on every provider render.
+  const latestActions = {
+    addRitual, updateRitual, deleteRitual, deleteFutureInSeries, deleteEntireSeries, stopSchedule,
+    addJournalEntry, updateJournalEntry, deleteJournalEntry, updateStandaloneEntry,
+    addManifestationResult, deleteManifestationResult, deleteManifestationRecord, updateManifestation, unspillManifestation, undoLastManifestationAction, getManifestations,
+    addCategory, deleteCategory, addDeity, deleteDeity,
+    addStandaloneEntry, deleteStandaloneEntry, updateStatus,
+    addLibraryRitual, updateLibraryRitual, deleteLibraryRitual, addToPractice,
+    addJournalEntryType, deleteJournalEntryType,
+    addMood, deleteMood,
+    setCoreCategories: updateCoreCategories,
+    setIntentionForMonth, getIntentionForMonth, goToMonth, setViewingMonthDirect, setMonthlyIntention,
+    saveReflection,
+    markOnboarded, seedStarterRituals, rescheduleReminders: scheduleAllReminders,
+    restoreDeletedRituals, purgeDeletedRitualBundle,
+    clearAllData,
+    setEssence: setEssenceFn, carryEssence, planCycleRituals,
+    addCycleSign, deleteCycleSign, markHarvestDone, closeCycle,
+    markAskCameToPass, markAskStirring, releaseAsk,
+  };
+  const actionsRef = useRef(latestActions);
+  actionsRef.current = latestActions;
+  const stableActionsRef = useRef<typeof latestActions | null>(null);
+  if (!stableActionsRef.current) {
+    const stable: any = {};
+    (Object.keys(latestActions) as Array<keyof typeof latestActions>).forEach(k => {
+      stable[k] = (...args: any[]) => (actionsRef.current[k] as any)(...args);
+    });
+    stableActionsRef.current = stable as typeof latestActions;
+  }
+
+  const contextValue = useMemo(() => ({
+    rituals, libraryRituals, categories, categoryColors, deities, deityColors, manifestations, standaloneEntries, isLoaded,
+    journalEntryTypes, moods, coreCategories,
+    monthlySnapshots, monthlyIntentions, viewingMonth, currentMonthIntention, monthlyStreak,
+    isOnboarded, deletedRituals,
+    essences, activeEssence, cycles, currentCycle, cyclesClosedStreak,
+    ...stableActionsRef.current!,
+  }), [
+    rituals, libraryRituals, categories, categoryColors, deities, deityColors, manifestations, standaloneEntries, isLoaded,
+    journalEntryTypes, moods, coreCategories,
+    monthlySnapshots, monthlyIntentions, viewingMonth, currentMonthIntention, monthlyStreak,
+    isOnboarded, deletedRituals,
+    essences, activeEssence, cycles, currentCycle, cyclesClosedStreak,
+  ]);
+
   return (
-    <AppContext.Provider value={{
-      rituals, libraryRituals, categories, categoryColors, deities, deityColors, manifestations, standaloneEntries, isLoaded,
-      addRitual, updateRitual, deleteRitual, deleteFutureInSeries, deleteEntireSeries, stopSchedule,
-      addJournalEntry, updateJournalEntry, deleteJournalEntry, updateStandaloneEntry,
-      addManifestationResult, deleteManifestationResult, deleteManifestationRecord, updateManifestation, unspillManifestation, undoLastManifestationAction, getManifestations,
-      addCategory, deleteCategory, addDeity, deleteDeity,
-      addStandaloneEntry, deleteStandaloneEntry, updateStatus,
-      addLibraryRitual, updateLibraryRitual, deleteLibraryRitual, addToPractice,
-      journalEntryTypes, addJournalEntryType, deleteJournalEntryType,
-      moods, addMood, deleteMood,
-      coreCategories, setCoreCategories: updateCoreCategories,
-      monthlySnapshots, monthlyIntentions, viewingMonth, setIntentionForMonth, getIntentionForMonth, goToMonth, setViewingMonthDirect, currentMonthIntention, setMonthlyIntention, monthlyStreak,
-      saveReflection,
-      isOnboarded, markOnboarded, seedStarterRituals, rescheduleReminders: scheduleAllReminders,
-      deletedRituals, restoreDeletedRituals, purgeDeletedRitualBundle,
-      clearAllData,
-      essences, activeEssence, cycles, currentCycle, cyclesClosedStreak,
-      setEssence: setEssenceFn, carryEssence, planCycleRituals,
-      addCycleSign, deleteCycleSign, markHarvestDone, closeCycle,
-      markAskCameToPass, markAskStirring, releaseAsk,
-    }}>
+    <AppContext.Provider value={contextValue}>
       {children}
     </AppContext.Provider>
   );

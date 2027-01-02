@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useCallback, useRef } from 'react';
 import { View, Dimensions, Animated } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useIsFocused } from '@react-navigation/native';
 
 interface StarData {
   id: number;
@@ -13,20 +14,29 @@ interface StarData {
   duration: number;
 }
 
-function AnimatedStar({ star }: { star: StarData }) {
+function AnimatedStar({ star, paused }: { star: StarData; paused: boolean }) {
   const opacity = useRef(new Animated.Value(star.baseOpacity * 0.2)).current;
 
   useEffect(() => {
+    // Tabs stay mounted under expo-router, so every star's loop keeps the
+    // compositor busy on screens nobody is looking at. Pause when blurred.
+    if (paused) {
+      opacity.stopAnimation();
+      opacity.setValue(star.baseOpacity * 0.2);
+      return;
+    }
+    let loop: Animated.CompositeAnimation | null = null;
     const timeout = setTimeout(() => {
-      Animated.loop(
+      loop = Animated.loop(
         Animated.sequence([
           Animated.timing(opacity, { toValue: star.baseOpacity, duration: star.duration, useNativeDriver: true }),
           Animated.timing(opacity, { toValue: star.baseOpacity * 0.2, duration: star.duration, useNativeDriver: true }),
         ])
-      ).start();
+      );
+      loop.start();
     }, star.delay);
-    return () => clearTimeout(timeout);
-  }, []);
+    return () => { clearTimeout(timeout); if (loop) loop.stop(); };
+  }, [paused]);
 
   return (
     <Animated.View
@@ -44,7 +54,7 @@ function AnimatedStar({ star }: { star: StarData }) {
   );
 }
 
-function ShootingStar() {
+function ShootingStar({ paused }: { paused: boolean }) {
   const win = Dimensions.get('window');
   const screenW = Math.min(win.width, 600);
   const screenH = win.height;
@@ -80,6 +90,7 @@ function ShootingStar() {
   }, [screenW, screenH]);
 
   useEffect(() => {
+    if (paused) return;
     const scheduleNext = () => {
       const delay = 8000 + Math.random() * 4000;
       timeoutRef.current = setTimeout(() => {
@@ -92,7 +103,7 @@ function ShootingStar() {
       scheduleNext();
     }, 3000);
     return () => { if (timeoutRef.current) clearTimeout(timeoutRef.current); };
-  }, [trigger]);
+  }, [trigger, paused]);
 
   return (
     <Animated.View
@@ -134,6 +145,9 @@ interface StarFieldProps {
 }
 
 export default function StarField({ starCount = 80, showShootingStar = true }: StarFieldProps) {
+  // Pause all twinkle loops when this screen is not the one on screen.
+  let focused = true;
+  try { focused = useIsFocused(); } catch {}
   const stars = useMemo(() => {
     const result: StarData[] = [];
     const brightCount = Math.round(starCount * 0.15);
@@ -170,9 +184,9 @@ export default function StarField({ starCount = 80, showShootingStar = true }: S
   return (
     <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 1 }} pointerEvents="none">
       {stars.map(star => (
-        <AnimatedStar key={star.id} star={star} />
+        <AnimatedStar key={star.id} star={star} paused={!focused} />
       ))}
-      {showShootingStar ? <ShootingStar /> : null}
+      {showShootingStar ? <ShootingStar paused={!focused} /> : null}
     </View>
   );
 }
