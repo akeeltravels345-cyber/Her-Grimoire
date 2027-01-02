@@ -235,30 +235,47 @@ add({
       <p class="tr">Every ask is tied to the working behind it and the signs along the way. When it comes to pass, you mark it. In time you stop wondering whether it works, because you can read the answer in your own record.</p>
       <ul><li>Each ask, followed from spoken to came to pass</li><li>Signs logged against the ask they answer</li><li>See which workings delivered for you</li></ul></div></div>
   </div>
-  <p class="turn">The witches whose work works all keep one thing.<br>The book.</p>
 </section>
 
-<section class="wrap" id="begin">
-  <p class="eyebrow center" style="margin-bottom:10px">How it begins</p>
-  <h2 class="sec-title">Your first cycle is three small things.</h2>
-  <div class="steps">
-    <div class="card"><h3>Plant one intention</h3><p>Open Grimoire and answer one question: what are you calling in? It takes two minutes.</p></div>
-    <div class="card"><h3>Do one small working</h3><p>A candle, a written ask, whatever your path teaches. Log it as you go, in your own words.</p></div>
-    <div class="card"><h3>Notice one sign</h3><p>When something stirs, write it down while it's fresh. At the full moon, read it back.</p></div>
-  </div>
-  <div class="center" style="margin-top:30px">${ctaBlock('steps', { center: true })}</div>
-</section>
-
-<section class="wrap">
-  <div class="quiz">
-    <p class="eyebrow" style="margin-bottom:10px">The Practice Strength Test</p>
-    <h2>Not ready to join yet? Get your score first.</h2>
-    <p>Twelve questions, two minutes, one honest number out of 100.</p>
-    <a class="btn ghost" href="/quiz/">Test my practice</a>
+<section class="wrap wide sp" id="journal">
+  <div class="jrow">
+    <div class="jtext">
+      <p class="eyebrow">The Journal</p>
+      <h2>Spirit speaks in small moments. <em>Catch every one.</em></h2>
+      <p class="jlede">The dream at 4am. The stranger who said exactly what you needed. The knowing that arrived in the middle of a ritual. Each has its own page in your journal, so it is written in seconds and found again in years.</p>
+      <div class="jtypes">
+        <div><b>Dreams</b><span>Written while they are still warm, before the day takes them.</span></div>
+        <div><b>Encounters</b><span>The meeting, the animal, the song, the sign that crossed your path.</span></div>
+        <div><b>Insights</b><span>Messages and revelations, in the words they came in.</span></div>
+        <div><b>Reflections</b><span>What the work is teaching you, in your own hand.</span></div>
+      </div>
+      <p class="jnote">Every entry is stamped with the date, the moon phase and the planetary hour. Add your own entry types and moods.</p>
+    </div>
+    <div class="jart"><div class="duo-glow"></div><div class="phone"><img loading="lazy" src="/img/app-journal.jpg" alt="The Grimoire journal: a prompt for tonight and entries sorted by type" width="780" height="1600"></div>
+      <img class="duo-photo" loading="lazy" src="${U(PHOTO.book, 360, 360)}" alt="" width="180" height="180"></div>
   </div>
 </section>
 
-<section class="wrap">
+<section class="wrap wide sp" id="begin">
+  <p class="eyebrow center" style="margin-bottom:10px">The monthly rhythm</p>
+  <h2 class="sec-title">Every month opens with intention<br>and closes with the truth.</h2>
+  <p class="sec-sub">Most practices drift because nothing marks the start or the end. Grimoire gives every month a beginning, a middle and a reckoning.</p>
+  <div class="month">
+    <div class="mcard"><span class="mphase">The month opens</span><h3>Set your intention</h3>
+      <blockquote>What do you want this month to bring?</blockquote>
+      <p>You name what you are calling in and choose the work that will carry it. The whole month now has a direction.</p></div>
+    <div class="mcard mid"><span class="mphase">Through the month</span><h3>Tend it</h3>
+      <blockquote>Any movement this moon?</blockquote>
+      <p>Your rituals come due, your reminders arrive, and the signs you notice are logged against what you asked for.</p></div>
+    <div class="mcard"><span class="mphase">The month closes</span><h3>Reflect and close the cycle</h3>
+      <blockquote>What did this moon teach you?</blockquote>
+      <p>Grimoire shows you how you tended it: days tended, rituals done, signs received, what came to pass. You write one line and close the chapter.</p></div>
+  </div>
+  <p class="mfoot">Each closed month is kept as a chapter, so a year from now you can read your practice like a book.</p>
+  <div class="center" style="margin-top:38px">${ctaBlock('steps', { center: true })}</div>
+</section>
+
+<section class="wrap sp">
   <h2 class="sec-title" style="margin-bottom:30px">Asked in good faith</h2>
   ${faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('\n  ')}
 </section>

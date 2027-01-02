@@ -342,3 +342,30 @@ tr.now td:first-child{box-shadow:inset 2px 0 0 var(--gold)}
 .cost-end{font-family:var(--serif);font-size:clamp(22px,3.4vw,28px);line-height:1.4;color:var(--ink);margin:34px 0 0}
 .cost-end em{color:var(--gold)}
 @media(min-width:760px){.cost li{display:grid;grid-template-columns:290px 1fr;gap:24px;align-items:baseline}.cost li b{margin:0}}
+
+/* journal + monthly rhythm */
+section.sp{margin-top:110px}
+.sec-sub{text-align:center;max-width:560px;margin:16px auto 0;font-size:16.5px;color:var(--ink-soft)}
+.jrow{display:grid;gap:44px;align-items:center}
+.jtext h2{font-size:clamp(32px,5vw,46px);font-weight:500;line-height:1.12;margin:12px 0 16px}
+.jtext h2 em{color:var(--gold);display:block}
+.jlede{font-family:var(--serif);font-style:italic;font-size:20px;line-height:1.55;color:var(--ink)}
+.jtypes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px 0 18px}
+.jtypes div{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card)}
+.jtypes b{display:block;font-family:var(--serif);font-size:22px;font-weight:500;color:var(--gold)}
+.jtypes span{font-size:13px;color:var(--ink-soft);line-height:1.45;display:block;margin-top:3px}
+.jnote{font-size:13px;color:var(--muted)}
+.jart{position:relative;max-width:330px;width:100%;margin:0 auto;padding:26px 0 10px}
+.jart .phone{width:72%;margin:0 auto;border-radius:26px;box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 0 6px #120829;position:relative}
+.jart .phone img{width:100%;height:auto;display:block}
+.jart .duo-photo{left:auto;right:0;bottom:-6px}
+@media(min-width:820px){.jrow{grid-template-columns:1.15fr .85fr;gap:60px}}
+.month{display:grid;gap:16px;margin-top:44px}
+.mcard{border:1px solid var(--line);border-radius:22px;padding:28px 26px;background:var(--card);position:relative}
+.mcard.mid{border-color:var(--gold-soft);background:linear-gradient(160deg,rgba(232,200,138,.1),rgba(155,109,181,.1))}
+.mphase{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.mcard h3{font-size:27px;font-weight:500;margin:8px 0 14px;color:var(--ink)}
+.mcard blockquote{margin:0 0 14px;padding:0 0 0 14px;border-left:2px solid var(--gold);font-family:var(--serif);font-style:italic;font-size:20px;line-height:1.35;color:var(--ink)}
+.mcard p{font-size:14.5px;color:var(--ink-soft);line-height:1.6}
+.mfoot{text-align:center;font-family:var(--serif);font-style:italic;font-size:21px;color:var(--gold);margin-top:34px}
+@media(min-width:820px){.month{grid-template-columns:repeat(3,1fr)}}
