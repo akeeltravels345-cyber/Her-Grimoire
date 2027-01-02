@@ -47,7 +47,7 @@ export default function RitualDetailScreen() {
   const { id, reschedule } = useLocalSearchParams<{ id: string; reschedule?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { rituals, categories, categoryColors, deities, deityColors, manifestations, updateRitual, deleteRitual, deleteFutureInSeries, deleteEntireSeries, stopSchedule, updateStatus, addRitual, deleteManifestationRecord } = useApp();
+  const { rituals, categories, categoryColors, deities, deityColors, manifestations, updateRitual, insertRituals, deleteRitual, deleteFutureInSeries, deleteEntireSeries, stopSchedule, updateStatus, addRitual, deleteManifestationRecord } = useApp();
 
   // Edit mode state
   const [isEditing, setIsEditing] = useState(false);
@@ -193,7 +193,7 @@ export default function RitualDetailScreen() {
       }
 
       if (newRituals.length > 0) {
-        rituals.push(...newRituals);
+        insertRituals(newRituals);
       }
     }
 
@@ -215,6 +215,20 @@ export default function RitualDetailScreen() {
 
     // A night that hasn't been done yet simply moves; a finished one is cast again on the new night.
     if (getComputedStatus(ritual) !== 'completed') {
+      // A multi-day working moves as one: every night still to come shifts by
+      // the same number of days, so Day 2 never lands before Day 1.
+      if (ritual.groupId && ritual.scheduledDate) {
+        const dayOf = (iso: string) => { const d = new Date(iso); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+        const deltaDays = Math.round((dayOf(rescheduleDate) - dayOf(ritual.scheduledDate)) / 86400000);
+        const from = dayOf(ritual.scheduledDate);
+        rituals.forEach(sib => {
+          if (sib.id === ritual.id || sib.groupId !== ritual.groupId || !sib.scheduledDate) return;
+          if (sib.status === 'completed' || dayOf(sib.scheduledDate) < from) return;
+          const d = new Date(sib.scheduledDate);
+          d.setDate(d.getDate() + deltaDays);
+          updateRitual(sib.id, { scheduledDate: d.toISOString(), status: 'scheduled' } as any);
+        });
+      }
       updateRitual(ritual.id, { scheduledDate: rescheduleDate, status: 'scheduled' } as any);
       setShowRescheduleModal(false);
       setRescheduleDate(undefined);
@@ -224,21 +238,26 @@ export default function RitualDetailScreen() {
 
     // Create a new ritual instance with the selected date
     const catIds = ritual.categories && ritual.categories.length > 0 ? ritual.categories : (ritual.category ? [ritual.category] : []);
+    // A finished night of a multi-day working is cast again as a single night.
+    const wasGroupDay = Boolean(ritual.groupId);
     addRitual({
-      name: ritual.name,
+      name: ritual.name.replace(/\s*\u2014 Day \d+ of \d+$/, ''),
+      type: ritual.type,
+      extraAsks: (ritual as any).extraAsks,
+      reminderLeads: (ritual as any).reminderLeads,
       categories: catIds,
       deities: ritual.deities || [],
       intention: ritual.intention,
       description: ritual.description,
       tangibleOutcome: ritual.tangibleOutcome,
       ingredients: ritual.ingredients,
-      schedule: ritual.schedule,
-      scheduleDetail: ritual.scheduleDetail,
+      schedule: wasGroupDay ? 'as_needed' : ritual.schedule,
+      scheduleDetail: wasGroupDay ? undefined : ritual.scheduleDetail,
       imageUrl: ritual.imageUrl,
       referenceImages: ritual.referenceImages,
       libraryId: ritual.libraryId,
       scheduledDate: rescheduleDate,
-    });
+    } as any);
 
     setShowRescheduleModal(false);
     setRescheduleDate(undefined);

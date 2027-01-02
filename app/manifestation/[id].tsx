@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { nextOpenDate } from '../../services/recurrence';
 import {
   View,
   Text,
@@ -124,10 +125,8 @@ export default function ManifestationDetailScreen() {
   const catId = manifestation.categories?.[0] || manifestation.category || '';
   const catName = categories.find(c => c.id === catId)?.name;
   const catColor = resolveCategoryColor(catId, categoryColors, categories);
-  const nextTending = rituals
-    .filter(r => (r.id === manifestation.ritualId || (ritual?.libraryId && r.libraryId === ritual.libraryId) || r.name === manifestation.ritualName)
-      && r.scheduledDate && r.status !== 'completed' && new Date(r.scheduledDate) >= new Date(new Date().toDateString()))
-    .map(r => r.scheduledDate!).sort()[0];
+  const nextTendingAny = nextOpenDate(rituals.filter(r => r.id === manifestation.ritualId || (ritual?.libraryId && r.libraryId === ritual.libraryId) || r.name === manifestation.ritualName));
+  const nextTending = nextTendingAny && new Date(nextTendingAny) >= new Date(new Date().toDateString()) ? nextTendingAny : undefined;
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
@@ -210,10 +209,10 @@ export default function ManifestationDetailScreen() {
           {manifestation.results.length > 0 ? <Text style={av.hint}>Press and hold a sign to remove it.</Text> : null}
 
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 22 }}>
-            <GhostBtn label="+ Log a sign" style={{ flex: granted ? 1 : 0.9 }} onPress={() => { Haptics.selectionAsync(); router.push({ pathname: '/add-manifestation', params: { ritualId: manifestation.ritualId } }); }} />
+            <GhostBtn label="+ Log a sign" style={{ flex: granted ? 1 : 0.9 }} onPress={() => { Haptics.selectionAsync(); router.push({ pathname: '/add-manifestation', params: { ritualId: manifestation.ritualId, manifestationId: manifestation.id } }); }} />
             {!granted ? (
               <GoldBtn label="It came to pass" style={{ flex: 1.1 }} icon={<MaterialIcons name="star-outline" size={18} color={C.goldPale} />}
-                onPress={() => { Haptics.selectionAsync(); router.push({ pathname: '/add-manifestation', params: { ritualId: manifestation.ritualId, mode: 'spill' } }); }} />
+                onPress={() => { Haptics.selectionAsync(); router.push({ pathname: '/add-manifestation', params: { ritualId: manifestation.ritualId, manifestationId: manifestation.id, mode: 'spill' } }); }} />
             ) : null}
           </View>
           {nextTending ? (

@@ -1,4 +1,5 @@
 
+import { nextOpenDate } from '../../services/recurrence';
 import React, { useMemo, useState } from 'react';
 import {
   View, Text, ScrollView, Pressable, StyleSheet, TextInput, Modal,
@@ -177,9 +178,7 @@ export default function LibraryRitualDetailScreen() {
   // ─── Redesign: view mode ───────────────────────────────────────────────────
   const SCHED: Record<string, string> = { daily: 'Daily', weekly: 'Weekly', moon_phase: 'By the moon', as_needed: 'As needed', monthly: 'Monthly', per_cycle: 'Each cycle' };
   const lastDone = practiceRituals.map(r => r.lastPerformed).filter(Boolean).sort().pop();
-  const nextUp = practiceRituals
-    .filter(r => r.scheduledDate && r.status !== 'completed' && (r.status as string) !== 'dismissed')
-    .map(r => r.scheduledDate!).sort()[0];
+  const nextUp = nextOpenDate(practiceRituals);
   const openMenu = () => showAlert(libRitual.name, undefined, [
     { text: 'Cancel', style: 'cancel' },
     { text: 'Add to practice', onPress: () => router.push({ pathname: '/add-to-practice', params: { libraryId: id } }) },
@@ -187,9 +186,8 @@ export default function LibraryRitualDetailScreen() {
     { text: 'Delete', style: 'destructive', onPress: handleDelete },
   ]);
   const goToSchedule = () => {
-    const next = practiceRituals.find(r => r.scheduledDate && new Date(r.scheduledDate) >= new Date())
-      || [...practiceRituals].sort((a, b) => new Date(b.scheduledDate || 0).getTime() - new Date(a.scheduledDate || 0).getTime())[0];
-    if (next?.scheduledDate) router.push({ pathname: '/(tabs)/rituals', params: { focusDate: next.scheduledDate } });
+    const focus = nextUp || [...practiceRituals].map(r => r.scheduledDate).filter(Boolean).sort().pop();
+    if (focus) router.push({ pathname: '/(tabs)/rituals', params: { focusDate: focus } });
   };
 
   const renderView = () => (

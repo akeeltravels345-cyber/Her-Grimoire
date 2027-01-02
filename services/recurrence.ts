@@ -114,6 +114,29 @@ export function occurrencesBetween(r: Ritual, start: Date, end: Date): Date[] {
   return out;
 }
 
+/**
+ * Days to draw on a calendar for a recurring ritual: the pattern's occurrences
+ * plus any day it was actually performed. Rescheduling moves the anchor, and
+ * the pattern yields nothing before its anchor, so without this a reschedule
+ * would erase the ritual's done history from every calendar and count.
+ */
+export function calendarDaysBetween(r: Ritual, start: Date, end: Date): Date[] {
+  const occ = occurrencesBetween(r, start, end);
+  if (!isRecurring(r) || !r.completedDates || r.completedDates.length === 0) return occ;
+  const s = dayKey(startOfDay(start));
+  const e = dayKey(startOfDay(end));
+  const have = new Set(occ.map(dayKey));
+  const extra: Date[] = [];
+  r.completedDates.forEach(k => {
+    if (k < s || k > e || have.has(k)) return;
+    const [y, m, d] = k.split('-').map(Number);
+    if (!y || !m || !d) return;
+    extra.push(new Date(y, m - 1, d));
+  });
+  if (extra.length === 0) return occ;
+  return [...occ, ...extra].sort((a, b) => a.getTime() - b.getTime());
+}
+
 export function occursOnDay(r: Ritual, day: Date): boolean {
   const occ = occurrencesBetween(r, day, day);
   return occ.length > 0;
@@ -201,7 +224,17 @@ export function normalizeRecurring(r: Ritual, today: Date = new Date()): Ritual 
 
 /** Record a performance of the occurrence the given date falls on, then roll forward. */
 export function completeOccurrence(r: Ritual, performedISO: string, today: Date = new Date()): Ritual {
-  const key = dayKeyOfISO(performedISO) || dayKey(today);
+  let key = dayKeyOfISO(performedISO) || dayKey(today);
+  // Performing a ritual that slipped past its night settles THAT night. If the
+  // day it was logged on is not itself an open occurrence, the performance is
+  // credited to the occurrence currently due, so it stops showing as missed.
+  const due = deriveDueDate(r, today);
+  if (due) {
+    const dueKey = dayKey(due);
+    const performedDay = new Date(performedISO);
+    const onPattern = !isNaN(performedDay.getTime()) && occursOnDay(r, performedDay) && !isOccurrenceDone(r, key);
+    if (!onPattern) key = dueKey;
+  }
   return normalizeRecurring({ ...r, completedDates: addHistory(r.completedDates, key) }, today);
 }
 
@@ -214,7 +247,16 @@ export function skipOccurrence(r: Ritual, today: Date = new Date()): Ritual {
 
 /** Move the pattern: the new date becomes the anchor and the next due occurrence. */
 export function reanchorRecurring(r: Ritual, newDateISO: string, today: Date = new Date()): Ritual {
-  return normalizeRecurring({ ...r, recurrenceAnchor: newDateISO, scheduledDate: newDateISO }, today);
+  // A schedule that was stopped and is then given a new night starts again:
+  // keeping the old end date would reject every occurrence and leave the
+  // ritual with no date at all.
+  let endDate = r.recurrenceEndDate;
+  if (endDate) {
+    const end = new Date(endDate);
+    const next = new Date(newDateISO);
+    if (isNaN(end.getTime()) || isNaN(next.getTime()) || startOfDay(next).getTime() >= startOfDay(end).getTime()) endDate = undefined;
+  }
+  return normalizeRecurring({ ...r, recurrenceAnchor: newDateISO, scheduledDate: newDateISO, recurrenceEndDate: endDate }, today);
 }
 
 // ─── Migration: collapse materialised clone series into single rule records ───
@@ -405,4 +447,25 @@ export function collapseSeriesInstances(
   });
   outManifs = Array.from(byId.values());
   return { rituals: outRituals, manifestations: outManifs, changed: true };
+}
+
+
+/**
+ * The one definition of "when is this next worked" for a set of scheduled
+ * records (all the practice instances of one spell, say): the earliest open
+ * night on or after today, else the most recent open night that slipped past.
+ * Every screen uses this so they can never disagree after a reschedule.
+ */
+export function nextOpenDate(list: Pick<Ritual, 'scheduledDate' | 'status'>[], today: Date = new Date()): string | undefined {
+  const t0 = startOfDay(today).getTime();
+  let upcoming: string | undefined;
+  let past: string | undefined;
+  list.forEach(r => {
+    if (!r.scheduledDate || r.status === 'completed' || (r.status as string) === 'dismissed') return;
+    const t = new Date(r.scheduledDate).getTime();
+    if (isNaN(t)) return;
+    if (t >= t0) { if (!upcoming || t < new Date(upcoming).getTime()) upcoming = r.scheduledDate; }
+    else if (!past || t > new Date(past).getTime()) past = r.scheduledDate;
+  });
+  return upcoming || past;
 }

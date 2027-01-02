@@ -10,7 +10,32 @@ import { maybeSeedDemoPractice } from '../services/demoSeed';
 import { pullPracticeData, syncedSetItem, stampAllLocal, schedulePushAll, clearRemotePracticeData } from '../services/practiceSync';
 import { initImageResolver, flushImageUploads } from '../services/images';
 import { askKey, findAskForRitual, findOpenAskByWords, mergeDuplicateOpenAsks } from '../services/asks';
-import { isRecurring, collapseSeriesInstances, normalizeRecurring, completeOccurrence, skipOccurrence, reanchorRecurring, occurrencesBetween, isOccurrenceDone, isOccurrenceSkipped, dayKey as occDayKey } from '../services/recurrence';
+import { isRecurring, collapseSeriesInstances, normalizeRecurring, completeOccurrence, skipOccurrence, reanchorRecurring, occurrencesBetween, calendarDaysBetween, isOccurrenceDone, isOccurrenceSkipped, dayKey as occDayKey } from '../services/recurrence';
+
+// Ids must be unique even when several records are created in the same
+// millisecond (e.g. rituals queued together while planning a month).
+let __uidCounter = 0;
+const uid = (): string => `${Date.now()}${(__uidCounter = (__uidCounter + 1) % 1000).toString().padStart(3, '0')}${Math.random().toString(36).slice(2, 5)}`;
+
+/**
+ * Repair records that were created in the same millisecond and so share an
+ * id. Identical copies are dropped; different rituals get a fresh id (and a
+ * fresh series id) so acting on one no longer acts on the other.
+ */
+function repairDuplicateIds<T extends { id: string; name?: string; seriesId?: string }>(list: T[]): { list: T[]; changed: boolean } {
+  const seen = new Map<string, string>();
+  let changed = false;
+  const out: T[] = [];
+  list.forEach((item, idx) => {
+    const sig = JSON.stringify(item);
+    if (!seen.has(item.id)) { seen.set(item.id, sig); out.push(item); return; }
+    changed = true;
+    if (seen.get(item.id) === sig) return; // exact duplicate
+    const newId = `${item.id}r${idx}`;
+    out.push({ ...item, id: newId, seriesId: item.seriesId ? 'series_' + newId : item.seriesId });
+  });
+  return { list: changed ? out : list, changed };
+}
 import { DEMO_SEED_ENABLED } from '../constants/featureFlags';
 import { DAY_RULERS, getPlanetByKey } from '../constants/planetaryData';
 import { PracticeCategory, DEFAULT_CATEGORIES, DEFAULT_CATEGORY_COLORS, DEFAULT_DEITIES, DEFAULT_DEITY_COLORS } from '../constants/config';
@@ -92,6 +117,7 @@ interface AppContextType {
   isLoaded: boolean;
   addRitual: (ritual: Omit<Ritual, 'id' | 'createdAt' | 'timesPerformed' | 'journal'> & { status?: Ritual['status'] }) => void;
   updateRitual: (id: string, updates: Partial<Ritual>) => void;
+  insertRituals: (records: Ritual[]) => void;
   deleteRitual: (id: string, deleteHistory?: boolean) => void;
   deleteFutureInSeries: (seriesId: string, fromDate: string) => void;
   deleteEntireSeries: (seriesId: string) => void;
@@ -614,6 +640,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         // after the recurrence rewrite, then a cheap no-op) and recompute each
         // recurring ritual's current due date so stale misses lapse quietly.
         if (loadedRituals) {
+          loadedRituals = repairDuplicateIds(loadedRituals as Ritual[]).list;
           const collapsed = collapseSeriesInstances(loadedRituals, loadedManifs);
           if (collapsed.changed) {
             // One-time local safety net: keep the pre-collapse data on this
@@ -826,6 +853,30 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch {}
   }, [hydrateFromStorage]);
 
+  // Recurring due dates are derived from the calendar, so they must be
+  // recomputed whenever the day may have changed: on foreground, on web tab
+  // focus, and at the turn of the day while the app stays open.
+  const rollRecurringForward = useCallback(() => {
+    setRituals(prev => {
+      let changed = false;
+      const next = prev.map(r => {
+        const n = normalizeRecurring(r);
+        if (n !== r) changed = true;
+        return n;
+      });
+      return changed ? next : prev;
+    });
+  }, []);
+  useEffect(() => {
+    if (!isLoaded) return;
+    let lastDay = new Date().toDateString();
+    const timer = setInterval(() => {
+      const d = new Date().toDateString();
+      if (d !== lastDay) { lastDay = d; rollRecurringForward(); }
+    }, 60 * 1000);
+    return () => clearInterval(timer);
+  }, [isLoaded, rollRecurringForward]);
+
   useEffect(() => {
     if (!isLoaded || Platform.OS === 'web') return;
     const unsub = subscribeReminders(() => { scheduleAllReminders(); });
@@ -833,29 +884,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (st !== 'active') return;
       // Roll recurring due dates forward (a missed occurrence lapses quietly
       // once the next one arrives), then replan reminders.
-      setRituals(prev => {
-        let changed = false;
-        const next = prev.map(r => {
-          const n = normalizeRecurring(r);
-          if (n !== r) changed = true;
-          return n;
-        });
-        return changed ? next : prev;
-      });
+      rollRecurringForward();
       scheduleAllReminders();
       flushImageUploads().catch(() => {});
       foregroundSync();
     });
     return () => { unsub(); sub.remove(); };
-  }, [isLoaded, scheduleAllReminders, foregroundSync]);
+  }, [isLoaded, scheduleAllReminders, foregroundSync, rollRecurringForward]);
 
   // Web: the equivalent foreground moment is the tab regaining focus.
   useEffect(() => {
     if (!isLoaded || Platform.OS !== 'web' || typeof window === 'undefined') return;
-    const onFocus = () => { foregroundSync(); };
+    const onFocus = () => { rollRecurringForward(); foregroundSync(); };
     window.addEventListener('focus', onFocus);
     return () => window.removeEventListener('focus', onFocus);
-  }, [isLoaded, foregroundSync]);
+  }, [isLoaded, foregroundSync, rollRecurringForward]);
   useEffect(() => { if (isLoaded) syncedSetItem(CATEGORIES_KEY, JSON.stringify(categories)); }, [categories, isLoaded]);
   useEffect(() => { if (isLoaded) syncedSetItem(COLORS_KEY, JSON.stringify(categoryColors)); }, [categoryColors, isLoaded]);
   useEffect(() => { if (isLoaded) syncedSetItem(DEITIES_KEY, JSON.stringify(deities)); }, [deities, isLoaded]);
@@ -1068,6 +1111,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (ritual.type === 'standing') return;
         if (!ritual.tangibleOutcome || ritual.tangibleOutcome.trim().length === 0) return;
         if (!inCurrentMonth(ritual)) return;
+        const wouldBeId = ritual.seriesId ? 'mf_series_' + ritual.seriesId : ritual.groupId ? 'mf_group_' + ritual.groupId : 'mf_' + ritual.id;
+        if ((ritual.dismissedAskIds || []).includes(wouldBeId)) return; // deleted on purpose
         // Already cast toward an ask? (its series/group ask, its own, or an open ask with the same words)
         if (findAskForRitual(ritual, prev)) return;
         const key = askKey(ritual.tangibleOutcome);
@@ -1102,6 +1147,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         (ritual.extraAsks || []).forEach((words, i) => {
           const key = askKey(words);
           if (!key || wordsCreated.has(key)) return;
+          if ((ritual.dismissedAskIds || []).includes('mf_x_' + ritual.id + '_' + i)) return; // deleted on purpose
           if (findOpenAskByWords(words, prev)) return;
           wordsCreated.add(key);
           newManifests.push({
@@ -1155,7 +1201,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const addRitual = (ritualInput: Omit<Ritual, 'id' | 'createdAt' | 'timesPerformed' | 'journal'> & { status?: Ritual['status'] }) => {
     // Rituals created before the add flow exposes a type picker get the backfill inference
     const ritual = { ...ritualInput, type: ritualInput.type ?? inferRitualType(ritualInput) };
-    const id = Date.now().toString();
+    const id = uid();
     const seriesId = 'series_' + id;
     const shouldPropagate = ['daily', 'weekly', 'monthly', 'moon_phase'].includes(ritual.schedule);
 
@@ -1281,15 +1327,45 @@ export function AppProvider({ children }: { children: ReactNode }) {
           const { scheduledDate: newDate, status: _s, ...rest } = updates;
           return reanchorRecurring({ ...r, ...rest }, newDate);
         }
-        return normalizeRecurring({ ...r, ...updates });
+        const next = { ...r, ...updates };
+        // An edit that stops it repeating: drop the rule, or a later switch
+        // back to repeating would snap to the old pattern's dates.
+        if (!isRecurring(next)) return { ...next, recurrenceAnchor: undefined, recurrenceEndDate: undefined };
+        return normalizeRecurring(next);
       }
       const merged = { ...r, ...updates };
-      // e.g. an edit that turns an as-needed ritual into a recurring one
-      return isRecurring(merged) ? normalizeRecurring(merged) : merged;
+      // An edit that turns a one-time ritual into a repeating one: the pattern
+      // counts from the date it was given, never from a leftover anchor.
+      return isRecurring(merged)
+        ? normalizeRecurring({ ...merged, recurrenceAnchor: merged.scheduledDate || new Date().toISOString(), recurrenceEndDate: undefined })
+        : merged;
     }));
-    if (updates.name) {
-      setManifestations(prev => prev.map(m => m.ritualId === id ? { ...m, ritualName: updates.name! } : m));
+    // The ask keeps its own copy of the ritual's name, wording, categories
+    // and deities. Carry an edit across, or Results and the ask page go on
+    // showing the old values.
+    const before = rituals.find(r => r.id === id);
+    const askChanged = updates.tangibleOutcome !== undefined && before && (updates.tangibleOutcome || '').trim() !== (before.tangibleOutcome || '').trim();
+    if (updates.name || askChanged || updates.categories || updates.deities) {
+      const oldWords = (before?.tangibleOutcome || '').trim();
+      const newWords = (updates.tangibleOutcome || '').trim();
+      setManifestations(prev => prev.map(m => {
+        if (m.ritualId !== id) return m;
+        let next = m;
+        if (updates.name) next = { ...next, ritualName: updates.name };
+        if (m.status !== 'spilled') {
+          if (askChanged && newWords && (m.intention || '').trim() === (oldWords || before?.name || '')) next = { ...next, intention: newWords };
+          if (updates.categories && updates.categories.length > 0) next = { ...next, categories: updates.categories };
+          if (updates.deities) next = { ...next, deities: updates.deities };
+        }
+        return next;
+      }));
     }
+  };
+
+  // Add fully-formed records (e.g. extra nights of a multi-day working).
+  const insertRituals = (records: Ritual[]) => {
+    if (!records.length) return;
+    setRituals(prev => [...records.filter(n => !prev.some(x => x.id === n.id)), ...prev]);
   };
 
   // ── Recently deleted: every delete files a restorable bundle ──
@@ -1422,7 +1498,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const addJournalEntry = (ritualId: string, entry: Omit<JournalEntry, 'id'>, opts?: { markComplete?: boolean }) => {
     const markComplete = opts?.markComplete !== false;
-    const newEntry: JournalEntry = { ...entry, id: Date.now().toString() };
+    const newEntry: JournalEntry = { ...entry, id: uid() };
     setRituals(prev => prev.map(r => {
       if (r.id !== ritualId) return r;
       const entryTime = new Date(entry.date).getTime();
@@ -1463,7 +1539,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const addManifestationResult = (ritualId: string, note: string, date: string, type: 'sign' | 'manifested', signType?: import('../services/mockData').SignType, imageUrl?: string, manifestationId?: string) => {
     const newResult: ManifestationResult = {
-      id: 'mr_' + Date.now().toString(),
+      id: 'mr_' + uid(),
       note,
       date,
       type,
@@ -1499,8 +1575,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }));
   };
 
+  const primaryAskIdOf = (r: Ritual) => r.seriesId ? 'mf_series_' + r.seriesId : r.groupId ? 'mf_group_' + r.groupId : 'mf_' + r.id;
   const deleteManifestationRecord = (manifestationId: string) => {
     setManifestations(prev => prev.filter(m => m.id !== manifestationId));
+    // Remember the choice on the ritual, or the next ritual change would
+    // quietly re-create the ask the user just deleted (without its signs).
+    setRituals(prev => prev.map(r => {
+      const mine = primaryAskIdOf(r) === manifestationId || manifestationId.startsWith('mf_x_' + r.id + '_');
+      if (!mine || (r.dismissedAskIds || []).includes(manifestationId)) return r;
+      return { ...r, dismissedAskIds: [...(r.dismissedAskIds || []), manifestationId] };
+    }));
   };
 
   const unspillManifestation = (manifestationId: string) => {
@@ -1537,6 +1621,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const deleteCategory = (categoryId: string) => {
     setCategories(prev => prev.filter(c => c.id !== categoryId));
+    // A deleted category must not linger as a core practice chip.
+    setCoreCategoriesState(prev => prev.includes(categoryId) ? prev.filter(c => c !== categoryId) : prev);
     setCategoryColors(prev => {
       const next = { ...prev };
       delete next[categoryId];
@@ -1559,7 +1645,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   };
 
   const addStandaloneEntry = (entry: Omit<StandaloneJournalEntry, 'id'>) => {
-    const newEntry: StandaloneJournalEntry = { ...entry, id: 'se_' + Date.now().toString() };
+    const newEntry: StandaloneJournalEntry = { ...entry, id: 'se_' + uid() };
     setStandaloneEntries(prev => [newEntry, ...prev]);
   };
 
@@ -1572,7 +1658,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // ritual a Library entry, deduped by name, and link it back via libraryId.
   useEffect(() => {
     if (!isLoaded) return;
-    const orphans = rituals.filter(r => !r.libraryId);
+    const orphans = rituals.filter(r => !r.libraryId && !r.noLibrary);
     if (orphans.length === 0) return;
     const cleanName = (n: string) => n.replace(/\s+\u2014 Day \d+ of \d+$/, '').trim();
     const byName = new Map<string, string>(); // lower name -> libraryId
@@ -1611,7 +1697,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [isLoaded]);
 
   const addLibraryRitual = (ritual: Omit<LibraryRitual, 'id' | 'createdAt' | 'timesPerformed'>): string => {
-    const id = 'lib_' + Date.now().toString();
+    const id = 'lib_' + uid();
     const newLibRitual: LibraryRitual = {
       ...ritual,
       id,
@@ -1623,7 +1709,33 @@ export function AppProvider({ children }: { children: ReactNode }) {
   };
 
   const updateLibraryRitual = (id: string, updates: Partial<LibraryRitual>) => {
+    const before = libraryRituals.find(l => l.id === id);
     setLibraryRituals(prev => prev.map(r => r.id === id ? { ...r, ...updates } : r));
+    if (!before) return;
+    // The spell is the source its scheduled castings were copied from. Carry
+    // the edit to every casting that still matches the old spell for that
+    // field, so a casting the user customised on purpose is left alone.
+    const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+    const FIELDS: (keyof LibraryRitual & keyof Ritual)[] = ['description', 'ingredients', 'categories', 'deities', 'imageUrl', 'referenceImages'];
+    const renamed = new Map<string, string>();
+    setRituals(prev => prev.map(r => {
+      if (r.libraryId !== id) return r;
+      let next = r;
+      if (updates.name && updates.name !== before.name) {
+        const suffix = (r.name.match(/\s+\u2014 Day \d+ of \d+$/) || [''])[0];
+        const base = suffix ? r.name.slice(0, r.name.length - suffix.length) : r.name;
+        if (base.trim() === before.name.trim()) { next = { ...next, name: updates.name + suffix }; renamed.set(r.id, updates.name); }
+      }
+      FIELDS.forEach(f => {
+        if (!(f in updates)) return;
+        if (same((r as any)[f], (before as any)[f]) && !same((updates as any)[f], (before as any)[f])) next = { ...next, [f]: (updates as any)[f] };
+      });
+      return next;
+    }));
+    if (updates.name && updates.name !== before.name) {
+      const ids = new Set(rituals.filter(r => r.libraryId === id).map(r => r.id));
+      setManifestations(prev => prev.map(m => ids.has(m.ritualId) && m.ritualName.replace(/\s+\u2014 Day \d+ of \d+$/, '').trim() === before.name.trim() ? { ...m, ritualName: updates.name! } : m));
+    }
   };
 
   const deleteLibraryRitual = (id: string) => {
@@ -1637,7 +1749,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (practiceInstances.length > 0) {
       setRituals(prev => prev.map(r =>
         practiceInstances.some(pi => pi.id === r.id)
-          ? { ...r, libraryId: undefined }
+          ? { ...r, libraryId: undefined, noLibrary: true }
           : r
       ));
     }
@@ -1681,6 +1793,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setCurrentMonthIntention(intentionData);
     }
   };
+
+  // Home's "this month's intention" is always read for the month it is now,
+  // never from a saved copy that can be a month old on the 1st.
+  const liveMonthKey = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`;
+  const currentMonthIntentionLive = monthlyIntentions[liveMonthKey]
+    || (currentMonthIntention.month === liveMonthKey ? currentMonthIntention : { intention: '', release: '', ritualIntention: '', intentionSet: false, month: liveMonthKey });
 
   const getIntentionForMonth = (monthStr: string) => {
     return monthlyIntentions[monthStr] || { intention: '', release: '', ritualIntention: '', intentionSet: false, month: monthStr };
@@ -1729,7 +1847,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const occs: Occ[] = [];
     rituals.forEach(r => {
       if (isRecurring(r)) {
-        occurrencesBetween(r, monthStart, monthEnd).forEach(day => {
+        calendarDaysBetween(r, monthStart, monthEnd).forEach(day => {
           occs.push({
             r,
             id: `${r.id}@${occDayKey(day)}`,
@@ -1936,7 +2054,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // so the provider value (and any memoized consumer) only changes when state
   // actually changes, not on every provider render.
   const latestActions = {
-    addRitual, updateRitual, deleteRitual, deleteFutureInSeries, deleteEntireSeries, stopSchedule,
+    addRitual, updateRitual, insertRituals, deleteRitual, deleteFutureInSeries, deleteEntireSeries, stopSchedule,
     addJournalEntry, updateJournalEntry, deleteJournalEntry, updateStandaloneEntry,
     addManifestationResult, deleteManifestationResult, deleteManifestationRecord, updateManifestation, unspillManifestation, undoLastManifestationAction, getManifestations,
     addCategory, deleteCategory, addDeity, deleteDeity,
@@ -1968,7 +2086,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const contextValue = useMemo(() => ({
     rituals, libraryRituals, categories, categoryColors, deities, deityColors, manifestations, standaloneEntries, isLoaded,
     journalEntryTypes, moods, coreCategories,
-    monthlySnapshots, monthlyIntentions, viewingMonth, currentMonthIntention, monthlyStreak,
+    monthlySnapshots, monthlyIntentions, viewingMonth, currentMonthIntention: currentMonthIntentionLive, monthlyStreak,
     isOnboarded, deletedRituals,
     essences, activeEssence, cycles, currentCycle, cyclesClosedStreak,
     ...stableActionsRef.current!,

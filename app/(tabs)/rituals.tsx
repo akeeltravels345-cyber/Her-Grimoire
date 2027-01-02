@@ -3,6 +3,7 @@ import { View, Text, ScrollView, Pressable, StyleSheet, useWindowDimensions, Mod
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
+import { useToday } from '../../hooks/useToday';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
@@ -18,7 +19,7 @@ import { nextFullMoon, nextNewMoon } from '../../utils/moonPhase';
 import { useApp } from '../../contexts/AppContext';
 import { useAlert } from '@/template';
 import { getComputedStatus, getDaysUntil, getUniqueRitualCounts, Ritual } from '../../services/mockData';
-import { isRecurring, occurrencesBetween, isOccurrenceDone, isOccurrenceSkipped } from '../../services/recurrence';
+import { isRecurring, calendarDaysBetween, isOccurrenceDone, isOccurrenceSkipped, dayKey as occKey, nextOpenDate } from '../../services/recurrence';
 import SwipeableRow from '../../components/SwipeableRow';
 import GradientScreen from '../../components/GradientScreen';
 import ImageDisplay from '../../components/ImageDisplay';
@@ -199,7 +200,7 @@ export default function RitualsScreen() {
   const [isAddingMood, setIsAddingMood] = useState(false);
   const [newMoodText, setNewMoodText] = useState('');
 
-  const today = useMemo(() => new Date(), []);
+  const today = useToday();
   const monthDays = useMemo(() => getMonthDays(), []);
 
   // Handle focusDate parameter from navigation
@@ -211,6 +212,13 @@ export default function RitualsScreen() {
           setTabMode('practice');
           setTimelineView('week');
           setSelectedDay(focusDate);
+          // Actually travel to the week and month that hold the date.
+          const now = new Date();
+          const ws = getWeekStart(now); ws.setHours(0, 0, 0, 0);
+          const fs = getWeekStart(focusDate); fs.setHours(0, 0, 0, 0);
+          setWeekOffset(Math.round((fs.getTime() - ws.getTime()) / (7 * 86400000)));
+          setMonthOffset((focusDate.getFullYear() - now.getFullYear()) * 12 + (focusDate.getMonth() - now.getMonth()));
+          setSelectedCalDay(focusDate);
         }
       } catch (error) {
         console.error('Error parsing focusDate:', error);
@@ -237,7 +245,7 @@ export default function RitualsScreen() {
   );
 
 
-  const ritualsWithComputed = useMemo(() => rituals.map(r => ({ ...r, computedStatus: getComputedStatus(r) })), [rituals]);
+  const ritualsWithComputed = useMemo(() => rituals.map(r => ({ ...r, computedStatus: getComputedStatus(r) })), [rituals, today]);
   const counts = useMemo(() => getUniqueRitualCounts(rituals), [rituals]);
   const loggedCompleteCount = useMemo(() => rituals.filter(r => r.status === 'completed' && r.timesPerformed > 0).length, [rituals]);
 
@@ -278,10 +286,16 @@ export default function RitualsScreen() {
         if (!hit) return;
       }
       if (isRecurring(r)) {
-        occurrencesBetween(r, rangeStart, rangeEnd).forEach(day => {
+        // Only the occurrence the ritual is currently due on can be late: that
+        // is the one every action (reschedule, mark done, let pass) acts on,
+        // and the one Home and the ritual page show. Older misses have lapsed.
+        const dueKey = r.scheduledDate ? occKey(new Date(r.scheduledDate)) : '';
+        calendarDaysBetween(r, rangeStart, rangeEnd).forEach(day => {
           if (isOccurrenceSkipped(r, day)) return; // let pass = quiet
           const done = isOccurrenceDone(r, day);
           const diff = Math.round((day.getTime() - todayStart) / 86400000);
+          const isDue = occKey(day) === dueKey;
+          if (!done && diff < 0 && !isDue) return; // lapsed quietly
           const computedStatus: RitualWithComputed['computedStatus'] =
             done ? 'completed' : diff < 0 ? 'overdue' : diff <= 3 ? 'approaching' : 'scheduled';
           const at = new Date(day); at.setHours(12, 0, 0, 0);
@@ -546,11 +560,16 @@ export default function RitualsScreen() {
   const libraryNext = useMemo(() => {
     const map = new Map<string, { label: string; late: boolean }>();
     const best = new Map<string, number>();
+    const byLib = new Map<string, Ritual[]>();
     rituals.forEach(r => {
       if (!r.libraryId || !r.scheduledDate) return;
       if (r.status === 'completed' || (r.status as string) === 'dismissed') return;
-      const t = new Date(r.scheduledDate).getTime();
-      if (!best.has(r.libraryId) || t < best.get(r.libraryId)!) best.set(r.libraryId, t);
+      if (!byLib.has(r.libraryId)) byLib.set(r.libraryId, []);
+      byLib.get(r.libraryId)!.push(r);
+    });
+    byLib.forEach((list, id) => {
+      const iso = nextOpenDate(list);
+      if (iso) best.set(id, new Date(iso).getTime());
     });
     best.forEach((t, id) => {
       const days = getDaysUntil(new Date(t).toISOString());
@@ -867,7 +886,7 @@ export default function RitualsScreen() {
   const askActions = (m: typeof manifestations[0]) => {
     const buttons: any[] = [{ text: 'Cancel', style: 'cancel' }];
     if (m.status !== 'spilled') {
-      buttons.push({ text: 'Log a sign', onPress: () => router.push({ pathname: '/add-manifestation', params: { ritualId: m.ritualId } }) });
+      buttons.push({ text: 'Log a sign', onPress: () => router.push({ pathname: '/add-manifestation', params: { ritualId: m.ritualId, manifestationId: m.id } }) });
       buttons.push({ text: 'It came to pass', onPress: () => { addManifestationResult(m.ritualId, 'Granted', new Date().toISOString(), 'manifested', undefined, undefined, m.id); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); } });
     }
     if (m.status === 'stirring' || m.status === 'spilled') {
@@ -947,7 +966,7 @@ export default function RitualsScreen() {
                   </View>
                   {!granted ? (
                     <View style={st.askActRow}>
-                      <Pressable style={st.askActBtn} hitSlop={6} onPress={(e) => { e.stopPropagation?.(); router.push({ pathname: '/add-manifestation', params: { ritualId: m.ritualId } }); }}>
+                      <Pressable style={st.askActBtn} hitSlop={6} onPress={(e) => { e.stopPropagation?.(); router.push({ pathname: '/add-manifestation', params: { ritualId: m.ritualId, manifestationId: m.id } }); }}>
                         <Text style={st.askActText}>Log a sign</Text>
                       </Pressable>
                       <Pressable style={[st.askActBtn, st.askActBtnGold]} hitSlop={6} onPress={(e) => { e.stopPropagation?.(); addManifestationResult(m.ritualId, 'Granted', new Date().toISOString(), 'manifested', undefined, undefined, m.id); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); }}>

@@ -140,6 +140,10 @@ export type RitualType = 'working' | 'standing';
 export interface Ritual {
   id: string;
   name: string;
+  /** The user removed this ritual's Library spell on purpose: never re-create one for it. */
+  noLibrary?: boolean;
+  /** Ids of asks the user deleted for this ritual: never re-create them. */
+  dismissedAskIds?: string[];
   /**
    * working  — serves the cycle's essence and carries a tangible ask (tangibleOutcome).
    * standing — protection / ancestors / cleansing; recurring tending, no ask, no essence.

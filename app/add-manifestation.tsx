@@ -29,7 +29,7 @@ const SIGN_TYPES: { key: SignType; emoji: string; label: string; desc: string; c
 ];
 
 export default function AddManifestationScreen() {
-  const { ritualId, mode } = useLocalSearchParams<{ ritualId: string; mode?: string }>();
+  const { ritualId, mode, manifestationId } = useLocalSearchParams<{ ritualId: string; mode?: string; manifestationId?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { rituals, manifestations, addManifestationResult, unspillManifestation } = useApp();
@@ -37,7 +37,9 @@ export default function AddManifestationScreen() {
 
   const ritual = rituals.find(r => r.id === ritualId);
   // The ask this ritual is cast toward (series/group, its own, or the open ask with the same words)
-  const manif = findAskForRitual(ritual, manifestations);
+  // When the caller names the ask, use exactly that one: a ritual can carry
+  // several asks, and an ask can outlive its ritual.
+  const manif = (manifestationId ? manifestations.find(m => m.id === manifestationId) : undefined) || findAskForRitual(ritual, manifestations);
 
   const isSpillMode = mode === 'spill';
   const [isSpilling, setIsSpilling] = useState(isSpillMode);
@@ -89,7 +91,7 @@ export default function AddManifestationScreen() {
     router.back();
   };
 
-  if (!ritual) {
+  if (!ritual && !manif) {
     return (
       <GradientScreen>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
@@ -225,7 +227,7 @@ export default function AddManifestationScreen() {
       {/* Spilled Celebration Modal */}
       <CelebrationModal
         visible={showCelebration}
-        ritualName={ritual.name}
+        ritualName={ritual?.name || manif?.ritualName || ''}
         intention={manif.intention}
         onSeeResults={() => { setShowCelebration(false); router.replace({ pathname: '/(tabs)/rituals', params: { tab: 'manifestations' } } as any); }}
         daysActive={Math.ceil(

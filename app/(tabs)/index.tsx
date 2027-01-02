@@ -12,7 +12,7 @@ import { getTodayPlanet } from '../../constants/planetaryData';
 import { getCurrentPlanetaryHour, formatHourTime, PlanetaryHourInfo } from '../../services/planetaryHours';
 import { useApp } from '../../contexts/AppContext';
 import { getComputedStatus, getDaysUntil, Ritual } from '../../services/mockData';
-import { isRecurring, occurrencesBetween, isOccurrenceDone, isOccurrenceSkipped } from '../../services/recurrence';
+import { isRecurring, calendarDaysBetween, isOccurrenceDone, isOccurrenceSkipped } from '../../services/recurrence';
 import { getCyclePosition, getUpcomingAstroDays } from '../../services/lunarCycles';
 import { LUNAR_CYCLES_ENABLED } from '../../constants/featureFlags';
 import { formatMonthLong, formatShortDate } from '../../utils/dateHelpers';
@@ -155,7 +155,7 @@ export default function DashboardScreen() {
     const monthOccs: MonthOcc[] = [];
     rituals.forEach(r => {
       if (isRecurring(r)) {
-        occurrencesBetween(r, monthStart, monthEnd).forEach(occ => {
+        calendarDaysBetween(r, monthStart, monthEnd).forEach(occ => {
           if (isOccurrenceSkipped(r, occ)) return;
           const done = isOccurrenceDone(r, occ);
           monthOccs.push({ r, day: occ.getDate(), done, missed: !done && occ < startOfToday });
@@ -384,7 +384,7 @@ export default function DashboardScreen() {
               <Pressable
                 style={s.letPassBtn}
                 onPress={() => {
-                  overdueRituals.forEach(r => updateRitual(r.id, { status: 'dismissed' as any }));
+                  overdueRituals.forEach(r => updateRitual(r.id, { status: 'dismissed' as any, scheduledDate: undefined }));
                   setShowAllOverdue(false);
                 }}
               >
